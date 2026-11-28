@@ -341,6 +341,9 @@ Newest entry per file goes at the top of that file's list.
 - v11 — 2026-07-29 — Security fix: escaped game name and customer name before inserting into innerHTML in the All Timers panel and booking picker list, closing a stored-XSS risk
 - v10 — 2026-07-28 — Single sign-on (shared localStorage session key 'btb_staff_session') + fixed login screen briefly flashing on load when already logged in
 
+## new-site (public website — source in the btb-inspiring-openai repo)
+- v2.0.0 — 2026-11-29 — The demo version is now THE website at /test/new-site/ (old main version and the fun version removed). Dark blue + teal look. "Preview site / main website down" banner removed; Google allowed in (noindex removed); share link and canonical point to btbescaperooms.co.nz. Everything that changes now comes from the BtB app: game times, players and prices (Settings > Games + pricing), opening hours (Booking Config), phone/email/address/map/Facebook/holiday hours/hours note/VR casual price (Website > Business details), rooms, reviews and FAQs (Website screens). FAQ answers and room stories can use {phone} {email} {address} {deposit}. Source for the demo (previously missing from GitHub) rebuilt and pushed to btb-inspiring-openai. Built for SITE_BASE=/test/new-site/, APP_BASE=/test/ — change at go-live (see that repo's README).
+
 ## site_rooms.html
 - v1.0.2 — 2026-11-28 — Page access check: added btb_access.js — opening this page by link now needs the right tick/role in Settings > Logins & Roles, otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). (admin/manager/owner)
 - v1.0.1 — 2026-11-28 — No sign-out on network/server trouble (token refresh retries in a minute; session check only signs out on 401/403); login renewed before Supabase requests if it has run out; 401 'JWT expired' renewed and retried once.
