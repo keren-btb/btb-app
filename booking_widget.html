@@ -4403,7 +4403,8 @@ m-418 -30 c0 -5 -5 -11 -11 -13 -6 -2 -11 4 -11 13 0 9 5 15 11 13 6 -2 11 -8
 
 // === CONFIG ===
 const SB_URL = 'https://dcksohetvlonijtcbjwe.supabase.co';
-const BUILD_VERSION = '1.7.70'; // v1.7.70: games booked by enquiry only (booking config enquiryOnlyGames; The Cube by default) show 'Ask about this game' instead of times and open the enquiry form for that game. | v1.7.69: // v1.7.69: today's box no longer says 'not bookable online'; times start at opening + 30 min (booking config openPrepMinutes); new 'Ask for a time today' form (status time_request, owners notified). | v1.7.67: // v1.7.67: customer lookup uses public_get_client_id (one find-or-add step) so the page can no longer be used to test whether an email or phone belongs to a customer. Nothing visible changes. // v1.7.66: a game with max players 50+ shows its players as "3+" (no top limit) instead of "3–99". Previous build: 1.7.65 — v1.7.65: today box wording 'may be able to start' (was 'can start').
+const BUILD_VERSION = '1.7.71'; // v1.7.71: player limits from Settings > Games (Min/Max players) only — the old hidden gamePlayerLimits setting is no longer used; no built-in fallback prices. // v1.7.70: games booked by enquiry only (booking config enquiryOnlyGames; The Cube by default) show 'Ask about this game' instead of times and open the enquiry form for that game. | v1.7.69: // v1.7.69: today's box no longer says 'not bookable online'; times start at opening + 30 min (booking config openPrepMinutes); new 'Ask for a time today' form (status time_request, owners notified). | v1.7.67: // v1.7.67: customer lookup uses public_get_client_id (one find-or-add step) so the page can no longer be used to test whether an email or phone belongs to a customer. Nothing visible changes. // v1.7.66: a game with max players 50+ shows its players as "3+" (no top limit) instead of "3–99". Previous build: 1.7.65 — v1.7.65: today box wording 'may be able to start' (was 'can start').
+// v1.7.70: games booked by enquiry only (booking config enquiryOnlyGames; The Cube by default) show 'Ask about this game' instead of times and open the enquiry form for that game. | v1.7.69: // v1.7.69: today's box no longer says 'not bookable online'; times start at opening + 30 min (booking config openPrepMinutes); new 'Ask for a time today' form (status time_request, owners notified). | v1.7.67: // v1.7.67: customer lookup uses public_get_client_id (one find-or-add step) so the page can no longer be used to test whether an email or phone belongs to a customer. Nothing visible changes. // v1.7.66: a game with max players 50+ shows its players as "3+" (no top limit) instead of "3–99". Previous build: 1.7.65 — v1.7.65: today box wording 'may be able to start' (was 'can start').
 // Previous build: 1.7.64 — v1.7.64: optional per-game note above a game's times (booking config gameNotes — used for the Mini Escape Room); the 'today' call-to-book box never goes past a game's last start time that day.
 // Previous build: 1.7.63 — v1.7.63: times that have already started today are hidden (booking page and Slot checker); a game/day with nothing left is left out unless the call-to-book box applies.
 // Previous build: 1.7.62 — v1.7.62: the today box now also shows on the escape-room 'pick a date' and 'pick a game' screens (v1.7.61 only had it on VR/cafe), clearer customer wording; Slot checker shows it next to the game name.
@@ -4495,21 +4496,22 @@ let bookingConfig = {
     5: { default: ['10:30', '12:00', '13:30', '15:00', '16:30', '18:00', '19:30'] },
     6: { default: ['10:30', '12:00', '13:30', '15:00', '16:30', '18:00', '19:30'] },
   },
-  gamePriceTiers: {
-    g1: [{ min: 2, max: 2, pp: 50 }, { min: 3, max: 6, pp: 35 }, { min: 7, max: 99, pp: 34 }],
-    g2: [{ min: 2, max: 2, pp: 50 }, { min: 3, max: 6, pp: 35 }, { min: 7, max: 99, pp: 34 }],
-    g3: [{ min: 2, max: 2, pp: 50 }, { min: 3, max: 6, pp: 35 }, { min: 7, max: 99, pp: 34 }],
-  },
-  gameFlatPrice: { g4: 150 },
-  gamePerPersonPerHour: { g5: 2 },
-  gamePlayerLimits: {
-    g1: { min: 2, max: 8 }, g2: { min: 2, max: 8 }, g3: { min: 2, max: 8 },
-    g4: { min: 1, max: 6 }, g5: { min: 2, max: 20 },
-  },
+  // v1.7.71: no built-in prices or player limits — prices come only from Settings (booking config),
+  // players only from each game's Min/Max players in Settings > Games.
+  gamePriceTiers: {},
+  gameFlatPrice: {},
+  gamePerPersonPerHour: {},
   callToBookCutoffHours: 3,
   shiftOverrunCallMinutes: 60, // v1.7.48: how far past a casual's shift end a game may run and still show 'Call us' (0 = off)
-  depositAmount: 35,
+  depositAmount: 0, // v1.7.71: real amount comes from Settings
 };
+
+// v1.7.71: a game's player limits come only from Settings > Games (Min/Max players).
+function playerLimitsFor(g) {
+  const min = Math.max(1, Number(g && g.minPlayers) || 1);
+  const max = Math.max(min, Number(g && g.maxPlayers) || 20);
+  return { min, max };
+}
 
 // Editable page copy (settings key: btb_booking_text). These are the fallback
 // values shown if that settings row is missing or a field is blank, so the
@@ -4653,8 +4655,8 @@ function renderCafeInfoPanel() {
   if (!el) return;
   const cafeGames = games.filter(g => g.category === 'cafe' && g.bookable !== false);
   const g = cafeGames[0];
-  const rate = g ? ((bookingConfig.gamePerPersonPerHour || {})[g.id] ?? 0) : 0;
-  const minPlayers = g ? ((bookingConfig.gamePlayerLimits || {})[g.id]?.min ?? 2) : 2;
+  const rate = g ? ((bookingConfig.gamePerPersonPerHour || {})[g.id] ?? presetFor(g)?.rate ?? 0) : 0;
+  const minPlayers = playerLimitsFor(g).min;
   const items = bookingText.cafeInfo.items || [];
   el.innerHTML = items.map(item => {
     const title = escapeHtml(item.title || '');
@@ -4863,29 +4865,34 @@ async function loadExistingBookings(keepOnFail) {
   } catch (e) { if (!keepOnFail) existingBookings = []; }
 }
 
+// v1.7.71: the pricing preset picked for a game in Settings > Games
+function presetFor(g) { return (bookingConfig.pricingPresets || []).find(p => p.id === (g && g.pricingPresetId)) || null; }
+
 function calcPrice(gameId, players) {
   const g = games.find(x => x.id === gameId);
   if (!g) return { label: '—', total: 0, breakdown: '' };
   const type = g.pricingType || 'per_person_tiered';
   if (type === 'per_hour_flat') {
-    const p = (bookingConfig.gameFlatPrice || {})[gameId] ?? 0;
+    const p = (bookingConfig.gameFlatPrice || {})[gameId] ?? presetFor(g)?.amount ?? 0;
     return { label: money(p), total: p, breakdown: 'Flat rate per session' };
   }
   if (type === 'per_person_per_hour') {
-    const rate = (bookingConfig.gamePerPersonPerHour || {})[gameId] ?? 0;
+    const rate = (bookingConfig.gamePerPersonPerHour || {})[gameId] ?? presetFor(g)?.rate ?? 0;
     const total = rate * players;
     return { label: money(total), total, breakdown: `${money(rate)}pp/hr × ${players} player${players !== 1 ? 's' : ''}` };
   }
-  const tiers = (bookingConfig.gamePriceTiers || {})[gameId] || [{ min: 1, max: 99, pp: 35 }];
+  // v1.7.71: prices only from Settings (the game's own tiers, else its pricing preset) — no built-in $35
+  const tiers = (bookingConfig.gamePriceTiers || {})[gameId] || presetFor(g)?.tiers || [];
   const tier = tiers.find(t => players >= t.min && players <= t.max) || tiers[tiers.length - 1];
-  const pp = tier ? tier.pp : 35;
+  if (!tier) return { label: 'Price on request', total: 0, breakdown: '' };
+  const pp = tier.pp;
   const total = pp * players;
   return { label: money(total), total, breakdown: `${money(pp)} per person × ${players}` };
 }
 
 function calcDeposit(total) {
   const type = bookingConfig.depositType || 'fixed';
-  const amt = bookingConfig.depositAmount ?? 35;
+  const amt = bookingConfig.depositAmount ?? 0;
   if (type === 'percent') return Math.round(total * amt / 100 * 100) / 100;
   return Math.min(amt, total);
 }
@@ -4896,15 +4903,15 @@ function money(n) { const v = Number(n) || 0; return '$' + (Number.isInteger(Mat
 function gamePriceLabel(g) {
   const type = g.pricingType || 'per_person_tiered';
   if (type === 'per_hour_flat') {
-    const p = (bookingConfig.gameFlatPrice || {})[g.id] ?? 0;
+    const p = (bookingConfig.gameFlatPrice || {})[g.id] ?? presetFor(g)?.amount ?? 0;
     return `${money(p)} per session`;
   }
   if (type === 'per_person_per_hour') {
-    const r = (bookingConfig.gamePerPersonPerHour || {})[g.id] ?? 0;
+    const r = (bookingConfig.gamePerPersonPerHour || {})[g.id] ?? presetFor(g)?.rate ?? 0;
     return `${money(r)} per person / hr`;
   }
-  const tiers = (bookingConfig.gamePriceTiers || {})[g.id] || [];
-  if (!tiers.length) return '$35 per person';
+  const tiers = (bookingConfig.gamePriceTiers || {})[g.id] || presetFor(g)?.tiers || [];
+  if (!tiers.length) return 'Price on request';
   const mn = Math.min(...tiers.map(t => t.pp));
   const mx = Math.max(...tiers.map(t => t.pp));
   return mn === mx ? `${money(mn)} per person` : `${money(mn)}–${money(mx)} per person`;
@@ -5959,7 +5966,7 @@ function selectSlot(gameId, dateStr, slotTime) {
   selIsRequest = getSlotStatus(gameId, dateStr, slotTime) === 'request'; // v1.7.49
   const trackPlayers = selGame.trackPlayers !== false;
   if (trackPlayers) {
-    const limits = (bookingConfig.gamePlayerLimits || {})[gameId] || { min: 2, max: 8 };
+    const limits = playerLimitsFor(selGame);
     playerCount = limits.min;
   } else {
     playerCount = 1;
@@ -5984,7 +5991,7 @@ function showIntakeForm() {
   const trackPlayers = selGame.trackPlayers !== false;
   const playersFieldLabelEl = document.getElementById('playersFieldLabel');
   if (trackPlayers) {
-    const limits = (bookingConfig.gamePlayerLimits || {})[selGame.id] || { min: 2, max: 8 };
+    const limits = playerLimitsFor(selGame);
     document.getElementById('playerLbl').textContent = `players (${limits.min}–${limits.max})`;
     if (playersFieldLabelEl) playersFieldLabelEl.innerHTML = 'How many players? <span class="req">*</span>';
   } else {
@@ -6009,7 +6016,7 @@ function showIntakeForm() {
 function adjPlayers(d) {
   const trackPlayers = selGame.trackPlayers !== false;
   if (trackPlayers) {
-    const limits = (bookingConfig.gamePlayerLimits || {})[selGame.id] || { min: 2, max: 8 };
+    const limits = playerLimitsFor(selGame);
     playerCount = Math.max(limits.min, Math.min(limits.max, playerCount + d));
   } else {
     playerCount = Math.max(1, Math.min(50, playerCount + d));
