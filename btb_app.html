@@ -3526,25 +3526,53 @@ const SITE_PHOTO_SLOTS=[
   {key:'experience',label:'"A proper brain buzz" photo',hint:'Next to Gather your crew / Follow the story / Beat the clock. Tall or square works best.',file:'experience.webp',max:1800},
   {key:'boardgames',label:'Board games picture',hint:'The banner at the top of the Board games section.',file:'board-games.svg',max:2000},
 ];
+function sitePhotoLib(key){
+  // v16.5.6: every photo uploaded for a spot is kept in bookingConfig.sitePhotoLibrary so you can swap back to it
+  const lib=(bookingConfig.sitePhotoLibrary&&bookingConfig.sitePhotoLibrary[key])||[];
+  const cur=(bookingConfig.sitePhotos||{})[key];
+  return cur&&!lib.includes(cur)?[cur,...lib]:lib;
+}
 function renderSitePhotos(){
   const el=document.getElementById('sitePhotoList');if(!el)return;
   const sp=bookingConfig.sitePhotos||{};
   el.innerHTML=SITE_PHOTO_SLOTS.map(s=>{
     const cur=sp[s.key];
-    const src=cur||('new-site/images/'+s.file);
+    const orig='new-site/images/'+s.file;
+    const src=cur||orig;
     const bg=s.key==='logo'?'#e5e7eb':'#111827';
+    const thumb=(url,isOrig)=>{
+      const on=isOrig?!cur:cur===url;
+      return `<div style="position:relative;flex:none">
+        <button onclick="${isOrig?`useOriginalSitePhoto('${s.key}',true)`:`useSitePhoto('${s.key}','${url}')`}" title="${isOrig?'Original photo':'Use this photo'}" style="display:block;width:78px;height:56px;padding:0;border-radius:6px;cursor:pointer;background:${bg};border:${on?'3px solid #07b4c5':'2px solid #d1d5db'};overflow:hidden"><img src="${url}" alt="" style="width:100%;height:100%;object-fit:${s.key==='logo'?'contain':'cover'}" onerror="this.style.display='none'"></button>
+        <div style="font-size:10px;text-align:center;color:${on?'#0e7490':'#9ca3af'};font-weight:${on?'700':'500'}">${isOrig?'Original':''}${on?(isOrig?' · showing':'Showing'):''}</div>
+        ${isOrig?'':`<button onclick="removeSitePhotoFromList('${s.key}','${url}')" title="Take off this list" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:1px solid #d1d5db;background:#fff;color:#6b7280;font-size:12px;line-height:16px;cursor:pointer;padding:0">✕</button>`}
+      </div>`;
+    };
+    const thumbs=[thumb(orig,true),...sitePhotoLib(s.key).map(u=>thumb(u,false))].join('');
     return `<div style="border:2px solid #9ca3af;border-radius:10px;margin-bottom:14px;overflow:hidden">
       <div style="background:#e0f7fa;border-bottom:2px solid #07b4c5;padding:8px 12px;font-weight:700">${s.label}${cur?' <span style="font-size:11px;font-weight:600;color:#0e7490;background:#fff;border-radius:8px;padding:1px 7px;margin-left:6px">Your photo</span>':' <span style="font-size:11px;font-weight:600;color:#6b7280;background:#fff;border-radius:8px;padding:1px 7px;margin-left:6px">Original</span>'}</div>
       <div style="padding:10px 12px">
+        <div style="display:flex;gap:10px;overflow-x:auto;padding:6px 6px 4px 0;margin-bottom:8px">${thumbs}</div>
         <div style="background:${bg};border-radius:6px;text-align:center;padding:6px;margin-bottom:8px"><img src="${src}" alt="" style="max-width:100%;max-height:170px;object-fit:contain" onerror="this.style.display='none'"></div>
-        <div style="font-size:12px;color:#6b7280;margin-bottom:8px">${s.hint}</div>
+        <div style="font-size:12px;color:#6b7280;margin-bottom:8px">${s.hint} Tap a thumbnail to show it on the website.</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <label class="add-btn" style="cursor:pointer;margin:0"><i class="ti ti-upload"></i> Upload new photo<input type="file" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="uploadSitePhoto('${s.key}',this.files[0]);this.value=''"></label>
-          ${cur?`<button class="add-btn" style="margin:0;background:#fff;color:#374151;border:1px solid #d1d5db" onclick="useOriginalSitePhoto('${s.key}')"><i class="ti ti-arrow-back-up"></i> Go back to original</button>`:''}
         </div>
       </div>
     </div>`;
   }).join('');
+}
+async function useSitePhoto(key,url){
+  bookingConfig.sitePhotos={...(bookingConfig.sitePhotos||{}),[key]:url};
+  await saveBookingConfigSetting();renderSitePhotos();
+  const m=document.getElementById('sitePhotoMsg');if(m){m.style.color='#15803d';m.textContent='✓ Saved — the website shows it next time it loads';setTimeout(()=>{m.textContent=''},4000)}
+}
+async function removeSitePhotoFromList(key,url){
+  if(!confirm('Take this photo off the list?\n\nThe file stays saved in storage; it just won\'t be offered here any more.'+((bookingConfig.sitePhotos||{})[key]===url?'\n\nIt is showing on the website now, so the website will go back to the original.':'')))return;
+  const libAll={...(bookingConfig.sitePhotoLibrary||{})};
+  libAll[key]=sitePhotoLib(key).filter(u=>u!==url);bookingConfig.sitePhotoLibrary=libAll;
+  if((bookingConfig.sitePhotos||{})[key]===url){const sp={...bookingConfig.sitePhotos};delete sp[key];bookingConfig.sitePhotos=sp}
+  await saveBookingConfigSetting();renderSitePhotos();
 }
 // Shrink a photo in the browser (keeps see-through backgrounds) so uploads stay small and the website stays fast
 function shrinkImage(file,maxW){
@@ -3572,15 +3600,19 @@ async function uploadSitePhoto(key,file){
     const auth=H();
     const r=await fetch(`${SB_URL}/storage/v1/object/site-photos/${path}`,{method:'POST',headers:{'Authorization':auth.Authorization,'apikey':SB_ANON,'Content-Type':out.type||'image/jpeg','x-upsert':'false'},body:out.blob});
     if(!r.ok){const t=await r.text();throw new Error(r.status+' '+t)}
-    bookingConfig.sitePhotos={...(bookingConfig.sitePhotos||{}),[key]:`${SB_URL}/storage/v1/object/public/site-photos/${path}`};
+    const newUrl=`${SB_URL}/storage/v1/object/public/site-photos/${path}`;
+    bookingConfig.sitePhotoLibrary={...(bookingConfig.sitePhotoLibrary||{}),[key]:[newUrl,...sitePhotoLib(key).filter(u=>u!==newUrl)]};
+    bookingConfig.sitePhotos={...(bookingConfig.sitePhotos||{}),[key]:newUrl};
     await saveBookingConfigSetting();
     renderSitePhotos();
     msg.style.color='#15803d';msg.textContent='✓ '+slot.label+' saved — the website shows it next time it loads';setTimeout(()=>{msg.textContent=''},5000);
   }catch(e){console.error('Website photo upload:',e);msg.style.color='#dc2626';msg.textContent='Upload didn’t work: '+e.message}
 }
-async function useOriginalSitePhoto(key){
+async function useOriginalSitePhoto(key,quiet){
   const slot=SITE_PHOTO_SLOTS.find(s=>s.key===key);
-  if(!confirm('Go back to the original '+(slot?slot.label:'photo')+' on the website?\n\nYour uploaded photo stays saved in storage; it just won\'t be shown.'))return;
+  if(!(bookingConfig.sitePhotos||{})[key])return;
+  const lib={...(bookingConfig.sitePhotoLibrary||{})};lib[key]=sitePhotoLib(key);bookingConfig.sitePhotoLibrary=lib; // keep it on the list
+  if(!quiet&&!confirm('Go back to the original '+(slot?slot.label:'photo')+' on the website?'))return;
   const sp={...(bookingConfig.sitePhotos||{})};delete sp[key];bookingConfig.sitePhotos=sp;
   await saveBookingConfigSetting();renderSitePhotos();
 }
@@ -4627,7 +4659,7 @@ async function saveShiftTimes() {
   } catch(e) { console.error('Error saving shift times:', e); }
 }
 
-const BUILD_VERSION = '16.5.5'; // v16.5.5: Website photos upload fixed (storage refused 'replace if exists'; each photo now uploads as a new file); v16.5.4: Settings > Website > Website photos — upload a new logo, top picture, VR chairs, brain buzz and board games photo for the website (shrunk in the browser, stored in site-photos), or go back to the original; v16.5.3: v16.5.3: Settings > Games > Add activity — Type first, then Price with the same choices as the game cards (own price per person / per session / per person per hour / set on each booking, or a shared preset) and a $ box; a new game is fully priced in one go.
+const BUILD_VERSION = '16.5.6'; // v16.5.6: Website photos — thumbnails of the original and every uploaded photo; tap one to show it on the website (e.g. for a promotion), ✕ takes one off the list; v16.5.5: Website photos upload fixed (storage refused 'replace if exists'; each photo now uploads as a new file); v16.5.4: Settings > Website > Website photos — upload a new logo, top picture, VR chairs, brain buzz and board games photo for the website (shrunk in the browser, stored in site-photos), or go back to the original; v16.5.3: v16.5.3: Settings > Games > Add activity — Type first, then Price with the same choices as the game cards (own price per person / per session / per person per hour / set on each booking, or a shared preset) and a $ box; a new game is fully priced in one go.
 // v16.5.2: Settings > Games — game name in a header bar on each card; delete asks first (and warns if bookings use the game); a game can have its own price ($ per person / per session / per person per hour / set on each booking) instead of a shared preset (bookingConfig.gameOwnPrice).
 // v16.5.1: Settings > Website > Business details (phone, email, address, map, Facebook/Instagram, holiday hours, hours note) saved in the booking config for the new website.
 // v16.5.0: Gamemaster Own logins can only read their own bookings/clients (database rule), so the clash check and the 'Room not reset' chip use the booking times list (no customer details); new logins start with Staff Portal + Control Room ticked (Gamemaster Own also Clients); Control Room in the profile menu follows its tick; settings saves that are refused say so (admin/manager only); if the role can't be looked up the app now treats you as Gamemaster Own (was Gamemaster). | v16.4.99: (1) Room reset chip — a reset finished in Task Hub (room board, or a 'sent back' job) now clears the red 'Room not reset' chip; any reset of the room finished after the previous game started counts. (2) Saves no longer fail with 'JWT expired' — the login is renewed first if it has run out (phone/laptop asleep) and a refused request is renewed and sent again once. (3) Create login: login email fills in as firstname@btbescaperooms.co.nz, new Personal email box, and if the person was already added in the Staff Portal the login links to that record instead of making a second one. | v16.4.98: Settings — Email templates moved into Initial Setup; new Finance group (purple) with Reports, Invoices and Receipts. | v16.4.97: // v16.4.97: btb_app.html?date=…&booking=<id> opens that booking (time-request notifications now link straight to it). | v16.4.96: // v16.4.96: 'Ask for a time today' requests from the booking page show on the calendar (light blue, ⏰ TIME REQUEST) with Accept / Suggest a time / Decline — the customer is emailed each time. | // v16.4.95: Settings top cards — Staff Portal back (was taken off by mistake), Task Hub taken off (it is already a header tab). Previous build: 16.4.94 — v16.4.94: Settings tidied — top buttons are cards 3 in a row (Staff Portal and Clients taken off, they are in the header); new Website group with Reviews, Room pages, FAQs and Check booking slots. Previous build: 16.4.93 — v16.4.93: Settings has a 'Website rooms' button (admin/manager) opening site_rooms.html. Previous build: 16.4.92 — v16.4.92: no longer signs you out when the internet drops or Supabase is down while opening the app or renewing the login — only when Supabase says the login itself is no good (400/401/403). Previous build: 16.4.91 — v16.4.91: Settings has a 'Website FAQs' button (admin/manager) opening site_faqs.html. Previous build: 16.4.90 — v16.4.90: Settings has a 'Website reviews' button (admin/manager) opening site_reviews.html. Previous build: 16.4.89 — v16.4.89: Settings has a 'Check booking slots' button (admin/manager) opening the booking page's Slot checker (booking_widget.html?check=1, needs v1.7.58). Previous build: 16.4.88 — v16.4.88: New booking heading shows the day it will be booked on (with '(today)' or a red '(past date!)'); grey sample text removed from the New booking and New package forms; '▶ Run game' button on today's booking cards from 30 min before the start until the game ends, opening it in Control Room. Previous build: 16.4.87 — v16.4.87: the red 'Room not reset' chip now also checks the room's last game on an earlier day (up to 60 days back, only since its reset checklist was set up) and shows on future games too, like Control Room v23; a room 'sent back' as not reset shows on the room's next game; green 'Room ready' stays on today's games only. Previous build: 16.4.86 — v16.4.86: tapping the red 'owing' badge (booking, package or hire card) opens POS with Ready to pay open; opening a booking's details scrolls them onto the screen; the 'Room not reset' chip and staff notes now run the full width of the card. Previous build: 16.4.85 — v16.4.85: overlap warning also counts booking requests; ticking a GM on a request accepts it properly (confirms, rosters, emails the customer); the Trusted opener button shows an error if the save is refused. // v16.4.84: Login fixes from the error log. (1) Logging in on Task Hub, Invoices or Receipts saved a session without the page permissions, so opening the BtB app afterwards crashed and signed you out ('Cannot read properties of undefined (reading includes)') — it now fetches the missing permissions first. (2) A short internet drop while renewing the login no longer signs you out — it tries again a minute later. Previous build: 16.4.83 — v16.4.83: Booking requests from the booking page (status 'requested') show on the calendar with a purple '🙋 REQUEST — finding a GM' badge and a dashed purple border until someone accepts. Previous build: 16.4.82 — v16.4.82: Profile menu (tap your initial, top right) now opens — it was being placed off-screen because the header is shifted with a CSS transform; the menu now moves to the page body when opened. Staff Portal quick button shows for every login (the staff portal itself still hides admin/owner parts). Previous build: 16.4.81 — v16.4.81: Settings > Booking Configuration has 'Casual shift overrun' (minutes, default 60, 0 = off): how far a game may run past a casual's shift end and still show 'Call us' on the booking page. Previous build: 16.4.80 — v16.4.80: Settings has a Receipts button (admin/manager) next to Invoices, opening receipt_capture.html. Previous build: 16.4.79 — v16.4.79: An at-BtB package is ONE card on the calendar (like a hire package): PACKAGE header with time(s), number of games, customer, players, total and one amount owing, plus a package ⋯ menu (Confirmation email, Invoice, Go to POS, Call, Email); each game sits inside with its own players, GMs, notes and ⋯ menu.
