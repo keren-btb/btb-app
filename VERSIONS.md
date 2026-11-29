@@ -344,6 +344,7 @@ Newest entry per file goes at the top of that file's list.
 - v10 — 2026-07-28 — Single sign-on (shared localStorage session key 'btb_staff_session') + fixed login screen briefly flashing on load when already logged in
 
 ## new-site (public website — source in the btb-inspiring-openai repo)
+- v2.0.5 — 2026-11-29 — Fun font (Fredoka) for the menu and buttons; menu a bit bigger. Section heading words (e.g. "whole-room escape") now bright teal. Rooms intro bigger, town name bigger and teal, plus a link "scroll down for our excellent escape rooms in a box". Teal strip under the top picture: bigger, each item clickable (rooms, booking, Visit, Locally run, reviews), and a 5th item showing the Google rating (or "From $X per person" if no reviews). "Scroll to investigate" hint removed.
 - v2.0.4 — 2026-11-29 — VR section: the "Message us" note now sits underneath both price boxes, so Casual and By the hour are side by side again.
 - v2.0.3 — 2026-11-29 — VR section: the Casual price box now has a teal border. New note under the VR prices, "Not booking a full hour? Drop us a message…", with a Message us button (opens the contact card). The wording comes from BtB App Settings > Booking page text > Casual VR, the same text as on the booking page.
 - v2.0.2 — 2026-11-29 — Several casual VR games (e.g. $10 and $15 rides): the website shows the lowest as "Casual from $10 per person, per ride".
