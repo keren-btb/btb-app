@@ -342,6 +342,7 @@ Newest entry per file goes at the top of that file's list.
 - v10 — 2026-07-28 — Single sign-on (shared localStorage session key 'btb_staff_session') + fixed login screen briefly flashing on load when already logged in
 
 ## new-site (public website — source in the btb-inspiring-openai repo)
+- v2.0.2 — 2026-11-29 — Several casual VR games (e.g. $10 and $15 rides): the website shows the lowest as "Casual from $10 per person, per ride".
 - v2.0.1 — 2026-11-29 — VR "Casual" price now comes from Settings > Games: any active VR game that is not booked online and not hired out (e.g. "VR casual ride", $10 per person). VR Hour stays the "By the hour" price. Business details no longer needs a VR price.
 - v2.0.0 — 2026-11-29 — The demo version is now THE website at /test/new-site/ (old main version and the fun version removed). Dark blue + teal look. "Preview site / main website down" banner removed; Google allowed in (noindex removed); share link and canonical point to btbescaperooms.co.nz. Everything that changes now comes from the BtB app: game times, players and prices (Settings > Games + pricing), opening hours (Booking Config), phone/email/address/map/Facebook/holiday hours/hours note/VR casual price (Website > Business details), rooms, reviews and FAQs (Website screens). FAQ answers and room stories can use {phone} {email} {address} {deposit}. Source for the demo (previously missing from GitHub) rebuilt and pushed to btb-inspiring-openai. Built for SITE_BASE=/test/new-site/, APP_BASE=/test/ — change at go-live (see that repo's README).
 
