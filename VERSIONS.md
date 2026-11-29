@@ -344,6 +344,7 @@ Newest entry per file goes at the top of that file's list.
 - v10 — 2026-07-28 — Single sign-on (shared localStorage session key 'btb_staff_session') + fixed login screen briefly flashing on load when already logged in
 
 ## new-site (public website — source in the btb-inspiring-openai repo)
+- v2.0.4 — 2026-11-29 — VR section: the "Message us" note now sits underneath both price boxes, so Casual and By the hour are side by side again.
 - v2.0.3 — 2026-11-29 — VR section: the Casual price box now has a teal border. New note under the VR prices, "Not booking a full hour? Drop us a message…", with a Message us button (opens the contact card). The wording comes from BtB App Settings > Booking page text > Casual VR, the same text as on the booking page.
 - v2.0.2 — 2026-11-29 — Several casual VR games (e.g. $10 and $15 rides): the website shows the lowest as "Casual from $10 per person, per ride".
 - v2.0.1 — 2026-11-29 — VR "Casual" price now comes from Settings > Games: any active VR game that is not booked online and not hired out (e.g. "VR casual ride", $10 per person). VR Hour stays the "By the hour" price. Business details no longer needs a VR price.
