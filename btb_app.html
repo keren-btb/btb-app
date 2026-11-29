@@ -372,7 +372,7 @@
 
     </div>
     <!-- PANELS -->
-    <div id="pGames" class="panel"><div class="panel-header"><button class="back-btn" onclick="closePanel('pGames')"><i class="ti ti-chevron-left"></i> Back</button><span class="panel-title">Games & Activities</span></div><div class="panel-body"><p class="panel-sub">Add or edit activities. Toggle 🌐 Live to show/hide from booking widget.</p><div id="gamesList"></div><div style="margin-top:10px;border-top:1px solid #f3f4f6;padding-top:10px"><div style="font-size:12px;color:#6b7280;font-weight:600;margin-bottom:8px">Add activity <span style="font-weight:400;color:#9ca3af;font-size:11px">(tip: Win + . for emoji)</span></div><div class="add-row" style="flex-wrap:wrap;gap:7px"><input class="add-input-sm" type="text" id="newGameIcon" placeholder="🚪" style="width:48px"><input class="add-input" type="text" id="newGameName" placeholder="Activity name…" onkeydown="if(event.key==='Enter')addGame()"><input class="add-input-sm" type="number" id="newGameDur" placeholder="min" min="1"></div><div style="margin-top:7px"><select class="form-select" id="newGamePricing"><option value="per_person_tiered">Escape room — per person (tiered)</option><option value="per_hour_flat">Hourly flat rate (e.g. VR Hour)</option><option value="per_person_per_hour">Per person per hour (e.g. Cafe)</option></select></div><div style="margin-top:7px"><select class="form-select" id="newGameCat"><option value="escape">Escape room</option><option value="vr">VR</option><option value="cafe">Cafe</option></select></div><button class="add-btn" style="margin-top:8px" onclick="addGame()"><i class="ti ti-plus"></i> Add</button></div></div></div>
+    <div id="pGames" class="panel"><div class="panel-header"><button class="back-btn" onclick="closePanel('pGames')"><i class="ti ti-chevron-left"></i> Back</button><span class="panel-title">Games & Activities</span></div><div class="panel-body"><p class="panel-sub">Add or edit activities. Toggle 🌐 Live to show/hide from booking widget.</p><div id="gamesList"></div><div style="margin-top:10px;border-top:1px solid #f3f4f6;padding-top:10px"><div style="font-size:12px;color:#6b7280;font-weight:600;margin-bottom:8px">Add activity <span style="font-weight:400;color:#9ca3af;font-size:11px">(tip: Win + . for emoji)</span></div><div class="add-row" style="flex-wrap:wrap;gap:7px"><input class="add-input-sm" type="text" id="newGameIcon" placeholder="🚪" style="width:48px"><input class="add-input" type="text" id="newGameName" placeholder="Activity name…" onkeydown="if(event.key==='Enter')addGame()"><input class="add-input-sm" type="number" id="newGameDur" placeholder="min" min="1"></div><div style="margin-top:7px"><div style="font-size:12px;color:#6b7280;margin-bottom:3px">Type</div><select class="form-select" id="newGameCat"><option value="escape">Escape room</option><option value="vr">VR</option><option value="cafe">Cafe</option></select></div><div style="margin-top:7px"><div style="font-size:12px;color:#6b7280;margin-bottom:3px">Price</div><select class="form-select" id="newGamePricing" onchange="newGamePriceChanged()"></select></div><div id="newGameAmountRow" style="margin-top:7px;display:flex;align-items:center;gap:6px;font-size:13px;color:#374151"><span>$</span><input class="add-input-sm" type="number" id="newGameAmount" min="0" step="0.5" placeholder="10" style="width:90px"><span id="newGameAmountUnit">per person</span></div><button class="add-btn" style="margin-top:8px" onclick="addGame()"><i class="ti ti-plus"></i> Add</button></div></div></div>
     <div id="pStaff" class="panel"><div class="panel-header"><button class="back-btn" onclick="closePanel('pStaff')"><i class="ti ti-chevron-left"></i> Back</button><span class="panel-title">Staff</span></div><div class="panel-body"><p class="panel-sub">Tap the certificate icon to set game training for each staff member.</p><div id="personList"></div><div class="add-row" style="margin-top:10px;border-top:1px solid #f3f4f6;padding-top:10px"><input class="add-input" type="text" id="newPersonInput" placeholder="Staff name…" onkeydown="if(event.key==='Enter')addPerson()"><button class="add-btn" onclick="addPerson()"><i class="ti ti-plus"></i> Add</button></div></div></div>
     <div id="pTags" class="panel"><div class="panel-header"><button class="back-btn" onclick="closePanel('pTags')"><i class="ti ti-chevron-left"></i> Back</button><span class="panel-title">Booking Tags</span></div><div class="panel-body"><p class="panel-sub">Colour-coded labels for booking cards.</p><div id="tagList"></div><div style="margin-top:12px;border-top:1px solid #f3f4f6;padding-top:12px"><div class="add-row"><input class="add-input" type="text" id="newTagInput" placeholder="e.g. Prepaid, VIP…" onkeydown="if(event.key==='Enter')addTag()"><button class="add-btn" onclick="addTag()"><i class="ti ti-plus"></i> Add</button></div><div class="color-picker-row" id="colorPicker"></div><p class="hint">Pick colour, type name, hit Add.</p></div></div></div>
 <div id="pStatuses" class="panel"><div class="panel-header"><button class="back-btn" onclick="closePanel('pStatuses')"><i class="ti ti-chevron-left"></i> Back</button><span class="panel-title">Enquiry Statuses</span></div><div class="panel-body"><p class="panel-sub">Status options shown on enquiry cards.</p><div id="statusList"></div><div class="add-row" style="margin-top:10px;border-top:1px solid #f3f4f6;padding-top:10px"><input class="add-input" type="text" id="newStatusLabel" placeholder="e.g. Hot lead…" onkeydown="if(event.key==='Enter')addStatus()"><input class="add-input-sm" type="text" id="newStatusEmoji" placeholder="🔥" style="width:50px"><button class="add-btn" onclick="addStatus()"><i class="ti ti-plus"></i> Add</button></div></div></div>
@@ -2916,6 +2916,7 @@ function resolvePricingFromPresets(){
 function presetGamesUsing(presetId){return games.filter(g=>g.pricingPresetId===presetId).map(g=>g.name)}
 function renderGamesList(){
   const el=document.getElementById('gamesList');if(!el)return;
+  renderNewGamePriceOptions();
   const cats={escape:'Escape room',vr:'VR',cafe:'Café'};
   el.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${games.map(g=>{
     const isBookable=g.bookable!==false;
@@ -3081,15 +3082,50 @@ function setGameTooltip(id,val){
   g.tooltip=val.trim();
   renderGamesList();saveGames();
 }
+// v16.5.3: the Add activity price list has the same choices as each game card
+const OWN_PRICE_UNITS={per_person:'per person',per_session:'per session',per_person_per_hour:'per person per hour'};
+function renderNewGamePriceOptions(){
+  const sel=document.getElementById('newGamePricing');if(!sel)return;
+  const keep=sel.value;
+  sel.innerHTML=`<optgroup label="Own price for this game">
+      <option value="own:per_person">$ per person</option>
+      <option value="own:per_session">$ per session</option>
+      <option value="own:per_person_per_hour">$ per person per hour</option>
+      <option value="own:per_booking">Set on each booking</option>
+    </optgroup>
+    <optgroup label="Shared pricing preset">${(bookingConfig.pricingPresets||[]).map(p=>`<option value="${p.id}">${escapeHtml(p.label)}</option>`).join('')}</optgroup>`;
+  if(keep&&[...sel.options].some(o=>o.value===keep))sel.value=keep;
+  newGamePriceChanged();
+}
+function newGamePriceChanged(){
+  const v=document.getElementById('newGamePricing')?.value||'';
+  const row=document.getElementById('newGameAmountRow');if(!row)return;
+  const type=v.startsWith('own:')?v.slice(4):'';
+  row.style.display=OWN_PRICE_UNITS[type]?'flex':'none';
+  const u=document.getElementById('newGameAmountUnit');if(u)u.textContent=OWN_PRICE_UNITS[type]||'';
+}
 function addGame(){
-  const name=document.getElementById('newGameName').value.trim();if(!name)return;
+  const name=document.getElementById('newGameName').value.trim();if(!name){alert('Please type a name for the activity.');return}
   const dur=parseInt(document.getElementById('newGameDur').value)||60;
   const icon=document.getElementById('newGameIcon').value.trim()||'🚪';
-  const pricing=document.getElementById('newGamePricing').value;
+  const choice=document.getElementById('newGamePricing').value;
   const cat=document.getElementById('newGameCat').value;
-  const preset=ensureDefaultPreset(pricing);
-  games.push({id:'g_'+Date.now(),name,duration:dur,bufferMinutes:30,icon,pricingType:pricing,pricingPresetId:preset.id,category:cat,bookable:true,showOnQuickBook:cat==='escape'});
-  document.getElementById('newGameName').value='';document.getElementById('newGameDur').value='';document.getElementById('newGameIcon').value='';
+  const id='g_'+Date.now();
+  const g={id,name,duration:dur,bufferMinutes:30,icon,category:cat,bookable:true,showOnQuickBook:cat==='escape'};
+  if(choice.startsWith('own:')){
+    const type=choice.slice(4);
+    const amtEl=document.getElementById('newGameAmount');
+    if(OWN_PRICE_UNITS[type]&&amtEl.value===''){alert('Please type the price.');amtEl.focus();return}
+    if(!bookingConfig.gameOwnPrice)bookingConfig.gameOwnPrice={};
+    bookingConfig.gameOwnPrice[id]=type==='per_booking'?{type}:{type,amount:Math.max(0,parseFloat(amtEl.value)||0)};
+    g.pricingPresetId=null;g.pricingType=type==='per_person'?'per_person_tiered':type==='per_person_per_hour'?'per_person_per_hour':'per_hour_flat';
+  }else{
+    const preset=(bookingConfig.pricingPresets||[]).find(p=>p.id===choice)||ensureDefaultPreset('per_person_tiered');
+    g.pricingPresetId=preset.id;g.pricingType=preset.type;
+  }
+  games.push(g);
+  resolvePricingFromPresets();
+  ['newGameName','newGameDur','newGameIcon','newGameAmount'].forEach(i=>{const el=document.getElementById(i);if(el)el.value=''});
   renderGamesList();saveGames();saveBookingConfigSetting();
 }
 // v16.4.53: RENAME AN ACTIVITY — pencil button on each activity in Settings > Games & Activities
@@ -4519,7 +4555,8 @@ async function saveShiftTimes() {
   } catch(e) { console.error('Error saving shift times:', e); }
 }
 
-const BUILD_VERSION = '16.5.2'; // v16.5.2: Settings > Games — game name in a header bar on each card; delete asks first (and warns if bookings use the game); a game can have its own price ($ per person / per session / per person per hour / set on each booking) instead of a shared preset (bookingConfig.gameOwnPrice).
+const BUILD_VERSION = '16.5.3'; // v16.5.3: Settings > Games > Add activity — Type first, then Price with the same choices as the game cards (own price per person / per session / per person per hour / set on each booking, or a shared preset) and a $ box; a new game is fully priced in one go.
+// v16.5.2: Settings > Games — game name in a header bar on each card; delete asks first (and warns if bookings use the game); a game can have its own price ($ per person / per session / per person per hour / set on each booking) instead of a shared preset (bookingConfig.gameOwnPrice).
 // v16.5.1: Settings > Website > Business details (phone, email, address, map, Facebook/Instagram, holiday hours, hours note) saved in the booking config for the new website.
 // v16.5.0: Gamemaster Own logins can only read their own bookings/clients (database rule), so the clash check and the 'Room not reset' chip use the booking times list (no customer details); new logins start with Staff Portal + Control Room ticked (Gamemaster Own also Clients); Control Room in the profile menu follows its tick; settings saves that are refused say so (admin/manager only); if the role can't be looked up the app now treats you as Gamemaster Own (was Gamemaster). | v16.4.99: (1) Room reset chip — a reset finished in Task Hub (room board, or a 'sent back' job) now clears the red 'Room not reset' chip; any reset of the room finished after the previous game started counts. (2) Saves no longer fail with 'JWT expired' — the login is renewed first if it has run out (phone/laptop asleep) and a refused request is renewed and sent again once. (3) Create login: login email fills in as firstname@btbescaperooms.co.nz, new Personal email box, and if the person was already added in the Staff Portal the login links to that record instead of making a second one. | v16.4.98: Settings — Email templates moved into Initial Setup; new Finance group (purple) with Reports, Invoices and Receipts. | v16.4.97: // v16.4.97: btb_app.html?date=…&booking=<id> opens that booking (time-request notifications now link straight to it). | v16.4.96: // v16.4.96: 'Ask for a time today' requests from the booking page show on the calendar (light blue, ⏰ TIME REQUEST) with Accept / Suggest a time / Decline — the customer is emailed each time. | // v16.4.95: Settings top cards — Staff Portal back (was taken off by mistake), Task Hub taken off (it is already a header tab). Previous build: 16.4.94 — v16.4.94: Settings tidied — top buttons are cards 3 in a row (Staff Portal and Clients taken off, they are in the header); new Website group with Reviews, Room pages, FAQs and Check booking slots. Previous build: 16.4.93 — v16.4.93: Settings has a 'Website rooms' button (admin/manager) opening site_rooms.html. Previous build: 16.4.92 — v16.4.92: no longer signs you out when the internet drops or Supabase is down while opening the app or renewing the login — only when Supabase says the login itself is no good (400/401/403). Previous build: 16.4.91 — v16.4.91: Settings has a 'Website FAQs' button (admin/manager) opening site_faqs.html. Previous build: 16.4.90 — v16.4.90: Settings has a 'Website reviews' button (admin/manager) opening site_reviews.html. Previous build: 16.4.89 — v16.4.89: Settings has a 'Check booking slots' button (admin/manager) opening the booking page's Slot checker (booking_widget.html?check=1, needs v1.7.58). Previous build: 16.4.88 — v16.4.88: New booking heading shows the day it will be booked on (with '(today)' or a red '(past date!)'); grey sample text removed from the New booking and New package forms; '▶ Run game' button on today's booking cards from 30 min before the start until the game ends, opening it in Control Room. Previous build: 16.4.87 — v16.4.87: the red 'Room not reset' chip now also checks the room's last game on an earlier day (up to 60 days back, only since its reset checklist was set up) and shows on future games too, like Control Room v23; a room 'sent back' as not reset shows on the room's next game; green 'Room ready' stays on today's games only. Previous build: 16.4.86 — v16.4.86: tapping the red 'owing' badge (booking, package or hire card) opens POS with Ready to pay open; opening a booking's details scrolls them onto the screen; the 'Room not reset' chip and staff notes now run the full width of the card. Previous build: 16.4.85 — v16.4.85: overlap warning also counts booking requests; ticking a GM on a request accepts it properly (confirms, rosters, emails the customer); the Trusted opener button shows an error if the save is refused. // v16.4.84: Login fixes from the error log. (1) Logging in on Task Hub, Invoices or Receipts saved a session without the page permissions, so opening the BtB app afterwards crashed and signed you out ('Cannot read properties of undefined (reading includes)') — it now fetches the missing permissions first. (2) A short internet drop while renewing the login no longer signs you out — it tries again a minute later. Previous build: 16.4.83 — v16.4.83: Booking requests from the booking page (status 'requested') show on the calendar with a purple '🙋 REQUEST — finding a GM' badge and a dashed purple border until someone accepts. Previous build: 16.4.82 — v16.4.82: Profile menu (tap your initial, top right) now opens — it was being placed off-screen because the header is shifted with a CSS transform; the menu now moves to the page body when opened. Staff Portal quick button shows for every login (the staff portal itself still hides admin/owner parts). Previous build: 16.4.81 — v16.4.81: Settings > Booking Configuration has 'Casual shift overrun' (minutes, default 60, 0 = off): how far a game may run past a casual's shift end and still show 'Call us' on the booking page. Previous build: 16.4.80 — v16.4.80: Settings has a Receipts button (admin/manager) next to Invoices, opening receipt_capture.html. Previous build: 16.4.79 — v16.4.79: An at-BtB package is ONE card on the calendar (like a hire package): PACKAGE header with time(s), number of games, customer, players, total and one amount owing, plus a package ⋯ menu (Confirmation email, Invoice, Go to POS, Call, Email); each game sits inside with its own players, GMs, notes and ⋯ menu.
 
