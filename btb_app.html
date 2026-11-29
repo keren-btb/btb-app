@@ -2893,7 +2893,18 @@ function resolvePricingFromPresets(){
   if(!bookingConfig.gamePriceTiers)bookingConfig.gamePriceTiers={};
   if(!bookingConfig.gameFlatPrice)bookingConfig.gameFlatPrice={};
   if(!bookingConfig.gamePerPersonPerHour)bookingConfig.gamePerPersonPerHour={};
+  const own=bookingConfig.gameOwnPrice||{};
   games.forEach(g=>{
+    // v16.5.2: a game with its OWN price (no preset) — kept in bookingConfig.gameOwnPrice
+    const op=own[g.id];
+    if(op){
+      delete bookingConfig.gameFlatPrice[g.id];delete bookingConfig.gamePerPersonPerHour[g.id];delete bookingConfig.gamePriceTiers[g.id];
+      if(op.type==='per_person'){g.pricingType='per_person_tiered';bookingConfig.gamePriceTiers[g.id]=[{min:1,max:99,pp:Number(op.amount)||0}]}
+      else if(op.type==='per_session'){g.pricingType='per_hour_flat';bookingConfig.gameFlatPrice[g.id]=Number(op.amount)||0}
+      else if(op.type==='per_person_per_hour'){g.pricingType='per_person_per_hour';bookingConfig.gamePerPersonPerHour[g.id]=Number(op.amount)||0}
+      else{g.pricingType='per_hour_flat'} // 'per_booking': price set on each booking (e.g. VR Trailer hire)
+      return;
+    }
     const preset=(bookingConfig.pricingPresets||[]).find(p=>p.id===g.pricingPresetId);
     if(!preset)return;
     g.pricingType=preset.type;
@@ -2912,14 +2923,16 @@ function renderGamesList(){
     const tracksPlayers=g.trackPlayers!==false;
     const mn=g.minPlayers||2;const mx=g.maxPlayers||8;
     const presets=bookingConfig.pricingPresets||[];
-    return`<div style="background:#f9fafb;border:1.5px solid #d1d5db;border-radius:12px;padding:11px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 3px rgba(0,0,0,.06)">
-      <div style="display:flex;align-items:center;gap:8px">
+    const own=(bookingConfig.gameOwnPrice||{})[g.id];
+    // v16.5.2: each card has a header bar with the game's name, so cards are easy to tell apart
+    return`<div style="background:#f9fafb;border:2px solid #9ca3af;border-radius:12px;padding:0 11px 11px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 6px rgba(0,0,0,.08);overflow:hidden">
+      <div style="display:flex;align-items:center;gap:8px;background:#e0f7fa;border-bottom:2px solid #07b4c5;margin:0 -11px;padding:9px 11px">
         <div class="game-swatch">${g.icon||'🚪'}</div>
         <div style="flex:1;min-width:0">
           ${editingGameId===g.id?`<div style="display:flex;gap:4px;align-items:center"><input id="renameGameInput" class="add-input" type="text" value="${escapeHtml(g.name)}" onkeydown="if(event.key==='Enter')saveGameName('${g.id}');if(event.key==='Escape')cancelRenameGame()" style="flex:1;min-width:0;font-size:13px"><button class="icon-btn" onclick="saveGameName('${g.id}')" title="Save name"><i class="ti ti-check"></i></button><button class="icon-btn" onclick="cancelRenameGame()" title="Cancel"><i class="ti ti-x"></i></button></div><div style="font-size:10px;color:#9ca3af;margin-top:2px">tip: Win + . for emoji</div>`:`<div class="row-label" style="line-height:1.2;display:flex;align-items:center;gap:4px">${g.name}<button class="icon-btn" onclick="startRenameGame('${g.id}')" title="Rename"><i class="ti ti-pencil"></i></button></div>`}
           <div class="row-sub">${cats[g.category]||g.category}</div>
         </div>
-        <button class="icon-btn danger" onclick="deleteGame('${g.id}')"><i class="ti ti-trash"></i></button>
+        <button class="icon-btn danger" onclick="deleteGame('${g.id}')" title="Delete ${escapeHtml(g.name)}"><i class="ti ti-trash"></i></button>
       </div>
       <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#6b7280">
         <span style="min-width:52px">Duration</span>
@@ -2942,12 +2955,21 @@ function renderGamesList(){
         </div>
       </div>
       <div style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:#6b7280">
-        <span>Pricing preset</span>
-
-        <select class="training-select" style="width:100%" onchange="setGamePricingPreset('${g.id}',this.value)">
-          ${presets.map(p=>`<option value="${p.id}" ${g.pricingPresetId===p.id?'selected':''}>${p.label}</option>`).join('')}
+        <span>Price</span>
+        <select class="training-select" style="width:100%" onchange="setGamePriceMode('${g.id}',this.value)">
+          <optgroup label="Own price for this game">
+            <option value="own:per_person" ${own?.type==='per_person'?'selected':''}>$ per person</option>
+            <option value="own:per_session" ${own?.type==='per_session'?'selected':''}>$ per session</option>
+            <option value="own:per_person_per_hour" ${own?.type==='per_person_per_hour'?'selected':''}>$ per person per hour</option>
+            <option value="own:per_booking" ${own?.type==='per_booking'?'selected':''}>Set on each booking</option>
+          </optgroup>
+          <optgroup label="Shared pricing preset">
+            ${presets.map(p=>`<option value="${p.id}" ${!own&&g.pricingPresetId===p.id?'selected':''}>${escapeHtml(p.label)}</option>`).join('')}
+          </optgroup>
         </select>
-        <button class="add-btn" style="font-size:11px;padding:3px 8px;align-self:flex-start;margin-top:2px" onclick="openPanel('pPricingPresets')"><i class="ti ti-edit"></i> Manage pricing presets</button>
+        ${own&&own.type!=='per_booking'?`<div style="display:flex;align-items:center;gap:6px"><span>$</span><input type="number" min="0" step="0.5" value="${own.amount??''}" onchange="setGameOwnAmount('${g.id}',this.value)" style="width:80px;font-size:12px;border:1px solid #e5e7eb;border-radius:6px;padding:2px 6px"><span>${{per_person:'per person',per_session:'per session',per_person_per_hour:'per person per hour'}[own.type]}</span></div>`:''}
+        ${own&&own.type==='per_booking'?`<div style="font-size:11px;color:#9ca3af">No set price — type the price on each booking (e.g. travel and what's happening).</div>`:''}
+        ${!own?`<button class="add-btn" style="font-size:11px;padding:3px 8px;align-self:flex-start;margin-top:2px" onclick="openPanel('pPricingPresets')"><i class="ti ti-edit"></i> Manage pricing presets</button>`:''}
       </div>
       <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:#374151;cursor:pointer">
         <input type="checkbox" ${tracksPlayers?'checked':''} onchange="toggleTrackPlayers('${g.id}')" style="accent-color:#07b4c5;width:15px;height:15px">
@@ -3015,6 +3037,35 @@ function setGamePricingPreset(id,presetId){
   resolvePricingFromPresets();
   renderGamesList();saveGames();saveBookingConfigSetting();
 }
+// v16.5.2: choose a shared preset, or give the game its own price
+function setGamePriceMode(id,val){
+  const g=games.find(x=>x.id===id);if(!g)return;
+  if(!bookingConfig.gameOwnPrice)bookingConfig.gameOwnPrice={};
+  if(val.startsWith('own:')){
+    const type=val.slice(4);
+    const prev=bookingConfig.gameOwnPrice[id];
+    // start from the price the game has now, so switching doesn't lose it
+    let amount=prev?.amount;
+    if(amount==null){
+      if(type==='per_person'){const t=(bookingConfig.gamePriceTiers||{})[id];amount=t&&t.length?Math.min(...t.map(x=>Number(x.pp)||0)):0}
+      else if(type==='per_session')amount=(bookingConfig.gameFlatPrice||{})[id]??0;
+      else if(type==='per_person_per_hour')amount=(bookingConfig.gamePerPersonPerHour||{})[id]??0;
+    }
+    bookingConfig.gameOwnPrice[id]=type==='per_booking'?{type}:{type,amount};
+    g.pricingPresetId=null;
+  }else{
+    delete bookingConfig.gameOwnPrice[id];
+    g.pricingPresetId=val;
+  }
+  resolvePricingFromPresets();
+  renderGamesList();saveGames();saveBookingConfigSetting();
+}
+function setGameOwnAmount(id,v){
+  const op=(bookingConfig.gameOwnPrice||{})[id];if(!op)return;
+  op.amount=v===''?0:Math.max(0,parseFloat(v)||0);
+  resolvePricingFromPresets();
+  renderGamesList();saveGames();saveBookingConfigSetting();
+}
 function toggleQuickBook(id){
   const g=games.find(x=>x.id===id);if(!g)return;
   g.showOnQuickBook=!(g.showOnQuickBook===true);
@@ -3069,9 +3120,20 @@ async function saveGameName(id){
   }
   if(failed.length)alert('The activity was renamed, but the name could not be updated on past records in: '+failed.join(', ')+'. Please tell me and we will fix it.');
 }
-function deleteGame(id){
+async function deleteGame(id){
   if(games.length<=1){alert('Need at least one game.');return}
-  games=games.filter(g=>g.id!==id);
+  const g=games.find(x=>x.id===id);if(!g)return;
+  // v16.5.2: always ask first, and warn if bookings use this game
+  let used=0;
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/game_bookings?select=id&game_id=eq.${encodeURIComponent(id)}&limit=1`,{headers:{...H(),'Prefer':'count=exact'}});
+    const cr=r.headers.get('content-range')||'';used=parseInt(cr.split('/')[1])||0;
+  }catch(e){}
+  const msg=`Are you sure you want to delete ${g.name}?\n\nThis can't be undone.`+
+    (used?`\n\n${used} booking${used===1?' uses':'s use'} this game. Turning it Off instead keeps those bookings linked to it.`:'');
+  if(!confirm(msg))return;
+  if(bookingConfig.gameOwnPrice&&bookingConfig.gameOwnPrice[id]){delete bookingConfig.gameOwnPrice[id];saveBookingConfigSetting()}
+  games=games.filter(x=>x.id!==id);
   renderGamesList();saveGames();
   fetch(`${SB_URL}/rest/v1/games?id=eq.${id}`,{method:'DELETE',headers:H()}).catch(e=>console.error('Delete game:',e));
 }
@@ -4457,7 +4519,8 @@ async function saveShiftTimes() {
   } catch(e) { console.error('Error saving shift times:', e); }
 }
 
-const BUILD_VERSION = '16.5.1'; // v16.5.1: Settings > Website > Business details (phone, email, address, map, Facebook/Instagram, holiday hours, hours note) saved in the booking config for the new website.
+const BUILD_VERSION = '16.5.2'; // v16.5.2: Settings > Games — game name in a header bar on each card; delete asks first (and warns if bookings use the game); a game can have its own price ($ per person / per session / per person per hour / set on each booking) instead of a shared preset (bookingConfig.gameOwnPrice).
+// v16.5.1: Settings > Website > Business details (phone, email, address, map, Facebook/Instagram, holiday hours, hours note) saved in the booking config for the new website.
 // v16.5.0: Gamemaster Own logins can only read their own bookings/clients (database rule), so the clash check and the 'Room not reset' chip use the booking times list (no customer details); new logins start with Staff Portal + Control Room ticked (Gamemaster Own also Clients); Control Room in the profile menu follows its tick; settings saves that are refused say so (admin/manager only); if the role can't be looked up the app now treats you as Gamemaster Own (was Gamemaster). | v16.4.99: (1) Room reset chip — a reset finished in Task Hub (room board, or a 'sent back' job) now clears the red 'Room not reset' chip; any reset of the room finished after the previous game started counts. (2) Saves no longer fail with 'JWT expired' — the login is renewed first if it has run out (phone/laptop asleep) and a refused request is renewed and sent again once. (3) Create login: login email fills in as firstname@btbescaperooms.co.nz, new Personal email box, and if the person was already added in the Staff Portal the login links to that record instead of making a second one. | v16.4.98: Settings — Email templates moved into Initial Setup; new Finance group (purple) with Reports, Invoices and Receipts. | v16.4.97: // v16.4.97: btb_app.html?date=…&booking=<id> opens that booking (time-request notifications now link straight to it). | v16.4.96: // v16.4.96: 'Ask for a time today' requests from the booking page show on the calendar (light blue, ⏰ TIME REQUEST) with Accept / Suggest a time / Decline — the customer is emailed each time. | // v16.4.95: Settings top cards — Staff Portal back (was taken off by mistake), Task Hub taken off (it is already a header tab). Previous build: 16.4.94 — v16.4.94: Settings tidied — top buttons are cards 3 in a row (Staff Portal and Clients taken off, they are in the header); new Website group with Reviews, Room pages, FAQs and Check booking slots. Previous build: 16.4.93 — v16.4.93: Settings has a 'Website rooms' button (admin/manager) opening site_rooms.html. Previous build: 16.4.92 — v16.4.92: no longer signs you out when the internet drops or Supabase is down while opening the app or renewing the login — only when Supabase says the login itself is no good (400/401/403). Previous build: 16.4.91 — v16.4.91: Settings has a 'Website FAQs' button (admin/manager) opening site_faqs.html. Previous build: 16.4.90 — v16.4.90: Settings has a 'Website reviews' button (admin/manager) opening site_reviews.html. Previous build: 16.4.89 — v16.4.89: Settings has a 'Check booking slots' button (admin/manager) opening the booking page's Slot checker (booking_widget.html?check=1, needs v1.7.58). Previous build: 16.4.88 — v16.4.88: New booking heading shows the day it will be booked on (with '(today)' or a red '(past date!)'); grey sample text removed from the New booking and New package forms; '▶ Run game' button on today's booking cards from 30 min before the start until the game ends, opening it in Control Room. Previous build: 16.4.87 — v16.4.87: the red 'Room not reset' chip now also checks the room's last game on an earlier day (up to 60 days back, only since its reset checklist was set up) and shows on future games too, like Control Room v23; a room 'sent back' as not reset shows on the room's next game; green 'Room ready' stays on today's games only. Previous build: 16.4.86 — v16.4.86: tapping the red 'owing' badge (booking, package or hire card) opens POS with Ready to pay open; opening a booking's details scrolls them onto the screen; the 'Room not reset' chip and staff notes now run the full width of the card. Previous build: 16.4.85 — v16.4.85: overlap warning also counts booking requests; ticking a GM on a request accepts it properly (confirms, rosters, emails the customer); the Trusted opener button shows an error if the save is refused. // v16.4.84: Login fixes from the error log. (1) Logging in on Task Hub, Invoices or Receipts saved a session without the page permissions, so opening the BtB app afterwards crashed and signed you out ('Cannot read properties of undefined (reading includes)') — it now fetches the missing permissions first. (2) A short internet drop while renewing the login no longer signs you out — it tries again a minute later. Previous build: 16.4.83 — v16.4.83: Booking requests from the booking page (status 'requested') show on the calendar with a purple '🙋 REQUEST — finding a GM' badge and a dashed purple border until someone accepts. Previous build: 16.4.82 — v16.4.82: Profile menu (tap your initial, top right) now opens — it was being placed off-screen because the header is shifted with a CSS transform; the menu now moves to the page body when opened. Staff Portal quick button shows for every login (the staff portal itself still hides admin/owner parts). Previous build: 16.4.81 — v16.4.81: Settings > Booking Configuration has 'Casual shift overrun' (minutes, default 60, 0 = off): how far a game may run past a casual's shift end and still show 'Call us' on the booking page. Previous build: 16.4.80 — v16.4.80: Settings has a Receipts button (admin/manager) next to Invoices, opening receipt_capture.html. Previous build: 16.4.79 — v16.4.79: An at-BtB package is ONE card on the calendar (like a hire package): PACKAGE header with time(s), number of games, customer, players, total and one amount owing, plus a package ⋯ menu (Confirmation email, Invoice, Go to POS, Call, Email); each game sits inside with its own players, GMs, notes and ⋯ menu.
 
 
