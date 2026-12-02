@@ -108,6 +108,7 @@ details.more summary{cursor:pointer;font-size:13px;color:var(--teal);font-weight
   </div>
 </div>
 <input type="file" id="fileIn" accept="image/*" style="display:none" onchange="onPhoto(this)">
+<input type="file" id="pdfIn" accept="application/pdf,.pdf" style="display:none" onchange="onPhoto(this)">
 <div class="savebar" id="saveBar" style="display:none">
   <button class="btn" onclick="saveReceipt('draft')"><i class="ti ti-device-floppy"></i> Save draft</button>
   <button class="btn btn-green" onclick="saveReceipt('confirmed')"><i class="ti ti-check"></i> Save receipt</button>
@@ -134,7 +135,7 @@ details.more summary{cursor:pointer;font-size:13px;color:var(--teal);font-weight
 // Lines tagged "For resale" are the board games etc. that will go to the Check & price list (next step, not built yet).
 // Nothing is ever deleted: removed lines are marked removed, mistaken receipts are marked Void.
 // Admin / manager / owner only (enforced by the database).
-const BUILD_VERSION='1.1.3'; // v1.1.3: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). (admin/manager/owner) | v1.1.2: no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. // v1.1.1: 'Add to this' averages the cost price (weighted by stock) and warns if the sell price entered differs; adding a new product with the same name as an existing one asks for a label (e.g. 'worn box') so the two are told apart in the POS. Previous build: 1.1.0 — v1.1.0: Check tab — For resale items waiting to be checked; Add to stock (new product with cost, sell price, condition, who checked it), Add to an existing product (stock +qty), or Not selling (undo-able); similar product names shown to avoid duplicates. Previous build: 1.0.0 — v1.0.0: first version — manual entry (no automatic reading yet), receipts list, edit, void.
+const BUILD_VERSION='1.2.0'; // v1.2.0: PDF receipts — 'Upload a PDF receipt instead' button next to the photo box (PDFs up to 15 MB are saved as-is to the receipts bucket; opening a saved receipt shows an Open PDF button; the list shows a PDF icon). Previous build: 1.1.3 — v1.1.3: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). (admin/manager/owner) | v1.1.2: no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. // v1.1.1: 'Add to this' averages the cost price (weighted by stock) and warns if the sell price entered differs; adding a new product with the same name as an existing one asks for a label (e.g. 'worn box') so the two are told apart in the POS. Previous build: 1.1.0 — v1.1.0: Check tab — For resale items waiting to be checked; Add to stock (new product with cost, sell price, condition, who checked it), Add to an existing product (stock +qty), or Not selling (undo-able); similar product names shown to avoid duplicates. Previous build: 1.0.0 — v1.0.0: first version — manual entry (no automatic reading yet), receipts list, edit, void.
 const SB_URL='https://dcksohetvlonijtcbjwe.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRja3NvaGV0dmxvbmlqdGNiandlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NTQ1NzgsImV4cCI6MjA5NjQzMDU3OH0.M_oDB2e0upZUYZijNmigsmXtcKaAFx8iF-nn5FZUkzk';
 const SB_AUTH=`${SB_URL}/auth/v1`;
@@ -169,6 +170,7 @@ const LINE_TYPES=[['stock','🎲 For resale'],['props','🎭 Props / room'],['ex
 // ───────── state ─────────
 let receipts=[],listFilter='recent',listSearch='';
 let rec=null,lines=[],photoBlob=null,photoURL=null,gstAuto=true;
+function isPdfPath(p){return !!p&&/\.pdf$/i.test(p)}
 function blankForm(){return{id:null,receipt_date:nzToday(),shop:'',total_amount:null,payment_method:PAY_METHODS[0],gst_basis:'unknown',gst_number:'',gst_amount:null,notes:'',photo_path:null,status:'draft',created_by_name:null}}
 function blankLine(){return{id:null,description:'',quantity:1,unit_cost:null,line_type:'stock',removed:false}}
 function newReceipt(){rec=blankForm();lines=[blankLine()];photoBlob=null;if(photoURL&&photoURL.startsWith('blob:'))URL.revokeObjectURL(photoURL);photoURL=null;gstAuto=true;renderForm()}
@@ -191,7 +193,10 @@ function showTab(t){
 function renderForm(){
   const f=rec,editing=!!f.id,isVoid=f.status==='void';
   document.getElementById('tabNew').innerHTML=editing?'<i class="ti ti-edit"></i> Edit':'<i class="ti ti-camera-plus"></i> New';
-  const photo=photoURL?`<img src="${esc(photoURL)}" alt="receipt photo"><div class="hint" style="margin-top:8px">Tap to retake / choose another</div>`
+  const isPdf=photoBlob?photoBlob.type==='application/pdf':isPdfPath(f.photo_path);
+  const photo=isPdf&&(photoBlob||f.photo_path)
+    ?`<i class="ti ti-file-type-pdf" style="color:#dc2626"></i><div style="font-weight:700;margin-top:6px">${photoBlob?esc(photoBlob.name||'receipt.pdf')+' (ready to save)':'PDF receipt attached'}</div>${photoURL&&!photoBlob?`<div style="margin-top:8px"><a href="${esc(photoURL)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="btn btn-sm"><i class="ti ti-external-link"></i> Open PDF</a></div>`:''}<div class="hint" style="margin-top:8px">Tap to take a photo instead</div>`
+    :photoURL?`<img src="${esc(photoURL)}" alt="receipt photo"><div class="hint" style="margin-top:8px">Tap to retake / choose another</div>`
     :(f.photo_path?`<div class="hint">Loading photo…</div>`:`<i class="ti ti-camera"></i><div style="font-weight:700;margin-top:6px">Take or choose a photo</div><div class="hint">Camera or photo library</div>`);
   const basisOpts=GST_BASES.map(([v,l])=>`<option value="${v}" ${f.gst_basis===v?'selected':''}>${l}</option>`).join('');
   const payOpts=PAY_METHODS.map(p=>`<option ${f.payment_method===p?'selected':''}>${esc(p)}</option>`).join('')+(f.payment_method&&!PAY_METHODS.includes(f.payment_method)?`<option selected>${esc(f.payment_method)}</option>`:'');
@@ -204,6 +209,7 @@ function renderForm(){
    </div>`:''}
   <div class="card">
     <div class="photo-box" onclick="document.getElementById('fileIn').click()" id="photoBox">${photo}</div>
+    <div style="text-align:center;margin-top:10px"><button class="btn btn-sm" type="button" onclick="document.getElementById('pdfIn').click()"><i class="ti ti-file-type-pdf"></i> Upload a PDF receipt instead</button></div>
   </div>
   <div class="card">
     <h3>Receipt</h3>
@@ -309,8 +315,11 @@ function splitEvenly(){
 // ───────── photo ─────────
 async function onPhoto(inp){
   const file=inp.files&&inp.files[0];inp.value='';if(!file)return;
-  const box=document.getElementById('photoBox');if(box)box.innerHTML='<div class="hint">Preparing photo…</div>';
-  try{photoBlob=await shrinkImage(file,1800,0.82)}catch(e){console.error('Photo shrink failed, using original:',e);photoBlob=file}
+  const isPdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name||'');
+  if(isPdf&&file.size>15*1024*1024){alert('That PDF is over 15 MB — please choose a smaller one.');return}
+  const box=document.getElementById('photoBox');if(box)box.innerHTML='<div class="hint">Preparing '+(isPdf?'PDF':'photo')+'…</div>';
+  if(isPdf){photoBlob=file.type==='application/pdf'?file:new File([file],file.name||'receipt.pdf',{type:'application/pdf'})}
+  else try{photoBlob=await shrinkImage(file,1800,0.82)}catch(e){console.error('Photo shrink failed, using original:',e);photoBlob=file}
   if(photoURL&&photoURL.startsWith('blob:'))URL.revokeObjectURL(photoURL);
   photoURL=URL.createObjectURL(photoBlob);renderForm();
 }
@@ -322,7 +331,7 @@ function shrinkImage(file,maxSide,q){
     img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Could not read photo'))};img.src=u});
 }
 async function uploadPhoto(blob){
-  const d=new Date(),path=`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${crypto.randomUUID()}.jpg`;
+  const d=new Date(),ext=blob.type==='application/pdf'?'pdf':'jpg',path=`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${crypto.randomUUID()}.${ext}`;
   const r=await fetch(`${SB_URL}/storage/v1/object/receipts/${path}`,{method:'POST',headers:{'Authorization':`Bearer ${currentUser.token}`,'apikey':SB_ANON,'Content-Type':blob.type||'image/jpeg','x-upsert':'false'},body:blob});
   if(!r.ok){const t=await r.text();throw new Error('Photo upload failed: '+t)}
   return path;
@@ -334,7 +343,7 @@ async function signedUrl(path){
 }
 async function loadPhoto(path){
   try{const u=await signedUrl(path);if(rec&&rec.photo_path===path&&!photoBlob){photoURL=u;renderForm()}}
-  catch(e){console.error('Receipt photo load failed:',e);const b=document.getElementById('photoBox');if(b)b.innerHTML='<div class="hint err">Could not load the photo. Tap to add a new one.</div>'}
+  catch(e){console.error('Receipt photo load failed:',e);const b=document.getElementById('photoBox');if(b)b.innerHTML='<div class="hint err">Could not load the file. Tap to add a new one.</div>'}
 }
 
 // ───────── save ─────────
@@ -346,7 +355,7 @@ async function saveReceipt(status){
     if(act.some(l=>!l.description.trim()))miss.push('a name for every item');
     if(miss.length){msg.className='msg err';msg.textContent='Please fill in: '+miss.join(', ')+'. (Or use Save draft to finish later.)';return}
     if(act.length&&Math.abs(r2(f.total_amount-linesSum()))>=0.005&&!confirm(`The items add up to ${money(linesSum())} but the receipt total is ${money(f.total_amount)}. Save anyway?`))return;
-    if(!f.photo_path&&!photoBlob&&!confirm('There is no photo of this receipt. Save anyway?'))return;
+    if(!f.photo_path&&!photoBlob&&!confirm('There is no photo or PDF of this receipt. Save anyway?'))return;
   }
   const btns=document.querySelectorAll('#saveBar .btn');btns.forEach(b=>b.disabled=true);
   msg.textContent='Saving…';
@@ -417,7 +426,7 @@ function renderList(){
     <input class="in" placeholder="Search shop, item or note" value="${esc(listSearch)}" oninput="listSearch=this.value;renderList();const i=document.querySelector('#viewList input');i.focus();i.setSelectionRange(i.value.length,i.value.length)" style="margin-bottom:10px">
     ${rows.length?rows.map(r=>{const ls=(r.receipt_lines||[]).filter(l=>!l.removed).sort((a,b)=>a.sort_order-b.sort_order),st=ls.filter(l=>l.line_type==='stock').length;
       return`<div class="item" onclick="openReceipt('${r.id}')">
-        <i class="ti ${r.photo_path?'ti-photo':'ti-photo-off'}" style="font-size:22px;color:${r.photo_path?'var(--teal)':'#cbd5e1'}"></i>
+        <i class="ti ${r.photo_path?(isPdfPath(r.photo_path)?'ti-file-type-pdf':'ti-photo'):'ti-photo-off'}" style="font-size:22px;color:${r.photo_path?(isPdfPath(r.photo_path)?'#dc2626':'var(--teal)'):'#cbd5e1'}"></i>
         <div class="main"><div class="t">${esc(r.shop||'(no shop)')}</div>
           <div class="m">${fmtD(r.receipt_date)}${r.payment_method?' · '+esc(r.payment_method):''}${r.created_by_name?' · '+esc(r.created_by_name):''}</div>
           ${ls.length?`<div>${ls.slice(0,4).map(l=>`<span class="chip">${esc(l.description)}</span>`).join('')}${ls.length>4?`<span class="chip">+${ls.length-4} more</span>`:''}</div>`:''}
