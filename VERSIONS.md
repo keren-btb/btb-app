@@ -137,6 +137,7 @@ Newest entry per file goes at the top of that file's list.
 - v16.4.6 — 2026-08-03 — Added .time-group-wrapper / .time-group-label styles for the new same-time booking grouping, then thickened the connecting line (4px→8px) and enlarged the shared time label (13px→17px, bold) for better readability
 
 ## btb_app.html
+- v16.5.8 — 2026-12-04 — Room reset warning fix: a reset ticked while a game was still on no longer counts as that game's reset.
 - v16.5.7 — 2026-11-29 — Settings > Website > Website wording (owners/managers): every heading, paragraph, button and label on the website, grouped by section (tap to open). Boxes start with the website's current words (read from new-site/site-text.json); ↺ Original puts a box back; an empty box also means the original. Only changed words are saved, in Booking Config (siteText). Tokens {town} {phone} {email} {address} {deposit}.
 - v16.5.6 — 2026-11-29 — Website photos: a row of thumbnails for each spot — the original plus every photo uploaded there (kept in Booking Config sitePhotoLibrary). Tap a thumbnail to show it on the website, e.g. for a promotion, then tap Original to go back. ✕ takes a photo off the list (asks first; the file stays in storage). The separate "Go back to original" button is replaced by the Original thumbnail.
 - v16.5.5 — 2026-11-29 — Website photos: upload fixed. Storage refused the upload because it asked to replace an existing file (only adding is allowed for website photos); photos now always upload as a new file.
@@ -328,6 +329,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.0.3 — 2026-07-28 — Single sign-on (shared localStorage session key 'btb_staff_session') + fixed login screen briefly flashing on load when already logged in
 
 ## control_room.html
+- v27 — 2026-12-04 — Room reset warning fix: a reset ticked while a game was still on no longer counts as that game's reset.
 - v26 — 2026-11-28 — NOT RESET check reads the room's previous game from the booking times list (works for Gamemaster Own). Page access check: added btb_access.js — opening this page by link now needs the right tick/role in Settings > Logins & Roles, otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down).
 - v25 — 2026-11-28 — NOT RESET warning clears when any reset of the room was finished after the previous game started (Task Hub room board resets). No sign-out on network/server trouble (refresh retries in a minute; session check only signs out on 401/403); login renewed before Supabase requests if it has run out; 401 'JWT expired' renewed and retried once.
 - v24 — 2026-11-26 — Opening Control Room on its own (not from a calendar link) now jumps straight to the logged-in game master's own game that's on now or next today; "← Change Session" still lets you pick another, and if you have no game today it shows the list as before. "Actual Players in Room" is now one small line ("Players in room − 8 +") as it's just a final check. Nothing removed.

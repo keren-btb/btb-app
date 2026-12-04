@@ -422,7 +422,8 @@ function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
                 </button>`).join('');
         }
 
-        const BUILD_VERSION = 26; // v26: NOT RESET check uses the booking times list (works for Gamemaster Own, who only see their own bookings); page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v25: NOT RESET warning clears when the room was reset from Task Hub's room board (any reset of the room finished after the previous game started counts); no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out and a 'JWT expired' answer is renewed and retried once. // v24: opening Control Room on its own jumps to your own game that's on now or next today (Change Session to pick another); 'Players in room' is one small line. // v23: NOT RESET warning also checks the room's last game on an earlier day (since the reset checklist was set up) and 'sent back' rooms from earlier days; header fits on phones; session badge shows 'Sat 28 Nov'. // v22: the All Timers reset/complete buttons show an error if the save fails; timer saves that fail are written to the error log. // v21: NOT RESET warning also shows when a room was sent back as 'not reset' in Task Hub, with the reason.
+        const BUILD_VERSION = 27; // v27: ROOM NOT RESET — a reset ticked while a game was still on no longer counts for that game.
+        // Previous build: 26 — // v26: NOT RESET check uses the booking times list (works for Gamemaster Own, who only see their own bookings); page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v25: NOT RESET warning clears when the room was reset from Task Hub's room board (any reset of the room finished after the previous game started counts); no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out and a 'JWT expired' answer is renewed and retried once. // v24: opening Control Room on its own jumps to your own game that's on now or next today (Change Session to pick another); 'Players in room' is one small line. // v23: NOT RESET warning also checks the room's last game on an earlier day (since the reset checklist was set up) and 'sent back' rooms from earlier days; header fits on phones; session badge shows 'Sat 28 Nov'. // v22: the All Timers reset/complete buttons show an error if the save fails; timer saves that fail are written to the error log. // v21: NOT RESET warning also shows when a room was sent back as 'not reset' in Task Hub, with the reason.
 
 
         // Previous build: 20 — // v20: 'Someone else will reset it' sends that person a phone notification.
@@ -1201,7 +1202,7 @@ async function resetTimer(){
                     && g.id !== booking.id && (g.booking_date < booking.booking_date || (g.booking_date === booking.booking_date && String(g.slot_time || '').slice(0,8) < bt)))
                     .sort((x, y) => String(y.booking_date + ' ' + y.slot_time).localeCompare(String(x.booking_date + ' ' + x.slot_time)))[0] || null : null;
                 if (!prev || currentBooking !== booking) return;
-                const rr = await fetch(`${SB_URL}/rest/v1/cl_runs?template_id=eq.${t.id}&booking_id=eq.${prev.id}&select=id,status`, {headers:H()});
+                const rr = await fetch(`${SB_URL}/rest/v1/cl_runs?template_id=eq.${t.id}&booking_id=eq.${prev.id}&select=id,status,created_at`, {headers:H()});
                 const run = rr.ok ? (await rr.json())[0] : null;
                 if (run && run.status === 'done') return;
                 // v25: the room also counts as reset if ANY reset of it was finished after that game started
@@ -1210,7 +1211,13 @@ async function resetTimer(){
                 const last = lr.ok ? (await lr.json())[0] : null;
                 if (last) {
                     const p = {}; new Intl.DateTimeFormat('en-CA', {timeZone:'Pacific/Auckland', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).formatToParts(new Date(last.completed_at)).forEach(x => p[x.type] = x.value);
-                    if (`${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}` >= `${prev.booking_date} ${String(prev.slot_time).slice(0,5)}`) return;
+                    // v27: a reset ticked while the previous game was still on doesn't count. If that game's own job is still open,
+                    // only a reset finished after the job was made counts; with no job yet, at least 30 minutes after the game started
+                    let enough;
+                    if (run && (run.status === 'todo' || run.status === 'in_progress')) enough = new Date(last.completed_at) >= new Date(run.created_at);
+                    else { const d = new Date(`${prev.booking_date}T${String(prev.slot_time).slice(0,5)}:00Z`); d.setUTCMinutes(d.getUTCMinutes() + 30);
+                        enough = `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}` >= d.toISOString().slice(0,16).replace('T',' '); }
+                    if (enough) return;
                 }
                 if (currentBooking !== booking) return;
                 const fmt = s => { const [h,m] = String(s).slice(0,5).split(':').map(Number); return `${h%12||12}:${String(m).padStart(2,'0')}${h>=12?'pm':'am'}`; };
