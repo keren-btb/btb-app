@@ -771,7 +771,8 @@ async function callEdgeFunction(action,params={},token=null){
 
 // BUILD VERSION — bump this each time this file is shipped, so you can
 // confirm in the header (and browser console) which copy you're looking at.
-const BUILD_VERSION = '1.9.22'; // v1.9.22: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.9.21: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); the login is renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.9.20: when a booking/package becomes fully paid, a green 'Fully paid' box offers to email the receipt (email filled in, can be changed); goes back after Send or No thanks. // v1.9.19: Ready to pay tidied — amount box full width, bigger payment buttons, '↔ Split' sits next to Record; once a booking/package is fully paid it shows 'Fully paid' and goes back by itself (phone closes the pop-up); header fits on one line on phones. // v1.9.18: links from the calendar's 'owing' badge (?pay=1) open the booking with Ready to pay already open (whole package for group bookings); on phones a linked booking now opens its pop-up. // v1.9.17: '↩ Give a refund' on a booking records money given back (amount, how, reason) as a negative payment, shown in the payment history. // v1.9.16: vouchers must be paid (active) to be used; booking saves are checked and only save what changed, on top of the latest saved booking (no more undoing deposits/payments recorded elsewhere); split payments share what is actually still owed; removing a product/voucher from a booking puts stock/voucher back; discounts can't exceed the total and warn if the customer has now overpaid. // v1.9.15: 'Deposit received' asks for the amount, the date it was received, how it was paid and the bank reference (saved as deposit_paid_at / deposit_ref / deposit_recorded_by) and shows them in the payment history; undoing a deposit asks first and clears those details; deposit saves are checked.
+const BUILD_VERSION = '1.9.23'; // v1.9.23: Split — an online deposit (or any earlier payment) counts as player(s) already paid, so 1p shows the full per-person price.
+// Previous build: 1.9.22 — // v1.9.22: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.9.21: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); the login is renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.9.20: when a booking/package becomes fully paid, a green 'Fully paid' box offers to email the receipt (email filled in, can be changed); goes back after Send or No thanks. // v1.9.19: Ready to pay tidied — amount box full width, bigger payment buttons, '↔ Split' sits next to Record; once a booking/package is fully paid it shows 'Fully paid' and goes back by itself (phone closes the pop-up); header fits on one line on phones. // v1.9.18: links from the calendar's 'owing' badge (?pay=1) open the booking with Ready to pay already open (whole package for group bookings); on phones a linked booking now opens its pop-up. // v1.9.17: '↩ Give a refund' on a booking records money given back (amount, how, reason) as a negative payment, shown in the payment history. // v1.9.16: vouchers must be paid (active) to be used; booking saves are checked and only save what changed, on top of the latest saved booking (no more undoing deposits/payments recorded elsewhere); split payments share what is actually still owed; removing a product/voucher from a booking puts stock/voucher back; discounts can't exceed the total and warn if the customer has now overpaid. // v1.9.15: 'Deposit received' asks for the amount, the date it was received, how it was paid and the bank reference (saved as deposit_paid_at / deposit_ref / deposit_recorded_by) and shows them in the payment history; undoing a deposit asks first and clears those details; deposit saves are checked.
 
 // Previous build: 1.9.14 — // v1.9.14: Abandoned online checkouts no longer appear as bookings.
 
@@ -2518,6 +2519,7 @@ function refreshPanel(){
 // v1.9.16: the split is worked out from what is actually still owed (the booking's total less the deposit and
 // any payments already made, so discounts, vouchers, hire prices and typed prices all count), shared evenly
 // between the players not yet paid for, after taking out the extras that haven't been paid for yet.
+function unpaidAddonsOf(addons,state){return addons.reduce((s,a,i)=>s+(a.amount>0&&!state.addonsPaid.includes(i)?Number(a.amount):0),0)}
 function splitPricing(b){
   const players=b.players_booked||parseInt((b.meta||'').split(' ')[0])||1;
   const addons=b.addons?JSON.parse(b.addons):[];
@@ -2527,8 +2529,15 @@ function splitPricing(b){
   const payments=b.payments?JSON.parse(b.payments):[];
   const covered=(b.deposit_paid?dep:0)+payments.reduce((s,p)=>s+(Number(p.amount)||0),0);
   const balance=Math.max(0,Math.round((total-covered)*100)/100);
-  const unpaidAddons=addons.reduce((s,a,i)=>s+(a.amount>0&&!state.addonsPaid.includes(i)?Number(a.amount):0),0);
-  const remainingPlayers=Math.max(0,players-state.playersPaid);
+  const unpaidAddons=unpaidAddonsOf(addons,state);
+  // v1.9.23: money already paid (online deposit, earlier payments) counts as whole players paid for, e.g. a $35
+  // deposit on a $35-a-head booking = 1 player. Worked out from the money, so it still holds after a reload.
+  const addonSum=addons.reduce((s,a)=>s+(Number(a.amount)>0?Number(a.amount):0),0);
+  const share=players>0?(total-addonSum)/players:0;
+  const addonsDone=addons.reduce((s,a,i)=>s+(a.amount>0&&state.addonsPaid.includes(i)?Number(a.amount):0),0);
+  let paidPlayers=Math.max(state.playersPaid,share>0?Math.floor((covered-addonsDone+0.05)/share):0);
+  if(balance-unpaidAddonsOf(addons,state)>0.005)paidPlayers=Math.min(paidPlayers,players-1);
+  const remainingPlayers=Math.max(0,players-paidPlayers);
   const playerPool=Math.max(0,Math.round((balance-unpaidAddons)*100)/100);
   const pp=remainingPlayers>0?playerPool/remainingPlayers:0;
   return{players,addons,state,balance,remainingPlayers,playerPool,pp};
@@ -2605,7 +2614,7 @@ function buildSplitView(b){
     </div>
     <button onclick="recordSplitPaymentNew('${b.id}')" style="width:100%;padding:11px;font-size:15px;background:#1d9e75;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit">Record →</button>
     <div id="split-msg-${b.id}" style="font-size:11px;margin-top:6px;min-height:14px;color:#dc2626;text-align:center"></div>
-    ${state.playersPaid>0?`<div style="font-size:10px;color:#9ca3af;margin-top:6px">${state.playersPaid} of ${players} players done</div>`:''}
+    ${players-remainingPlayers>0?`<div style="font-size:10px;color:#9ca3af;margin-top:6px">${players-remainingPlayers} of ${players} players paid</div>`:''}
   </div>`;
 }
 
@@ -2710,7 +2719,7 @@ async function recordSplitPaymentNew(id){
   b.splitState.personNum++;
   b._splitSel={players:0,addonIdxs:[],method:'',personName:''};
   if(!(await savePOSData(id))){b.splitState=JSON.parse(before.state);b._splitSel=before.sel;refreshPanel();return}
-  const remPlayers=players-b.splitState.playersPaid;
+  const remPlayers=splitPricing(b).remainingPlayers;
   const remAddons=addons.filter((_,i)=>!b.splitState.addonsPaid.includes(i)&&addons[i].amount>0);
   if(remPlayers===0&&remAddons.length===0){
     b.splitMode=false;
