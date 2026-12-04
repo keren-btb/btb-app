@@ -771,7 +771,8 @@ async function callEdgeFunction(action,params={},token=null){
 
 // BUILD VERSION — bump this each time this file is shipped, so you can
 // confirm in the header (and browser console) which copy you're looking at.
-const BUILD_VERSION = '1.9.23'; // v1.9.23: Split — an online deposit (or any earlier payment) counts as player(s) already paid, so 1p shows the full per-person price.
+const BUILD_VERSION = '1.9.24'; // v1.9.24: deposit and payments sit above the total, which now shows what's left to pay; ✎ edits the deposit reference.
+// Previous build: 1.9.23 — // v1.9.23: Split — an online deposit (or any earlier payment) counts as player(s) already paid, so 1p shows the full per-person price.
 // Previous build: 1.9.22 — // v1.9.22: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.9.21: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); the login is renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.9.20: when a booking/package becomes fully paid, a green 'Fully paid' box offers to email the receipt (email filled in, can be changed); goes back after Send or No thanks. // v1.9.19: Ready to pay tidied — amount box full width, bigger payment buttons, '↔ Split' sits next to Record; once a booking/package is fully paid it shows 'Fully paid' and goes back by itself (phone closes the pop-up); header fits on one line on phones. // v1.9.18: links from the calendar's 'owing' badge (?pay=1) open the booking with Ready to pay already open (whole package for group bookings); on phones a linked booking now opens its pop-up. // v1.9.17: '↩ Give a refund' on a booking records money given back (amount, how, reason) as a negative payment, shown in the payment history. // v1.9.16: vouchers must be paid (active) to be used; booking saves are checked and only save what changed, on top of the latest saved booking (no more undoing deposits/payments recorded elsewhere); split payments share what is actually still owed; removing a product/voucher from a booking puts stock/voucher back; discounts can't exceed the total and warn if the customer has now overpaid. // v1.9.15: 'Deposit received' asks for the amount, the date it was received, how it was paid and the bank reference (saved as deposit_paid_at / deposit_ref / deposit_recorded_by) and shows them in the payment history; undoing a deposit asks first and clears those details; deposit saves are checked.
 
 // Previous build: 1.9.14 — // v1.9.14: Abandoned online checkouts no longer appear as bookings.
@@ -1554,24 +1555,23 @@ ${(() => {
 })()}`;
   return`<div class="pos-cart-summary">
     ${itemRowsHTML}
-<div class="receipt-total-row" style="display: flex; justify-content: space-between; align-items: flex-start;">
-  <span>Total</span>
-  <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px;">
-    <span>$${total.toFixed(2)}</span>
-    ${balance === 0 ? `<div style="font-size:12px; color:#1d9e75; font-weight:600; margin-top:2px;">✓ Fully paid</div>` : ''}
-  </div>
-</div>
 ${(()=>{
   const methodLabels={cash:'Cash',eftpos:'Eftpos',stripe:'Stripe',poli:'PoLi',bank_transfer:'Bank',invoice:'Invoice'};
   const fmtDate=ts=>{if(!ts)return'';const d=new Date(ts);return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]};
-  if(!depPaid&&!payments.length) return balance>0?`<div style="margin-top:8px;font-size:12px;color:#ef9f27;font-weight:600;">Balance owing: $${balance.toFixed(0)}</div>`:'';
+  if(!depPaid&&!payments.length) return '';
   return `<div style="margin-top:10px;border-top:1px solid #e5e7eb;padding-top:10px">
-    ${depPaid?`<div class="pay-hist-row"><span class="pay-hist-label">Deposit${b.deposit_method?' · '+(methodLabels[b.deposit_method]||b.deposit_method):''}${b.deposit_paid_at?' · '+new Date(b.deposit_paid_at).toLocaleDateString('en-NZ',{timeZone:'Pacific/Auckland',day:'numeric',month:'short'}):''}${b.deposit_ref?' · ref '+escapeHtml(b.deposit_ref):''}</span><span class="pay-hist-amt collected">-$${dep.toFixed(0)}</span><button class="pay-undo-btn" onclick="toggleDepositPaid('${b.id}',false)" title="Undo">↩</button></div>`:''}
+    ${depPaid?`<div class="pay-hist-row"><span class="pay-hist-label">Deposit${b.deposit_method?' · '+(methodLabels[b.deposit_method]||b.deposit_method):''}${b.deposit_paid_at?' · '+new Date(b.deposit_paid_at).toLocaleDateString('en-NZ',{timeZone:'Pacific/Auckland',day:'numeric',month:'short'}):''}${b.deposit_ref?' · ref '+escapeHtml(b.deposit_ref):''}</span><span class="pay-hist-amt collected">-$${dep.toFixed(0)}</span><button class="pay-undo-btn" onclick="depRefOpen.add('${b.id}');refreshPanel()" title="Edit deposit reference" aria-label="Edit deposit reference" style="margin-right:4px">✎</button><button class="pay-undo-btn" onclick="toggleDepositPaid('${b.id}',false)" title="Undo">↩</button></div>${depRefOpen.has(b.id)?depRefFormHtml(b):''}`:''}
     ${payments.map((p,i)=>{const dateStr=fmtDate(p.at);return`<div class="pay-hist-row"><span class="pay-hist-label">${p.refund?'↩ Refund'+(p.reason?' ('+escapeHtml(p.reason)+')':'')+' · ':''}${methodLabels[p.method]||p.method}${dateStr?` · <span style="color:#9ca3af">${dateStr}</span>`:''}${p.splitPerson?` <span style="color:#9ca3af">(${p.splitPerson})</span>`:''}${p.invoice_email?`<span style="color:#9ca3af;font-size:11px"> · ${p.invoice_email}</span>`:''}</span><span class="pay-hist-amt ${p.method==='invoice'&&p.status==='pending'?'pending':'collected'}">${p.method==='invoice'&&p.status==='pending'?'⏳ ':''}${parseFloat(p.amount)<0?'+$'+Math.abs(parseFloat(p.amount)).toFixed(2).replace(/\.00$/,''):'-$'+parseFloat(p.amount).toFixed(0)}</span><button class="pay-undo-btn" onclick="removePayment('${b.id}',${i})" title="Undo">↩</button></div>`}).join('')}
-    ${balance>0?`<div style="margin-top:8px;padding-top:6px;border-top:1px solid #f3f4f6;font-size:12px;color:#ef9f27;font-weight:600;">Balance owing: $${balance.toFixed(0)}</div>`:''}
-    ${refundFormHtml(b)}
   </div>`;
 })()}
+<div class="receipt-total-row" style="display: flex; justify-content: space-between; align-items: flex-start;">
+  <span>${depPaid||payments.length?'Total to pay':'Total'}</span>
+  <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px;">
+    <span>$${balance.toFixed(2)}</span>
+    ${balance === 0 ? `<div style="font-size:12px; color:#1d9e75; font-weight:600; margin-top:2px;">✓ Fully paid</div>` : ''}
+  </div>
+</div>
+${depPaid||payments.length?refundFormHtml(b):''}
 <div class="pos-receipt-email" style="margin-top:10px;border-top:1px solid #e5e7eb;padding-top:10px">
   <button onclick="toggleReceiptEmailBox('${b.id}')" style="font-size:12px;color:#07b4c5;font-weight:600;background:none;border:none;cursor:pointer;padding:0">✉️ Email receipt</button>
   <div id="receipt-email-wrap-${b.id}" style="display:none;margin-top:8px;gap:6px;flex-direction:column">
@@ -1919,15 +1919,14 @@ function buildGroupCartSummaryHTML(members){
   return `<div class="pos-cart-summary">
     ${members.every(m=>m.play_location==='hire')?buildHireInfoHTML(hireFirst):''}
     ${memberRowsHTML}
+    ${histHTML}
     <div class="receipt-total-row" style="display:flex;justify-content:space-between;align-items:flex-start">
-      <span>Combined Total</span>
+      <span>${allPayments.length?'Total to pay':'Combined Total'}</span>
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">
-        <span>$${combinedTotal.toFixed(2)}</span>
+        <span>$${balance.toFixed(2)}</span>
         ${balance===0?`<div style="font-size:12px;color:#1d9e75;font-weight:600;margin-top:2px">✓ Fully paid</div>`:''}
       </div>
     </div>
-    ${histHTML}
-    ${balance>0?`<div style="margin-top:8px;padding-top:${allPayments.length?'6px':'0'};border-top:${allPayments.length?'1px solid #f3f4f6':'none'};font-size:12px;color:#ef9f27;font-weight:600">Balance owing: $${balance.toFixed(0)}</div>`:''}
   </div>`;
 }
 
@@ -2446,6 +2445,25 @@ function togglePOSHistory(id){
 // v1.9.15: recording a deposit asks for the amount, the date it arrived, how it was paid and the bank reference,
 // so deposits can be matched to the bank statement later (game_bookings.deposit_paid_at / deposit_ref).
 const depFormOpen=new Set();
+// v1.9.24: fix a spelling mistake in the deposit reference without undoing the deposit
+const depRefOpen=new Set();
+function depRefFormHtml(b){
+  return`<div style="border:1px solid #07b4c5;background:#f0fafb;border-radius:10px;padding:10px;margin:6px 0">
+    <label style="font-size:11px;color:#6b7280">Deposit reference<input type="text" id="depRefEdit-${b.id}" value="${escapeHtml(b.deposit_ref||'')}" style="font-size:14px;border:1px solid #d1d5db;border-radius:8px;padding:6px 8px;font-family:inherit;box-sizing:border-box;width:100%"></label>
+    <div style="display:flex;gap:6px;margin-top:8px"><button onclick="depRefOpen.delete('${b.id}');refreshPanel()" style="flex:1;padding:8px;border:1px solid #d1d5db;background:#fff;border-radius:8px;cursor:pointer;font-family:inherit">Cancel</button>
+      <button onclick="saveDepositRef('${b.id}')" style="flex:2;padding:8px;border:none;background:#07b4c5;color:#fff;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit">Save</button></div>
+    <div id="depRefMsg-${b.id}" style="font-size:12px;color:#dc2626;margin-top:4px"></div></div>`;
+}
+async function saveDepositRef(id){
+  const b=bookings.find(x=>x.id===id);if(!b)return;
+  const ref=document.getElementById('depRefEdit-'+id).value.trim()||null;
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/game_bookings?id=eq.${id}`,{method:'PATCH',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify({deposit_ref:ref,updated_at:new Date().toISOString()})});
+    if(!r.ok)throw new Error(await r.text());
+    if(!(await r.json())[0])throw new Error('no permission?');
+    b.deposit_ref=ref;depRefOpen.delete(id);refreshPanel();
+  }catch(e){document.getElementById('depRefMsg-'+id).textContent='Not saved: '+e.message}
+}
 function nzToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Pacific/Auckland'}).format(new Date())}
 function depositFormHtml(b,dep){
   const inp='font-size:14px;border:1px solid #d1d5db;border-radius:8px;padding:6px 8px;font-family:inherit;box-sizing:border-box;width:100%';
