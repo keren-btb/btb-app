@@ -133,6 +133,13 @@ body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI
 .ed-tools{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
 /* v2.3.0 checklist editor */
 .ed-sec{padding:12px 14px}
+/* v2.4.0 to-dos */
+.todo-tick{flex:0 0 34px;height:34px;border-radius:50%;border:2px solid var(--teal);background:#fff;color:transparent;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.todo-tick:hover{color:var(--teal);background:#e0f7fa}
+.todo-notes{white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.todo-add{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.todo-add #tdQuick{flex:3 1 220px}.todo-add #tdQuickDue{flex:0 1 150px}.todo-add .btn{flex:0 0 auto}
+.undo-bar{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:10px;padding:10px 12px;display:none;gap:10px;align-items:center;z-index:6000;max-width:92vw;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.undo-bar.show{display:flex}
 .ed-sec-head{display:flex;align-items:center;gap:10px;cursor:pointer}
 .ed-sec-head>.ti{font-size:20px;color:var(--teal)}
 .ed-sec-title{font-weight:700;font-size:14px}
@@ -201,7 +208,7 @@ table.ans td{padding:7px 6px;border-top:1px solid var(--border);vertical-align:t
     <span class="nav-item" data-tab="history" onclick="switchTab('history')"><i class="ti ti-history"></i> History</span>
     <span class="nav-item" data-tab="issues" onclick="switchTab('issues')"><i class="ti ti-tool"></i> Issues <span id="issueCount" style="color:#fca5a5"></span></span>
     <span class="nav-item" data-tab="safety" onclick="switchTab('safety')"><i class="ti ti-first-aid-kit"></i> Health &amp; safety</span>
-    <span class="nav-item owner-only" data-tab="owners" onclick="switchTab('owners')"><i class="ti ti-crown"></i> Owners</span>
+    <span class="nav-item" data-tab="todos" onclick="switchTab('todos')"><i class="ti ti-list-check"></i> To-dos <span id="todoCount" style="color:#fcd34d"></span></span>
     <span class="nav-item edit-only" data-tab="templates" onclick="switchTab('templates')"><i class="ti ti-list-details"></i> Checklists</span>
     <span class="nav-item edit-only" data-tab="settings" onclick="switchTab('settings')"><i class="ti ti-settings"></i> Settings</span>
   </aside>
@@ -214,7 +221,7 @@ table.ans td{padding:7px 6px;border-top:1px solid var(--border);vertical-align:t
         <span class="pill-tab" data-tab="history" onclick="switchTab('history')">History</span>
         <span class="pill-tab" data-tab="issues" onclick="switchTab('issues')">Issues</span>
         <span class="pill-tab" data-tab="safety" onclick="switchTab('safety')">Safety</span>
-        <span class="pill-tab owner-only" data-tab="owners" onclick="switchTab('owners')">Owners</span>
+        <span class="pill-tab" data-tab="todos" onclick="switchTab('todos')">To-dos</span>
         <span class="pill-tab edit-only" data-tab="templates" onclick="switchTab('templates')">Checklists</span>
         <span class="pill-tab edit-only" data-tab="settings" onclick="switchTab('settings')">Settings</span>
       </div>
@@ -273,7 +280,7 @@ table.ans td{padding:7px 6px;border-top:1px solid var(--border);vertical-align:t
 })();
 </script>
 <script>
-const BUILD_VERSION = '2.3.0'; // v2.3.0: checklist editor — settings in their own bubble (folded away when editing an existing checklist), items as short one-line rows (tap ⌄ for more), quick Add box (Enter for the next one), Paste a list, Import from Excel (+ blank template). | v2.2.5: v2.2.5: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v2.2.4: Opening (and any other 'every open day' job) only shows for the current day — older unfinished ones are closed as skipped instead of piling up as Overdue. | v2.2.3: coming back to the tab renews the login BEFORE reloading Today (it used the old one and showed 'JWT expired'); any 'login expired' answer renews and retries once; no internet or Supabase down no longer signs you out (tries again in a minute). Previous build: 2.2.2 — v2.2.2: room board keeps a room on NEEDS RESET until it is actually reset — open reset jobs from earlier days (incl. 'Not reset' send-backs) now count, with 'Waiting since' shown; finishing a reset closes the room's other open reset jobs as skipped with a note. v2.2.1: green 'Fixed' button on issue cards (Issues list and Today) — asks for optional comments and cost, then marks the issue fixed. v2.2.0: Room board shows every in-house escape room (not just ones with a reset checklist), with 'Add reset checklist' for rooms that have none. 'Not reset' button on a ready room: say what's wrong and who should fix it (they get a notification) — the room goes back to NEEDS RESET. Finished checklists can be reopened to edit answers (Edit answers on the record).
+const BUILD_VERSION = '2.4.0'; // v2.4.0: To-dos have their own place (cl_todos table) instead of being one-tick checklists — To-dos tab (was Owners) with one-tap ✓ Done, Undo, repeating renewals, owners-only 👑, notes; due to-dos show on Today; Checklists tab shows only real checklists. | v2.3.0: v2.3.0: checklist editor — settings in their own bubble (folded away when editing an existing checklist), items as short one-line rows (tap ⌄ for more), quick Add box (Enter for the next one), Paste a list, Import from Excel (+ blank template). | v2.2.5: v2.2.5: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v2.2.4: Opening (and any other 'every open day' job) only shows for the current day — older unfinished ones are closed as skipped instead of piling up as Overdue. | v2.2.3: coming back to the tab renews the login BEFORE reloading Today (it used the old one and showed 'JWT expired'); any 'login expired' answer renews and retries once; no internet or Supabase down no longer signs you out (tries again in a minute). Previous build: 2.2.2 — v2.2.2: room board keeps a room on NEEDS RESET until it is actually reset — open reset jobs from earlier days (incl. 'Not reset' send-backs) now count, with 'Waiting since' shown; finishing a reset closes the room's other open reset jobs as skipped with a note. v2.2.1: green 'Fixed' button on issue cards (Issues list and Today) — asks for optional comments and cost, then marks the issue fixed. v2.2.0: Room board shows every in-house escape room (not just ones with a reset checklist), with 'Add reset checklist' for rooms that have none. 'Not reset' button on a ready room: say what's wrong and who should fix it (they get a notification) — the room goes back to NEEDS RESET. Finished checklists can be reopened to edit answers (Edit answers on the record).
 // Previous build: 2.1.0 — // v2.1.0: Phase 2. Issues show as maintenance jobs on Today and have their own steps (tick off, notes, reorder; first step = Being fixed, all done = offer Fixed). Owners tab (owners only): jobs/renewals with due dates, repeats and reminders N days before. Health & safety: incident/accident register (WorkSafe flag), hazard register with review dates, safety checks. Cash-up vs today's POS takings. Battery & readings history chart. Phone notifications via btb-notify (jobs given to you, problems, incidents, owners' reminders). Editor: show N days before due.
 // Previous build: 2.0.0 — // v2.0.0: Task Hub rebuilt (Phase 1). One kind of checklist for room reset / set-up / opening / closing / maintenance / owners / health & safety, with tick, OK/Not OK, dropdown, number (e.g. battery %), note and photo items, follow-up questions, a Quick reset (short list) for experienced GMs, and every completed checklist kept as a record. Today screen: room board (Needs reset / Ready), Today's jobs open to anyone, jobs assigned to you. History, Issues (raised from Not OK / maintenance needed / low battery answers, or reported directly), checklist editor and Areas settings. New tables cl_*; the old task tables are untouched.
 // Previous build: 1.7.5 — // v1.7.5: The link back to the main app in the sidebar now says "BtB App" (was "Calendar"), the same as every other page.
@@ -377,7 +384,8 @@ async function startApp(){
   document.getElementById('content').innerHTML='<div class="empty-state">Loading…</div>';
   await loadBase();
   await refreshToday(true);
-  const runId=new URLSearchParams(location.search).get('run');
+  const qs=new URLSearchParams(location.search);if(qs.get('tab')==='todos'){history.replaceState(null,'',location.pathname);switchTab('todos')}
+  const runId=qs.get('run');
   if(runId){history.replaceState(null,'',location.pathname);openRun(runId)}
 }
 
@@ -397,6 +405,7 @@ async function loadBase(){
     api('settings?key=eq.btb_booking_config&select=value').catch(()=>[]),
   ]);
   staffList=s||[];games=g||[];areas=a||[];templates=t||[];
+  try{movedToTodos=new Set(((await api('cl_todos?source_template_id=not.is.null&select=source_template_id'))||[]).map(r=>r.source_template_id))}catch(e){movedToTodos=new Set()}
   try{openingHours=JSON.parse(cfg?.[0]?.value||'{}').openingHours||[]}catch(e){openingHours=[]}
   await loadItems();
 }
@@ -487,7 +496,8 @@ async function refreshToday(first){
   try{
     await loadBookingsToday();
     await ensureRuns();
-    await Promise.all([loadRuns(),loadOpenIssues(),loadHazards()]);
+    await Promise.all([loadRuns(),loadOpenIssues(),loadHazards(),loadTodos()]);
+    remindTodos();
   }catch(e){console.error('Load today:',e);btbLogError('refreshToday',e)}
   if(first||activeTab==='today')switchTab(activeTab);
 }
@@ -496,9 +506,9 @@ async function refreshToday(first){
 function switchTab(tab){
   activeTab=tab;
   document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('active',el.dataset.tab===tab));
-  const titles={today:'Today',history:'History',issues:'Issues',safety:'Health & safety',owners:'Owners',templates:'Checklists',settings:'Settings'};
+  const titles={today:'Today',history:'History',issues:'Issues',safety:'Health & safety',todos:'To-dos',owners:'To-dos',templates:'Checklists',settings:'Settings'};
   document.getElementById('topbarTitle').textContent=titles[tab]||tab;
-  ({today:renderToday,history:renderHistory,issues:renderIssues,safety:renderSafety,owners:renderOwners,templates:renderTemplates,settings:renderSettings}[tab]||renderToday)();
+  ({today:renderToday,history:renderHistory,issues:renderIssues,safety:renderSafety,todos:renderTodos,owners:renderTodos,templates:renderTemplates,settings:renderSettings}[tab]||renderToday)();
 }
 
 // ───────────── TODAY ─────────────
@@ -618,6 +628,7 @@ function renderToday(){
     ${renderRoomBoard()}
     <div class="section-title"><i class="ti ti-sun"></i> Today's jobs <span style="font-weight:400;text-transform:none;letter-spacing:0">— anyone can do these, they need doing today</span></div>
     ${anyone.length?anyone.map(jobHtml).join(''):'<div class="card empty-state">Nothing waiting 🎉</div>'}
+    ${todayTodosHtml()}
     <div class="section-title"><i class="ti ti-tool"></i> Maintenance <span style="font-weight:400;text-transform:none;letter-spacing:0">— problems to fix and planned jobs</span></div>
     ${(unassignedIssues.length||maintRuns.length)?maintRuns.map(jobHtml).join('')+unassignedIssues.map(issueJobHtml).join(''):'<div class="card empty-state">Nothing needs fixing 🎉</div>'}
     <div class="section-title"><i class="ti ti-user"></i> Given to you</div>
@@ -1163,42 +1174,168 @@ async function removeHazard(id){
 }
 
 // ───────────── OWNERS (v2.1.0) ─────────────
-async function renderOwners(){
-  const c=document.getElementById('content');
-  if(!isOwner){c.innerHTML='<div class="card empty-state">Owners only.</div>';return}
-  const list=templates.filter(t=>t.kind==='owners');
-  let oRuns=[];try{oRuns=await api('cl_runs?kind=eq.owners&select=*&order=run_date.desc&limit=500')||[]}catch(e){}
-  const today=todayStr();
-  const nextDue=t=>{const open=oRuns.find(r=>r.template_id===t.id&&r.status!=='done'&&r.status!=='skipped');if(open)return{date:open.run_date,run:open};
-    const last=oRuns.find(r=>r.template_id===t.id&&r.status==='done');
-    if(t.trigger==='schedule')return{date:last?addToDate(last.run_date,t.schedule_every||1,t.schedule_unit||'month'):(t.schedule_start||today)};
-    if(t.trigger==='once')return{date:last?null:(t.due_date||today),doneAt:last?.completed_at};return{date:null}};
-  const rows=list.map(t=>({t,...nextDue(t)})).sort((a,b)=>String(a.date||'9999').localeCompare(String(b.date||'9999')));
-  c.innerHTML=`<div class="card"><b>Add an owners' job or renewal</b>
-    <div class="row2" style="margin-top:8px"><div class="form-row" style="flex:2"><label class="form-label">What</label><input class="form-input" id="ojName" placeholder="e.g. Public liability insurance renewal"></div>
-      <div class="form-row"><label class="form-label">Due</label><input class="form-input" type="date" id="ojDue" value="${today}"></div></div>
-    <div class="row2"><div class="form-row"><label class="form-label">Repeats</label><select class="form-select" id="ojRepeat"><option value="none">Doesn't repeat</option><option value="1">Every month</option><option value="3">Every 3 months</option><option value="6">Every 6 months</option><option value="12" selected>Every year</option></select></div>
-      <div class="form-row"><label class="form-label">Remind me (days before)</label><input class="form-input" type="number" min="0" id="ojRemind" value="14"></div></div>
-    <div class="form-row"><label class="form-label">Notes (account numbers, who to call…)</label><textarea class="form-textarea" id="ojNotes"></textarea></div>
-    <button class="btn btn-primary" onclick="addOwnerJob()">Add</button><div class="msg" id="ojMsg"></div></div>
-    <div class="section-title"><i class="ti ti-crown"></i> Owners' jobs &amp; renewals</div>
-    ${rows.length?rows.map(({t,date,run,doneAt})=>{const overdue=date&&date<today,soon=date&&!overdue&&date<=addToDate(today,t.remind_days||14,'day');
-      return`<div class="job ${overdue?'overdue':''}" onclick="${run?`openRun('${run.id}')`:`editTemplate('${t.id}')`}"><div class="job-icon" style="background:#ede9fe;color:#6d28d9"><i class="ti ti-crown"></i></div>
-        <div class="job-body"><div class="job-name">${escapeHtml(t.name)}${t.active?'':' (off)'}</div><div class="job-meta">${date?`${overdue?'<b style="color:var(--red)">Overdue — was due ':soon?'<b style="color:#b45309">Due ':'Next due '}${fmtDate(date)}${overdue||soon?'</b>':''}`:(doneAt?`Done ${fmtDT(doneAt)}`:'')} · ${triggerText(t)}${t.remind_days!=null?` · reminder ${t.remind_days} days before`:''}</div></div>
-        ${run?'<span class="badge b-purple">TO DO</span>':''}</div>`}).join(''):'<div class="card empty-state">No owners\' jobs yet.</div>'}`;
+// ───────────── TO-DOS (v2.4.0) ─────────────
+// One-off jobs and renewals live in their own table (cl_todos), not as checklists.
+// Owners-only to-dos (👑) are hidden from everyone else by the database.
+const TODO_REPEATS=[['','Doesn\'t repeat'],['1:week','Every week'],['1:month','Every month'],['3:month','Every 3 months'],['6:month','Every 6 months'],['12:month','Every year']];
+let todos=[],todosMissing=false,todoView='open',todoUndo=null;
+async function loadTodos(){
+  try{todos=await api('cl_todos?status=eq.open&select=*&order=due_date.asc.nullslast,created_at')||[];todosMissing=false}
+  catch(e){todos=[];todosMissing=/cl_todos|relation|schema cache|404/i.test(e.message||'')||e.status===404;if(!todosMissing)console.error('Load to-dos:',e)}
+  const n=todos.filter(todoIsDue).length;const el=document.getElementById('todoCount');if(el)el.textContent=n?`(${n})`:'';
 }
-async function addOwnerJob(){
-  const name=document.getElementById('ojName').value.trim(),m=document.getElementById('ojMsg');
-  if(!name){m.className='msg err';m.textContent='Please say what it is.';return}
-  const due=document.getElementById('ojDue').value||todayStr(),rep=document.getElementById('ojRepeat').value;
-  const body={name,kind:'owners',assign_mode:'anyone',active:true,description:document.getElementById('ojNotes').value.trim()||null,remind_days:parseInt(document.getElementById('ojRemind').value)||0,created_by:me(),
-    ...(rep==='none'?{trigger:'once',due_date:due}:{trigger:'schedule',schedule_every:parseInt(rep),schedule_unit:'month',schedule_start:due})};
+function todoShowFrom(t){return t.due_date?addToDate(t.due_date,-(t.remind_days||0),'day'):null}
+// "due" = has a date and today is within its reminder window (or past it)
+function todoIsDue(t){const f=todoShowFrom(t);return!!f&&f<=todayStr()}
+function todoIsMine(t){return t.assigned_staff_id===me()}
+function repeatText(t){if(!t.repeat_every)return'';const n=t.repeat_every,u=t.repeat_unit||'month';
+  if(u==='month'&&n===12)return'every year';return`every ${n>1?n+' ':''}${u}${n>1?'s':''}`}
+function todoDueHtml(t){
+  if(!t.due_date)return'';const today=todayStr();
+  if(t.due_date<today)return`<b style="color:var(--red)">Overdue — was due ${fmtDate(t.due_date)}</b>`;
+  if(t.due_date===today)return`<b style="color:#b45309">Due today</b>`;
+  if(todoIsDue(t))return`<b style="color:#b45309">Due ${fmtDate(t.due_date)}</b>`;
+  return`Due ${fmtDate(t.due_date)}`;
+}
+function todoHtml(t){
+  const bits=[todoDueHtml(t),repeatText(t)?'<i class="ti ti-repeat"></i> '+repeatText(t):'',escapeHtml(areaName(t.area_id)),t.assigned_staff_id?'for '+escapeHtml(staffName(t.assigned_staff_id)):''].filter(Boolean);
+  const overdue=t.due_date&&t.due_date<todayStr();
+  return`<div class="job todo ${overdue?'overdue':''}" onclick="openTodo('${t.id}')">
+    <button type="button" class="todo-tick" title="Done" onclick="event.stopPropagation();tickTodo('${t.id}')"><i class="ti ti-check"></i></button>
+    <div class="job-body"><div class="job-name">${t.owners_only?'<span title="Owners only">👑</span> ':''}${escapeHtml(t.title)}</div>
+      ${bits.length?`<div class="job-meta">${bits.join(' · ')}</div>`:''}
+      ${t.notes?`<div class="job-meta todo-notes">${escapeHtml(t.notes)}</div>`:''}</div>
+    <i class="ti ti-chevron-right" style="color:var(--muted)"></i></div>`;
+}
+const TODO_MISSING_MSG='<div class="card empty-state">To-dos aren\'t set up yet — the database step (sql/2026-12-05_todos.sql) needs running in Supabase first.</div>';
+async function renderTodos(){
+  const c=document.getElementById('content');
+  if(todosMissing){c.innerHTML=TODO_MISSING_MSG;return}
+  const today=todayStr(),week=addToDate(today,7,'day');
+  const head=`<div class="card todo-add"><input class="form-input" id="tdQuick" placeholder="Add a to-do… (press Enter)" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddTodo()}">
+      <input class="form-input" type="date" id="tdQuickDue" title="Due (optional)">
+      <button class="btn btn-primary" onclick="quickAddTodo()"><i class="ti ti-plus"></i> Add</button>
+      <span class="btn btn-secondary" onclick="openTodo(null)">More options…</span>
+      ${isOwner?`<label class="chk" style="flex-basis:100%"><input type="checkbox" id="tdQuickOwners" checked> 👑 Owners only (staff won't see it)</label>`:''}
+      <div class="msg" id="tdMsg" style="flex-basis:100%"></div></div>
+    <div class="pill-tabs" style="margin-bottom:8px"><span class="pill-tab ${todoView==='open'?'active':''}" onclick="todoView='open';renderTodos()">To do (${todos.length})</span><span class="pill-tab ${todoView==='done'?'active':''}" onclick="todoView='done';renderTodos()">Done</span></div>`;
+  if(todoView==='done'){
+    c.innerHTML=head+'<div class="empty-state">Loading…</div>';
+    let done=[];try{done=await api('cl_todos?status=in.(done,cancelled)&select=*&order=done_at.desc.nullslast,updated_at.desc&limit=60')||[]}catch(e){}
+    c.innerHTML=head+(done.length?done.map(t=>`<div class="job" style="opacity:.75" onclick="openTodo('${t.id}',true)"><div class="job-icon" style="background:${t.status==='done'?'#dcfce7;color:#15803d':'#f3f4f6;color:#6b7280'}"><i class="ti ti-${t.status==='done'?'check':'x'}"></i></div>
+      <div class="job-body"><div class="job-name">${t.owners_only?'👑 ':''}${escapeHtml(t.title)}</div><div class="job-meta">${t.status==='done'?`Done ${fmtDT(t.done_at)}${t.done_by?' by '+escapeHtml(staffName(t.done_by)):''}`:'Cancelled'}${t.done_note?' · '+escapeHtml(t.done_note):''}</div></div>
+      <span class="btn btn-secondary btn-sm" onclick="event.stopPropagation();reopenTodo('${t.id}')">Undo</span></div>`).join(''):'<div class="card empty-state">Nothing done yet.</div>');
+    return;
+  }
+  const groups=[['Overdue',t=>t.due_date&&t.due_date<today],['Due soon',t=>t.due_date&&t.due_date>=today&&(t.due_date<=week||todoIsDue(t))],['Later',t=>t.due_date&&t.due_date>week&&!todoIsDue(t)],['No date',t=>!t.due_date]];
+  c.innerHTML=head+(todos.length?groups.map(([name,fn])=>{const l=todos.filter(fn);return l.length?`<div class="section-title">${name} (${l.length})</div>`+l.map(todoHtml).join(''):''}).join(''):'<div class="card empty-state">Nothing to do 🎉</div>');
+}
+async function quickAddTodo(){
+  const q=document.getElementById('tdQuick'),title=q.value.trim(),m=document.getElementById('tdMsg');if(!title){q.focus();return}
+  const body={title,due_date:document.getElementById('tdQuickDue').value||null,owners_only:isOwner?!!document.getElementById('tdQuickOwners')?.checked:false,created_by:me()};
+  try{await post('cl_todos',body);await loadTodos();await renderTodos();const n=document.getElementById('tdQuick');n.focus();document.getElementById('tdMsg').className='msg ok';document.getElementById('tdMsg').textContent='✓ Added: '+title}
+  catch(e){m.className='msg err';m.textContent='Not saved: '+e.message}
+}
+async function openTodo(id,fromDone){
+  let t=id?(todos.find(x=>x.id===id)||null):{title:'',notes:'',due_date:'',repeat_every:null,repeat_unit:null,remind_days:0,owners_only:isOwner,area_id:'',assigned_staff_id:'',status:'open'};
+  if(id&&!t){try{t=(await api(`cl_todos?id=eq.${id}&select=*`))[0]}catch(e){}}
+  if(!t){alert('That to-do could not be found.');return}
+  const rep=t.repeat_every?`${t.repeat_every}:${t.repeat_unit||'month'}`:'';
+  const opt=(val,list)=>list.map(([v,l])=>`<option value="${escapeHtml(v)}" ${String(val??'')===String(v)?'selected':''}>${escapeHtml(l)}</option>`).join('');
+  const f=(label,html)=>`<div class="form-row"><label class="form-label">${label}</label>${html}</div>`;
+  const open=t.status==='open';
+  showOverlay(id?(open?'To-do':'Finished to-do'):'New to-do',`<div class="card">
+    ${f('What needs doing',`<input class="form-input" id="tdTitle" value="${escapeHtml(t.title)}" placeholder="e.g. Public liability insurance renewal">`)}
+    ${f('Notes (who to call, account numbers, links…)',`<textarea class="form-textarea" id="tdNotes" rows="4">${escapeHtml(t.notes||'')}</textarea>`)}
+    <div class="row2">${f('Due (optional)',`<input class="form-input" type="date" id="tdDue" value="${escapeHtml(t.due_date||'')}">`)}${f('Repeats',`<select class="form-select" id="tdRepeat">${opt(rep,TODO_REPEATS.some(([v])=>v===rep)?TODO_REPEATS:[...TODO_REPEATS,[rep,repeatText(t)]])}</select>`)}</div>
+    ${f('Show it on Today this many days before it\'s due',`<input class="form-input" style="max-width:120px" type="number" min="0" id="tdRemind" value="${escapeHtml(t.remind_days??0)}">`)}
+    <div class="row2">${f('Room / area (optional)',`<select class="form-select" id="tdArea"><option value="">None</option>${opt(t.area_id,areas.filter(a=>a.active||a.id===t.area_id).map(a=>[a.id,a.name]))}</select>`)}
+      ${f('Given to',`<select class="form-select" id="tdWho"><option value="">Anyone</option>${opt(t.assigned_staff_id,staffList.map(s=>[s.id,s.name]))}</select>`)}</div>
+    ${isOwner?`<label class="chk"><input type="checkbox" id="tdOwners" ${t.owners_only?'checked':''}> 👑 Owners only (staff won't see it)</label>`:''}
+    ${!open&&t.status==='done'?`<div class="item-help" style="margin-top:8px">Done ${fmtDT(t.done_at)}${t.done_by?' by '+escapeHtml(staffName(t.done_by)):''}${t.done_note?' — '+escapeHtml(t.done_note):''}</div>`:''}
+    </div>
+    ${id&&open?`<div class="card"><label class="form-label">When it's done — anything to note? (optional)</label><input class="form-input" id="tdDoneNote" placeholder="e.g. new policy number, cost">
+      <div class="ed-tools" style="margin-top:8px"><button class="btn btn-green" onclick="tickTodo('${t.id}',true)"><i class="ti ti-check"></i> Mark done</button><span style="flex:1"></span><span class="btn btn-secondary btn-sm" onclick="cancelTodo('${t.id}')">Not needed any more</span></div></div>`:''}
+    <div class="msg" id="tdEdMsg"></div>`,
+    `<button class="btn btn-secondary" onclick="closeOverlay();switchTab('todos')">${id?'Close':'Cancel'}</button><button class="btn btn-primary btn-big" onclick="saveTodo(${id?`'${t.id}'`:'null'})"><i class="ti ti-device-floppy"></i> Save</button>`);
+}
+async function saveTodo(id){
+  const g=x=>document.getElementById(x),m=g('tdEdMsg');const title=g('tdTitle').value.trim();
+  if(!title){m.className='msg err';m.textContent='Please say what needs doing.';return}
+  const [ev,un]=(g('tdRepeat').value||':').split(':');
+  const body={title,notes:g('tdNotes').value.trim()||null,due_date:g('tdDue').value||null,repeat_every:ev?parseInt(ev):null,repeat_unit:ev?un:null,
+    remind_days:parseInt(g('tdRemind').value)||0,area_id:g('tdArea').value||null,assigned_staff_id:g('tdWho').value||null,updated_at:new Date().toISOString()};
+  if(isOwner)body.owners_only=!!g('tdOwners')?.checked;else if(!id)body.owners_only=false;
+  if(body.repeat_every&&!body.due_date)body.due_date=todayStr();
   try{
-    const t=(await post('cl_templates',body))[0];
-    await post('cl_items',{template_id:t.id,sort_order:1,label:'Done',item_type:'tick',required:true});
-    await post('cl_items',{template_id:t.id,sort_order:2,label:'Notes (e.g. new policy number, cost)',item_type:'text'});
-    templates=await api('cl_templates?select=*&order=sort_order,name');await loadItems();await refreshToday();switchTab('owners');
+    if(id)await patch('cl_todos',`id=eq.${id}`,body);else await post('cl_todos',{...body,created_by:me()});
+    if(body.assigned_staff_id&&body.assigned_staff_id!==me())notify({staffIds:[body.assigned_staff_id]},'To-do for you',title);
+    closeOverlay();await loadTodos();switchTab('todos');
   }catch(e){m.className='msg err';m.textContent='Not saved: '+e.message}
+}
+// Tick done. A repeating to-do gets its next one made straight away (next due date from this one's due date).
+async function tickTodo(id,fromForm){
+  const t=todos.find(x=>x.id===id);if(!t)return;
+  const note=fromForm?(document.getElementById('tdDoneNote')?.value.trim()||null):null;
+  try{
+    await patch('cl_todos',`id=eq.${id}`,{status:'done',done_at:new Date().toISOString(),done_by:me(),done_note:note,updated_at:new Date().toISOString()});
+    let newId=null;
+    if(t.repeat_every){
+      const next=addToDate(t.due_date||todayStr(),t.repeat_every,t.repeat_unit||'month');
+      const {id:_i,status:_s,done_at:_d,done_by:_b,done_note:_n,reminded_for:_r,created_at:_c,updated_at:_u,...copy}=t;
+      newId=(await post('cl_todos',{...copy,due_date:next,created_by:me()}))[0]?.id||null;
+    }
+    todoUndo={id,newId,title:t.title};
+    if(fromForm)closeOverlay();
+    await loadTodos();
+    if(activeTab==='todos')renderTodos();else switchTab(activeTab);
+    showUndo(`✓ Done: ${t.title}${t.repeat_every?` — next one due ${fmtDate(addToDate(t.due_date||todayStr(),t.repeat_every,t.repeat_unit||'month'))}`:''}`);
+  }catch(e){alert('Not saved: '+e.message)}
+}
+function showUndo(text){
+  let el=document.getElementById('undoBar');
+  if(!el){el=document.createElement('div');el.id='undoBar';el.className='undo-bar';document.body.appendChild(el)}
+  el.innerHTML=`<span>${escapeHtml(text)}</span><span class="btn btn-secondary btn-sm" onclick="undoTodo()">Undo</span>`;el.classList.add('show');
+  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),7000);
+}
+async function undoTodo(){
+  const u=todoUndo;todoUndo=null;document.getElementById('undoBar')?.classList.remove('show');if(!u)return;
+  try{
+    if(u.newId)await patch('cl_todos',`id=eq.${u.newId}`,{status:'cancelled',done_note:'Undone',updated_at:new Date().toISOString()});
+    await patch('cl_todos',`id=eq.${u.id}`,{status:'open',done_at:null,done_by:null,done_note:null,updated_at:new Date().toISOString()});
+    await loadTodos();if(activeTab==='todos')renderTodos();else switchTab(activeTab);
+  }catch(e){alert('Could not undo: '+e.message)}
+}
+async function reopenTodo(id){
+  try{await patch('cl_todos',`id=eq.${id}`,{status:'open',done_at:null,done_by:null,done_note:null,updated_at:new Date().toISOString()});await loadTodos();todoView='open';renderTodos()}
+  catch(e){alert('Not saved: '+e.message)}
+}
+async function cancelTodo(id){
+  if(!confirm('Mark this as not needed any more? (It moves to Done as "Cancelled" — you can undo it there.)'))return;
+  try{await patch('cl_todos',`id=eq.${id}`,{status:'cancelled',updated_at:new Date().toISOString()});closeOverlay();await loadTodos();switchTab('todos')}
+  catch(e){alert('Not saved: '+e.message)}
+}
+// Phone reminder once per due date when a to-do comes into its "show before" window (replaces the old owners-job reminder)
+async function remindTodos(){
+  for(const t of todos.filter(t=>todoIsDue(t)&&t.reminded_for!==t.due_date)){
+    if(!t.owners_only&&!t.assigned_staff_id)continue;
+    try{
+      const rows=await patch('cl_todos',`id=eq.${t.id}&or=(reminded_for.is.null,reminded_for.neq.${t.due_date})`,{reminded_for:t.due_date});
+      t.reminded_for=t.due_date;
+      if(Array.isArray(rows)&&!rows.length)continue; // someone else's screen already sent it
+      if(t.assigned_staff_id)notify({staffIds:[t.assigned_staff_id]},'To-do for you',`${t.title} — due ${fmtDate(t.due_date)}`,'task_hub.html?tab=todos');
+      else notify({owners:true},'👑 To-do coming up',`${t.title} — due ${fmtDate(t.due_date)}`,'task_hub.html?tab=todos');
+    }catch(e){console.error('To-do reminder:',e)}
+  }
+}
+// To-dos on the Today screen: due ones that are given to me, or to anyone
+function todayTodosHtml(){
+  if(todosMissing)return'';
+  const list=todos.filter(t=>(todoIsDue(t)&&(!t.assigned_staff_id||todoIsMine(t)))||(todoIsMine(t)&&!t.due_date));
+  const total=todos.length;
+  if(!list.length&&!total)return'';
+  return`<div class="section-title"><i class="ti ti-list-check"></i> To-dos <span style="font-weight:400;text-transform:none;letter-spacing:0">— one-off jobs and renewals</span><span style="flex:1"></span><span class="btn btn-secondary btn-sm" style="text-transform:none;letter-spacing:0" onclick="switchTab('todos')">All to-dos (${total})</span></div>
+    ${list.length?list.map(todoHtml).join(''):'<div class="card empty-state">No to-dos due right now</div>'}`;
 }
 
 // ───────────── CASH-UP (v2.1.0) ─────────────
@@ -1272,8 +1409,8 @@ async function showReadings(itemId){
 // ───────────── CHECKLIST EDITOR ─────────────
 function renderTemplates(){
   if(!canEdit){document.getElementById('content').innerHTML='<div class="card empty-state">Only people allowed to edit checklists can see this.</div>';return}
-  const groups={};templates.forEach(t=>(groups[t.kind]=groups[t.kind]||[]).push(t));
-  document.getElementById('content').innerHTML=`<button class="btn btn-primary" onclick="editTemplate(null)"><i class="ti ti-plus"></i> New checklist</button>`+
+  const groups={};templates.filter(t=>!movedToTodos.has(t.id)).forEach(t=>(groups[t.kind]=groups[t.kind]||[]).push(t));
+  document.getElementById('content').innerHTML=`<div class="item-help" style="margin-bottom:8px">Checklists are lists you tick through again and again (resets, opening, safety checks). One-off jobs and renewals go in <a href="#" onclick="switchTab('todos');return false">To-dos</a>.</div><button class="btn btn-primary" onclick="editTemplate(null)"><i class="ti ti-plus"></i> New checklist</button>`+
     Object.keys(KIND_LABELS).filter(k=>groups[k]).map(k=>`<div class="section-title"><i class="ti ${KIND_ICONS[k]}"></i> ${KIND_LABELS[k]}</div>`+groups[k].map(t=>`
       <div class="list-row" style="cursor:pointer;${t.active?'':'opacity:.55'}" onclick="editTemplate('${t.id}')"><div class="grow"><div style="font-weight:600">${escapeHtml(t.name)}${t.active?'':' (off)'}</div>
       <div class="item-help">${escapeHtml(areaName(t.area_id)||'No area')} · ${triggerText(t)} · ${itemsOf(t.id).length} items${hasQuick(t.id)?' · has quick reset':''} · ${t.assign_mode==='staff'?escapeHtml(staffName(t.assign_staff_id)):t.assign_mode==='role'?(ROLE_LABELS[t.assign_role]||t.assign_role):'Anyone'}</div></div><i class="ti ti-pencil"></i></div>`).join('')).join('');
@@ -1283,6 +1420,7 @@ function triggerText(t){
   if(t.trigger==='once')return t.due_date?`Once, by ${fmtDate(t.due_date)}`:'Once';
   return TRIGGER_LABELS[t.trigger]||t.trigger;
 }
+let movedToTodos=new Set();
 let ed=null,edSeq=0; // {t:{...}, items:[{key,id,parentKey,...}]}
 function editTemplate(id){
   const t=id?{...templates.find(x=>x.id===id)}:{name:'',kind:'reset',area_id:'',assign_mode:'anyone',assign_role:'',assign_staff_id:'',trigger:'after_booking',schedule_every:1,schedule_unit:'month',schedule_start:todayStr(),due_date:'',description:'',active:true};
