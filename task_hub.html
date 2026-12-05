@@ -131,6 +131,25 @@ body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI
 .ed-item{border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;background:#fff}
 .ed-item.child{margin-left:22px;border-left:3px solid var(--teal);background:#fafeff}
 .ed-tools{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+/* v2.3.0 checklist editor */
+.ed-sec{padding:12px 14px}
+.ed-sec-head{display:flex;align-items:center;gap:10px;cursor:pointer}
+.ed-sec-head>.ti{font-size:20px;color:var(--teal)}
+.ed-sec-title{font-weight:700;font-size:14px}
+.ed-item{padding:6px 8px}
+.ed-item.open{border-color:var(--teal);box-shadow:0 0 0 2px rgba(7,180,197,.15)}
+.ed-row{display:flex;align-items:center;gap:6px}
+.ed-num{flex:0 0 26px;height:26px;border-radius:50%;background:#e0f7fa;color:#0e7490;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ed-label{flex:1;min-width:0;background:#fff}
+.ed-label.is-heading{font-weight:700;text-transform:uppercase;font-size:13px;letter-spacing:.4px}
+.ed-more{flex:0 0 36px;height:36px;border:1px solid var(--border);border-radius:8px;background:#fff;cursor:pointer;font-size:18px;color:var(--muted)}
+.ed-sub{font-size:11.5px;color:var(--muted);margin:3px 0 0 32px;cursor:pointer}
+.ed-detail{margin:8px 0 2px 32px;padding-top:8px;border-top:1px dashed var(--border)}
+.ed-quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;padding:8px;border:2px dashed var(--teal);border-radius:10px;background:#f4fdfe}
+.ed-quick #edQuick{flex:3 1 200px;background:#fff}.ed-quick select{flex:1 1 120px;width:auto;background:#fff}.ed-quick .btn{flex:0 0 auto}
+.ed-panel{margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--light)}
+.ed-preview{margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:10px;background:#fff;max-height:340px;overflow-y:auto}
+.ed-prev-row{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--light)}
 .list-row{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--border);border-radius:9px;margin-bottom:6px;background:#fff}
 .list-row .grow{flex:1;min-width:0}
 table.ans{width:100%;border-collapse:collapse;font-size:13px}
@@ -254,7 +273,7 @@ table.ans td{padding:7px 6px;border-top:1px solid var(--border);vertical-align:t
 })();
 </script>
 <script>
-const BUILD_VERSION = '2.2.5'; // v2.2.5: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v2.2.4: Opening (and any other 'every open day' job) only shows for the current day — older unfinished ones are closed as skipped instead of piling up as Overdue. | v2.2.3: coming back to the tab renews the login BEFORE reloading Today (it used the old one and showed 'JWT expired'); any 'login expired' answer renews and retries once; no internet or Supabase down no longer signs you out (tries again in a minute). Previous build: 2.2.2 — v2.2.2: room board keeps a room on NEEDS RESET until it is actually reset — open reset jobs from earlier days (incl. 'Not reset' send-backs) now count, with 'Waiting since' shown; finishing a reset closes the room's other open reset jobs as skipped with a note. v2.2.1: green 'Fixed' button on issue cards (Issues list and Today) — asks for optional comments and cost, then marks the issue fixed. v2.2.0: Room board shows every in-house escape room (not just ones with a reset checklist), with 'Add reset checklist' for rooms that have none. 'Not reset' button on a ready room: say what's wrong and who should fix it (they get a notification) — the room goes back to NEEDS RESET. Finished checklists can be reopened to edit answers (Edit answers on the record).
+const BUILD_VERSION = '2.3.0'; // v2.3.0: checklist editor — settings in their own bubble (folded away when editing an existing checklist), items as short one-line rows (tap ⌄ for more), quick Add box (Enter for the next one), Paste a list, Import from Excel (+ blank template). | v2.2.5: v2.2.5: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v2.2.4: Opening (and any other 'every open day' job) only shows for the current day — older unfinished ones are closed as skipped instead of piling up as Overdue. | v2.2.3: coming back to the tab renews the login BEFORE reloading Today (it used the old one and showed 'JWT expired'); any 'login expired' answer renews and retries once; no internet or Supabase down no longer signs you out (tries again in a minute). Previous build: 2.2.2 — v2.2.2: room board keeps a room on NEEDS RESET until it is actually reset — open reset jobs from earlier days (incl. 'Not reset' send-backs) now count, with 'Waiting since' shown; finishing a reset closes the room's other open reset jobs as skipped with a note. v2.2.1: green 'Fixed' button on issue cards (Issues list and Today) — asks for optional comments and cost, then marks the issue fixed. v2.2.0: Room board shows every in-house escape room (not just ones with a reset checklist), with 'Add reset checklist' for rooms that have none. 'Not reset' button on a ready room: say what's wrong and who should fix it (they get a notification) — the room goes back to NEEDS RESET. Finished checklists can be reopened to edit answers (Edit answers on the record).
 // Previous build: 2.1.0 — // v2.1.0: Phase 2. Issues show as maintenance jobs on Today and have their own steps (tick off, notes, reorder; first step = Being fixed, all done = offer Fixed). Owners tab (owners only): jobs/renewals with due dates, repeats and reminders N days before. Health & safety: incident/accident register (WorkSafe flag), hazard register with review dates, safety checks. Cash-up vs today's POS takings. Battery & readings history chart. Phone notifications via btb-notify (jobs given to you, problems, incidents, owners' reminders). Editor: show N days before due.
 // Previous build: 2.0.0 — // v2.0.0: Task Hub rebuilt (Phase 1). One kind of checklist for room reset / set-up / opening / closing / maintenance / owners / health & safety, with tick, OK/Not OK, dropdown, number (e.g. battery %), note and photo items, follow-up questions, a Quick reset (short list) for experienced GMs, and every completed checklist kept as a record. Today screen: room board (Needs reset / Ready), Today's jobs open to anyone, jobs assigned to you. History, Issues (raised from Not OK / maintenance needed / low battery answers, or reported directly), checklist editor and Areas settings. New tables cl_*; the old task tables are untouched.
 // Previous build: 1.7.5 — // v1.7.5: The link back to the main app in the sidebar now says "BtB App" (was "Calendar"), the same as every other page.
@@ -1269,40 +1288,70 @@ function editTemplate(id){
   const t=id?{...templates.find(x=>x.id===id)}:{name:'',kind:'reset',area_id:'',assign_mode:'anyone',assign_role:'',assign_staff_id:'',trigger:'after_booking',schedule_every:1,schedule_unit:'month',schedule_start:todayStr(),due_date:'',description:'',active:true};
   const its=id?itemsOf(id):[];
   const keyOf={};its.forEach(i=>keyOf[i.id]='k'+(++edSeq));
-  ed={t,items:its.map(i=>({...i,key:keyOf[i.id],parentKey:i.parent_item_id?keyOf[i.parent_item_id]:null,options:Array.isArray(i.options)?i.options:[]}))};
+  ed={t,setupOpen:!id,openKey:null,quickType:'tick',panel:null,preview:null,pasteText:'',items:its.map(i=>({...i,key:keyOf[i.id],parentKey:i.parent_item_id?keyOf[i.parent_item_id]:null,options:Array.isArray(i.options)?i.options:[]}))};
   // keep each follow-up right after its parent
   const tops=ed.items.filter(i=>!i.parentKey);ed.items=tops.flatMap(p=>[p,...ed.items.filter(c=>c.parentKey===p.key)]);
   renderEditor();
 }
 function edAnswersFor(p){if(p.item_type==='okno')return[['ok','OK'],['not_ok','Not OK']];if(p.item_type==='dropdown')return p.options.map(o=>[o,o]);if(p.item_type==='tick')return[['yes','Ticked']];return[]}
+// v2.3.0: items show as short one-line rows (type the question straight in); tap ⌄ to open the extra settings for one item
+function edItemSummary(it,parent){
+  const bits=[];
+  if(it.item_type==='dropdown')bits.push('Dropdown'+(it.options.length?': '+it.options.join(' / '):' (no choices yet)'));
+  else bits.push(TYPE_LABELS[it.item_type]||it.item_type);
+  if(it.item_type!=='heading'&&it.required)bits.push('must answer');
+  if(!parent&&it.in_quick)bits.push('quick reset');
+  if(it.raises_issue_when)bits.push('raises issue');
+  if(it.ref_photo_path)bits.push('has photo');
+  if(it.help)bits.push('has instructions');
+  if(parent){const a=edAnswersFor(parent).find(([v])=>v===it.show_when);bits.unshift('shows when "'+(a?a[1]:it.show_when||'…')+'"')}
+  const kids=ed.items.filter(c=>c.parentKey===it.key).length;if(kids)bits.push(kids+' follow-up'+(kids>1?'s':''));
+  return bits.join(' · ');
+}
 function edItemHtml(it,idx){
   const parent=it.parentKey?ed.items.find(p=>p.key===it.parentKey):null;
+  const open=ed.openKey===it.key;
+  const num=parent?'↳':(it.item_type==='heading'?'H':String(ed.items.filter(i=>!i.parentKey&&i.item_type!=='heading').indexOf(it)+1));
   const sel=(name,val,opts)=>`<select class="form-select" onchange="edSet('${it.key}','${name}',this.value)">${opts.map(([v,l])=>`<option value="${escapeHtml(v)}" ${String(val??'')===String(v)?'selected':''}>${escapeHtml(l)}</option>`).join('')}</select>`;
-  return`<div class="ed-item ${parent?'child':''}">
-    ${parent?`<div class="row2" style="margin-bottom:6px"><div><label class="form-label">Follow-up — show when "${escapeHtml(parent.label||'…')}" is</label>${sel('show_when',it.show_when,edAnswersFor(parent))}</div></div>`:''}
-    <div class="row2"><div style="flex:2"><label class="form-label">Question / item</label><input class="form-input" value="${escapeHtml(it.label)}" onchange="edSet('${it.key}','label',this.value)"></div>
-      <div><label class="form-label">Type</label>${sel('item_type',it.item_type,Object.entries(TYPE_LABELS))}</div></div>
+  return`<div class="ed-item ${parent?'child':''} ${open?'open':''}" id="edi-${it.key}">
+    <div class="ed-row"><span class="ed-num">${num}</span>
+      <input class="form-input ed-label ${it.item_type==='heading'?'is-heading':''}" value="${escapeHtml(it.label)}" placeholder="${parent?'Follow-up question':'Type the item / question'}" onchange="edSet('${it.key}','label',this.value)">
+      <button type="button" class="ed-more" title="${open?'Close':'More settings'}" onclick="edToggle('${it.key}')"><i class="ti ti-chevron-${open?'up':'down'}"></i></button></div>
+    <div class="ed-sub" onclick="edToggle('${it.key}')">${escapeHtml(edItemSummary(it,parent))}</div>
+    ${open?`<div class="ed-detail">
+    ${parent?`<div class="form-row"><label class="form-label">Show this when "${escapeHtml(parent.label||'…')}" is</label>${sel('show_when',it.show_when,edAnswersFor(parent))}</div>`:''}
+    <div class="form-row"><label class="form-label">Type</label>${sel('item_type',it.item_type,Object.entries(TYPE_LABELS))}</div>
     ${it.item_type==='dropdown'?`<div class="form-row" style="margin-top:6px"><label class="form-label">Choices (separate with commas)</label><input class="form-input" value="${escapeHtml(it.options.join(', '))}" onchange="edSet('${it.key}','options',this.value)"></div>`:''}
     ${it.item_type==='number'?`<div class="row2" style="margin-top:6px"><div><label class="form-label">Unit (e.g. %, V)</label><input class="form-input" value="${escapeHtml(it.unit||'')}" onchange="edSet('${it.key}','unit',this.value)"></div><div><label class="form-label">Warn + raise issue if below</label><input class="form-input" type="number" value="${escapeHtml(it.low_below??'')}" onchange="edSet('${it.key}','low_below',this.value)"></div></div>`:''}
     ${it.item_type==='okno'?`<label class="chk" style="margin-top:6px"><input type="checkbox" ${it.raises_issue_when==='not_ok'?'checked':''} onchange="edSet('${it.key}','raises_issue_when',this.checked?'not_ok':'')"> "Not OK" raises an issue</label>`:''}
     ${it.item_type==='dropdown'?`<div class="form-row" style="margin-top:6px"><label class="form-label">Raise an issue when the answer is</label>${sel('raises_issue_when',it.raises_issue_when||'',[['','Never'],...it.options.map(o=>[o,o])])}</div>`:''}
     ${it.item_type!=='heading'?`<div class="form-row" style="margin-top:6px"><label class="form-label">Instructions (optional)</label><input class="form-input" value="${escapeHtml(it.help||'')}" onchange="edSet('${it.key}','help',this.value)"></div>`:''}
+    ${it.ref_photo_path?`<img class="ref-photo" data-ref="${escapeHtml(it.ref_photo_path)}" alt="How it should look">`:''}
     <div class="ed-tools">
       ${it.item_type!=='heading'?`<label class="chk"><input type="checkbox" ${it.required?'checked':''} onchange="edSet('${it.key}','required',this.checked)"> Must answer</label>`:''}
       ${!parent?`<label class="chk"><input type="checkbox" ${it.in_quick?'checked':''} onchange="edSet('${it.key}','in_quick',this.checked)"> In quick reset</label>`:''}
+    </div>
+    <div class="ed-tools">
       <label class="btn btn-secondary btn-sm"><i class="ti ti-photo"></i> ${it.ref_photo_path?'Change':'Add'} "how it should look" photo<input type="file" accept="image/*" style="display:none" onchange="edRefPhoto('${it.key}',this)"></label>
       ${it.ref_photo_path?`<span class="btn btn-secondary btn-sm" onclick="edSet('${it.key}','ref_photo_path','')">Remove photo</span>`:''}
-      <span style="flex:1"></span>
-      <span class="btn btn-secondary btn-sm" onclick="edMove('${it.key}',-1)">↑</span><span class="btn btn-secondary btn-sm" onclick="edMove('${it.key}',1)">↓</span>
       ${!parent&&['okno','dropdown','tick'].includes(it.item_type)?`<span class="btn btn-secondary btn-sm" onclick="edAdd('${it.key}')">+ Follow-up</span>`:''}
-      <span class="btn btn-danger btn-sm" onclick="edRemove('${it.key}')">✕</span></div></div>`;
+      <span style="flex:1"></span>
+      <span class="btn btn-secondary btn-sm" title="Move up" onclick="edMove('${it.key}',-1)">↑</span><span class="btn btn-secondary btn-sm" title="Move down" onclick="edMove('${it.key}',1)">↓</span>
+      <span class="btn btn-danger btn-sm" title="Remove" onclick="edRemove('${it.key}')">✕ Remove</span></div></div>`:''}
+  </div>`;
+}
+function edSetupSummary(){
+  const t=ed.t,who=t.assign_mode==='staff'?staffName(t.assign_staff_id):t.assign_mode==='role'?(ROLE_LABELS[t.assign_role]||t.assign_role):'Anyone';
+  return[KIND_LABELS[t.kind]||t.kind,areaName(t.area_id)||'No area',who,triggerText(t),t.active?'On':'Off'].join(' · ');
 }
 function renderEditor(){
-  const t=ed.t;
+  const t=ed.t,ov=document.getElementById('overlay'),keep=ov.classList.contains('show')&&document.getElementById('edItems')?ov.scrollTop:null;
   const f=(label,html)=>`<div class="form-row"><label class="form-label">${label}</label>${html}</div>`;
   const opt=(val,list)=>list.map(([v,l])=>`<option value="${escapeHtml(v)}" ${String(val??'')===String(v)?'selected':''}>${escapeHtml(l)}</option>`).join('');
   const kinds=Object.entries(KIND_LABELS).filter(([k])=>k!=='owners'||isOwner);
-  showOverlay(t.id?'Edit checklist':'New checklist',`<div class="card">
+  showOverlay(t.id?'Edit checklist':'New checklist',`<div class="card ed-sec">
+    <div class="ed-sec-head" onclick="edToggleSetup()"><i class="ti ti-settings"></i><div class="grow"><div class="ed-sec-title">Checklist settings</div><div class="item-help" id="edSetupSum" style="display:${ed.setupOpen?'none':'block'}">${escapeHtml(edSetupSummary())}</div></div><span class="btn btn-secondary btn-sm" id="edSetupBtn">${ed.setupOpen?'Hide':'Change'}</span></div>
+    <div id="edSetupBody" style="display:${ed.setupOpen?'block':'none'};margin-top:10px">
     ${f('Name',`<input class="form-input" id="edName" value="${escapeHtml(t.name)}" placeholder="e.g. Sherlock reset">`)}
     <div class="row2">${f('Type',`<select class="form-select" id="edKind">${opt(t.kind,kinds)}</select>`)}${f('Room / area',`<select class="form-select" id="edArea"><option value="">None</option>${opt(t.area_id,areas.filter(a=>a.active||a.id===t.area_id).map(a=>[a.id,a.name]))}</select>`)}</div>
     ${f('Who does it',`<select class="form-select" id="edWho" onchange="edWhoChange()">${opt(t.assign_mode==='staff'?'s:'+t.assign_staff_id:t.assign_mode==='role'?'r:'+t.assign_role:'',[['','Anyone'],...Object.entries(ROLE_LABELS).map(([k,l])=>['r:'+k,l]),...staffList.map(s=>['s:'+s.id,s.name])])}</select>`)}
@@ -1311,14 +1360,42 @@ function renderEditor(){
     <div id="edOnce" style="display:${t.trigger==='once'?'block':'none'}">${f('Due by (optional)',`<input class="form-input" type="date" id="edDue" value="${escapeHtml(t.due_date||'')}">`)}</div>
     <div id="edRemind" style="display:${['once','schedule'].includes(t.trigger)?'block':'none'}">${f('Show it this many days before it\'s due',`<input class="form-input" style="max-width:120px" type="number" min="0" id="edRemindDays" value="${escapeHtml(t.remind_days??0)}">`)}</div>
     ${f('Description / notes (optional)',`<textarea class="form-textarea" id="edDesc">${escapeHtml(t.description||'')}</textarea>`)}
-    <label class="chk"><input type="checkbox" id="edActive" ${t.active?'checked':''}> Switched on</label></div>
-    <div class="section-title">Items</div>
-    <div id="edItems">${ed.items.map(edItemHtml).join('')||'<div class="empty-state">No items yet.</div>'}</div>
-    <button class="btn btn-secondary" onclick="edAdd(null)"><i class="ti ti-plus"></i> Add item</button>
+    <label class="chk"><input type="checkbox" id="edActive" ${t.active?'checked':''}> Switched on</label></div></div>
+    <div class="card ed-sec">
+      <div class="ed-sec-head" style="cursor:default"><i class="ti ti-list-check"></i><div class="grow"><div class="ed-sec-title">Items <span id="edCount"></span></div><div class="item-help">Type straight into each line. Tap ⌄ for type, follow-ups, photo, move or remove.</div></div></div>
+      <div id="edItems" style="margin-top:10px"></div>
+      <div class="ed-quick">
+        <input class="form-input" id="edQuick" placeholder="Add an item… (press Enter for the next one)" onkeydown="if(event.key==='Enter'){event.preventDefault();edQuickAdd()}">
+        <select class="form-select" id="edQuickType" onchange="ed.quickType=this.value">${opt(ed.quickType||'tick',Object.entries(TYPE_LABELS))}</select>
+        <button type="button" class="btn btn-primary" onclick="edQuickAdd()"><i class="ti ti-plus"></i> Add</button>
+      </div>
+      <div class="ed-tools" style="margin-top:8px">
+        <span class="btn btn-secondary btn-sm" onclick="edOpenPanel('paste')"><i class="ti ti-clipboard-text"></i> Paste a list</span>
+        <span class="btn btn-secondary btn-sm" onclick="edOpenPanel('excel')"><i class="ti ti-file-spreadsheet"></i> Import from Excel</span>
+      </div>
+      <div id="edPanel"></div>
+    </div>
     <div class="msg" id="edMsg"></div>`,
     `${t.id?`<button class="btn btn-secondary" onclick="closeOverlay();switchTab('templates')">Cancel</button>`:''}<button class="btn btn-primary btn-big" onclick="saveTemplate()"><i class="ti ti-device-floppy"></i> Save checklist</button>`);
+  edRenderItems();edRenderPanel();
+  if(keep!=null)ov.scrollTop=keep;
+}
+// redraw just the item list (keeps the settings, the add box and the phone keyboard as they are)
+function edRenderItems(){
+  const box=document.getElementById('edItems');if(!box)return;
+  box.innerHTML=ed.items.map(edItemHtml).join('')||'<div class="empty-state">No items yet — type one below, paste a list or import from Excel.</div>';
+  const c=document.getElementById('edCount');if(c)c.textContent=ed.items.length?`(${ed.items.length})`:'';
   loadPhotos();
 }
+function edToggle(key){edCaptureItems();ed.openKey=ed.openKey===key?null:key;edRenderItems();if(ed.openKey)document.getElementById('edi-'+key)?.scrollIntoView({block:'nearest'})}
+function edToggleSetup(){
+  edCaptureHeader();ed.setupOpen=!ed.setupOpen;
+  document.getElementById('edSetupBody').style.display=ed.setupOpen?'block':'none';
+  const s=document.getElementById('edSetupSum');s.style.display=ed.setupOpen?'none':'block';s.textContent=edSetupSummary();
+  document.getElementById('edSetupBtn').textContent=ed.setupOpen?'Hide':'Change';
+}
+// a label typed but not yet "changed" (still focused) is kept before the list is redrawn
+function edCaptureItems(){document.querySelectorAll('#edItems .ed-item').forEach(el=>{const it=ed.items.find(i=>'edi-'+i.key===el.id),inp=el.querySelector('.ed-label');if(it&&inp)it.label=inp.value})}
 function edCaptureHeader(){
   const t=ed.t,g=id=>document.getElementById(id);if(!g('edName'))return;
   t.name=g('edName').value;t.kind=g('edKind').value;t.area_id=g('edArea').value;t.trigger=g('edTrigger').value;t.description=g('edDesc').value;t.active=g('edActive').checked;
@@ -1333,30 +1410,141 @@ function edSet(key,field,val){
   if(field==='options')it.options=val.split(',').map(s=>s.trim()).filter(Boolean);
   else if(field==='low_below')it.low_below=val===''?null:Number(val);
   else it[field]=val;
-  if(['item_type','options','ref_photo_path'].includes(field))renderEditor();
+  if(field!=='label'){edCaptureItems();edRenderItems()}
+  else{const s=document.querySelector('#edi-'+key+' .ed-sub');if(s)s.textContent=edItemSummary(it,it.parentKey?ed.items.find(p=>p.key===it.parentKey):null)}
 }
+function edNewItem(parentKey,fields){return{key:'k'+(++edSeq),id:null,parentKey,label:'',item_type:parentKey?'text':'tick',options:[],required:!!parentKey,in_quick:false,low_below:null,unit:'',help:'',raises_issue_when:'',ref_photo_path:'',show_when:'',...(fields||{})}}
 function edAdd(parentKey){
-  edCaptureHeader();const n={key:'k'+(++edSeq),id:null,parentKey,label:'',item_type:parentKey?'text':'tick',options:[],required:!!parentKey,in_quick:false,low_below:null,unit:'',help:'',raises_issue_when:'',ref_photo_path:'',show_when:''};
+  edCaptureHeader();edCaptureItems();const n=edNewItem(parentKey);
   if(parentKey){const p=ed.items.find(i=>i.key===parentKey);n.show_when=(edAnswersFor(p)[p.item_type==='okno'?1:0]||[''])[0];n.in_quick=p.in_quick;
     let pos=ed.items.findIndex(i=>i.key===parentKey);while(ed.items[pos+1]&&ed.items[pos+1].parentKey===parentKey)pos++;ed.items.splice(pos+1,0,n)}
   else ed.items.push(n);
-  renderEditor();
+  ed.openKey=n.key;edRenderItems();
+  const inp=document.querySelector('#edi-'+n.key+' .ed-label');if(inp){inp.scrollIntoView({block:'center'});inp.focus()}
 }
-function edRemove(key){edCaptureHeader();ed.items=ed.items.filter(i=>i.key!==key&&i.parentKey!==key);renderEditor()}
+function edQuickAdd(){
+  const q=document.getElementById('edQuick'),label=q.value.trim();if(!label){q.focus();return}
+  edCaptureItems();const type=document.getElementById('edQuickType').value||'tick';
+  ed.items.push(edNewItem(null,{label,item_type:type,options:type==='dropdown'?['Yes','No']:[]}));
+  ed.openKey=type==='dropdown'?ed.items[ed.items.length-1].key:ed.openKey; // dropdowns need their choices checked
+  q.value='';edRenderItems();q.focus();q.scrollIntoView({block:'center'});
+}
+function edRemove(key){
+  const it=ed.items.find(i=>i.key===key),kids=ed.items.filter(i=>i.parentKey===key).length;
+  if(!confirm(`Remove "${it?.label||'this item'}"${kids?` and its ${kids} follow-up${kids>1?'s':''}`:''}? (It's only really removed when you press Save checklist.)`))return;
+  edCaptureItems();ed.items=ed.items.filter(i=>i.key!==key&&i.parentKey!==key);if(ed.openKey===key)ed.openKey=null;edRenderItems();
+}
 function edMove(key,dir){
-  edCaptureHeader();const it=ed.items.find(i=>i.key===key);
+  edCaptureItems();const it=ed.items.find(i=>i.key===key);
   if(it.parentKey){const sib=ed.items.filter(i=>i.parentKey===it.parentKey);const k=sib.indexOf(it),j=k+dir;if(j<0||j>=sib.length)return;
     const a=ed.items.indexOf(sib[k]),b=ed.items.indexOf(sib[j]);[ed.items[a],ed.items[b]]=[ed.items[b],ed.items[a]]}
   else{const tops=ed.items.filter(i=>!i.parentKey);const k=tops.indexOf(it),j=k+dir;if(j<0||j>=tops.length)return;[tops[k],tops[j]]=[tops[j],tops[k]];ed.items=tops.flatMap(p=>[p,...ed.items.filter(c=>c.parentKey===p.key)])}
-  renderEditor();
+  edRenderItems();document.getElementById('edi-'+key)?.scrollIntoView({block:'nearest'});
+}
+
+// ── Paste a list / Import from Excel (v2.3.0) ──
+// Columns (any order, first row can be headings): Item · Type · Choices · Instructions · Must answer · Quick reset · Unit · Warn below
+// One column only = every line is a tick-box item. A line starting with # is a heading.
+const ED_TYPE_WORDS=[[/^(tick|tick ?box|check ?box|checkbox|done|yes)$/,'tick'],[/^(ok|ok ?\/ ?not ok|ok ?not ok|okno|ok\/no|pass ?\/ ?fail)$/,'okno'],[/^(drop ?down|choice|choices|list|select|options?)$/,'dropdown'],[/^(number|num|reading|battery|battery %|%|percent)/,'number'],[/^(note|notes|text|comment|comments)$/,'text'],[/^(photo|picture|pic|image)$/,'photo'],[/^(heading|header|title|section)/,'heading']];
+function edTypeFrom(s){s=String(s||'').trim().toLowerCase();if(!s)return null;for(const[re,t]of ED_TYPE_WORDS)if(re.test(s))return t;for(const[k,l]of Object.entries(TYPE_LABELS))if(l.toLowerCase()===s||k===s)return k;return null}
+const edYes=v=>/^(y|yes|true|1|x|✓|ticked)$/i.test(String(v??'').trim());
+function edRowsToItems(rows){
+  rows=rows.map(r=>(r||[]).map(c=>String(c??'').trim())).filter(r=>r.some(Boolean));
+  if(!rows.length)return[];
+  const col={label:0,type:1,options:2,help:3,required:-1,in_quick:-1,unit:-1,low_below:-1};
+  const head=rows[0].map(c=>c.toLowerCase());
+  const find=re=>head.findIndex(h=>re.test(h));
+  if(head.some(h=>/^(items?|questions?|tasks?|labels?|type|choices|options|instructions)$/.test(h))){
+    const pick=(k,re)=>{const i=find(re);col[k]=i};
+    pick('label',/^(items?|questions?|tasks?|labels?|checks?|what)$/);if(col.label<0)col.label=0;
+    pick('type',/^type/);pick('options',/^(choice|option|answers)/);pick('help',/^(instruction|help|how|note|detail)/);
+    pick('required',/^(must|required|compulsory)/);pick('in_quick',/quick/);pick('unit',/^unit/);pick('low_below',/(warn|below|low)/);
+    rows=rows.slice(1);
+  }
+  const at=(r,i)=>i>=0&&i<r.length?r[i]:'';
+  const out=[];
+  for(const r of rows){
+    let label=at(r,col.label).replace(/^\s*(?:[-*•☐□▢]|\d+[.)])\s*/,'');let type=edTypeFrom(at(r,col.type));
+    if(!label)continue;
+    if(/^#+\s*/.test(label)){label=label.replace(/^#+\s*/,'');type='heading'}
+    if(!type)type='tick';
+    const options=type==='dropdown'?at(r,col.options).split(/[,;|\/]/).map(s=>s.trim()).filter(Boolean):[];
+    if(type==='dropdown'&&options.length<2)options.splice(0,options.length,'Yes','No');
+    const lb=at(r,col.low_below);
+    out.push(edNewItem(null,{label,item_type:type,options,help:type==='heading'?'':at(r,col.help),required:type!=='heading'&&edYes(at(r,col.required)),in_quick:edYes(at(r,col.in_quick)),unit:type==='number'?at(r,col.unit):'',low_below:type==='number'&&lb!==''&&!isNaN(Number(lb))?Number(lb):null}));
+  }
+  return out;
+}
+function edOpenPanel(which){ed.panel=ed.panel===which?null:which;ed.preview=null;edRenderPanel();document.getElementById('edPanel')?.scrollIntoView({block:'nearest'})}
+function edRenderPanel(){
+  const box=document.getElementById('edPanel');if(!box)return;
+  if(!ed.panel){box.innerHTML='';return}
+  const prev=ed.preview?`<div class="ed-preview"><div style="font-weight:700;margin-bottom:6px">${ed.preview.length} item${ed.preview.length===1?'':'s'} found</div>
+      ${ed.preview.slice(0,60).map((p,k)=>`<div class="ed-prev-row"><span class="ed-num">${p.item_type==='heading'?'H':k+1}</span><div class="grow"><div style="${p.item_type==='heading'?'font-weight:700;text-transform:uppercase;font-size:12px;color:var(--muted)':''}">${escapeHtml(p.label)}</div><div class="item-help">${escapeHtml(edItemSummary(p,null))}</div></div></div>`).join('')}
+      ${ed.preview.length>60?`<div class="item-help">…and ${ed.preview.length-60} more</div>`:''}
+      <div class="ed-tools" style="margin-top:8px"><button type="button" class="btn btn-primary" onclick="edAddPreview()"><i class="ti ti-plus"></i> Add these to the end</button><span class="btn btn-secondary" onclick="ed.preview=null;edRenderPanel()">Start again</span></div></div>`:'';
+  if(ed.panel==='paste')box.innerHTML=`<div class="ed-panel"><div class="ed-sec-title" style="margin-bottom:4px">Paste a list</div>
+      <div class="item-help" style="margin-bottom:6px">One item per line — they come in as tick boxes. Start a line with # to make it a heading. You can also copy cells straight from Excel (Item, Type, Choices, Instructions columns).</div>
+      <textarea class="form-textarea" id="edPasteBox" rows="7" placeholder="Lock the cabinet&#10;Reset the clock to 12:00&#10;# Props&#10;Torch batteries OK" oninput="ed.pasteText=this.value">${escapeHtml(ed.pasteText||'')}</textarea>
+      ${ed.preview?prev:`<div class="ed-tools" style="margin-top:8px"><button type="button" class="btn btn-primary" onclick="edPreviewPaste()">Check the list</button><span class="btn btn-secondary" onclick="edOpenPanel(null)">Close</span></div>`}</div>`;
+  else box.innerHTML=`<div class="ed-panel"><div class="ed-sec-title" style="margin-bottom:4px">Import from Excel</div>
+      <div class="item-help" style="margin-bottom:6px">Choose an Excel (.xlsx / .xls) or CSV file. Column A = the item. Optional columns with headings: <b>Type</b> (Tick, OK / Not OK, Dropdown, Number, Note, Photo, Heading), <b>Choices</b> (for dropdowns, e.g. Yes, No), <b>Instructions</b>, <b>Must answer</b> (Yes), <b>Quick reset</b> (Yes). Only the first sheet is read.</div>
+      <div class="ed-tools"><label class="btn btn-primary btn-sm"><i class="ti ti-upload"></i> Choose file<input type="file" accept=".xlsx,.xls,.csv,.ods,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" style="display:none" onchange="edImportFile(this)"></label>
+        <span class="btn btn-secondary btn-sm" onclick="edDownloadTemplate()"><i class="ti ti-download"></i> Download a blank template</span><span class="btn btn-secondary btn-sm" onclick="edOpenPanel(null)">Close</span></div>
+      <div class="msg" id="edImpMsg"></div>${prev}</div>`;
+}
+function edPreviewPaste(){
+  const txt=(document.getElementById('edPasteBox')?.value||'').replace(/\r/g,'');ed.pasteText=txt;
+  const lines=txt.split('\n');
+  const rows=lines.map(l=>l.includes('\t')?l.split('\t'):[l]);
+  ed.preview=edRowsToItems(rows);
+  if(!ed.preview.length){ed.preview=null;alert('Nothing to add yet — type or paste some items first.');return}
+  edRenderPanel();
+}
+let XLSX_LOADING=null;
+function loadXlsx(){
+  if(window.XLSX)return Promise.resolve(window.XLSX);
+  return XLSX_LOADING=XLSX_LOADING||new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=()=>res(window.XLSX);s.onerror=()=>{XLSX_LOADING=null;rej(new Error('Could not load the Excel reader — check the internet connection.'))};document.head.appendChild(s)});
+}
+async function edImportFile(input){
+  const file=input.files[0];input.value='';if(!file)return;
+  const m=document.getElementById('edImpMsg');m.className='msg';m.textContent='Reading '+file.name+'…';
+  try{
+    const X=await loadXlsx();const wb=X.read(await file.arrayBuffer(),{type:'array'});
+    const ws=wb.Sheets[wb.SheetNames[0]];const rows=X.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
+    const found=edRowsToItems(rows);
+    if(!found.length){m.className='msg err';m.textContent='No items found in that file (the items need to be in column A of the first sheet, or under an "Item" heading).';return}
+    ed.preview=found;edRenderPanel();
+  }catch(e){m.className='msg err';m.textContent='Could not read that file: '+e.message}
+}
+async function edDownloadTemplate(){
+  try{
+    const X=await loadXlsx();
+    const ws=X.utils.aoa_to_sheet([['Item','Type','Choices','Instructions','Must answer','Quick reset'],
+      ['# Before you start','Heading','','','',''],
+      ['Lock the cabinet','Tick','','Key goes back on the hook','Yes','Yes'],
+      ['Torch working','OK / Not OK','','','Yes',''],
+      ['Anything need maintenance?','Dropdown','No, Yes','','Yes',''],
+      ['Battery level','Number','','Check the keypad battery','',''],
+      ['Anything else to report','Note','','','','']]);
+    ws['!cols']=[{wch:34},{wch:14},{wch:14},{wch:30},{wch:12},{wch:12}];
+    const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Checklist');X.writeFile(wb,'checklist_template.xlsx');
+  }catch(e){alert(e.message)}
+}
+function edAddPreview(){
+  if(!ed.preview?.length)return;edCaptureItems();
+  ed.items.push(...ed.preview);const n=ed.preview.length;
+  ed.preview=null;ed.pasteText='';ed.panel=null;edRenderItems();edRenderPanel();
+  const m=document.getElementById('edMsg');m.className='msg ok';m.textContent=`✓ ${n} item${n===1?'':'s'} added — check them, then press Save checklist.`;
+  document.getElementById('edQuick')?.scrollIntoView({block:'center'});
 }
 async function edRefPhoto(key,input){
   const f=input.files[0];if(!f)return;edCaptureHeader();
   try{const path=await uploadPhoto(f,`ref/${Date.now()}.jpg`);edSet(key,'ref_photo_path',path)}catch(e){alert('Photo not saved: '+e.message)}
 }
 async function saveTemplate(){
-  edCaptureHeader();const t=ed.t,m=document.getElementById('edMsg');
-  if(!t.name.trim()){m.className='msg err';m.textContent='Please give it a name.';return}
+  edCaptureHeader();edCaptureItems();const t=ed.t,m=document.getElementById('edMsg');
+  if(!t.name.trim()){if(!ed.setupOpen)edToggleSetup();m.className='msg err';m.textContent='Please give it a name (in Checklist settings).';return}
   if(t.assign_mode==='staff'&&!t.assign_staff_id)t.assign_mode='anyone';
   const bad=ed.items.find(i=>!String(i.label).trim());if(bad){m.className='msg err';m.textContent='Every item needs a question / label.';return}
   const badDrop=ed.items.find(i=>i.item_type==='dropdown'&&i.options.length<2);if(badDrop){m.className='msg err';m.textContent=`"${badDrop.label}" needs at least 2 choices.`;return}
