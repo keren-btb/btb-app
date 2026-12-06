@@ -142,6 +142,20 @@ tr:last-child td{border-bottom:none}
 .cp-contact a,.cp-contact span{color:var(--text);text-decoration:none;display:flex;gap:7px;align-items:flex-start;overflow-wrap:anywhere;min-width:0}
 .cp-contact a:hover{color:var(--teal)}
 .cp-contact i{color:var(--muted);font-size:15px;margin-top:1px;flex-shrink:0}
+.cp-company{margin-top:14px;padding-top:12px;border-top:1px solid #eef0f2;font-size:13px}
+.cp-company-hdr{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--text);overflow-wrap:anywhere}
+.cp-company-hdr i{color:var(--muted);font-size:15px;flex-shrink:0}
+.cp-company-edit{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;font-family:inherit;padding:2px 4px;white-space:nowrap}
+.cp-company-edit:hover{color:var(--teal)}
+.cp-company-people{list-style:none;margin:8px 0 0;padding:0}
+.cp-company-people li{padding:6px 0;border-bottom:1px solid #f3f4f6;cursor:pointer;min-width:0}
+.cp-company-people li:last-child{border-bottom:none}
+.cp-company-people li:hover .cpc-name{color:var(--teal)}
+.cpc-name{font-weight:600;overflow-wrap:anywhere}
+.cpc-sub{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.cp-company-none{font-size:12px;color:var(--muted)}
+.cp-company-form{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.cp-company-form .form-input{font-size:13px}
 .cp-status{width:100%;font-size:12px;padding:6px 10px;margin-top:4px}
 .cp-actions{display:flex;flex-direction:column;gap:7px;margin-top:14px}
 .cp-btn{font-size:13px;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:7px;font-weight:500;white-space:nowrap}
@@ -275,7 +289,7 @@ tr:last-child td{border-bottom:none}
     <div class="topbar">
       <div class="topbar-title" id="topbarTitleClients">Clients <span class="count" id="clientCount"></span></div>
       <div class="filters-row" id="clientsFiltersRow">
-        <input class="filter-search" id="searchInput" type="text" placeholder="Search name…" oninput="renderTable()">
+        <input class="filter-search" id="searchInput" type="text" placeholder="Search name, email or company…" oninput="renderTable()">
         <select class="filter-select" id="sourceFilter" onchange="renderTable()">
           <option value="">All sources</option>
 <option value="online">Booking</option>
@@ -319,6 +333,7 @@ tr:last-child td{border-bottom:none}
           <div class="cp-side-name" id="panelSideName"></div>
           <div class="cp-source" id="panelSource"></div>
           <div class="cp-contact" id="panelMeta"></div>
+          <div class="cp-company" id="panelCompany"></div>
           <div class="form-label" style="margin-top:14px">Status</div>
           <select class="status-select cp-status" id="panelStatusSelect" onchange="updateClientStatus(activeClientId,this.value)"></select>
           <div class="cp-actions">
@@ -346,6 +361,10 @@ tr:last-child td{border-bottom:none}
       <div class="form-title" style="margin-bottom:8px"><i class="ti ti-mail"></i> Reply by email</div>
       <div id="panelReplyNoEmail" style="display:none;font-size:12px;color:#9ca3af;margin-bottom:6px">No email address on file for this client — log a call or note below instead.</div>
       <div id="panelReplyFields">
+        <div class="form-row" id="panelReplyToRow"><div class="form-label">To</div>
+          <select class="form-select" id="panelReplyTo" onchange="changeReplyTo(this.value)"></select>
+          <div id="panelReplyToNote" style="font-size:11px;color:#b45309;margin-top:4px;display:none"></div>
+        </div>
         <div class="form-row"><div class="form-label">Template</div>
           <select class="form-select" id="panelReplyTemplateSelect" onchange="applyReplyTemplate(this.value)">
             <option value="">Free-form (write your own)</option>
@@ -406,6 +425,9 @@ tr:last-child td{border-bottom:none}
     </div>
     <div class="form-row"><div class="form-label">Phone</div>
       <input class="form-input" type="text" id="ncPhone">
+    </div>
+    <div class="form-row"><div class="form-label">Company / group</div>
+      <input class="form-input" type="text" id="ncCompany" placeholder="e.g. Napier Port, Hastings Girls' High">
     </div>
     <div class="form-row"><div class="form-label">How did they contact you?</div>
       <select class="form-select" id="ncSource">
@@ -601,7 +623,8 @@ tr:last-child td{border-bottom:none}
 // individual checklist for that client's own open to-dos, above the message
 // thread. The bulk "Clear to-dos" button in the panel header is unchanged
 // and still available as a convenience for clearing everything at once.
-const BUILD_VERSION = '1.5.15'; // v1.5.15: a client now opens as a full page (← Clients / browser Back returns to the list) with details and Book/Package/Profile down the left. Emails, calls and notes are one-line rows (who, subject, preview, date), newest first — click one to read the whole email with its paragraphs, earlier quoted emails tucked behind 'Show earlier emails', and a Reply button. To-dos are a short line (e.g. 'Reply to email: subject') that jumps to the email. Email and Log call/note open from buttons. clients.html?client=ID opens a client directly. | v1.5.14: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). Gamemaster Own only see their own clients (database rule). | v1.5.13: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.5.12: 'Abandoned booking' to-dos can't be made twice when two Clients pages are open, and a to-do that fails to save is tried again next time; a new client's enquiry note says so if it couldn't be saved. // v1.5.11: Profile opens in its own tab (Profile & bookings). Open to-dos show once at the top (with when/how they came in) instead of also in the history. Saves are checked (to-do tick/edit/assign, status, log a call). clients.html?templates=1 opens Email templates. Email matching ignores capitals. Phone layout.
+const BUILD_VERSION = '1.5.16'; // v1.5.16: clients can be grouped under a company — the client page shows the company and everyone else at it (tap to open them), the company can be set or changed right there, '+ Add someone at this company' starts a new client with the company filled in, the New client form has a Company box, the list search finds companies, and the Email box has a 'To' picker so you can email this client or anyone else at the same company (the email is saved on the record of the person it went to).
+// Previous build: 1.5.15 — // v1.5.15: a client now opens as a full page (← Clients / browser Back returns to the list) with details and Book/Package/Profile down the left. Emails, calls and notes are one-line rows (who, subject, preview, date), newest first — click one to read the whole email with its paragraphs, earlier quoted emails tucked behind 'Show earlier emails', and a Reply button. To-dos are a short line (e.g. 'Reply to email: subject') that jumps to the email. Email and Log call/note open from buttons. clients.html?client=ID opens a client directly. | v1.5.14: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). Gamemaster Own only see their own clients (database rule). | v1.5.13: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.5.12: 'Abandoned booking' to-dos can't be made twice when two Clients pages are open, and a to-do that fails to save is tried again next time; a new client's enquiry note says so if it couldn't be saved. // v1.5.11: Profile opens in its own tab (Profile & bookings). Open to-dos show once at the top (with when/how they came in) instead of also in the history. Saves are checked (to-do tick/edit/assign, status, log a call). clients.html?templates=1 opens Email templates. Email matching ignores capitals. Phone layout.
 
 // Previous build: 1.5.10 — // v1.5.10: The link back to the main app in the sidebar now says "BtB App" (was "Calendar"), the same as every other page.
 // Previous build: 1.5.9 — // v1.5.9: New "Package" button next to Book — opens the hire package builder in btb_app.html for this client.
@@ -717,7 +740,7 @@ async function loadInteractions(){
 }
 async function loadClients(){
   try{
-    const r=await fetch(`${SB_URL}/rest/v1/clients?select=id,first_name,last_name,email,phone,source,status,created_at&order=created_at.desc`,{headers:H()});
+    const r=await fetch(`${SB_URL}/rest/v1/clients?select=id,first_name,last_name,email,phone,company,source,status,created_at&order=created_at.desc`,{headers:H()});
     allClients=await r.json();
   }catch(e){console.error('Clients load:',e)}
 }
@@ -856,7 +879,7 @@ function renderTable(){
   if(source)filtered=filtered.filter(g=>(g.client.source||'')===source);
   if(search)filtered=filtered.filter(g=>{
     const name=[g.client.first_name,g.client.last_name].filter(Boolean).join(' ').toLowerCase();
-    return name.includes(search)||(g.client.email||'').toLowerCase().includes(search);
+    return name.includes(search)||(g.client.email||'').toLowerCase().includes(search)||(g.client.company||'').toLowerCase().includes(search);
   });
 
   document.getElementById('clientCount').textContent=`(${filtered.length})`;
@@ -942,8 +965,9 @@ async function saveTodoEdit(){
   }catch(e){errEl.textContent='Error: '+e.message}
 }
 
-function openNewClientForm(){
+function openNewClientForm(company){
   document.getElementById('ncFirst').value='';
+  document.getElementById('ncCompany').value=typeof company==='string'?company:''; // v1.5.16
   document.getElementById('ncLast').value='';
   document.getElementById('ncEmail').value='';
   document.getElementById('ncPhone').value='';
@@ -967,6 +991,7 @@ async function submitNewClient(){
   const last=document.getElementById('ncLast').value.trim();
   const email=document.getElementById('ncEmail').value.trim().toLowerCase();
   const phone=document.getElementById('ncPhone').value.trim();
+  const company=document.getElementById('ncCompany').value.trim().replace(/\s+/g,' ');
   const source=document.getElementById('ncSource').value;
   const status=document.getElementById('ncStatus').value;
   const gameId=document.getElementById('ncGame').value;
@@ -983,20 +1008,23 @@ async function submitNewClient(){
     // Match an existing client by email/phone first, so logging an enquiry
     // for someone already in the system doesn't create a duplicate record.
     let newClientId=null;
+    let newClientCompanyPatch=false;
     if(email||phone){
       // v1.5.11: email match ignores capitals (Sam@x.com and sam@x.com are the same person)
       const qParam=email?`email=ilike.${encodeURIComponent(email.replace(/[\\%_*]/g,'\\$&'))}`:`phone=eq.${encodeURIComponent(phone)}`;
-      const cr=await fetch(`${SB_URL}/rest/v1/clients?${qParam}&select=id`,{headers:H()});
+      const cr=await fetch(`${SB_URL}/rest/v1/clients?${qParam}&select=id,company`,{headers:H()});
       if(!cr.ok)throw new Error(await cr.text());
       const existing=await cr.json();
       if(existing.length>0)newClientId=existing[0].id;
+      // v1.5.16: an existing client with no company gets the one typed in (an existing company is never overwritten)
+      if(existing.length>0&&company&&!(existing[0].company||'').trim())newClientCompanyPatch=true;
     }
     if(newClientId){
-      await fetch(`${SB_URL}/rest/v1/clients?id=eq.${newClientId}`,{method:'PATCH',headers:H(),body:JSON.stringify({status})});
+      await fetch(`${SB_URL}/rest/v1/clients?id=eq.${newClientId}`,{method:'PATCH',headers:H(),body:JSON.stringify(newClientCompanyPatch?{status,company}:{status})});
     }else{
       const r=await fetch(`${SB_URL}/rest/v1/clients`,{
         method:'POST',headers:{...H(),'Prefer':'return=representation'},
-        body:JSON.stringify({first_name:first,last_name:last||null,email:email||null,phone:phone||null,source,status})
+        body:JSON.stringify({first_name:first,last_name:last||null,email:email||null,phone:phone||null,company:company||null,source,status})
       });
       if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.message||'Save failed')}
       const rows=await r.json();
@@ -1023,7 +1051,7 @@ let composerMode=null; // 'reply' | 'log' | null
 function openPanel(clientId,fromHistory){
   const switching=activeClientId!==clientId;
   activeClientId=clientId;
-  if(switching){replyState={};composerMode=null;cpOpenRows=new Set();cpDefaultOpen=true}
+  if(switching){replyState={};composerMode=null;cpOpenRows=new Set();cpDefaultOpen=true;cpCompanyEditing=false}
   // v1.5.15: the phone/browser Back button returns to the list
   if(!fromHistory){
     const url=location.pathname+'?client='+encodeURIComponent(clientId);
@@ -1131,6 +1159,7 @@ function showComposer(mode){
 function replyToRow(id){
   const g=clientGroups.find(x=>x.clientId===activeClientId);
   const i=g&&g.interactions.find(x=>x.id===id);
+  if(g&&g.client.email&&replyState.toId!==g.clientId){changeReplyTo(g.clientId);const s=document.getElementById('panelReplyTo');if(s)s.value=g.clientId} // v1.5.16: a reply goes back to the person who wrote
   if(i&&i.subject&&!replyState.subject){replyState.subject=/^re:/i.test(i.subject)?i.subject:'Re: '+i.subject;document.getElementById('panelReplySubject').value=replyState.subject}
   composerMode=null;showComposer('reply');
   document.getElementById('cpReplyWrap').scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -1162,6 +1191,91 @@ function showRow(id){
   row.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
+// v1.5.16 (Dec 2026): COMPANIES — clients who share the same Company text are treated as one company.
+// Matching ignores capitals, extra spaces, full stops/commas, "C/-" at the start and "Ltd"/"Limited" at the end.
+// Junk like "n/a" or a phone number in the company box doesn't count as a company.
+function cpCompanyKey(s){
+  s=String(s||'').toLowerCase().replace(/^\s*c\/-\s*/,'').replace(/[.,'\u2019]/g,'').replace(/\s+/g,' ').trim().replace(/\s+(ltd|limited)$/,'');
+  if(!s||/^(n\/?a|none|nil|na|-+)$/.test(s)||/^[\d\s+()-]+$/.test(s))return '';
+  return s;
+}
+function cpClientName(c){return [c.first_name,c.last_name].filter(Boolean).join(' ')||c.email||'Unknown'}
+function cpCompanyPeople(c){
+  const k=cpCompanyKey(c&&c.company);
+  if(!k)return [];
+  return allClients.filter(x=>x.id!==c.id&&cpCompanyKey(x.company)===k).sort((a,b)=>cpClientName(a).localeCompare(cpClientName(b)));
+}
+let cpCompanyEditing=false;
+function renderPanelCompany(c){
+  const el=document.getElementById('panelCompany');
+  const company=(c.company||'').trim();
+  if(cpCompanyEditing){
+    el.innerHTML=`<div class="cp-company-hdr"><i class="ti ti-building"></i> Company / group</div>
+      <div class="cp-company-form">
+        <input class="form-input" id="cpCompanyInput" value="${escapeHtml(company)}" placeholder="e.g. Napier Port" onkeydown="if(event.key==='Enter')saveClientCompany();if(event.key==='Escape')cancelCompanyEdit()">
+        <div style="display:flex;gap:6px"><button class="cp-btn small primary" onclick="saveClientCompany()">Save</button><button class="cp-btn small" onclick="cancelCompanyEdit()">Cancel</button></div>
+        <div id="cpCompanyMsg" style="font-size:12px;color:#dc2626"></div>
+      </div>`;
+    setTimeout(()=>{const i=document.getElementById('cpCompanyInput');if(i){i.focus();i.select()}},30);
+    return;
+  }
+  if(!company){
+    el.innerHTML=`<div class="cp-company-hdr"><i class="ti ti-building"></i><span class="cp-company-none">No company</span><button class="cp-company-edit" onclick="editClientCompany()"><i class="ti ti-plus"></i> Add company</button></div>`;
+    return;
+  }
+  const people=cpCompanyPeople(c);
+  el.innerHTML=`<div class="cp-company-hdr"><i class="ti ti-building"></i><span>${escapeHtml(company)}</span><button class="cp-company-edit" onclick="editClientCompany()" title="Change company"><i class="ti ti-pencil"></i></button></div>
+    ${people.length?`<div class="cpc-sub" style="margin-top:8px">Others at this company:</div><ul class="cp-company-people">${people.map(p=>`<li onclick="openPanel('${escapeHtml(p.id)}')" title="Open ${escapeHtml(cpClientName(p))}"><div class="cpc-name">${escapeHtml(cpClientName(p))}</div><div class="cpc-sub">${escapeHtml(p.email||p.phone||'No contact details')}</div></li>`).join('')}</ul>`
+      :(cpCompanyKey(company)?'<div class="cpc-sub" style="margin-top:6px">No one else at this company yet.</div>':'')}
+    ${cpCompanyKey(company)?`<button class="cp-btn small" style="margin-top:8px;width:100%;justify-content:center" onclick="openNewClientForm(clientGroups.find(x=>x.clientId===activeClientId)?.client.company||'')"><i class="ti ti-user-plus"></i> Add someone at this company</button>`:''}`;
+}
+function editClientCompany(){cpCompanyEditing=true;const g=clientGroups.find(x=>x.clientId===activeClientId);if(g)renderPanelCompany(g.client)}
+function cancelCompanyEdit(){cpCompanyEditing=false;const g=clientGroups.find(x=>x.clientId===activeClientId);if(g)renderPanelCompany(g.client)}
+async function saveClientCompany(){
+  const g=clientGroups.find(x=>x.clientId===activeClientId);
+  if(!g)return;
+  const val=(document.getElementById('cpCompanyInput').value||'').trim().replace(/\s+/g,' ');
+  const msg=document.getElementById('cpCompanyMsg');
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/clients?id=eq.${g.clientId}`,{method:'PATCH',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify({company:val||null})});
+    if(!r.ok)throw new Error(await r.text());
+    const rows=await r.json().catch(()=>[]);
+    if(Array.isArray(rows)&&!rows.length)throw new Error("You don't have permission to change this client.");
+    const c=allClients.find(x=>x.id===g.clientId);if(c)c.company=val||null;
+    g.client.company=val||null;
+    cpCompanyEditing=false;
+    renderPanel();
+  }catch(e){if(msg)msg.textContent='Could not save: '+e.message}
+}
+// Who the Email box can send to: this client first, then others at the same company (only those with an email)
+function cpReplyRecipients(c){
+  return [c,...cpCompanyPeople(c)].filter(x=>x&&x.email);
+}
+function cpReplyRecipient(){
+  const g=clientGroups.find(x=>x.clientId===activeClientId);
+  if(!g)return null;
+  const list=cpReplyRecipients(g.client);
+  return list.find(x=>x.id===replyState.toId)||list[0]||null;
+}
+function changeReplyTo(id){
+  const before=cpReplyRecipient();
+  replyState.toId=id;
+  const after=cpReplyRecipient();
+  // If a template's text hasn't been changed yet, swap the first name over to the new person
+  if(replyState.templateId&&before&&after&&before.id!==after.id&&replyState.body===replyState.genBody){
+    applyReplyTemplate(replyState.templateId);
+  }
+  updateReplyToNote();
+}
+function updateReplyToNote(){
+  const note=document.getElementById('panelReplyToNote');
+  const rec=cpReplyRecipient();
+  if(rec&&rec.id!==activeClientId){
+    note.style.display='';
+    note.textContent=`This email will be saved on ${cpClientName(rec)}'s record, not this one.`;
+  }else note.style.display='none';
+}
+
 function renderPanel(){
   const g=clientGroups.find(x=>x.clientId===activeClientId);
   if(!g){hidePanel();return}
@@ -1175,15 +1289,23 @@ function renderPanel(){
   document.getElementById('panelMeta').innerHTML=(c.email?`<a href="mailto:${escapeHtml(c.email)}"><i class="ti ti-mail"></i>${escapeHtml(c.email)}</a>`:'')
     +(c.phone?`<a href="tel:${escapeHtml(String(c.phone).replace(/[^\d+]/g,''))}"><i class="ti ti-phone"></i>${escapeHtml(c.phone)}</a>`:'')
     +(!c.email&&!c.phone?'<span style="color:var(--muted)">No contact details on file</span>':'');
+  renderPanelCompany(c); // v1.5.16
   document.getElementById('panelResolveBtn').style.display=g.openTodoCount>1?'':'none';
   renderPanelTodos(g);
   const statusSelect=document.getElementById('panelStatusSelect');
   statusSelect.innerHTML=statusList.map(s=>`<option value="${s.id}" ${g.status===s.id?'selected':''}>${s.emoji||''} ${escapeHtml(s.label)}</option>`).join('');
 
   const hasEmail=!!g.client.email;
-  document.getElementById('panelReplyNoEmail').style.display=hasEmail?'none':'';
-  document.getElementById('panelReplyFields').style.display=hasEmail?'':'none';
-  if(hasEmail){
+  // v1.5.16: the Email box can go to this client or anyone else at the same company
+  const recipients=cpReplyRecipients(g.client);
+  const canEmail=recipients.length>0;
+  document.getElementById('panelReplyNoEmail').style.display=canEmail?'none':'';
+  document.getElementById('panelReplyFields').style.display=canEmail?'':'none';
+  if(canEmail){
+    if(!recipients.some(x=>x.id===replyState.toId))replyState.toId=recipients[0].id;
+    document.getElementById('panelReplyTo').innerHTML=recipients.map(x=>`<option value="${escapeHtml(x.id)}" ${x.id===replyState.toId?'selected':''}>${escapeHtml(cpClientName(x))} &lt;${escapeHtml(x.email)}&gt;${x.id===g.clientId?'':' — '+escapeHtml((x.company||'').trim())}</option>`).join('');
+    document.getElementById('panelReplyToRow').style.display=recipients.length>1?'':'none';
+    updateReplyToNote();
     document.getElementById('panelReplyTemplateSelect').innerHTML=`<option value="">Free-form (write your own)</option>`+
       enquiryTemplates.map(t=>`<option value="${t.id}" ${replyState.templateId===t.id?'selected':''}>${escapeHtml(t.name)}</option>`).join('');
     document.getElementById('panelReplySubject').value=replyState.subject||'';
@@ -1258,16 +1380,18 @@ function updateReplyFromLine(){
     :'From: Beyond the Box <enquiries@mail.btbescaperooms.co.nz> (default — choose a template to use a different sender)';
 }
 function applyReplyTemplate(templateId){
-  const g=clientGroups.find(x=>x.clientId===activeClientId);
-  const first=(g?.client.first_name||'').trim()||'there';
+  const rec=cpReplyRecipient(); // v1.5.16: the person it's going to, which may be someone else at the company
+  const first=(rec?.first_name||'').trim()||'there';
   const tpl=enquiryTemplates.find(t=>t.id===templateId);
+  const toId=replyState.toId;
   if(!tpl){
-    replyState={templateId:''};
+    replyState={templateId:'',toId};
   }else{
+    const body=(tpl.body||'').replace(/\{\{first_name\}\}/g,first);
     replyState={
-      templateId,
+      templateId,toId,
       subject:tpl.subject,
-      body:(tpl.body||'').replace(/\{\{first_name\}\}/g,first),
+      body,genBody:body,
     };
   }
   document.getElementById('panelReplySubject').value=replyState.subject||'';
@@ -1277,26 +1401,32 @@ function applyReplyTemplate(templateId){
 async function sendReply(){
   const g=clientGroups.find(x=>x.clientId===activeClientId);
   const msgEl=document.getElementById('panelReplyMsg');
-  if(!g?.client.email){if(msgEl)msgEl.textContent='No email address on file.';return}
+  const rec=cpReplyRecipient(); // v1.5.16: this client or someone else at the company
+  if(!g||!rec||!rec.email){if(msgEl)msgEl.textContent='No email address on file.';return}
   if(!replyState.subject||!replyState.body){if(msgEl){msgEl.textContent='Choose a template or fill in subject and message.';msgEl.style.color='#dc2626'}return}
   const tpl=enquiryTemplates.find(t=>t.id===replyState.templateId);
   if(msgEl){msgEl.textContent='Sending…';msgEl.style.color='#6b7280'}
   try{
     const htmlBody=escapeHtml(replyState.body).replace(/\n/g,'<br>');
     const sendResult=await callEdgeFunction('send_enquiry_template_email',{
-      to:g.client.email,subject:replyState.subject,htmlBody,plainBody:replyState.body,
+      to:rec.email,subject:replyState.subject,htmlBody,plainBody:replyState.body,
       fromEmail:tpl?.from_email,fromName:tpl?.from_name,
       templateName:tpl?.name||replyState.subject,
-      clientId:activeClientId,staffId:currentUser.staffId,
+      clientId:rec.id,staffId:currentUser.staffId,
     },currentUser.token);
     // If the thread-log insert failed for some reason, still confirm the
     // email itself sent (which it did) rather than showing a raw error.
     if(sendResult&&sendResult.interactionLogError){
       if(msgEl){msgEl.textContent='Sent ✓ (not saved to thread history — try refreshing)';msgEl.style.color='#b45309'}
     }else if(msgEl){msgEl.textContent='Sent ✓';msgEl.style.color='#059669'}
+    const sentElsewhere=rec.id!==activeClientId;
     replyState={};composerMode=null;
     await loadInteractions();buildClientGroups();
     renderTable();renderPanel();
+    if(sentElsewhere&&!(sendResult&&sendResult.interactionLogError)){
+      const box=document.getElementById('panelReplyMsg');
+      if(box){box.innerHTML=`Sent to ${escapeHtml(cpClientName(rec))} ✓ — saved on their record. <a href="#" onclick="openPanel('${escapeHtml(rec.id)}');return false">Open ${escapeHtml(rec.first_name||cpClientName(rec))}</a>`;box.style.color='#059669';composerMode=null;showComposer('reply');}
+    }
   }catch(err){
     if(msgEl){msgEl.textContent='Error: '+err.message;msgEl.style.color='#dc2626'}
   }
