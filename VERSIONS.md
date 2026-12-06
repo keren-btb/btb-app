@@ -543,6 +543,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.0.0 — (undated, pre-existing) — Initial build
 
 ## invoices.html
+- v1.6.4 — 2026-12-07 — Emailing or resending an invoice now also adds it to the customer's Emails, calls and notes on the Clients page (invoice number, who it went to, total, deposit, due date, PO and the view link; not a to-do). If that note can't be saved the invoice is still sent. INV-1176 (Olivia Sila, sent before this) was added to her history by hand.
 - v1.6.3 — 2026-11-28 — Page access check: added btb_access.js — opening this page by link now needs the right tick/role in Settings > Logins & Roles, otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). (admin/manager)
 - v1.6.2 — 2026-11-28 — No sign-out on network/server trouble (token refresh retries in a minute; session check only signs out on 401/403); login renewed before Supabase requests if it has run out; 401 'JWT expired' renewed and retried once.
 - v1.6.1 — 2026-11-24 — A deposit invoice paid in more than one go now adds up on the booking (before, only the last part was kept as the deposit). Asks before recording a payment that takes the invoice over its total. Nothing removed.
