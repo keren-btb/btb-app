@@ -1,5 +1,9 @@
 // btb-booking-confirmation
-// BUILD VERSION: v1.6.0 — 2026-11-23
+// BUILD VERSION: v1.7.0 — 2026-12-07
+// v1.7.0 changes: PAY BY INVOICE — if a sent (or paid) invoice already covers the booking/package, the email says
+//   it's being paid by invoice (number, amount, due date) instead of asking for a $35 deposit; the deposit/balance
+//   lines, the 'Need a tax invoice?' link and the general payment options are left out. The history note it adds
+//   to the client now has a subject and direction so it shows properly in Clients.
 // v1.6.0 changes: {force:true} (service key only — used by btb-admin 'confirmation_email' when staff press Send in
 //   BtB App > ⋯ > Confirmation email) sends even if 'don't send' was ticked or it was sent before (a resend).
 // v1.5.0 changes: every confirmation email has a 'Need an invoice? Fill in your invoice details' link (the booking's private
@@ -32,7 +36,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
-const BUILD_VERSION = 'v1.6.0'
+const BUILD_VERSION = 'v1.7.0'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -124,6 +128,17 @@ function invoiceBox(url: string): string {
 }
 const DEPOSIT_REQUEST_AMOUNT = 35 // per game
 
+// v1.7.0: booking paid by invoice
+type InvInfo = { number: string; total: number; due: string; paid: boolean; email: string }
+function invoicePayBox(inv: InvInfo): string {
+  if (inv.paid) return `<div style="margin:14px 0 0;padding:12px 14px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px">
+      <p style="margin:0;font-size:14px;color:#166534"><strong>Paid by invoice ${esc(inv.number)} — thank you!</strong> There's nothing more to pay.</p></div>`
+  return `<div style="margin:14px 0 0;padding:12px 14px;background:#ecfeff;border:1px dashed #07b4c5;border-radius:8px">
+      <p style="margin:0 0 4px;font-size:15px;color:#111827"><strong>Paying by invoice</strong></p>
+      <p style="margin:0;font-size:14px;color:#374151">We've emailed you invoice <strong>${esc(inv.number)}</strong> for ${formatMoney(inv.total)}${inv.email ? ` (sent to ${esc(inv.email)})` : ''}. Please pay it${inv.due ? ` by <strong>${esc(inv.due)}</strong>` : ''} using the bank details on the invoice. No separate deposit is needed.</p>
+    </div>`
+}
+
 // Emoji shown before the game name (only games listed here get one)
 function gameEmoji(gameName: string): string {
   const n = gameName.toLowerCase()
@@ -167,7 +182,7 @@ const SIGN_OFF = `
 
 function buildEmailHtml(opts: {
   firstName: string; gameName: string; dateDisplay: string; timeDisplay: string; players: number;
-  total: string; depositAmount: number; depositMethod: string | null; invoiceUrl?: string;
+  total: string; depositAmount: number; depositMethod: string | null; invoiceUrl?: string; inv?: InvInfo | null;
 }): string {
   const greeting = opts.firstName ? `Hi ${esc(opts.firstName)},` : 'Hi there,'
   const deposit = formatMoney(DEPOSIT_REQUEST_AMOUNT)
@@ -202,11 +217,11 @@ function buildEmailHtml(opts: {
     </table>
 
     <p style="font-size:18px;margin:0"><strong>Total: ${opts.total}</strong></p>
-    ${depositLine}
-    ${opts.invoiceUrl ? invoiceBox(opts.invoiceUrl) : ''}
+    ${opts.inv ? invoicePayBox(opts.inv) : depositLine}
+    ${opts.invoiceUrl && !opts.inv ? invoiceBox(opts.invoiceUrl) : ''}
 
     <hr style="border:none;border-top:1px solid #e5e7eb;margin:20px 0">
-    ${PAYMENT_OPTIONS}
+    ${opts.inv ? '' : PAYMENT_OPTIONS}
 
     <h2 style="font-size:15px;color:#111827;margin:0 0 8px">FAQ</h2>
 
@@ -238,7 +253,7 @@ function parseList(v: unknown): any[] {
 const td = 'padding:8px 6px;font-size:14px;border-bottom:1px solid #f1f5f9;vertical-align:top'
 const tdR = td + ';text-align:right;white-space:nowrap'
 
-export function buildPackageHtml(o: { firstName: string; dateDisplay: string; rows: Row[]; durations: Record<string, number>; invoiceUrl?: string }): { html: string; total: number } {
+export function buildPackageHtml(o: { firstName: string; dateDisplay: string; rows: Row[]; durations: Record<string, number>; invoiceUrl?: string; inv?: InvInfo | null }): { html: string; total: number } {
   const rows = o.rows
   const greeting = o.firstName ? `Hi ${esc(o.firstName)},` : 'Hi there,'
   const isHire = rows.some(r => r.play_location === 'hire')
@@ -303,14 +318,15 @@ export function buildPackageHtml(o: { firstName: string; dateDisplay: string; ro
       ${gameLines.join('')}
       ${extraLines.join('')}
       <tr><td style="padding:10px 6px;font-size:16px"><strong>Total</strong></td><td style="padding:10px 6px;font-size:16px;text-align:right"><strong>${formatMoney(total)}</strong></td></tr>
+      ${o.inv ? `<tr><td style="padding:2px 6px;font-size:14px;color:#374151">${o.inv.paid ? 'Paid by' : 'To pay by'} invoice ${esc(o.inv.number)}</td><td style="padding:2px 6px;font-size:14px;text-align:right;color:#374151">${o.inv.paid ? 'Paid' : (o.inv.due ? 'Due ' + esc(o.inv.due) : '')}</td></tr>` : `
       <tr><td style="padding:2px 6px;font-size:14px;color:#374151">Deposit (${formatMoney(DEPOSIT_REQUEST_AMOUNT)} × ${games} game${games === 1 ? '' : 's'})</td><td style="padding:2px 6px;font-size:14px;text-align:right;color:#374151">${formatMoney(Math.min(depositDue, total))}</td></tr>
-      <tr><td style="padding:2px 6px;font-size:14px;color:#374151">Balance due on the day</td><td style="padding:2px 6px;font-size:14px;text-align:right;color:#374151">${formatMoney(balance)}</td></tr>
+      <tr><td style="padding:2px 6px;font-size:14px;color:#374151">Balance due on the day</td><td style="padding:2px 6px;font-size:14px;text-align:right;color:#374151">${formatMoney(balance)}</td></tr>`}
     </table>
-    ${depositBox}
-    ${o.invoiceUrl ? invoiceBox(o.invoiceUrl) : ''}
+    ${o.inv ? invoicePayBox(o.inv) : depositBox}
+    ${o.invoiceUrl && !o.inv ? invoiceBox(o.invoiceUrl) : ''}
 
     <hr style="border:none;border-top:1px solid #e5e7eb;margin:20px 0">
-    ${PAYMENT_OPTIONS}
+    ${o.inv ? '' : PAYMENT_OPTIONS}
 
     <h2 style="font-size:15px;color:#111827;margin:0 0 8px">FAQ</h2>
     ${isHire ? '' : `<p style="font-size:14px;margin:0 0 4px"><strong>Where should I come?</strong></p>
@@ -380,10 +396,21 @@ Deno.serve(async (req) => {
     for (const g of gameRows || []) durations[g.id] = g.duration || 60
 
     const dateDisplay = formatDate(booking.booking_date)
+    // v1.7.0: is this booking/package already on a sent (or paid) invoice?
+    let inv: InvInfo | null = null
+    if (booking.client_id) {
+      const ids = new Set(members.map(m => String(m.id)))
+      const { data: invs } = await admin.from('invoices').select('invoice_number, status, total, due_date, booking_ids, group_booking_id, bill_email, created_at')
+        .eq('client_id', booking.client_id).in('status', ['sent', 'paid']).order('created_at', { ascending: false })
+      const hit = (invs || []).find((i: Row) =>
+        (booking.group_booking_id && i.group_booking_id === booking.group_booking_id) ||
+        parseList(i.booking_ids).some((x: unknown) => ids.has(String(x))))
+      if (hit) inv = { number: hit.invoice_number, total: Number(hit.total || 0), due: hit.due_date ? formatDate(hit.due_date) : '', paid: hit.status === 'paid', email: hit.bill_email || '' }
+    }
     const invoiceUrl = `${PUBLIC_BASE}invoice_request.html?b=${booking.id}&t=${booking.public_token}`
     let html: string, subject: string, ics: string
     if (isPackage) {
-      html = buildPackageHtml({ firstName: client?.first_name || '', dateDisplay, rows: members, durations, invoiceUrl }).html
+      html = buildPackageHtml({ firstName: client?.first_name || '', dateDisplay, rows: members, durations, invoiceUrl, inv }).html
       subject = '🔑 Your Beyond the Box booking is confirmed!'
       const start = members.map(m => m.slot_time).sort()[0]
       const end = Math.max(...members.map(m => toMins(m.slot_time) + (durations[m.game_id] || 60)))
@@ -399,12 +426,13 @@ Deno.serve(async (req) => {
         depositAmount: Number(booking.deposit_amount || 0),
         depositMethod: booking.deposit_method,
         invoiceUrl,
+        inv,
       })
       subject = '🔑 Your Beyond the Box booking is confirmed!'
       ics = buildIcs({ uid: booking.id, gameName: booking.game_name, dateStr: booking.booking_date, startTime: booking.slot_time, durationMins: durations[booking.game_id] || 60, address: VENUE_ADDRESS })
     }
 
-    if (preview) return json({ ok: true, preview: true, subject, to: client?.email || null, html, version: BUILD_VERSION })
+    if (preview) return json({ ok: true, preview: true, subject, to: client?.email || null, html, version: BUILD_VERSION, invoice: inv?.number || null })
 
     const sendRes = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -429,6 +457,9 @@ Deno.serve(async (req) => {
       await admin.from('client_interactions').insert({
         client_id: booking.client_id,
         type: 'email',
+        direction: 'outbound',
+        subject: subject,
+        from_email: 'enquiries@mail.btbescaperooms.co.nz',
         content: isPackage
           ? `Package confirmation sent: ${members.map(m => m.game_name).join(' + ')} on ${booking.booking_date}`
           : `Booking confirmation sent: ${booking.game_name} on ${booking.booking_date}`,
