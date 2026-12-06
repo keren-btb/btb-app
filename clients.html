@@ -76,7 +76,6 @@ body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI
   .filters-row{margin-left:0;width:100%}
   .filter-search{flex:1;width:auto}
   .content{padding:10px}
-  .side-panel{width:100vw;max-width:100vw}
 }
 
 .table-card{background:var(--card);border-radius:12px;border:1px solid var(--border);overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.04)}
@@ -123,27 +122,73 @@ tr:last-child td{border-bottom:none}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .btn-cancel{font-size:13px;padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--muted);cursor:pointer;font-family:inherit}
 
-/* SLIDE-IN PANEL */
-.panel-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0);pointer-events:none;z-index:900;transition:background .2s}
-.panel-backdrop.open{pointer-events:auto}
-.side-panel{position:fixed;top:0;right:0;height:100vh;height:100dvh;width:640px;max-width:95vw;background:#f4fafb;box-shadow:-4px 0 24px rgba(0,0,0,.13);z-index:901;transform:translateX(100%);transition:transform .22s ease;display:flex;flex-direction:column}
-.side-panel.open{transform:translateX(0)}
-.panel-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.panel-close{background:none;border:1px solid var(--border);border-radius:8px;width:30px;height:30px;color:var(--muted);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.panel-close:hover{border-color:var(--teal);color:var(--teal)}
-.panel-name{font-size:16px;font-weight:700;color:var(--text)}
-.panel-meta{font-size:12px;color:var(--muted);margin-top:2px}
-.resolve-btn{font-size:12px;padding:6px 14px;border-radius:8px;border:1px solid var(--green);color:var(--green);background:#f0fdf8;cursor:pointer;font-weight:600;font-family:inherit;white-space:nowrap}
-.panel-body{padding:16px 20px;padding-bottom:calc(16px + env(safe-area-inset-bottom));overflow-y:auto;flex:1}
-
-.thread-msg{border-radius:10px;padding:10px 12px;margin-bottom:8px;max-width:94%}
-.thread-msg.inbound{background:#f0fafb;border-left:3px solid var(--teal);margin-right:auto}
-.thread-msg.outbound{background:#f9fafb;border-left:3px solid #9ca3af;margin-left:auto}
-.thread-msg-hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
-.thread-msg-who{font-size:11px;font-weight:700;color:#374151}
-.thread-msg-time{font-size:10px;color:#9ca3af;white-space:nowrap}
-.thread-msg-subject{font-size:12px;font-weight:600;color:#1f2937;margin-bottom:3px}
-.thread-msg-body{font-size:12px;color:#4b5563;white-space:pre-wrap;line-height:1.5}
+/* CLIENT PAGE (v1.5.15) — a client opens as a full page over the list, not a squeezed side panel */
+.panel-backdrop{display:none}
+.side-panel{position:fixed;top:0;bottom:0;left:220px;right:0;background:var(--bg);z-index:901;display:none;flex-direction:column}
+.side-panel.open{display:flex}
+.app-wrap:has(.sidebar.collapsed) ~ .side-panel{left:0}
+.cp-top{background:#fff;border-bottom:1px solid var(--border);padding:12px 24px 12px 44px;display:flex;align-items:center;gap:14px;flex-shrink:0}
+.cp-back{font-size:13px;font-weight:600;color:var(--teal);background:none;border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.cp-back:hover{border-color:var(--teal)}
+.panel-name{font-size:18px;font-weight:700;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.panel-body{padding:18px 24px;padding-bottom:calc(24px + env(safe-area-inset-bottom));overflow-y:auto;flex:1}
+.cp-grid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;max-width:1180px;margin:0 auto;align-items:start}
+.cp-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.cp-side{position:sticky;top:0}
+.cp-avatar{width:46px;height:46px;border-radius:50%;background:#e0f7f9;color:var(--teal2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;margin-bottom:10px}
+.cp-side-name{font-size:16px;font-weight:700;color:var(--text);overflow-wrap:anywhere}
+.cp-source{font-size:12px;color:var(--muted);margin-top:2px}
+.cp-contact{margin-top:12px;display:flex;flex-direction:column;gap:7px;font-size:13px}
+.cp-contact a,.cp-contact span{color:var(--text);text-decoration:none;display:flex;gap:7px;align-items:flex-start;overflow-wrap:anywhere;min-width:0}
+.cp-contact a:hover{color:var(--teal)}
+.cp-contact i{color:var(--muted);font-size:15px;margin-top:1px;flex-shrink:0}
+.cp-status{width:100%;font-size:12px;padding:6px 10px;margin-top:4px}
+.cp-actions{display:flex;flex-direction:column;gap:7px;margin-top:14px}
+.cp-btn{font-size:13px;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:7px;font-weight:500;white-space:nowrap}
+.cp-btn:hover{border-color:var(--teal);color:var(--teal)}
+.cp-btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.cp-btn.primary:hover{background:var(--teal2);color:#fff}
+.cp-btn.small{font-size:12px;padding:5px 10px}
+.resolve-btn{font-size:13px;padding:8px 12px;border-radius:8px;border:1px solid var(--green);color:var(--green);background:#f0fdf8;cursor:pointer;font-weight:600;font-family:inherit;white-space:nowrap;display:flex;align-items:center;gap:7px}
+.cp-convo{padding:0;overflow:hidden}
+.cp-convo-hdr{display:flex;align-items:center;gap:8px;padding:12px 16px;flex-wrap:wrap}
+.cp-convo-title{font-size:14px;font-weight:700;color:var(--text);margin-right:auto}
+.cp-composer{border-top:1px solid var(--border);padding:12px 16px;background:#fafbfc}
+.cp-composer .quick-add{border:none;padding:0;margin:0}
+.msg-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 16px;border-top:1px solid #eef0f2;cursor:pointer}
+.msg-row:hover{background:#f7fbfc}
+.msg-row.open{background:#f7fbfc}
+.msg-ico{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;background:#f3f4f6;color:#6b7280}
+.msg-row.inbound .msg-ico{background:#e0f7f9;color:var(--teal2)}
+.msg-mid{display:grid;grid-template-columns:140px minmax(0,1fr);gap:10px;min-width:0;align-items:baseline}
+.msg-who{font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg-row.todo .msg-who{font-weight:700}
+.msg-line{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg-subj{color:var(--text);font-weight:600}
+.msg-row.open .msg-snip{display:none}
+.msg-right{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);white-space:nowrap}
+.msg-pill{font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;background:#fef3c7;color:#b45309}
+.msg-pill.done{background:#dcfce7;color:#15803d}
+.msg-full{display:none;padding:2px 16px 18px 56px;background:#f7fbfc}
+.msg-row.open + .msg-full{display:block}
+.msg-meta{font-size:12px;color:var(--muted);margin-bottom:10px}
+.msg-text{font-size:14.5px;line-height:1.7;color:#1f2937;white-space:pre-wrap;max-width:72ch;overflow-wrap:anywhere}
+.msg-quoted-btn{font-size:12px;color:#4b5563;background:#eef0f2;border:none;border-radius:6px;padding:3px 9px;cursor:pointer;margin-top:10px;font-family:inherit}
+.msg-quoted{display:none;border-left:3px solid #d1d5db;padding-left:12px;color:#6b7280;font-size:13px;line-height:1.6;white-space:pre-wrap;margin-top:10px;max-width:72ch;overflow-wrap:anywhere}
+.msg-full.show-quoted .msg-quoted{display:block}
+.msg-actions{display:flex;gap:8px;margin-top:12px}
+.todo-link{cursor:pointer}
+.todo-link:hover{color:var(--teal);text-decoration:underline}
+@media (max-width:900px){.cp-grid{grid-template-columns:1fr;gap:0}.cp-side{position:static}.cp-avatar,.cp-side-name{display:none}.cp-actions{display:grid;grid-template-columns:1fr 1fr}.cp-actions .cp-btn,.cp-actions .resolve-btn{justify-content:center;font-size:12px;padding:8px 6px}.cp-contact{margin-top:8px}}
+@media (max-width:760px){
+  .side-panel{left:0}
+  .cp-top{padding:10px 12px 10px 38px}
+  .panel-body{padding:12px 10px}
+  .msg-mid{display:block}
+  .msg-who{font-size:13px}
+  .msg-full{padding:2px 14px 16px 14px}
+  .msg-row{padding:10px 12px}
+}
 
 .quick-add{border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:14px}
 .form-title{font-size:12px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px}
@@ -165,7 +210,7 @@ tr:last-child td{border-bottom:none}
 .todo-item{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;border:1px solid var(--border);border-radius:9px;margin-bottom:7px;background:#fffdf7}
 .todo-item input[type=checkbox]{margin-top:2px;width:16px;height:16px;flex-shrink:0;cursor:pointer}
 .todo-item-body{flex:1;min-width:0}
-.todo-item-text{font-size:13px;color:var(--text);line-height:1.4}
+.todo-item-text{font-size:13px;color:var(--text);line-height:1.45;font-weight:600}
 .todo-item-meta{font-size:11px;color:var(--muted);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
 .todo-item-meta .overdue{color:#dc2626;font-weight:600}
 .todo-assign-select{font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:6px;padding:2px 6px;background:#fff;cursor:pointer}
@@ -260,30 +305,44 @@ tr:last-child td{border-bottom:none}
   </div>
 </div>
 
-<div class="panel-backdrop" id="panelBackdrop" onclick="closePanel()"></div>
+<div class="panel-backdrop" id="panelBackdrop"></div>
 <div class="side-panel" id="sidePanel">
-  <div class="panel-header">
-    <div>
-      <div class="panel-name" id="panelName"></div>
-      <div class="panel-meta" id="panelMeta"></div>
-    </div>
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-      <select class="status-select" id="panelStatusSelect" onchange="updateClientStatus(activeClientId,this.value)"></select>
-      <button class="resolve-btn" id="panelBookBtn" onclick="bookForClient()" style="border-color:#07b4c5;color:#07b4c5;background:#ecfeff"><i class="ti ti-calendar-plus"></i> Book</button>
-      <button class="resolve-btn" id="panelPackageBtn" onclick="bookPackageForClient()" style="border-color:#0f766e;color:#0f766e;background:#f0fdfa"><i class="ti ti-package"></i> Package</button>
-      <button class="resolve-btn" id="panelProfileBtn" onclick="openProfile()" style="border-color:#7c3aed;color:#7c3aed;background:#f5f3ff" title="Opens in a new tab"><i class="ti ti-external-link"></i> Profile &amp; bookings</button>
-      <button class="resolve-btn" id="panelResolveBtn" onclick="markResolved()"><i class="ti ti-check"></i> Clear to-dos</button>
-      <button class="panel-close" onclick="closePanel()"><i class="ti ti-x"></i></button>
-    </div>
+  <div class="cp-top">
+    <button class="cp-back" onclick="closePanel()"><i class="ti ti-arrow-left"></i> Clients</button>
+    <div class="panel-name" id="panelName"></div>
   </div>
-  <div class="panel-body">
-    <div id="panelTodoSection" style="display:none;margin-bottom:16px">
-      <div class="todo-section-title"><i class="ti ti-checklist"></i> Open to-dos</div>
-      <div id="panelTodoList"></div>
-    </div>
-    <div id="panelMessages"></div>
-
-    <div class="quick-add" id="panelReplyBox">
+  <div class="panel-body" id="panelBody">
+    <div class="cp-grid">
+      <aside class="cp-side">
+        <div class="cp-card">
+          <div class="cp-avatar" id="panelAvatar"></div>
+          <div class="cp-side-name" id="panelSideName"></div>
+          <div class="cp-source" id="panelSource"></div>
+          <div class="cp-contact" id="panelMeta"></div>
+          <div class="form-label" style="margin-top:14px">Status</div>
+          <select class="status-select cp-status" id="panelStatusSelect" onchange="updateClientStatus(activeClientId,this.value)"></select>
+          <div class="cp-actions">
+            <button class="cp-btn primary" id="panelBookBtn" onclick="bookForClient()"><i class="ti ti-calendar-plus"></i> Book</button>
+            <button class="cp-btn" id="panelPackageBtn" onclick="bookPackageForClient()"><i class="ti ti-package"></i> Hire package</button>
+            <button class="cp-btn" id="panelProfileBtn" onclick="openProfile()" title="Opens in a new tab"><i class="ti ti-external-link"></i> Profile &amp; bookings</button>
+            <button class="resolve-btn" id="panelResolveBtn" onclick="markResolved()"><i class="ti ti-checks"></i> Clear all to-dos</button>
+          </div>
+        </div>
+      </aside>
+      <div style="min-width:0">
+        <div class="cp-card" id="panelTodoSection" style="display:none">
+          <div class="todo-section-title"><i class="ti ti-checklist"></i> To-dos</div>
+          <div id="panelTodoList"></div>
+        </div>
+        <div class="cp-card cp-convo">
+          <div class="cp-convo-hdr">
+            <div class="cp-convo-title">Emails, calls and notes</div>
+            <button class="cp-btn small" id="cpToggleAllBtn" onclick="toggleAllRows()">Open all</button>
+            <button class="cp-btn small primary" onclick="showComposer('reply')"><i class="ti ti-mail"></i> Email</button>
+            <button class="cp-btn small" onclick="showComposer('log')"><i class="ti ti-note"></i> Log call / note</button>
+          </div>
+          <div class="cp-composer" id="cpReplyWrap" style="display:none">
+            <div class="quick-add" id="panelReplyBox">
       <div class="form-title" style="margin-bottom:8px"><i class="ti ti-mail"></i> Reply by email</div>
       <div id="panelReplyNoEmail" style="display:none;font-size:12px;color:#9ca3af;margin-bottom:6px">No email address on file for this client — log a call or note below instead.</div>
       <div id="panelReplyFields">
@@ -298,11 +357,12 @@ tr:last-child td{border-bottom:none}
         <textarea id="panelReplyBody" placeholder="Write your reply…" oninput="replyState.body=this.value"></textarea>
         <div style="font-size:11px;color:#9ca3af;margin-bottom:8px" id="panelReplyFromLine"></div>
         <div id="panelReplyMsg" style="font-size:12px;margin-bottom:6px"></div>
-        <button class="add-btn" onclick="sendReply()"><i class="ti ti-send"></i> Send email</button>
+        <div style="display:flex;gap:8px;align-items:center"><button class="add-btn" onclick="sendReply()"><i class="ti ti-send"></i> Send email</button><button class="cp-btn small" onclick="showComposer(null)">Cancel</button></div>
       </div>
     </div>
-
-    <div class="quick-add">
+          </div>
+          <div class="cp-composer" id="cpLogWrap" style="display:none">
+            <div class="quick-add">
       <div class="form-title" style="margin-bottom:8px"><i class="ti ti-note"></i> Log a call / note</div>
       <div class="form-row">
         <select class="form-select" id="panelQaType">
@@ -318,7 +378,12 @@ tr:last-child td{border-bottom:none}
         <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:#6b7280">
           <input type="checkbox" id="panelQaNeedsFollowup"> Needs follow-up
         </label>
-        <button class="add-btn" style="margin-left:auto" onclick="submitQuickAdd()"><i class="ti ti-plus"></i> Log it</button>
+        <button class="cp-btn small" style="margin-left:auto" onclick="showComposer(null)">Cancel</button><button class="add-btn" onclick="submitQuickAdd()"><i class="ti ti-plus"></i> Log it</button>
+      </div>
+    </div>
+          </div>
+          <div id="panelMessages"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -536,7 +601,7 @@ tr:last-child td{border-bottom:none}
 // individual checklist for that client's own open to-dos, above the message
 // thread. The bulk "Clear to-dos" button in the panel header is unchanged
 // and still available as a convenience for clearing everything at once.
-const BUILD_VERSION = '1.5.14'; // v1.5.14: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). Gamemaster Own only see their own clients (database rule). | v1.5.13: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.5.12: 'Abandoned booking' to-dos can't be made twice when two Clients pages are open, and a to-do that fails to save is tried again next time; a new client's enquiry note says so if it couldn't be saved. // v1.5.11: Profile opens in its own tab (Profile & bookings). Open to-dos show once at the top (with when/how they came in) instead of also in the history. Saves are checked (to-do tick/edit/assign, status, log a call). clients.html?templates=1 opens Email templates. Email matching ignores capitals. Phone layout.
+const BUILD_VERSION = '1.5.15'; // v1.5.15: a client now opens as a full page (← Clients / browser Back returns to the list) with details and Book/Package/Profile down the left. Emails, calls and notes are one-line rows (who, subject, preview, date), newest first — click one to read the whole email with its paragraphs, earlier quoted emails tucked behind 'Show earlier emails', and a Reply button. To-dos are a short line (e.g. 'Reply to email: subject') that jumps to the email. Email and Log call/note open from buttons. clients.html?client=ID opens a client directly. | v1.5.14: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). Gamemaster Own only see their own clients (database rule). | v1.5.13: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.5.12: 'Abandoned booking' to-dos can't be made twice when two Clients pages are open, and a to-do that fails to save is tried again next time; a new client's enquiry note says so if it couldn't be saved. // v1.5.11: Profile opens in its own tab (Profile & bookings). Open to-dos show once at the top (with when/how they came in) instead of also in the history. Saves are checked (to-do tick/edit/assign, status, log a call). clients.html?templates=1 opens Email templates. Email matching ignores capitals. Phone layout.
 
 // Previous build: 1.5.10 — // v1.5.10: The link back to the main app in the sidebar now says "BtB App" (was "Calendar"), the same as every other page.
 // Previous build: 1.5.9 — // v1.5.9: New "Package" button next to Book — opens the hire package builder in btb_app.html for this client.
@@ -953,12 +1018,34 @@ async function submitNewClient(){
   }catch(e){errEl.textContent='Error: '+e.message}
 }
 
-function openPanel(clientId){
+let cpOpenRows=new Set(); // interaction ids whose full email is showing
+let composerMode=null; // 'reply' | 'log' | null
+function openPanel(clientId,fromHistory){
+  const switching=activeClientId!==clientId;
   activeClientId=clientId;
-  replyState={};
+  if(switching){replyState={};composerMode=null;cpOpenRows=new Set();cpDefaultOpen=true}
+  // v1.5.15: the phone/browser Back button returns to the list
+  if(!fromHistory){
+    const url=location.pathname+'?client='+encodeURIComponent(clientId);
+    if(history.state&&history.state.btbClient)history.replaceState({btbClient:clientId},'',url);
+    else history.pushState({btbClient:clientId},'',url);
+  }
   document.getElementById('sidePanel').classList.add('open');
-  document.getElementById('panelBackdrop').classList.add('open');
   renderPanel();
+  if(switching)document.getElementById('panelBody').scrollTop=0;
+}
+let cpDefaultOpen=true;
+window.addEventListener('popstate',e=>{
+  const id=e.state&&e.state.btbClient;
+  if(id&&clientGroups.some(g=>g.clientId===id))openPanel(id,true);
+  else if(activeClientId)hidePanel();
+});
+// v1.5.15: links like clients.html?client=ID open straight to that client
+let cpUrlChecked=false;
+function openClientFromUrl(){
+  if(cpUrlChecked)return;cpUrlChecked=true;
+  const id=new URLSearchParams(location.search).get('client');
+  if(id&&clientGroups.some(g=>g.clientId===id)){history.replaceState({btbClient:id},'',location.pathname+'?client='+encodeURIComponent(id));openPanel(id,true)}
 }
 // v1.5.7: opens the booking form in btb_app.html for the client currently shown in the panel
 function bookForClient(){
@@ -976,22 +1063,119 @@ function openProfile(){
   window.open('client_profile.html?id='+encodeURIComponent(activeClientId),'_blank');
 }
 
+// v1.5.15 (Dec 2026): helpers for the tidy email list — turns a stored email into clean paragraphs,
+// splits off the quoted earlier emails, and makes the one-line previews and short to-do titles.
+function cpEmailToText(s){
+  s=String(s==null?'':s);
+  if(/<(p|div|br|html|body|table|span)[\s>\/]/i.test(s)){
+    try{
+      const doc=new DOMParser().parseFromString(s,'text/html'); // parsing only — nothing in it runs
+      doc.querySelectorAll('script,style,head').forEach(e=>e.remove());
+      doc.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));
+      doc.querySelectorAll('p,div,li,tr,h1,h2,h3,h4,blockquote').forEach(e=>e.append('\n'));
+      s=doc.body?doc.body.textContent:s;
+    }catch(e){}
+  }
+  s=s.replace(/\r\n?/g,'\n').replace(/ /g,' ').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+  // Plain-text emails are often hard-wrapped at ~76 characters — join those lines back into paragraphs
+  return s.split('\n\n').map(p=>{
+    const lines=p.split('\n');
+    if(lines.length>1&&lines.slice(0,-1).every(l=>l.length>=55&&l.length<=80&&!/^\s*([-*•>]|\d+[.)])\s/.test(l)))return lines.join(' ').replace(/\s{2,}/g,' ');
+    return p;
+  }).join('\n\n');
+}
+function cpSplitQuoted(text){
+  const pats=[/\n[^\n]*\bOn [^\n]{3,200}\n?[^\n]{0,120}wrote:\s*\n/,/\n-{2,} ?Original Message ?-{2,}/i,/\n_{5,}\s*\nFrom: /,/\nFrom: [^\n]+\n(Sent|Date): /i,/\n>[^\n]*\n>/];
+  let idx=-1;
+  pats.forEach(p=>{const m=text.match(p);if(m&&m.index>20&&(idx<0||m.index<idx))idx=m.index});
+  if(idx<0)return {main:text,quoted:''};
+  return {main:text.slice(0,idx).trim(),quoted:text.slice(idx).trim()};
+}
+function cpSnippet(i,max){
+  const t=cpSplitQuoted(cpEmailToText(i.content)).main.replace(/\s+/g,' ').trim();
+  return t.length>max?t.slice(0,max-1).trimEnd()+'…':t;
+}
+const CP_TYPE_ICON={phone:'ti-phone',note:'ti-note',text:'ti-message',enquiry:'ti-search',abandoned_booking:'ti-door-exit',other:'ti-point'};
+function cpRowIcon(i){if(i.type==='email')return i.direction==='inbound'?'ti-mail':'ti-send';return CP_TYPE_ICON[i.type]||'ti-point'}
+function cpRowWho(i,first){
+  if(i.type==='email')return i.direction==='inbound'?(first||'Client'):('To '+(first||'client'));
+  return ({phone:'Phone call',note:'Note',text:'Text message',enquiry:'Enquiry',abandoned_booking:'Unfinished booking',other:'Other'})[i.type]||'Note';
+}
+// Short to-do line, so the whole email isn't squeezed into the to-do box
+function cpTodoTitle(i){
+  const subj=(i.subject||'').trim();
+  if(i.type==='email'&&i.direction==='inbound')return 'Reply to email'+(subj?': '+subj:': '+cpSnippet(i,70));
+  if(i.type==='email')return 'Waiting for their reply'+(subj?': '+subj:': '+cpSnippet(i,70));
+  return cpSnippet(i,120)||'(no details)';
+}
+
 function closePanel(){
-  activeClientId=null;
+  if(history.state&&history.state.btbClient){history.back();return} // popstate hides it
+  hidePanel();
+}
+function hidePanel(){
+  activeClientId=null;composerMode=null;
   document.getElementById('sidePanel').classList.remove('open');
-  document.getElementById('panelBackdrop').classList.remove('open');
   document.getElementById('panelQaContent').value='';
   document.getElementById('panelQaNeedsFollowup').checked=false;
+  if(new URLSearchParams(location.search).get('client'))history.replaceState(null,'',location.pathname);
+}
+function showComposer(mode){
+  composerMode=composerMode===mode?null:mode;
+  document.getElementById('cpReplyWrap').style.display=composerMode==='reply'?'':'none';
+  document.getElementById('cpLogWrap').style.display=composerMode==='log'?'':'none';
+  if(composerMode==='reply'){const el=document.getElementById(document.getElementById('panelReplySubject').value?'panelReplyBody':'panelReplySubject');if(el&&document.getElementById('panelReplyFields').style.display!=='none')el.focus()}
+  if(composerMode==='log')document.getElementById('panelQaContent').focus();
+}
+// Reply to one particular email: opens the composer with "Re: subject"
+function replyToRow(id){
+  const g=clientGroups.find(x=>x.clientId===activeClientId);
+  const i=g&&g.interactions.find(x=>x.id===id);
+  if(i&&i.subject&&!replyState.subject){replyState.subject=/^re:/i.test(i.subject)?i.subject:'Re: '+i.subject;document.getElementById('panelReplySubject').value=replyState.subject}
+  composerMode=null;showComposer('reply');
+  document.getElementById('cpReplyWrap').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function toggleRow(id){
+  if(cpOpenRows.has(id))cpOpenRows.delete(id);else cpOpenRows.add(id);
+  const row=document.querySelector(`.msg-row[data-id="${CSS.escape(id)}"]`);
+  if(row)row.classList.toggle('open',cpOpenRows.has(id));
+  updateToggleAllBtn();
+}
+function toggleAllRows(){
+  const rows=[...document.querySelectorAll('#panelMessages .msg-row')];
+  const allOpen=rows.length&&rows.every(r=>r.classList.contains('open'));
+  rows.forEach(r=>{r.classList.toggle('open',!allOpen);if(allOpen)cpOpenRows.delete(r.dataset.id);else cpOpenRows.add(r.dataset.id)});
+  updateToggleAllBtn();
+}
+function updateToggleAllBtn(){
+  const rows=[...document.querySelectorAll('#panelMessages .msg-row')];
+  const btn=document.getElementById('cpToggleAllBtn');
+  btn.style.display=rows.length>1?'':'none';
+  btn.textContent=rows.length&&rows.every(r=>r.classList.contains('open'))?'Close all':'Open all';
+}
+// Clicking a to-do opens its email in the list below and scrolls to it
+function showRow(id){
+  cpOpenRows.add(id);
+  const row=document.querySelector(`.msg-row[data-id="${CSS.escape(id)}"]`);
+  if(!row)return;
+  row.classList.add('open');updateToggleAllBtn();
+  row.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 function renderPanel(){
   const g=clientGroups.find(x=>x.clientId===activeClientId);
-  if(!g){closePanel();return}
+  if(!g){hidePanel();return}
   const name=[g.client.first_name,g.client.last_name].filter(Boolean).join(' ')||g.client.email||'Unknown';
+  const first=(g.client.first_name||'').trim()||name;
   document.getElementById('panelName').textContent=name;
-  const metaParts=[g.client.email,g.client.phone,SOURCE_LABELS[g.client.source]].filter(Boolean);
-  document.getElementById('panelMeta').textContent=metaParts.join(' · ')||'No contact details on file';
-  document.getElementById('panelResolveBtn').style.display=g.openTodoCount>0?'':'none';
+  document.getElementById('panelSideName').textContent=name;
+  document.getElementById('panelAvatar').textContent=name.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+  document.getElementById('panelSource').textContent=SOURCE_LABELS[g.client.source]?'Came in by: '+SOURCE_LABELS[g.client.source]:'';
+  const c=g.client;
+  document.getElementById('panelMeta').innerHTML=(c.email?`<a href="mailto:${escapeHtml(c.email)}"><i class="ti ti-mail"></i>${escapeHtml(c.email)}</a>`:'')
+    +(c.phone?`<a href="tel:${escapeHtml(String(c.phone).replace(/[^\d+]/g,''))}"><i class="ti ti-phone"></i>${escapeHtml(c.phone)}</a>`:'')
+    +(!c.email&&!c.phone?'<span style="color:var(--muted)">No contact details on file</span>':'');
+  document.getElementById('panelResolveBtn').style.display=g.openTodoCount>1?'':'none';
   renderPanelTodos(g);
   const statusSelect=document.getElementById('panelStatusSelect');
   statusSelect.innerHTML=statusList.map(s=>`<option value="${s.id}" ${g.status===s.id?'selected':''}>${s.emoji||''} ${escapeHtml(s.label)}</option>`).join('');
@@ -1006,22 +1190,41 @@ function renderPanel(){
     document.getElementById('panelReplyBody').value=replyState.body||'';
     updateReplyFromLine();
   }
+  document.getElementById('cpReplyWrap').style.display=composerMode==='reply'?'':'none';
+  document.getElementById('cpLogWrap').style.display=composerMode==='log'?'':'none';
 
-  // v1.5.11: open to-dos are shown once, in the list at the top — not repeated in the history below
-  const ordered=[...g.interactions].filter(i=>!(i.to_do&&!i.to_do_done)).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
-  const openN=g.interactions.filter(i=>i.to_do&&!i.to_do_done).length;
-  document.getElementById('panelMessages').innerHTML=(ordered.length?`<div class="todo-section-title" style="margin-top:4px"><i class="ti ti-history"></i> History${openN?` <span style="font-weight:400;text-transform:none;letter-spacing:0;color:#9ca3af">(open to-dos are above)</span>`:''}</div>`:'')+ordered.map(i=>{
-    const who=i.direction==='inbound'?escapeHtml(name):'Beyond the Box';
-    const typeIcon={email:'✉️',phone:'📞',note:'📝',text:'💬',other:'•',enquiry:'🔍',abandoned_booking:'🚪'}[i.type]||'•';
-    return `<div class="thread-msg ${i.direction}">
-      <div class="thread-msg-hdr">
-        <div class="thread-msg-who">${typeIcon} ${who}${i.to_do?' <span style="font-size:10px;font-weight:700;color:#15803d;background:#dcfce7;border-radius:99px;padding:1px 7px">✓ to-do done</span>':''}</div>
-        <div class="thread-msg-time">${fullDateTime(i.created_at)}</div>
+  // v1.5.15: everything is listed newest first as one-line rows (who · subject — preview · date).
+  // Click a row to read the whole email with its paragraphs. Open to-dos are marked, and their email lives here.
+  const ordered=[...g.interactions].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  if(cpDefaultOpen&&ordered.length){
+    cpDefaultOpen=false;
+    const firstTodo=ordered.find(i=>i.to_do&&!i.to_do_done);
+    cpOpenRows.add((firstTodo||ordered[0]).id);
+  }
+  document.getElementById('panelMessages').innerHTML=ordered.map(i=>{
+    const parts=cpSplitQuoted(cpEmailToText(i.content));
+    const open=i.to_do&&!i.to_do_done;
+    const when=new Date(i.created_at+(String(i.created_at).endsWith('Z')||/[+-]\d\d:?\d\d$/.test(i.created_at)?'':'Z'));
+    const days=(Date.now()-when.getTime())/864e5;
+    const dateLabel=days<1?when.toLocaleTimeString('en-NZ',{hour:'numeric',minute:'2-digit'}):when.toLocaleDateString('en-NZ',{day:'numeric',month:'short',year:days>300?'numeric':undefined});
+    const snip=parts.main.replace(/\s+/g,' ').trim();
+    const from=i.type==='email'?(i.direction==='inbound'?`From ${escapeHtml(name)}${i.from_email?' &lt;'+escapeHtml(i.from_email)+'&gt;':''}`:`Sent to ${escapeHtml(name)}${c.email?' &lt;'+escapeHtml(c.email)+'&gt;':''}`):escapeHtml(cpRowWho(i,first));
+    return `<div class="msg-row ${i.direction==='inbound'?'inbound':'outbound'} ${open?'todo':''} ${cpOpenRows.has(i.id)?'open':''}" data-id="${escapeHtml(i.id)}" onclick="toggleRow('${i.id}')">
+      <div class="msg-ico"><i class="ti ${cpRowIcon(i)}"></i></div>
+      <div class="msg-mid">
+        <div class="msg-who">${escapeHtml(cpRowWho(i,first))}</div>
+        <div class="msg-line">${i.subject?`<span class="msg-subj">${escapeHtml(i.subject)}</span><span class="msg-snip"> — ${escapeHtml(snip)}</span>`:`<span class="msg-snip">${escapeHtml(snip)}</span>`}</div>
       </div>
-      ${i.subject?`<div class="thread-msg-subject">${escapeHtml(i.subject)}</div>`:''}
-      <div class="thread-msg-body">${escapeHtml(i.content||'')}</div>
+      <div class="msg-right">${open?'<span class="msg-pill">To-do</span>':(i.to_do?'<span class="msg-pill done">Done</span>':'')}<span title="${escapeHtml(fullDateTime(i.created_at))}">${escapeHtml(dateLabel)}</span></div>
+    </div>
+    <div class="msg-full">
+      <div class="msg-meta">${from} · ${escapeHtml(fullDateTime(i.created_at))}</div>
+      <div class="msg-text">${escapeHtml(parts.main||'(no message text)')}</div>
+      ${parts.quoted?`<button class="msg-quoted-btn" onclick="this.parentNode.classList.toggle('show-quoted');this.textContent=this.parentNode.classList.contains('show-quoted')?'Hide earlier emails':'··· Show earlier emails'">··· Show earlier emails</button><div class="msg-quoted">${escapeHtml(parts.quoted)}</div>`:''}
+      ${i.type==='email'&&i.direction==='inbound'&&hasEmail?`<div class="msg-actions"><button class="cp-btn small primary" onclick="replyToRow('${i.id}')"><i class="ti ti-arrow-back-up"></i> Reply</button></div>`:''}
     </div>`;
-  }).join('')||'<div class="empty-state" style="padding:20px 0">No contact logged yet.</div>';
+  }).join('')||'<div class="empty-state" style="padding:20px 0;border-top:1px solid #eef0f2">No contact logged yet.</div>';
+  updateToggleAllBtn();
 }
 
 function renderPanelTodos(g){
@@ -1034,11 +1237,11 @@ function renderPanelTodos(g){
     const dueLabel=i.due_date?new Date(i.due_date+'T00:00:00').toLocaleDateString('en-NZ',{day:'numeric',month:'short'}):null;
     const metaParts=[];
     if(dueLabel)metaParts.push(`<span class="${overdue?'overdue':''}">Due ${dueLabel}</span>`);
-    metaParts.push(`<span title="${escapeHtml(fullDateTime(i.created_at))}">${({email:'✉️',phone:'📞',note:'📝',text:'💬',enquiry:'🔍',abandoned_booking:'🚪'}[i.type]||'')} ${relTime(i.created_at)}</span>`);
+    metaParts.push(`<span title="${escapeHtml(fullDateTime(i.created_at))}"><i class="ti ${cpRowIcon(i)}"></i> ${relTime(i.created_at)}</span>`);
     return `<div class="todo-item">
       <input type="checkbox" onchange="toggleTodoDone('${i.id}',this.checked)">
       <div class="todo-item-body">
-        <div class="todo-item-text">${escapeHtml(i.content||'')}</div>
+        <div class="todo-item-text todo-link" onclick="showRow('${i.id}')" title="Show the full message">${escapeHtml(cpTodoTitle(i))}</div>
         <div class="todo-item-meta">
           <select class="todo-assign-select" onchange="quickAssignTodo('${i.id}',this.value)">${assigneeOptionsHtml(i.assigned_staff_id,i.assigned_role)}</select>
           ${metaParts.join(' · ')}
@@ -1091,7 +1294,7 @@ async function sendReply(){
     if(sendResult&&sendResult.interactionLogError){
       if(msgEl){msgEl.textContent='Sent ✓ (not saved to thread history — try refreshing)';msgEl.style.color='#b45309'}
     }else if(msgEl){msgEl.textContent='Sent ✓';msgEl.style.color='#059669'}
-    replyState={};
+    replyState={};composerMode=null;
     await loadInteractions();buildClientGroups();
     renderTable();renderPanel();
   }catch(err){
@@ -1226,6 +1429,7 @@ async function submitQuickAdd(){
     if(!r.ok)throw new Error(await r.text()); // v1.5.11: don't clear the box if it didn't save
     document.getElementById('panelQaContent').value='';
     document.getElementById('panelQaNeedsFollowup').checked=false;
+    composerMode=null;
     await loadInteractions();buildClientGroups();
     renderTable();renderPanel();
   }catch(e){alert('Error: '+e.message)}
@@ -1327,7 +1531,7 @@ async function doLogin(){
     scheduleTokenRefresh();
     await loadAppData();
     showApp();
-    renderTable();
+    renderTable();openClientFromUrl();
   }catch(e){errEl.textContent='Connection error.';console.error(e)}
 }
 function doLogout(){clearTimeout(tokenRefreshTimer);currentUser=null;localStorage.removeItem('btb_staff_session');document.getElementById('appWrap').style.display='none';document.getElementById('loginScreen').classList.add('active');document.getElementById('loginPass').value=''}
@@ -1372,7 +1576,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
       scheduleTokenRefresh();
       await loadAppData();
       showApp();
-      renderTable();
+      renderTable();openClientFromUrl();
       callEdgeFunction('get_my_role',{},currentUser.token).then(roleData=>{
         if(!currentUser)return;
         currentUser.role=roleData.role;
