@@ -149,7 +149,8 @@ header.topbar{background:var(--navy);padding:14px 16px;display:flex;align-items:
 })();
 </script>
 <script>
-const BUILD_VERSION = '1.1.2'; // v1.1.2: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.1.1: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.1.0: Invoices card (admin / manager) — this customer's invoices with status, overdue and amount owing; tap one to open it.
+const BUILD_VERSION = '1.1.3'; // v1.1.3: back arrow works when the profile was opened in a new tab from Clients (closes this tab and refreshes the client there), and otherwise goes back or opens this client on the Clients page.
+// Previous build: 1.1.2 — // v1.1.2: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.1.1: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.1.0: Invoices card (admin / manager) — this customer's invoices with status, overdue and amount owing; tap one to open it.
 
 // Previous build: 1.0.9 — // v1.0.9: Bookings card — every booking for this client with totals, games played and amount booked; tap one to open that day in BtB App.
 
@@ -189,9 +190,21 @@ let currentUser=null;
 let clientId=null;
 let clientData=null;
 
+// v1.1.3: the back arrow did nothing when this page was opened in a new tab from Clients (a new tab has no
+// page to go back to). Now: opened from Clients in another tab -> that tab refreshes the client's details
+// (so a changed company shows) and this tab closes; came here in the same tab -> goes back; otherwise
+// (bookmark / typed link) -> opens this client on the Clients page.
 function goBack(){
-  if(document.referrer && document.referrer.includes(location.hostname)) history.back();
-  else location.href='clients.html';
+  try{
+    const o=window.opener;
+    if(o&&!o.closed&&o.location.hostname===location.hostname){
+      try{if(typeof o.loadClients==='function')o.loadClients().then(()=>{try{o.buildClientGroups();o.renderTable();if(o.activeClientId)o.renderPanel()}catch(e){}})}catch(e){}
+      o.focus();window.close();
+      if(window.closed)return;
+    }
+  }catch(e){}
+  if(history.length>1&&document.referrer&&document.referrer.includes(location.hostname)){history.back();return}
+  location.href='clients.html'+(clientId?'?client='+encodeURIComponent(clientId):'');
 }
 
 // v1.0.6: opens the booking form in btb_app.html for the client shown on this page

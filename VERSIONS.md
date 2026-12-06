@@ -465,6 +465,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.0.0 — 2026-07-28 — Seeded from repo (no changelog note found in code at this version)
 
 ## client_profile.html
+- v1.1.3 — 2026-12-07 — Back arrow fixed: it did nothing when the profile had been opened in a new tab from Clients. Now that tab closes and the Clients tab refreshes the client (so changes like a new company show); if you came to the profile in the same tab it goes back; from a bookmark or link it opens the client on the Clients page.
 - v1.1.2 — 2026-11-28 — Page access check: added btb_access.js — opening this page by link now needs the right tick/role in Settings > Logins & Roles, otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down).
 - v1.1.1 — 2026-11-28 — No sign-out on network/server trouble (token refresh retries in a minute; session check only signs out on 401/403); login renewed before Supabase requests if it has run out; 401 'JWT expired' renewed and retried once.
 - v1.1.0 — 2026-11-23 — Invoices card (admin/manager) with status, overdue and amount owing.
