@@ -60,6 +60,7 @@ body{background:#f5f4fa;min-height:100vh;min-height:100dvh;font-family:-apple-sy
 .tile-warn{border-color:#fcd34d;background:#fffbeb}.tile-warn .tile-n{color:#d97706}
 .tile-info{border-color:#a5e9f0;background:#ecfeff}.tile-info .tile-n{color:#0891b2}
 .tile-ok .tile-n{color:#16a34a}
+.tile-req{border:2px solid #f97316;background:#fff7ed}.tile-req .tile-n{color:#ea580c}
 .home-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
 .home-grid > .card{margin-bottom:0}
 .home-grid + .card,.home-grid ~ .card{margin-top:12px}
@@ -91,6 +92,8 @@ body{background:#f5f4fa;min-height:100vh;min-height:100dvh;font-family:-apple-sy
 .lg-chip{border:1px solid #e5e7eb;background:#fff;border-radius:99px;padding:4px 11px;font-size:12px;cursor:pointer;font-family:inherit;color:#6b7280}
 .lg-chip.on{background:#e0f7f9;border-color:#07b4c5;color:#0e7490;font-weight:600}
 .r-fold-open{border:none;background:none;color:#6b7280;padding:0 2px 4px}
+.r-fold-req{border:2px solid #f97316;background:#fff7ed;color:#9a3412}
+.r-fold-req b{color:#c2410c}
 .ts-void{background:#f3f4f6;color:#6b7280;text-decoration:line-through}
 .ts-paid{font-size:12px;color:#374151;margin:2px 0 6px}
 .ts-extra{font-size:12px;border-radius:8px;padding:6px 9px;margin-top:6px;background:#fffbeb;color:#92400e;border:1px solid #fde68a}
@@ -1157,7 +1160,7 @@ const H = (k) => {
 
 // BUILD VERSION — bump this every time this file is shipped, so you can confirm
 // in the header (and browser console) which copy you're actually looking at.
-const BUILD_VERSION = '2.4.1'; // v2.4.1: Group booking requests (not confirmed yet, rooms 'To be assigned') now show as '👥 Group request — not confirmed yet' on the Roster, My Week and Home instead of looking like a game with no GM, and no longer count as needing a game master. | v2.4.0: 'Add staff member' now also makes their login in one go (username from the first name, login email name@btbescaperooms.co.nz, temporary password to pass on) with job type, pay rate and hire date; an owners' to-do is added in Task Hub to set up the email forwarding; the separate 'Create a new login' card is gone. Job type 'Contractor' added. Example text that looked like real details removed. My profile: login email replaced by their username; staff can fill in their own birthday once. My hours: uses the pay rate set for them (no made-up $25), pay summary folded away by default, no automatic overtime, NZ public holidays (incl. Hawke's Bay Anniversary) paid at time-and-a-half with a day-in-lieu note; Mondayised days flagged to check. Export has a public holiday column. Cash-up is a page tick. | v2.3.0: New 'My documents' page for everyone — the staff manual, contracts and other documents (a file or a link such as a Google Doc), for everyone or for one person; 'I've read this' is recorded with the date; owners add, edit, replace, archive or delete documents, see who has and hasn't read each one, and can ask everyone to read one again; Home shows documents waiting to be read. Needs the staff documents SQL. | v2.2.0: Owners always see every page. New Staff › Logins & access (admins): 'Who sees what' grid — tick which Staff Portal pages each login sees (Home and My profile always on; Team pages only for Manager/Admin logins); each login's role and BtB page ticks; create a new login (moved here from BtB App › Settings › Logins & Roles). Page ticks are re-read every time the portal opens. | v2.1.0: Roster — each day's bookings fold into a one-line summary (tap a day, or Show all bookings). Timesheets — owners/managers can Void (with a reason, kept but not paid) or Delete for good; paid time worked out on the database from the rostered shift (paid from shift start or the later clock-in, to shift end or the earlier clock-out, to the minute); time after the shift end waits for an owner/manager to Pay or Don't pay, and staff are asked why they stayed; 'Manual Hours' is now an owners/managers-only 'Override paid hours'; CSV export has clocked and paid times. Needs SQL 2026-12-07_timesheets_void_and_paid_time.sql. | v2.0.0: Staff Portal overhaul — new look; menu grouped into Me / Shop / Team with a phone bottom bar; Home shows what needs you (tiles), your shifts and open shifts, and a 'Message the managers' box (replaces Request More Hours; owners get a phone alert; managers reply from Home); My Training moved into My profile; Roster now has Week plan + Shift list (old Shifts tab); Clock + Approve merged into Timesheets; Staff has People + Training; old hidden availability screens and their code removed. | v1.9.50: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.9.49: My Week for Gamemaster Own adds other bookings from the booking times list (they can only read their own bookings now); page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.9.48: 'Personal email' box on My Profile and in the admin staff details (Email renamed 'Login email'); no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out and a 'JWT expired' answer is renewed and retried once. | v1.9.47: Roster — each shift / free-time box grows to hold the games inside it, with start–finish times; a game outside all of the person's boxes shows in red ('⚠ … — outside free time/shift'). // v1.9.46: Roster 'Needs cover' treats a GM going out with a hire as away from drop-off to pick-up. // v1.9.45: GM ticks on booking requests (My Week, Roster) accept them properly; 'Accept for' lists people trained for the game first and asks before accepting for someone untrained; claiming a shift someone has just taken says so. // v1.9.44: Step 6 tidy-up (hidden, nothing deleted): Home 'My availability this week' card (old Morning/Midday/Evening routine), the Staff panel's old Availability grid, 'Fine-tune individual slots' and 'Recurring away blocks', and Roster's 'Old routine grid' button. Free times now live only in My Week. Previous build: 1.9.43 — v1.9.43: Booking requests — Home shows '🙋 Booking requests' for anyone asked to run a requested game (Accept / Decline; first to accept gets the shift and the customer gets their confirmation). Owners see every waiting request, who was asked and their answers, the answer-by time, and can accept for anyone. Roster: requested bookings show as 'Request' and Needs cover offers 'accept for' buttons. Previous build: 1.9.42 — v1.9.42: New Roster tab — whole week on a computer, one day on a phone: each person's free times (green, owners only) and shifts (blue), bookings and open shifts per day, 'Needs cover' list of bookings with no GM and who is free/on shift and trained; tap to give a shift (confirmed straight away, phone notification), tap a shift to change/unassign/delete; can also make someone the GM. Old Morning/Midday/Evening grid still available via 'Old routine grid'. Previous build: 1.9.41 — v1.9.41: Casual My Week shows only bookings they are running plus other bookings during their own shifts (grey); bookings outside their shifts are not shown. Previous build: 1.9.40 — v1.9.40: My Week for everyone — casual staff see their own week (own free times, own shifts, own calendar items) and can add/change free times and confirm their week; other bookings show as plain 'Booked' blocks (no customer details, no GM changes). Owners now see everyone (not just calendar-mode staff) and each person's shifts. Booking page unchanged — it does not use casual free times yet. Previous build: 1.9.39 — v1.9.39: Phone layout — menu opens from the ☰ button over the page and closes after choosing; compact header; Shifts admin stacks; timesheet and clock tables scroll sideways.
+const BUILD_VERSION = '2.4.2'; // v2.4.2: Requests stand out in orange (like the calendar): days with a group request or booking request get an orange outline on the Roster, the folded line turns orange and leads with the request, a 'Waiting for you' box at the top of the Roster lists group requests with an 'Open in BtB App' button, and Home has a 'Group requests to confirm' tile for owners/admins. | v2.4.1: Group booking requests (not confirmed yet, rooms 'To be assigned') now show as '👥 Group request — not confirmed yet' on the Roster, My Week and Home instead of looking like a game with no GM, and no longer count as needing a game master. | v2.4.0: 'Add staff member' now also makes their login in one go (username from the first name, login email name@btbescaperooms.co.nz, temporary password to pass on) with job type, pay rate and hire date; an owners' to-do is added in Task Hub to set up the email forwarding; the separate 'Create a new login' card is gone. Job type 'Contractor' added. Example text that looked like real details removed. My profile: login email replaced by their username; staff can fill in their own birthday once. My hours: uses the pay rate set for them (no made-up $25), pay summary folded away by default, no automatic overtime, NZ public holidays (incl. Hawke's Bay Anniversary) paid at time-and-a-half with a day-in-lieu note; Mondayised days flagged to check. Export has a public holiday column. Cash-up is a page tick. | v2.3.0: New 'My documents' page for everyone — the staff manual, contracts and other documents (a file or a link such as a Google Doc), for everyone or for one person; 'I've read this' is recorded with the date; owners add, edit, replace, archive or delete documents, see who has and hasn't read each one, and can ask everyone to read one again; Home shows documents waiting to be read. Needs the staff documents SQL. | v2.2.0: Owners always see every page. New Staff › Logins & access (admins): 'Who sees what' grid — tick which Staff Portal pages each login sees (Home and My profile always on; Team pages only for Manager/Admin logins); each login's role and BtB page ticks; create a new login (moved here from BtB App › Settings › Logins & Roles). Page ticks are re-read every time the portal opens. | v2.1.0: Roster — each day's bookings fold into a one-line summary (tap a day, or Show all bookings). Timesheets — owners/managers can Void (with a reason, kept but not paid) or Delete for good; paid time worked out on the database from the rostered shift (paid from shift start or the later clock-in, to shift end or the earlier clock-out, to the minute); time after the shift end waits for an owner/manager to Pay or Don't pay, and staff are asked why they stayed; 'Manual Hours' is now an owners/managers-only 'Override paid hours'; CSV export has clocked and paid times. Needs SQL 2026-12-07_timesheets_void_and_paid_time.sql. | v2.0.0: Staff Portal overhaul — new look; menu grouped into Me / Shop / Team with a phone bottom bar; Home shows what needs you (tiles), your shifts and open shifts, and a 'Message the managers' box (replaces Request More Hours; owners get a phone alert; managers reply from Home); My Training moved into My profile; Roster now has Week plan + Shift list (old Shifts tab); Clock + Approve merged into Timesheets; Staff has People + Training; old hidden availability screens and their code removed. | v1.9.50: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.9.49: My Week for Gamemaster Own adds other bookings from the booking times list (they can only read their own bookings now); page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.9.48: 'Personal email' box on My Profile and in the admin staff details (Email renamed 'Login email'); no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out and a 'JWT expired' answer is renewed and retried once. | v1.9.47: Roster — each shift / free-time box grows to hold the games inside it, with start–finish times; a game outside all of the person's boxes shows in red ('⚠ … — outside free time/shift'). // v1.9.46: Roster 'Needs cover' treats a GM going out with a hire as away from drop-off to pick-up. // v1.9.45: GM ticks on booking requests (My Week, Roster) accept them properly; 'Accept for' lists people trained for the game first and asks before accepting for someone untrained; claiming a shift someone has just taken says so. // v1.9.44: Step 6 tidy-up (hidden, nothing deleted): Home 'My availability this week' card (old Morning/Midday/Evening routine), the Staff panel's old Availability grid, 'Fine-tune individual slots' and 'Recurring away blocks', and Roster's 'Old routine grid' button. Free times now live only in My Week. Previous build: 1.9.43 — v1.9.43: Booking requests — Home shows '🙋 Booking requests' for anyone asked to run a requested game (Accept / Decline; first to accept gets the shift and the customer gets their confirmation). Owners see every waiting request, who was asked and their answers, the answer-by time, and can accept for anyone. Roster: requested bookings show as 'Request' and Needs cover offers 'accept for' buttons. Previous build: 1.9.42 — v1.9.42: New Roster tab — whole week on a computer, one day on a phone: each person's free times (green, owners only) and shifts (blue), bookings and open shifts per day, 'Needs cover' list of bookings with no GM and who is free/on shift and trained; tap to give a shift (confirmed straight away, phone notification), tap a shift to change/unassign/delete; can also make someone the GM. Old Morning/Midday/Evening grid still available via 'Old routine grid'. Previous build: 1.9.41 — v1.9.41: Casual My Week shows only bookings they are running plus other bookings during their own shifts (grey); bookings outside their shifts are not shown. Previous build: 1.9.40 — v1.9.40: My Week for everyone — casual staff see their own week (own free times, own shifts, own calendar items) and can add/change free times and confirm their week; other bookings show as plain 'Booked' blocks (no customer details, no GM changes). Owners now see everyone (not just calendar-mode staff) and each person's shifts. Booking page unchanged — it does not use casual free times yet. Previous build: 1.9.39 — v1.9.39: Phone layout — menu opens from the ☰ button over the page and closes after choosing; compact header; Shifts admin stacks; timesheet and clock tables scroll sideways.
 
 // Previous build: 1.9.38 — // v1.9.38: My Week shows BtB meetings for the people going; new 'Jobs & problems' phone notification setting (My Profile).
 // Previous build: 1.9.37 — // v1.9.37: Timesheets — approvals, queries, admin time edits, "approve direct" and staff notes now check they really saved and show an error if not (before they could fail silently and still look approved). A session left clocked in from an earlier day now shows "Still clocked in from…" with a "Fix finish time" button (staff can put in the real finish time) instead of being invisible, and you can't clock in again on top of it. Clock-out before clock-in (negative hours) is refused. Timesheet CSV export shows clock times in NZ time (was UTC).
@@ -1428,6 +1431,13 @@ function weekHireOrPlayers(b) {
 }
 // v2.4.1: a group booking request isn't a game yet (rooms to be assigned, not confirmed)
 function isGroupReq(b) { return !!b && b.status === 'group_request'; }
+function isReqWaiting(b) { return !!b && (b.status === 'group_request' || b.status === 'requested'); }
+// group requests: one entry per group (several rooms share a group_booking_id)
+function groupReqList(rows) {
+  const m = new Map();
+  (rows || []).filter(isGroupReq).forEach(b => { const k = b.group_booking_id || b.id; if (!m.has(k)) m.set(k, { ...b, rooms: 0, players: 0 }); const g = m.get(k); g.rooms++; g.players += Number(b.players_booked) || 0; });
+  return [...m.values()].sort((a, b) => (a.booking_date + a.slot_time).localeCompare(b.booking_date + b.slot_time));
+}
 function bookingName(b) { return isGroupReq(b) ? '👥 Group request' : (b.game_name || 'Game'); }
 function weekBookingDetail(b) {
   const sById = {}; allStaff.forEach(st => sById[st.id] = st);
@@ -2018,7 +2028,7 @@ async function loadRosterOverview() {
     const soft = async (path) => { try { return await get(path); } catch (e) { console.warn('Roster optional load:', e.message); return []; } };
     const [shifts, bookings, usual, dated, ovs, training, busy, confs] = await Promise.all([
       get(`assigned_shifts?shift_date=gte.${fromStr}&shift_date=lte.${toStr}&order=shift_date,custom_start_time`),
-      get(`game_bookings?booking_date=gte.${fromStr}&booking_date=lte.${toStr}&status=neq.cancelled&order=slot_time&select=id,game_id,game_name,booking_date,slot_time,players_booked,assigned_staff_ids,play_location,gm_attends,status,dropoff_time,pickup_time`),
+      get(`game_bookings?booking_date=gte.${fromStr}&booking_date=lte.${toStr}&status=neq.cancelled&order=slot_time&select=id,game_id,game_name,booking_date,slot_time,players_booked,assigned_staff_ids,play_location,gm_attends,status,group_booking_id,dropoff_time,pickup_time`),
       soft(`staff_free_times?scope=eq.usual&select=staff_id,day_of_week,start_time,end_time`),
       soft(`staff_free_times?scope=eq.date&free_date=gte.${fromStr}&free_date=lte.${toStr}&select=staff_id,free_date,start_time,end_time`),
       soft(`staff_free_day_overrides?free_date=gte.${fromStr}&free_date=lte.${toStr}&select=staff_id,free_date`),
@@ -2153,6 +2163,11 @@ function rBookingsCell(dateStr) {
     if (grp) bits.push(`<span style="color:#6d28d9">👥 group request${grp > 1 ? ' (' + grp + ' rooms)' : ''}</span>`);
     if (need) bits.push(`<b style="color:#b91c1c">${need} need${need === 1 ? 's' : ''} a GM</b>`);
     if (openSh.length) bits.push(`${openSh.length} open shift${openSh.length === 1 ? '' : 's'}`);
+    const grpN = groupReqList(list).length, reqN = list.filter(b => b.status === 'requested').length;
+    if (grpN || reqN) {
+      const lead = [grpN ? `${grpN} group request${grpN > 1 ? 's' : ''} to confirm` : '', reqN ? `${reqN} booking request${reqN > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ');
+      return `<button class="r-fold r-fold-req" onclick="rosterToggleDay('${dateStr}')" title="Tap to see them"><b>⚠ ${lead}</b><br><i class="ti ti-chevron-right"></i> ${bits.filter(x => !/group request/.test(x)).join(' · ') || 'tap to see'}</button>`;
+    }
     return `<button class="r-fold" onclick="rosterToggleDay('${dateStr}')" title="Tap to see them"><i class="ti ti-chevron-right"></i> ${bits.join(' · ')}</button>`;
   }
   let h = (!rosterAllOpen ? `<button class="r-fold r-fold-open" onclick="rosterToggleDay('${dateStr}')"><i class="ti ti-chevron-down"></i> Fold away</button>` : '') + list.map(b => {
@@ -2167,6 +2182,7 @@ function rBookingsCell(dateStr) {
   return h || '<span style="color:#9ca3af;font-size:11px">—</span>';
 }
 
+function rDayReq(ds) { return !!RD && RD.bookings.some(b => b.booking_date === ds && isReqWaiting(b)); }
 function renderRoster() {
   const wrap = document.getElementById('rosterGridWrap');
   if (!wrap || !RD) return;
@@ -2177,11 +2193,21 @@ function renderRoster() {
   const today = nzToday();
   const head = i => { const d = new Date(RD.ds[i] + 'T12:00:00'); return `${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]} ${d.getDate()}`; };
 
+  // v2.4.2: group requests waiting for the owners to confirm
+  const groups = groupReqList(RD.bookings.filter(b => b.booking_date >= today));
+  let waitHtml = '';
+  if (groups.length) {
+    waitHtml = `<div style="border:2px solid #f97316;background:#fff7ed;border-radius:10px;padding:10px 12px;margin-bottom:12px">`
+      + `<div style="font-weight:700;color:#c2410c;margin-bottom:6px">⚠ Waiting for you (${groups.length})</div>`
+      + groups.map(g => `<div style="padding:5px 0;border-top:1px solid #fed7aa;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:200px"><b>${escapeHtml(rShortDay(g.booking_date))} ${fmt12(String(g.slot_time).slice(0, 5))}</b> 👥 Group request — ${g.rooms} room${g.rooms > 1 ? 's' : ''}${g.players ? ', ' + g.players + ' people' : ''} — not confirmed yet</span>`
+        + `<a class="btn-secondary btn-sm" style="text-decoration:none" href="btb_app.html?date=${g.booking_date}&booking=${g.id}">Open in BtB App</a></div>`).join('')
+      + `</div>`;
+  }
   // Needs cover
   const cover = RD.bookings.filter(b => b.booking_date >= today && rNeedsGm(b));
-  let coverHtml = '';
+  let coverHtml = waitHtml;
   if (cover.length) {
-    coverHtml = `<div style="border:1px solid #fca5a5;background:#fff7f7;border-radius:10px;padding:10px 12px;margin-bottom:12px">`
+    coverHtml += `<div style="border:1px solid #fca5a5;background:#fff7f7;border-radius:10px;padding:10px 12px;margin-bottom:12px">`
       + `<div style="font-weight:700;color:#b91c1c;margin-bottom:6px">Needs cover (${cover.length})</div>`
       + cover.map(b => {
         const c = rCandidates(b);
@@ -2200,17 +2226,17 @@ function renderRoster() {
   if (phone) {
     if (!visIdx.includes(rosterDayIdx)) rosterDayIdx = visIdx[0] ?? 0;
     const i = rosterDayIdx, dStr = RD.ds[i];
-    grid += `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px">` + visIdx.map(j => `<button class="btn-secondary btn-sm" style="${j === i ? 'background:#07b4c5;color:#fff;border-color:#07b4c5' : ''}${RD.ds[j] === today ? ';font-weight:700' : ''}" onclick="rosterDayIdx=${j};renderRoster()">${head(j)}</button>`).join('') + `</div>`;
-    grid += `<div style="border:1px solid #e5e7eb;border-radius:10px;background:#fff;padding:8px 10px;margin-bottom:8px"><div style="font-weight:700;font-size:12px;color:#6b7280;margin-bottom:4px">Bookings &amp; open shifts</div>${rBookingsCell(dStr)}</div>`;
+    grid += `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px">` + visIdx.map(j => `<button class="btn-secondary btn-sm" style="${j === i ? 'background:#07b4c5;color:#fff;border-color:#07b4c5' : (rDayReq(RD.ds[j]) ? 'border:2px solid #f97316;color:#c2410c' : '')}${RD.ds[j] === today ? ';font-weight:700' : ''}" onclick="rosterDayIdx=${j};renderRoster()">${head(j)}</button>`).join('') + `</div>`;
+    grid += `<div style="border:${rDayReq(dStr) ? '2px solid #f97316;background:#fff7ed' : '1px solid #e5e7eb;background:#fff'};border-radius:10px;padding:8px 10px;margin-bottom:8px"><div style="font-weight:700;font-size:12px;color:#6b7280;margin-bottom:4px">Bookings &amp; open shifts</div>${rBookingsCell(dStr)}</div>`;
     RD.staff.forEach(st => {
       grid += `<div style="border:1px solid #e5e7eb;border-radius:10px;background:#fff;padding:8px 10px;margin-bottom:6px"><div style="font-weight:700;margin-bottom:4px;color:${weekStaffColour(st)}">${escapeHtml(st.name)} ${rConfirmText(st.id)}</div>${rCell(st, dStr, i)}</div>`;
     });
   } else {
     grid += `<table style="border-collapse:collapse;font-size:12px;width:100%;min-width:${120 + visIdx.length * 120}px;table-layout:fixed;background:#fff">`
       + `<tr><th style="width:120px;text-align:left;padding:6px;border-bottom:2px solid #e5e7eb">Staff</th>`
-      + visIdx.map(i => `<th style="padding:6px;border-bottom:2px solid #e5e7eb;text-align:left;${RD.ds[i] === today ? 'color:#07b4c5' : ''};background:${i % 2 ? '#f8fafc' : '#fff'}">${head(i)}</th>`).join('') + `</tr>`
+      + visIdx.map(i => { const rq = rDayReq(RD.ds[i]); return `<th style="padding:6px;border-bottom:2px solid #e5e7eb;text-align:left;${RD.ds[i] === today ? 'color:#07b4c5' : ''};background:${rq ? '#fff7ed' : (i % 2 ? '#f8fafc' : '#fff')};${rq ? 'box-shadow:inset 0 0 0 2px #f97316;border-radius:8px 8px 0 0' : ''}">${head(i)}${rq ? ' <span style="color:#ea580c" title="Request waiting for you">⚠</span>' : ''}</th>`; }).join('') + `</tr>`
       + `<tr><td style="padding:6px;vertical-align:top;font-weight:600;color:#6b7280;border-bottom:1px solid #e5e7eb">Bookings &amp; open shifts</td>`
-      + visIdx.map(i => `<td style="padding:4px;vertical-align:top;border-bottom:1px solid #e5e7eb;background:${i % 2 ? '#f8fafc' : '#fff'}">${rBookingsCell(RD.ds[i])}</td>`).join('') + `</tr>`
+      + visIdx.map(i => { const rq = rDayReq(RD.ds[i]); return `<td style="padding:4px;vertical-align:top;border-bottom:1px solid #e5e7eb;background:${rq ? '#fff7ed' : (i % 2 ? '#f8fafc' : '#fff')};${rq ? 'box-shadow:inset 2px 0 0 #f97316,inset -2px 0 0 #f97316,inset 0 -2px 0 #f97316' : ''}">${rBookingsCell(RD.ds[i])}</td>`; }).join('') + `</tr>`
       + RD.staff.map(st => `<tr><td style="padding:6px;vertical-align:top;font-weight:700;border-bottom:1px solid #f1f5f9;color:${weekStaffColour(st)}">${escapeHtml(st.name)} ${rConfirmText(st.id)}</td>`
         + visIdx.map(i => `<td style="padding:4px;vertical-align:top;border-bottom:1px solid #f1f5f9;background:${i % 2 ? '#f8fafc' : '#fff'}">${rCell(st, RD.ds[i], i)}</td>`).join('') + `</tr>`).join('')
       + `</table>`;
@@ -2220,6 +2246,7 @@ function renderRoster() {
     + '<span><span style="display:inline-block;width:10px;height:10px;background:#dcfce7;border:1px solid #86efac;vertical-align:-1px"></span> Free (tap to give a shift)</span>'
     + '<span><span style="display:inline-block;width:10px;height:10px;background:#dbeafe;border:1px solid #93c5fd;vertical-align:-1px"></span> Shift (tap to change)</span>'
     + '<span><span style="display:inline-block;width:10px;height:10px;background:#fee2e2;border:1px solid #fca5a5;vertical-align:-1px"></span> Booking with no GM</span>'
+    + '<span><span style="display:inline-block;width:10px;height:10px;background:#fff7ed;border:2px solid #f97316;vertical-align:-1px"></span> Request waiting for you</span>'
     + (RD.canSeeFree ? '<span><span style="color:#15803d">✓</span> week confirmed &nbsp;<span style="color:#b45309">•</span> not confirmed</span>' : '')
     + '</div>';
   wrap.innerHTML = coverHtml + note + legend + `<div style="overflow-x:auto">${grid}</div>`;
@@ -5256,7 +5283,8 @@ function nzPublicHoliday(dateStr) { if (!dateStr) return null; return nzPublicHo
 // ============================================================
 // HOME — 'what needs you' tiles (v2.0.0)
 // ============================================================
-let needsGmList = null;      // bookings in the next 7 days with no game master (admins)
+let needsGmList = null;
+let groupReqHome = null;  // v2.4.2: group requests not confirmed yet (admins)      // bookings in the next 7 days with no game master (admins)
 let pendingTsCount = null;   // timesheets waiting for approval (admins)
 let reqWaitingCount = 0;     // booking requests waiting (owners: all; staff: ones they were asked)
 
@@ -5279,6 +5307,10 @@ async function loadNeedsGm() {
     const rows = r.ok ? await r.json() : [];
     needsGmList = (Array.isArray(rows) ? rows : []).filter(b => b.play_location !== 'hire' && !homeIds(b.assigned_staff_ids).length);
   } catch (e) { needsGmList = null; }
+  try {
+    const r2 = await fetch(`${SB_URL}/rest/v1/game_bookings?booking_date=gte.${from}&status=eq.group_request&order=booking_date,slot_time&select=id,booking_date,slot_time,players_booked,status,group_booking_id`, { headers: H() });
+    groupReqHome = groupReqList(r2.ok ? await r2.json() : []);
+  } catch (e) { groupReqHome = null; }
   renderHomeTiles();
 }
 
@@ -5300,6 +5332,7 @@ function renderHomeTiles() {
   const swaps = (allShifts || []).filter(s => s.status === 'claimed' || s.status === 'unclaim_requested').length;
   const tiles = [];
   if (isAdminUser()) {
+    if (groupReqHome && groupReqHome.length) tiles.unshift(homeTile(groupReqHome.length, 'Group requests to confirm', groupReqHome.map(g => `${rShortDay(g.booking_date)} ${fmt12(String(g.slot_time).slice(0, 5))}`).join(', ') + ' — tap to open', `location.href='btb_app.html?date=${groupReqHome[0].booking_date}&booking=${groupReqHome[0].id}'`, 'req'));
     if (needsGmList && canSee('tabRoster')) tiles.push(homeTile(needsGmList.length, 'Need a game master', 'Next 7 days — open the Roster', "showTab('tabRoster')", 'bad'));
     if (reqWaitingCount || (myStaffRecord && myStaffRecord.is_owner)) tiles.push(homeTile(reqWaitingCount, 'Booking requests', 'Waiting for a GM to accept', "homeScrollTo('requestsBox')", 'bad'));
     if (pendingTsCount !== null && canSee('tabApprove')) tiles.push(homeTile(pendingTsCount, 'Timesheets', 'Waiting for approval', "showTab('tabApprove')"));
