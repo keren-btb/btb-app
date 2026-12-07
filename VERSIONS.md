@@ -6,6 +6,9 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## btb_stepper.js
+- v1.0.0 — 2026-12-07 — New shared script: big − / + buttons beside any number box marked data-stepper (players), including boxes added to the page later.
+
 ## btb_access.js
 - v1.0.0 — 2026-11-28 — New shared page access check used by the staff pages (tick or role from Settings > Logins & Roles; admins always allowed; covers the page with a 'No access' screen; never locks out when offline).
 
@@ -18,6 +21,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.0.0 — 2026-11-23 — New page (replaces EasyExpense for capture). Take or choose a photo of a receipt (shrunk to save space, stored in the private 'receipts' bucket), enter date, shop, total, how it was paid and GST (tax invoice with GST number / second-hand claim / none / not sure; GST to claim worked out as 3/23 of the total, editable). The GST type and number are filled in automatically from the last receipt from the same shop. Add what was bought: name, qty, cost each, and a type (For resale / Props / Expense / Other); "Split total evenly" shares an op-shop lump total across the items to the cent. Save draft or Save receipt (checks date, shop, total, item names; warns if items don't add up to the total or there's no photo). Receipts list with All / Drafts / Void and search; tap to edit; Void and Restore (nothing is deleted — removed items are marked removed). Own home-screen icon via manifest_receipts.json; back link to BtB App. Manual entry only for now — automatic reading needs an Anthropic API key. For-resale items don't reach products yet (Check & price screen is next). Error logger included.
 
 ## pos.html
+- v1.9.34 — 2026-12-07 — Voucher-by-players and add-a-room Players boxes get big − / + buttons (btb_stepper.js).
 - v1.9.33 — 2026-12-07 — Every voucher email (quick send on issue, Activate, Attach/Resend design) now also logs to the linked client's Emails/Calls/Notes timeline, the same way enquiry emails already do — it wasn't doing this before, so a sent voucher never showed up on the client's profile. Paired with btb-admin edge function v32.
 - v1.9.32 — 2026-12-07 — Hover tooltip now shows above the cursor by default (dropping below only if there's no room above the button), so a larger-than-default mouse pointer doesn't sit over the text and hide it.
 - v1.9.31 — 2026-12-07 — New "View" link, on the voucher card (once a design's been emailed) and in the Resend design panel, that opens the actual design image that was uploaded, in a new tab. Backed by btb-admin edge function v31 ('get_voucher_design_url', a short-lived signed link since the storage it's kept in is private).
@@ -148,6 +152,7 @@ Newest entry per file goes at the top of that file's list.
 - v16.4.6 — 2026-08-03 — Added .time-group-wrapper / .time-group-label styles for the new same-time booking grouping, then thickened the connecting line (4px→8px) and enlarged the shared time label (13px→17px, bold) for better readability
 
 ## btb_app.html
+- v16.6.3 — 2026-12-07 — Players boxes (New booking, Change game / split) get big − / + buttons via new btb_stepper.js; package form − / + buttons bigger (btb_app.css).
 - v16.6.2 — 2026-12-07 — Walk-in with a name but no phone/email now adds a name-only client and links it (was left with no client). No database change.
 - v16.6.1 — 2026-12-07 — Walk-in / new booking form now asks what the online form asks: same occasion list; birthday person's name + age, hen/stag name, company name, school + age group; escape room experience; played before + which game. Saved to the same booking fields; Birthday auto-tagged. No database change.
 - v16.6.0 — 2026-12-07 — New 'Change game / split rooms' in a booking's ⋮ menu (in-house). Change game: new game, same time/players, total recalculated (editable). Split into 2 rooms: this booking keeps room 1, a new linked booking (same group_booking_id, so POS shows one bill) is made for room 2 with its own game, players, start time and total; deposit/payments stay on room 1. Clash check; a staff note records the change. No database change.
@@ -458,6 +463,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.7.1 — 2026-07-28 — Seeded from repo (no changelog note found in code at this version)
 
 ## gift_voucher_request.html
+- v1.1.11 — 2026-12-07 — Players box gets big − / + buttons (btb_stepper.js).
 - v1.1.10 — 2026-11-28 — Customer lookup now uses one find-or-add step (public_get_client_id), so the page can no longer be used to test whether an email or phone belongs to a customer. Nothing visible changes.
 - v1.1.9 — 2026-11-16 — Error logging. Uncaught errors and failed background tasks on this page are now saved to the Supabase error_logs table so they show up in the app under Settings > Errors (page name, build version, time, device; at most 20 per page load, duplicates skipped). Nothing visible changes for customers and no customer details are sent. Nothing existing was changed or removed.
 - v1.1.8 — 2026-08-30 — Suite-wide mobile viewport fix: body now uses 100dvh instead of 100vh so it doesn't get clipped behind the browser's address bar on phones.
@@ -494,6 +500,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.0.0 — (undated, pre-existing) — Initial build
 
 ## clients.html
+- v1.5.18 — 2026-12-07 — New-booking Players box gets big − / + buttons (btb_stepper.js).
 - v1.5.17 — 2026-12-07 — Companies: clients with the same Company text are grouped (ignores capitals, spaces, full stops, 'C/-' and 'Ltd'; junk like 'n/a' or a phone number doesn't count). The client page shows the company under the contact details with everyone else at it (tap a name to open them), a pencil / '+ Add company' to set or change it right there, and '+ Add someone at this company' (New client form opens with the company filled in). The New client form has a Company / group box (an existing client matched by email/phone only gets it if they had no company). List search also finds companies. The Email box has a 'To' picker when others at the company have an email: send to this client or a colleague; a template's {{first_name}} uses the person it goes to, and the email is saved on that person's record (a note says so before sending). Reply on an email always goes back to the person who wrote. No database or edge function change.
 - v1.5.16 — 2026-12-07 — Abandoned bookings no longer create a to-do. The client is still matched/created, tagged "Incomplete booking", and the abandoned booking is still noted in their history.
 - v1.5.15 — 2026-12-07 — Client view redesigned (modelled on Help Scout / HubSpot / Gmail): a client opens as a full page (← Clients button or the browser Back button returns to the list; clients.html?client=ID opens one directly) instead of a panel over the list. Details down the left (tappable email/phone, status, Book / Hire package / Profile & bookings). Emails, calls and notes are one-line rows, newest first (who · subject — preview · date, To-do/Done tag); click to read the whole email with its paragraphs, plain-text line wrapping tidied, quoted earlier emails tucked behind 'Show earlier emails', Reply button fills 'Re: subject'. To-dos are a short line ('Reply to email: subject', 'Waiting for their reply: subject') that jumps to the message. Email and Log call/note forms open from buttons. 'Clear all to-dos' only shows with 2+ to-dos.
