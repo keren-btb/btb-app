@@ -157,6 +157,7 @@ Newest entry per file goes at the top of that file's list.
 - v16.4.6 — 2026-08-03 — Added .time-group-wrapper / .time-group-label styles for the new same-time booking grouping, then thickened the connecting line (4px→8px) and enlarged the shared time label (13px→17px, bold) for better readability
 
 ## btb_app.html
+- v16.6.6 — 2026-12-07 — Group requests (several rooms at once, from the booking page) show on the calendar as an orange '👥 GROUP REQUEST — not booked yet' card: customer, phone/email, rooms, players, what they wrote, when it came in. Buttons: Book the rooms (package form 'Book here' filled in with date, start time and customer; saving it closes the request), Open client, Close request (asks first; nothing emailed). Day gets a dot on the month calendar. Hidden from Gamemaster Own. Before, group requests never showed on the calendar.
 - v16.6.5 — 2026-12-07 — Game icon can be an uploaded picture (Settings > Games & activities > tap icon > Upload a picture instead): shrunk to 128px PNG in game-photos storage; shown emoji-sized everywhere via btb_icon.js.
 - v16.6.4 — 2026-12-07 — Settings > Games & activities: tap a game's emoji to change it (list of choices or type/paste any emoji). Gregg in the Box set to 🤖.
 - v16.6.3 — 2026-12-07 — Players boxes (New booking, Change game / split) get big − / + buttons via new btb_stepper.js; package form − / + buttons bigger (btb_app.css).
@@ -406,6 +407,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.0.0 — 2026-11-27 — NEW page: Google reviews for the website (copy-and-paste version). Paste a review from Google and it fills in name, stars, rough date (from "3 weeks ago"), room and words (your own reply is left out) for you to check and Save. Each review has a Show / Hide switch, a pin (first on the website), Change and Delete (asks first). The website shows only reviews switched to Show. Admin / manager / owner only (enforced by the database). Needs sql/2026-11-27_site_reviews.sql run first (new table site_reviews + public_site_reviews() for the website; starts with the 3 reviews already on the new site). Later: automatic import once Google approves Business Profile API access.
 
 ## booking_widget.html
+- v1.7.74 — 2026-12-07 — Group requests, enquiries, contact-form messages, waitlist and time-for-today requests now put everything the customer typed on their client record, one item per line (name, phone, email, date, time, players, occasion, company/school, message, reference…). Time requests are logged there too now (they weren't before). Owners are emailed + phone-notified for each (new customer-alert function).
 - v1.7.73 — 2026-12-07 — Game icons can be pictures (btb_icon.js).
 - v1.7.72 — 2026-12-07 — Error logger skips search-engine bots (Googlebot, Bingbot, GoogleOther, etc.), which were filling Settings > Errors with 'Failed to fetch' from crawling the page. Real visitors are still logged as before.
 - v1.7.71 — 2026-11-29 — Player limits now come only from Settings > Games (Min/Max players); the old hidden gamePlayerLimits setting is no longer used (Gregg in the Box and The Cube could be booked for 8). No built-in prices any more: prices come only from the booking config, else the game's pricing preset, else 'Price on request' (was a hidden $35). Same change in booking_widget_demo.html (1.7.71-theme-demo).
@@ -473,6 +475,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.7.1 — 2026-07-28 — Seeded from repo (no changelog note found in code at this version)
 
 ## gift_voucher_request.html
+- v1.1.12 — 2026-12-07 — The request on the client record lists everything the customer typed (name, phone, email, voucher, recipient, message, from, notes, code).
 - v1.1.11 — 2026-12-07 — Players box gets big − / + buttons (btb_stepper.js).
 - v1.1.10 — 2026-11-28 — Customer lookup now uses one find-or-add step (public_get_client_id), so the page can no longer be used to test whether an email or phone belongs to a customer. Nothing visible changes.
 - v1.1.9 — 2026-11-16 — Error logging. Uncaught errors and failed background tasks on this page are now saved to the Supabase error_logs table so they show up in the app under Settings > Errors (page name, build version, time, device; at most 20 per page load, duplicates skipped). Nothing visible changes for customers and no customer details are sent. Nothing existing was changed or removed.
@@ -614,3 +617,8 @@ Newest entry per file goes at the top of that file's list.
 ## edge-functions/today-request
 - v1.0.1 — 2026-11-28 — Phone notification and owners' email link open BtB App straight on the request.
 - v1.0.0 — 2026-11-28 — New. 'new' (from the database trigger): phone notification + email to the owners about a time request. 'reply' (owners/managers from BtB App): accept / decline / suggest, emails the customer.
+
+## Edge functions & database — 2026-12-07
+- customer-alert v1.0.0 (new) — emails each owner + phone notification the moment a customer sends something in: website forms (group request, enquiry, contact form, waitlist, gift voucher request, game wishlist), invoice requests, and customers' email replies (which only land in the app). Full message in the email + link to the client. Time-for-today requests skipped (today-request already alerts). Called by the new on_customer_message_alert trigger on client_interactions (customer items only — never staff-typed notes). sql/2026-12-07_customer_message_alerts.sql.
+- btb-public v5 — invoice request note on the client lists everything the customer filled in.
+- public_submit_wishlist — the game wishlist form now also logs the request (full details) on the client.

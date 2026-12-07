@@ -24,6 +24,7 @@ const DEPOSIT_PER_GAME = 35
 // v3 (2026-11-23): invoice_form / invoice_request / invoice_view — each needs the booking's (or invoice's)
 // private link token, so a customer can only ever see or fill in their own.
 // v4 (2026-11-23): invoice_view also returns deposit_due ("Deposit of $X due now" on the invoice).
+// v5 (2026-12-07): the invoice request note on the client lists everything the customer filled in.
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
 
@@ -147,7 +148,13 @@ Deno.serve(async (req) => {
       if (b.client_id) {
         await admin.from('client_interactions').insert({
           client_id: b.client_id, type: 'note', direction: 'inbound', to_do: true, to_do_done: false,
-          content: `🧾 Invoice requested for ${b.booking_date}: ${row.org_name}${row.po_number ? ' · PO ' + row.po_number : ''} · send to ${email} · ${what === 'deposit' ? 'deposit' : what === 'full_after' ? 'full amount after the event' : 'full amount now'}`,
+          // v5: everything the customer typed, one item per line
+          content: [`🧾 Invoice requested — ${b.game_name} on ${b.booking_date}`,
+            ['Invoice to', row.org_name], ['Contact', row.contact_name], ['Email', email], ['Phone', row.phone],
+            ['What to invoice', what === 'deposit' ? 'Deposit' : what === 'full_after' ? 'Full amount after the event' : 'Full amount now'],
+            ['PO number', row.po_number], ['Reference / narration', row.narration], ['Billing address', row.billing_address],
+            ['Payment terms', row.terms_note], ['Notes', row.notes]]
+            .map((x: any) => Array.isArray(x) ? (x[1] ? `${x[0]}: ${x[1]}` : '') : x).filter(Boolean).join('\n'),
         })
       }
       return json({ ok: true })

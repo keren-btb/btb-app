@@ -724,6 +724,7 @@ let viewMonth=TODAY_M,viewYear=TODAY_Y,selectedDate=TODAY;
 let activeTagFilter=null,activeEnqStatus=null,calView='cal';
 let selectedColorIdx=0,walkinOpen=false,enqOpen=false,walkinGMs=[];
 let pkOpen=false,pkGMs=[],pkClientId=null,pkClientOrig=null,pkExtras=[];
+let groupRequests=[],pkFromGroupReq=null; // v16.6.6
 let selectedSlotDay=2;
 let currentUser=null;
 let qbOpenGameId=null;
@@ -974,7 +975,7 @@ async function loadBookings(month,year){
       }
     });
     console.log(`✓ ${rows.length} bookings for ${month}/${year}`);
-    await Promise.all([loadMeetings(month,year),loadResetInfo()]); // v16.4.69
+    await Promise.all([loadMeetings(month,year),loadResetInfo(),loadGroupRequests(month,year,first,last)]); // v16.4.69, v16.6.6
   }catch(e){console.error('Bookings load:',e)}
 }
 // v16.4.66: BOOKING CARD SAVES — each change (tag, GM, note, done, no-show) now saves ONLY its own field,
@@ -1092,7 +1093,7 @@ function updateWalkinHireUI(){
 // all sharing a group_booking_id, so POS already shows them as ONE combined item/invoice.
 function togglePkg(){
   pkOpen=!pkOpen;
-  pkClientId=null;pkClientOrig=null;
+  pkClientId=null;pkClientOrig=null;pkFromGroupReq=null;
   const f=document.getElementById('pkgForm');
   f.style.display=pkOpen?'':'none';
   if(pkOpen){
@@ -1393,6 +1394,8 @@ async function submitInhousePkg(){
     if(!r.ok)throw new Error(await r.text());
     await pkTakeStock(extras);
     if(document.getElementById('pkInvoice')?.checked)pkInvoiceToast(rows[0].id);
+    // v16.6.6: booked from a group request — the request is done, so it comes off the calendar and rota
+    if(pkFromGroupReq){const gq=pkFromGroupReq;pkFromGroupReq=null;try{await markGroupRequestDone(gq,'booked as a package')}catch(e){alert('The package is booked, but the group request could not be closed — use Close request on its card. ('+e.message+')')}}
   }catch(e){alert('Error: '+e.message);btn.disabled=false;return}
   btn.disabled=false;
   pkOpen=false;pkGMs=[];pkExtras=[];pkClientId=null;pkClientOrig=null;document.getElementById('pkgForm').style.display='none';
@@ -1708,6 +1711,7 @@ function buildCalendar(){
   document.getElementById('monthNavLabel').textContent=`${MONTHS[viewMonth-1]} ${viewYear}`;
   const hasEvent=new Set(bookings.filter(b=>b.month===viewMonth&&b.year===viewYear&&!b.isEnquiry).map(b=>b.date));
   meetings.forEach(m=>{const[y,mo,d]=m.event_date.split('-').map(Number);if(y===viewYear&&mo===viewMonth)hasEvent.add(d)}); // v16.4.69
+  if(currentUser?.role!=='gamemaster_own')groupRequests.forEach(g=>{if(g.year===viewYear&&g.month===viewMonth)hasEvent.add(g.date)}); // v16.6.6
   const firstDay=new Date(viewYear,viewMonth-1,1).getDay();
   const offset=(firstDay+6)%7;
   const daysInMonth=new Date(viewYear,viewMonth,0).getDate();
@@ -2277,6 +2281,88 @@ async function cancelHire(id){
   bookings=bookings.filter(b=>!ids.has(b.id));
   buildCalendar();renderActiveView();updateHeader();
 }
+// ───────── v16.6.6: GROUP REQUESTS (status group_request) ─────────
+// A customer's "several rooms at once" request from the booking page. Not a booking yet — shown on the
+// calendar as one orange card until someone books the rooms (📦 Book the rooms opens the package form
+// filled in; saving it closes the request) or closes it.
+async function loadGroupRequests(month,year,first,last){
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/game_bookings?booking_date=gte.${first}&booking_date=lte.${last}&status=eq.group_request&order=slot_time&select=id,group_booking_id,booking_date,slot_time,players_booked,occasion,name_of_special_person,notes_when_booked,client_id,created_at,clients(first_name,last_name,phone,email)`,{headers:H()});
+    const rows=await r.json();if(!Array.isArray(rows))return;
+    groupRequests=groupRequests.filter(g=>!(g.month===month&&g.year===year));
+    const map={};
+    rows.forEach(row=>{
+      const k=row.group_booking_id||row.id;
+      if(!map[k]){
+        const d=new Date(row.booking_date+'T12:00');const c=row.clients||{};
+        map[k]={gid:k,ids:[],date:d.getDate(),month:d.getMonth()+1,year:d.getFullYear(),bookingDate:row.booking_date,time:(row.slot_time||'').slice(0,5),
+          rooms:0,players:0,clientId:row.client_id,customer:[c.first_name,c.last_name].filter(Boolean).join(' ')||(row.notes_when_booked||'').split('·')[0].trim(),
+          phone:c.phone||'',email:c.email||'',occasion:row.occasion||'',special:row.name_of_special_person||'',notes:row.notes_when_booked||'',createdAt:row.created_at};
+      }
+      map[k].ids.push(row.id);map[k].rooms++;map[k].players+=row.players_booked||0;
+    });
+    groupRequests.push(...Object.values(map));
+  }catch(e){console.error('Group requests load:',e)}
+}
+function groupReqsOn(d,m,y){return currentUser?.role==='gamemaster_own'?[]:groupRequests.filter(g=>g.date===d&&g.month===m&&g.year===y)}
+function buildGroupReqCard(g){
+  // notes_when_booked: "Name · Ref · Group request: 2 rooms · Players: Up to 10 · Company: … · Notes: …"
+  const parts=String(g.notes||'').split(' · ').slice(1).filter(x=>x.trim());
+  const ref=parts.find(x=>/^BTB-GRP-/.test(x))||'';
+  const lines=parts.filter(x=>x!==ref).map(x=>x.replace(/^Group request:\s*/,'Rooms: '));
+  const recv=g.createdAt?new Date(String(g.createdAt)+(/[zZ]|[+-]\d\d:?\d\d$/.test(String(g.createdAt))?'':'Z')).toLocaleString('en-NZ',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Pacific/Auckland'}):'';
+  const el=document.createElement('div');
+  el.className='greq-card';
+  el.style.cssText='background:#fff7ed;border:2px dashed #f97316;border-left:8px solid #f97316;border-radius:12px;padding:10px 12px;margin-bottom:10px';
+  el.innerHTML=`
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+      <span style="background:#f97316;color:#fff;font-size:11px;font-weight:800;letter-spacing:.6px;padding:3px 9px;border-radius:99px">👥 GROUP REQUEST — not booked yet</span>
+      <span style="font-size:17px;font-weight:700;color:#111827">${fmt12(g.time||'00:00')} · ${g.rooms} rooms</span>
+    </div>
+    <div style="font-size:15px;font-weight:700;color:#111827">${escapeHtml(g.customer||'Customer')}</div>
+    <div style="font-size:13px;color:#374151;margin:2px 0 6px">${g.phone?`<a href="tel:${escapeHtml(g.phone.replace(/[^\d+]/g,''))}" style="color:#0f766e">${escapeHtml(g.phone)}</a>`:''}${g.phone&&g.email?' · ':''}${g.email?`<a href="mailto:${escapeHtml(g.email)}" style="color:#0f766e">${escapeHtml(g.email)}</a>`:''}</div>
+    ${g.occasion?`<div style="font-size:13px;color:#374151">Occasion: ${escapeHtml(g.occasion)}${g.special?' — '+escapeHtml(g.special):''}</div>`:''}
+    ${lines.map(l=>`<div style="font-size:13px;color:#374151;white-space:pre-wrap">${escapeHtml(l)}</div>`).join('')}
+    <div style="font-size:11px;color:#9a3412;margin-top:4px">Sent in ${escapeHtml(recv)}${ref?' · '+escapeHtml(ref):''}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+      <button class="cp-btn" onclick="bookGroupRequest('${g.gid}')" style="background:#f97316;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit"><i class="ti ti-package"></i> Book the rooms</button>
+      ${g.clientId?`<button onclick="location.href='clients.html?client='+encodeURIComponent('${g.clientId}')" style="background:#fff;color:#374151;border:1px solid #e5e7eb;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit"><i class="ti ti-user"></i> Open client</button>`:''}
+      <button onclick="closeGroupRequest('${g.gid}')" style="background:#fff;color:#6b7280;border:1px solid #e5e7eb;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit"><i class="ti ti-x"></i> Close request</button>
+    </div>`;
+  return el;
+}
+// Opens the package form ("Book here") filled in from the request; saving the package closes the request.
+function bookGroupRequest(gid){
+  const g=groupRequests.find(x=>x.gid===gid);if(!g)return;
+  setView('cal');
+  if(!pkOpen)togglePkg();
+  setPkType('inhouse');
+  pkFromGroupReq=gid;
+  pkClientId=g.clientId||null;pkClientOrig={phone:g.phone||'',email:g.email||''};
+  document.getElementById('pkDate').value=g.bookingDate;
+  const st=document.getElementById('pkStart');if(st)st.value=g.time||'';
+  document.getElementById('pkName').value=g.customer||'';
+  document.getElementById('pkPhone').value=g.phone||'';
+  document.getElementById('pkEmail').value=g.email||'';
+  try{updatePkgTotal()}catch(e){}
+  document.getElementById('pkgForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function markGroupRequestDone(gid,why){
+  const g=groupRequests.find(x=>x.gid===gid);if(!g)return false;
+  const stamp=new Date().toLocaleString('en-NZ',{timeZone:'Pacific/Auckland',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+  const r=await fetch(`${SB_URL}/rest/v1/game_bookings?id=in.(${g.ids.map(encodeURIComponent).join(',')})&status=eq.group_request`,{method:'PATCH',headers:H(),
+    body:JSON.stringify({status:'cancelled',staff_notes:JSON.stringify([`Group request ${why} by ${currentUser?.name||'staff'} ${stamp}`]),updated_at:new Date().toISOString()})});
+  if(!r.ok)throw new Error(await r.text());
+  groupRequests=groupRequests.filter(x=>x.gid!==gid);
+  return true;
+}
+async function closeGroupRequest(gid){
+  const g=groupRequests.find(x=>x.gid===gid);if(!g)return;
+  if(!confirm(`Close ${g.customer||'this'}'s group request without booking it?\n\nIt comes off the calendar and the rota. Nothing is emailed to the customer.`))return;
+  try{await markGroupRequestDone(gid,'closed');buildCalendar();renderActiveView();updateHeader()}
+  catch(e){alert('Could not close it: '+e.message)}
+}
+
 function renderEvents(){
   try{updateWalkinDateLabel()}catch(e){} // v16.4.88
   const list=document.getElementById('eventList');list.innerHTML='';
@@ -2284,13 +2370,15 @@ function renderEvents(){
   if(activeTagFilter)filtered=filtered.filter(b=>(b.tags||[]).includes(activeTagFilter));
   if(currentUser?.role==='gamemaster_own')filtered=filtered.filter(b=>(b.gms||[]).includes(currentUser.staffId||currentUser.id));
   const dayMeets=meetingsOn(selectedDate,viewMonth,viewYear).filter(m=>currentUser?.role!=='gamemaster_own'||(m.attendee_staff_ids||[]).includes(currentUser.staffId||currentUser.id));
-  document.getElementById('bookingListTitle').textContent=`${dayLbl(selectedDate)} ${selectedDate} ${MONTHS[viewMonth-1]} — ${filtered.length} booking${filtered.length!==1?'s':''}${dayMeets.length?` · ${dayMeets.length} meeting${dayMeets.length!==1?'s':''}`:''}`;
+  const dayGreqs=groupReqsOn(selectedDate,viewMonth,viewYear); // v16.6.6
+  document.getElementById('bookingListTitle').textContent=`${dayLbl(selectedDate)} ${selectedDate} ${MONTHS[viewMonth-1]} — ${filtered.length} booking${filtered.length!==1?'s':''}${dayMeets.length?` · ${dayMeets.length} meeting${dayMeets.length!==1?'s':''}`:''}${dayGreqs.length?` · ${dayGreqs.length} group request${dayGreqs.length!==1?'s':''}`:''}`;
   renderQuickBookRow();
-  if(!filtered.length&&!dayMeets.length){list.innerHTML='<div class="empty-state">No bookings for this day.</div>';return}
+  if(!filtered.length&&!dayMeets.length&&!dayGreqs.length){list.innerHTML='<div class="empty-state">No bookings for this day.</div>';return}
 const sorted=filtered.sort((a,b)=>(a.time||'').localeCompare(b.time||''));
   // Hire bookings become one card per hire (a package of several games = one card)
   const hireMap={},units=[],inhouse=[];
   dayMeets.forEach(m=>units.push({time:String(m.start_time).slice(0,5),type:'meet',meeting:m})); // v16.4.69 meetings sit in time order with bookings
+  dayGreqs.forEach(g=>units.push({time:g.time,type:'greq',greq:g})); // v16.6.6
   // v16.4.79: an at-BtB package (several games sharing a group id) is ONE card, like a hire package
   const pkgMap={};
   sorted.forEach(b=>{
@@ -2313,6 +2401,7 @@ const sorted=filtered.sort((a,b)=>(a.time||'').localeCompare(b.time||''));
   units.sort((a,b)=>(a.time||'').localeCompare(b.time||''));
   units.forEach(u=>{
     if(u.type==='meet'){list.appendChild(buildMeetingCard(u.meeting));return}
+    if(u.type==='greq'){list.appendChild(buildGroupReqCard(u.greq));return}
     if(u.type==='hire'){list.appendChild((hireDraft&&u.members.some(m=>m.id===hireEditId))?buildHireEditor(u.members):buildHireCard(u.members));return}
     if(u.type==='pkg'){list.appendChild(buildPackageCard(u.members));return}
     const grp=u.grp;
@@ -5004,7 +5093,7 @@ async function saveShiftTimes() {
   } catch(e) { console.error('Error saving shift times:', e); }
 }
 
-const BUILD_VERSION = '16.6.5'; // v16.6.5: A game's icon can be a picture (e.g. made in Canva): 'Upload a picture instead' in the icon picker (Settings > Games & activities) — shrunk to 128 × 128 PNG, saved in game-photos storage. Every page shows it the size of an emoji (new btb_icon.js); dropdown lists show just the name. | v16.6.4: Settings > Games & activities — tap a game's emoji to change it (pick from a list, or type / paste any emoji). | v16.6.3: Number of players has big − / + buttons (btb_stepper.js) on the New booking form and the Change game / split boxes; the package form's − / + buttons are bigger. | v16.6.2: A walk-in booked with a name but no phone or email now still adds the customer to Clients (name only) and links the booking — before, no client was made unless there was a phone or email. | v16.6.1: Walk-in / new booking form asks the same questions as the online booking form — occasion list matches it (Just for fun, Birthday, Date night, Family outing, School group, Hen/Stag do, Company team building, Company fun event, Other); Birthday asks the birthday person's name and age, Hen/Stag the hen/stag's name, company occasions the company name, School group the school and age group; escape room experience (tick all that apply) and 'Played with us before?' + which game. Birthday bookings get the birthday tag automatically, like online ones. | v16.6.0: NEW 'Change game / split rooms' in a booking's ⋮ menu (in-house bookings). Change game: same time and players, new game, total worked out again from that game's price (plus any extras already on it) and can be changed. Split into 2 rooms: this booking keeps room 1 (game + players), a new linked booking is made for room 2 (game, players, start time — same customer, same group so POS shows one bill); deposit and payments stay with room 1. Clash check as Reschedule; a note is added saying what changed and who did it. | v16.5.9: Booking cards — room status is now short tags under the player line: red 'Not reset' / green '✓ Reset' and, for rooms with a Task Hub set-up checklist, red 'Not set up' / green '✓ Set up' on the room's next game today (tap a red tag to open that checklist; hover for the details, e.g. which game it wasn't reset since). The long 'Room not reset since…' banner is gone. A part-paid booking shows '✓ $35 paid' under the '$… owing' badge. | v16.5.8: Room reset warning — a reset ticked while a game was still on no longer counts for that game.
+const BUILD_VERSION = '16.6.6'; // v16.6.6: Group requests from the booking page (several rooms at once) now show on the calendar as an orange '👥 GROUP REQUEST — not booked yet' card with the customer, contact details and everything they wrote, plus Book the rooms (opens the package form filled in; saving it closes the request), Open client and Close request. The day also gets a dot on the month calendar. Before, they never appeared on the calendar at all. | v16.6.5: A game's icon can be a picture (e.g. made in Canva): 'Upload a picture instead' in the icon picker (Settings > Games & activities) — shrunk to 128 × 128 PNG, saved in game-photos storage. Every page shows it the size of an emoji (new btb_icon.js); dropdown lists show just the name. | v16.6.4: Settings > Games & activities — tap a game's emoji to change it (pick from a list, or type / paste any emoji). | v16.6.3: Number of players has big − / + buttons (btb_stepper.js) on the New booking form and the Change game / split boxes; the package form's − / + buttons are bigger. | v16.6.2: A walk-in booked with a name but no phone or email now still adds the customer to Clients (name only) and links the booking — before, no client was made unless there was a phone or email. | v16.6.1: Walk-in / new booking form asks the same questions as the online booking form — occasion list matches it (Just for fun, Birthday, Date night, Family outing, School group, Hen/Stag do, Company team building, Company fun event, Other); Birthday asks the birthday person's name and age, Hen/Stag the hen/stag's name, company occasions the company name, School group the school and age group; escape room experience (tick all that apply) and 'Played with us before?' + which game. Birthday bookings get the birthday tag automatically, like online ones. | v16.6.0: NEW 'Change game / split rooms' in a booking's ⋮ menu (in-house bookings). Change game: same time and players, new game, total worked out again from that game's price (plus any extras already on it) and can be changed. Split into 2 rooms: this booking keeps room 1 (game + players), a new linked booking is made for room 2 (game, players, start time — same customer, same group so POS shows one bill); deposit and payments stay with room 1. Clash check as Reschedule; a note is added saying what changed and who did it. | v16.5.9: Booking cards — room status is now short tags under the player line: red 'Not reset' / green '✓ Reset' and, for rooms with a Task Hub set-up checklist, red 'Not set up' / green '✓ Set up' on the room's next game today (tap a red tag to open that checklist; hover for the details, e.g. which game it wasn't reset since). The long 'Room not reset since…' banner is gone. A part-paid booking shows '✓ $35 paid' under the '$… owing' badge. | v16.5.8: Room reset warning — a reset ticked while a game was still on no longer counts for that game.
 // Previous build: 16.5.7 — // v16.5.7: Settings > Website > Website wording — change any heading, paragraph, button or label on the website (original words from new-site/site-text.json, changes saved in bookingConfig.siteText); v16.5.6: Website photos — thumbnails of the original and every uploaded photo; tap one to show it on the website (e.g. for a promotion), ✕ takes one off the list; v16.5.5: Website photos upload fixed (storage refused 'replace if exists'; each photo now uploads as a new file); v16.5.4: Settings > Website > Website photos — upload a new logo, top picture, VR chairs, brain buzz and board games photo for the website (shrunk in the browser, stored in site-photos), or go back to the original; v16.5.3: v16.5.3: Settings > Games > Add activity — Type first, then Price with the same choices as the game cards (own price per person / per session / per person per hour / set on each booking, or a shared preset) and a $ box; a new game is fully priced in one go.
 // v16.5.2: Settings > Games — game name in a header bar on each card; delete asks first (and warns if bookings use the game); a game can have its own price ($ per person / per session / per person per hour / set on each booking) instead of a shared preset (bookingConfig.gameOwnPrice).
 // v16.5.1: Settings > Website > Business details (phone, email, address, map, Facebook/Instagram, holiday hours, hours note) saved in the booking config for the new website.

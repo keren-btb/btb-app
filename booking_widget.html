@@ -4405,7 +4405,7 @@ m-418 -30 c0 -5 -5 -11 -11 -13 -6 -2 -11 4 -11 13 0 9 5 15 11 13 6 -2 11 -8
 
 // === CONFIG ===
 const SB_URL = 'https://dcksohetvlonijtcbjwe.supabase.co';
-const BUILD_VERSION = '1.7.73'; // v1.7.73: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.7.72: error logger ignores search-engine bots (Googlebot, Bingbot etc.) so their failed loads don't fill Settings > Errors.
+const BUILD_VERSION = '1.7.74'; // v1.7.74: group requests, enquiries, contact-form messages, waitlist and time-for-today requests now put EVERYTHING the customer typed on their client record (one item per line: name, phone, email, date, time, players, occasion, company/school, message, reference…), not just a short summary. | v1.7.73: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.7.72: error logger ignores search-engine bots (Googlebot, Bingbot etc.) so their failed loads don't fill Settings > Errors.
 // Previous build: 1.7.71 — // v1.7.71: player limits from Settings > Games (Min/Max players) only — the old hidden gamePlayerLimits setting is no longer used; no built-in fallback prices. // v1.7.70: games booked by enquiry only (booking config enquiryOnlyGames; The Cube by default) show 'Ask about this game' instead of times and open the enquiry form for that game. | v1.7.69: // v1.7.69: today's box no longer says 'not bookable online'; times start at opening + 30 min (booking config openPrepMinutes); new 'Ask for a time today' form (status time_request, owners notified). | v1.7.67: // v1.7.67: customer lookup uses public_get_client_id (one find-or-add step) so the page can no longer be used to test whether an email or phone belongs to a customer. Nothing visible changes. // v1.7.66: a game with max players 50+ shows its players as "3+" (no top limit) instead of "3–99". Previous build: 1.7.65 — v1.7.65: today box wording 'may be able to start' (was 'can start').
 // v1.7.70: games booked by enquiry only (booking config enquiryOnlyGames; The Cube by default) show 'Ask about this game' instead of times and open the enquiry form for that game. | v1.7.69: // v1.7.69: today's box no longer says 'not bookable online'; times start at opening + 30 min (booking config openPrepMinutes); new 'Ask for a time today' form (status time_request, owners notified). | v1.7.67: // v1.7.67: customer lookup uses public_get_client_id (one find-or-add step) so the page can no longer be used to test whether an email or phone belongs to a customer. Nothing visible changes. // v1.7.66: a game with max players 50+ shows its players as "3+" (no top limit) instead of "3–99". Previous build: 1.7.65 — v1.7.65: today box wording 'may be able to start' (was 'can start').
 // Previous build: 1.7.64 — v1.7.64: optional per-game note above a game's times (booking config gameNotes — used for the Mini Escape Room); the 'today' call-to-book box never goes past a game's last start time that day.
@@ -6948,6 +6948,24 @@ document.getElementById('gOccasion').addEventListener('change', function() {
   else lbl.textContent = 'Name of the special guest';
 });
 
+// v1.7.74: everything the customer typed goes on their client record (Clients page), one item per line,
+// so staff see the full message there — not just a short summary.
+function detailText(headline, pairs) {
+  return [headline].concat(pairs.filter(p => p && p[1] !== undefined && p[1] !== null && String(p[1]).trim() !== '').map(p => `${p[0]}: ${String(p[1]).trim()}`)).join('\n');
+}
+function fmtDateLong(ds) {
+  if (!ds) return '';
+  const d = new Date(ds + 'T12:00');
+  return isNaN(d) ? ds : `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+function logClientContact(clientId, text, what) {
+  if (!clientId) return;
+  fetch(`${SB_URL}/rest/v1/rpc/public_log_client_contact`, {
+    method: 'POST', headers: SB_H, body: JSON.stringify({ p_client_id: clientId, p_summary: text })
+  }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); })
+    .catch(e => { console.error(what + ' contact logging failed (non-blocking):', e); if (window.btbLogError) btbLogError('client-log', e, { what, clientId }); });
+}
+
 async function submitGroupRequest() {
   const errEl = document.getElementById('groupStep2Err');
   const btn = document.getElementById('btnGroupSubmit');
@@ -7033,12 +7051,13 @@ async function submitGroupRequest() {
     });
     if (!br.ok) throw new Error('Group booking request save failed: ' + await br.text());
 
-    if (clientId) {
-      fetch(`${SB_URL}/rest/v1/rpc/public_log_client_contact`, {
-        method: 'POST', headers: SB_H,
-        body: JSON.stringify({ p_client_id: clientId, p_summary: `Group booking request: ${roomsLabel}, ${playersLabel} players, ${date} ${fmt12(time)}` })
-      }).catch(e => console.error('Group request contact logging failed (non-blocking):', e));
-    }
+    logClientContact(clientId, detailText(`👥 Group booking request — ${roomsLabel}, ${fmtDateLong(date)} at ${fmt12(time)}`, [
+      ['Name', `${first} ${last}`], ['Phone', phone], ['Email', email],
+      ['Date', fmtDateLong(date)], ['Time', fmt12(time)], ['Rooms', roomsLabel], ['Players', playersLabel],
+      ['Occasion', occasion], ['Company', companyName], ['School', schoolName], ['Age group', schoolAgeGroup],
+      ['Guest of honour', specialName], ['Played with us before', groupPlayedBefore === true ? 'Yes' : groupPlayedBefore === false ? 'No' : ''],
+      ['Message', notes], ['Reference', ref],
+    ]), 'Group request');
 
     const d = new Date(date + 'T12:00');
     document.getElementById('groupConfirmCard').innerHTML = `
@@ -7150,10 +7169,10 @@ try {
     // Log as a contact entry so it shows up in the client inbox/overview
     // "Needs reply" queue immediately, not just once someone has replied.
     if (clientId) {
-      fetch(`${SB_URL}/rest/v1/rpc/public_log_client_contact`, {
-        method: 'POST', headers: SB_H,
-        body: JSON.stringify({ p_client_id: clientId, p_summary: `New enquiry: ${noteText}` })
-      }).catch(e => console.error('Enquiry contact logging failed (non-blocking):', e));
+      logClientContact(clientId, detailText(`💬 Enquiry — ${typeLabels[enqType] || 'General'}`, [
+        ['Name', name], [isEmail ? 'Email' : 'Phone', contact], ['About', typeLabels[enqType] || 'General'],
+        ['Date', date ? fmtDateLong(date) : ''], ['Time', time], ['Players', players], ['Message', notes],
+      ]), 'Enquiry');
     }
   } catch (e) { console.error('Enquiry save error:', e); }
   
@@ -7246,6 +7265,10 @@ async function submitTodayRequest() {
       })
     });
     if (!br.ok) throw new Error('Request save failed: ' + await br.text());
+    logClientContact(clientId, detailText(`⏰ Asked for a time today — ${g.name} at ${fmt12(time)}`, [
+      ['Name', name], ['Phone', phone], ['Email', email], ['Game', g.name], ['Date', fmtDateLong(nzToday()) + ' (today)'],
+      ['Time', fmt12(time)], ['Players', players], ['Message', notes],
+    ]), 'Time request');
   } catch (e) {
     console.error('Today request error:', e);
     if (window.btbLogError) btbLogError('today-request', e, { game: g.id, time });
@@ -7326,10 +7349,9 @@ async function submitWaitlist() {
     if (!br.ok) throw new Error('Booking save failed: ' + await br.text());
 
     if (clientId) {
-      fetch(`${SB_URL}/rest/v1/rpc/public_log_client_contact`, {
-        method: 'POST', headers: SB_H,
-        body: JSON.stringify({ p_client_id: clientId, p_summary: `Joined waitlist: ${gameName} ${dateStr} ${fmt12(slotTime)}` })
-      }).catch(e => console.error('Waitlist contact logging failed (non-blocking):', e));
+      logClientContact(clientId, detailText(`🔔 Joined the waitlist — ${gameName}, ${fmtDateLong(dateStr)} at ${fmt12(slotTime)}`, [
+        ['Name', name], [isEmail ? 'Email' : 'Phone', contact], ['Game', gameName], ['Date', fmtDateLong(dateStr)], ['Time', fmt12(slotTime)],
+      ]), 'Waitlist');
     }
   } catch (e) {
     console.error('Waitlist save error:', e);
@@ -7414,10 +7436,10 @@ try {
     // Log as a contact entry so it shows up in the client inbox/overview
     // "Needs reply" queue immediately, not just once someone has replied.
     if (clientId) {
-      fetch(`${SB_URL}/rest/v1/rpc/public_log_client_contact`, {
-        method: 'POST', headers: SB_H,
-        body: JSON.stringify({ p_client_id: clientId, p_summary: `New enquiry: ${noteText}` })
-      }).catch(e => console.error('Enquiry contact logging failed (non-blocking):', e));
+      logClientContact(clientId, detailText(`💬 Message from the contact form — ${gameName}`, [
+        ['Name', `${first} ${last}`.trim()], ['Phone', phone], ['Email', email], ['Game', gameName],
+        ['Date', date ? fmtDateLong(date) : ''], ['Players', players], ['Occasion', occasion], ['Message', message], ['Reference', ref],
+      ]), 'Contact form');
     }
   btn.classList.remove('btn-loading');
     btn.disabled = false;
