@@ -1,6 +1,13 @@
 // weekly-availability-email
-// BUILD VERSION: v1.1.0 — 2026-11-23
+// BUILD VERSION: v1.2.0 — 2026-12-07
 //
+// v1.2.0: RESEND WITH UPDATED INFO from the staff portal (My Week › 'Resend availability email', owners/managers).
+//   A logged-in admin/manager can call with { resend: true, staff_ids?: [...] } any day; it sends the current
+//   info marked 'Updated' (subject + a line at the top), not logged so the Sunday email still goes. Weeks: on a
+//   Sunday the two weeks from tomorrow (as normal); Mon–Wed this week + next; Thu–Sat next week + the one after.
+//   { resend: true, preview: true, staff_ids: [id] } returns the HTML only. Also: group requests show as one
+//   'Group request — not confirmed yet' line per group (not 'To be assigned … needs a GM' per room), booking
+//   requests show as 'request', in orange; abandoned bookings left out.
 // v1.1.0: now goes to EVERY active staff member with an email (casual/roster staff too, not only calendar-mode
 //   staff). A casual's email shows their own free times, their own shifts, the bookings they're running plus other
 //   bookings during their shifts (game + time only), and asks them to update/confirm by Wednesday. If they have no
@@ -26,14 +33,15 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
-const BUILD_VERSION = 'v1.1.0'
+const BUILD_VERSION = 'v1.2.0'
 const NZ_TZ = 'Pacific/Auckland'
 const SEND_HOUR = 8
 const PORTAL_URL = 'https://www.btbescaperooms.co.nz/test/staff_portal.html'
 const FROM = 'Beyond the Box <enquiries@mail.btbescaperooms.co.nz>'
 
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' }
 function json(data: unknown, status = 200) {
-  return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } })
+  return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', ...CORS } })
 }
 
 function esc(s: unknown): string {
@@ -134,7 +142,7 @@ function busyLabelsForDay(pid: string, ds: string, busy: { staff_id: string; bus
 
 // ---------- email ----------
 type Staff = { id: string; name: string; email: string | null; is_owner: boolean; availability_mode?: string }
-type Booking = { id: string; game_id: string | null; game_name: string; booking_date: string; slot_time: string; players_booked: number; assigned_staff_ids: string | null }
+type Booking = { id: string; game_id: string | null; game_name: string; booking_date: string; slot_time: string; players_booked: number; assigned_staff_ids: string | null; status?: string | null; group_booking_id?: string | null }
 type Shift = { staff_id: string; shift_date: string; custom_start_time: string; custom_end_time: string }
 
 function parseIds(v: string | null): string[] { try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a : [] } catch { return [] } }
@@ -155,8 +163,18 @@ function weekSection(opts: {
     const freeTxt = f.length ? f.map((r) => `${minsLabel(r.s)}–${minsLabel(r.e)}`).join(', ') : '—'
     const myShifts = shifts.filter((s) => s.staff_id === person.id && s.shift_date === ds)
     const shiftLines = myShifts.map((s) => `<span style="color:#1d4ed8"><strong>Shift ${minsLabel(mins(s.custom_start_time))}–${minsLabel(mins(s.custom_end_time))}</strong></span>`)
+    // v1.2.0: a group request is one line per group (its rooms share a group_booking_id)
+    const seenGrp = new Set<string>()
+    const grpRooms = (b: Booking) => bookings.filter((x) => x.status === 'group_request' && x.group_booking_id && x.group_booking_id === b.group_booking_id).length || 1
     const bk = bookings.filter((b) => b.booking_date === ds)
       .filter((b) => {
+        if (b.status !== 'group_request') return true
+        const k = b.group_booking_id || b.id
+        if (seenGrp.has(k)) return false
+        seenGrp.add(k); return true
+      })
+      .filter((b) => {
+        if (b.status === 'group_request') return ownerView
         if (ownerView) return true
         // casuals: only bookings they run, or that overlap one of their own shifts
         if (parseIds(b.assigned_staff_ids).includes(person.id)) return true
@@ -166,6 +184,10 @@ function weekSection(opts: {
       .sort((a, b) => a.slot_time.localeCompare(b.slot_time))
       .map((b) => {
         const ids = parseIds(b.assigned_staff_ids)
+        if (b.status === 'group_request') {
+          const n = grpRooms(b)
+          return `<span style="color:#c2410c">${minsLabel(mins(b.slot_time))} <strong>Group request</strong>${n > 1 ? ` (${n} rooms)` : ''} — not confirmed yet</span>`
+        }
         if (!ownerView) {
           return ids.includes(person.id)
             ? `${minsLabel(mins(b.slot_time))} ${esc(b.game_name)} — <strong>you</strong>`
@@ -173,7 +195,7 @@ function weekSection(opts: {
         }
         const who = ids.length
           ? ids.map((id) => id === person.id ? '<strong>you</strong>' : esc(nameById[id] || 'someone')).join(', ')
-          : '<span style="color:#b45309">needs a GM</span>'
+          : b.status === 'requested' ? '<span style="color:#c2410c">request — no GM yet</span>' : '<span style="color:#b45309">needs a GM</span>'
         return `${minsLabel(mins(b.slot_time))} ${esc(b.game_name)} (${b.players_booked}) — ${who}`
       })
     const items = [...shiftLines, ...bk]
@@ -193,9 +215,9 @@ function weekSection(opts: {
 function buildEmail(opts: {
   person: Staff; mondays: [string, string]; free: FreeRow[]; overrides: Set<string>; confs: Conf[]; bookings: Booking[];
   busy: { staff_id: string; busy_start: string; busy_end: string }[]; nameById: Record<string, string>; everyone: Staff[];
-  shifts: Shift[]; gameLen: (b: Booking) => number; wednesday: string
+  shifts: Shift[]; gameLen: (b: Booking) => number; wednesday: string; updatedNote?: string
 }): string {
-  const { person, mondays, free, overrides, confs, everyone, wednesday } = opts
+  const { person, mondays, free, overrides, confs, everyone, wednesday, updatedNote } = opts
   const first = person.name.split(' ')[0]
   const short = (mon: string) => new Date(mon + 'T00:00:00Z').toLocaleDateString('en-NZ', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
   const hasAnyFree = free.some((r) => r.staff_id === person.id)
@@ -212,13 +234,15 @@ function buildEmail(opts: {
       }).join('')
       + `</table>`
     : ''
+  const sentWhen = updatedNote ? 'This is an updated copy; the usual one is sent every Sunday morning.' : 'Sent automatically every Sunday morning.'
   const footer = person.is_owner
-    ? 'Calendar items show times only. Bookings shown are all bookings that week and who is running them. Sent automatically every Sunday morning.'
-    : 'Bookings shown are the ones you are running and others during your shifts. Sent automatically every Sunday morning.'
+    ? 'Calendar items show times only. Bookings shown are all bookings that week and who is running them. ' + sentWhen
+    : 'Bookings shown are the ones you are running and others during your shifts. ' + sentWhen
   return `<div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;color:#111827">`
     + `<p style="font-size:14px;margin:0 0 8px;color:#4b5563">Hi ${esc(first)},</p>`
+    + (updatedNote ? `<p style="font-size:13px;margin:0 0 8px;padding:8px 12px;border-radius:8px;background:#fff7ed;border:1px solid #fdba74;color:#9a3412"><strong>Updated:</strong> ${esc(updatedNote)}</p>` : '')
     + `<h1 style="color:#07b4c5;font-size:21px;margin:0 0 4px">Your availability — the next two weeks</h1>`
-    + `<p style="font-size:14px;margin:0 0 4px;color:#374151">Please check when you can work for both weeks, update anything that has changed, and confirm <strong>by ${esc(wednesday)}</strong> so we can plan. To confirm: open the staff portal, go to <strong>My Week</strong>, find the week and press <strong>Confirm my week</strong> (you'll need to log in).</p>`
+    + `<p style="font-size:14px;margin:0 0 4px;color:#374151">Please check when you can work for both weeks, update anything that has changed, and confirm <strong>${esc(wednesday)}</strong> so we can plan. To confirm: open the staff portal, go to <strong>My Week</strong>, find the week and press <strong>Confirm my week</strong> (you'll need to log in).</p>`
     + noFreeNote
     + weekSection({ ...opts, stage: 'next', monday: mondays[0] })
     + weekSection({ ...opts, stage: 'following', monday: mondays[1] })
@@ -232,24 +256,46 @@ Deno.serve(async (req) => {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     const resendKey = Deno.env.get('RESEND_API_KEY')
-    if ((req.headers.get('Authorization') || '') !== `Bearer ${serviceKey}`) return json({ error: 'Unauthorized' }, 401)
+    if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
+    const authHeader = req.headers.get('Authorization') || ''
+    const isService = authHeader === `Bearer ${serviceKey}`
 
-    let body: { test_for?: string; preview?: boolean; send_to?: string; list?: boolean } = {}
+    let body: { test_for?: string; preview?: boolean; send_to?: string; list?: boolean; resend?: boolean; staff_ids?: string[] } = {}
     try { body = await req.json() } catch { body = {} }
+    const resend = !!body.resend
+    // v1.2.0: a logged-in admin/manager may resend (only that); everything else still needs the service key
+    let senderName = ''
+    if (!isService) {
+      if (!resend || !authHeader) return json({ error: 'Unauthorized' }, 401)
+      const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!
+      const userClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: authHeader } } })
+      const { data: { user }, error: uErr } = await userClient.auth.getUser()
+      if (uErr || !user) return json({ error: 'Please log in again' }, 401)
+      const a0 = createClient(supabaseUrl, serviceKey)
+      const { data: roleRow } = await a0.from('user_roles').select('role').eq('id', user.id).maybeSingle()
+      if (!roleRow || !['admin', 'manager'].includes(roleRow.role)) return json({ error: 'Only owners and managers can resend this email' }, 403)
+      const { data: me } = await a0.from('staff').select('name').eq('email', user.email || '').maybeSingle()
+      senderName = me?.name ? String(me.name).split(' ')[0] : ''
+    }
     const testFor = (body.test_for || '').trim()
     const sendTo = (body.send_to || '').trim()
     const preview = !!body.preview
     const listOnly = !!body.list
 
     const now = nzNow()
-    if (!testFor && !listOnly && (now.weekday !== 'Sun' || now.hour < SEND_HOUR)) return json({ ok: true, skipped: 'not Sunday after 8am NZ time', nz: now, version: BUILD_VERSION })
+    if (!testFor && !listOnly && !resend && (now.weekday !== 'Sun' || now.hour < SEND_HOUR)) return json({ ok: true, skipped: 'not Sunday after 8am NZ time', nz: now, version: BUILD_VERSION })
 
     const admin = createClient(supabaseUrl, serviceKey)
-    const m1 = nextMondayAfter(now.date), m2 = addDays(m1, 7)
+    // v1.2.0: a resend Mon–Wed covers this week + next (the weeks Sunday's email was about)
+    const dow = dowMon1(now.date)
+    const m1 = (resend && dow <= 3) ? addDays(now.date, 1 - dow) : nextMondayAfter(now.date), m2 = addDays(m1, 7)
     const rangeEnd = addDays(m2, 6)
-    // the Wednesday on or after today (the confirm-by day)
+    // the Wednesday on or after today (the confirm-by day); a resend Thu–Sat just says 'as soon as you can'
     let wed = now.date; for (let n = 0; n < 7; n++) { if (dowMon1(addDays(now.date, n)) === 3) { wed = addDays(now.date, n); break } }
-    const wednesday = new Date(wed + 'T00:00:00Z').toLocaleDateString('en-NZ', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
+    const wednesday = (resend && dow >= 4 && dow <= 6) ? 'as soon as you can'
+      : 'by ' + new Date(wed + 'T00:00:00Z').toLocaleDateString('en-NZ', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
+    const nowTxt = new Date().toLocaleString('en-NZ', { timeZone: NZ_TZ, weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })
+    const updatedNote = resend ? `this is the latest information as of ${nowTxt}${senderName ? ', sent by ' + senderName : ''}. It replaces the earlier email.` : ''
 
     const { data: staffAll, error: sErr } = await admin.from('staff').select('id, name, email, is_owner, active, availability_mode')
     if (sErr) return json({ error: sErr.message }, 500)
@@ -264,6 +310,10 @@ Deno.serve(async (req) => {
     let recipients = everyone.filter((s) => (s.email || '').trim() !== '')
     if (listOnly) {
       return json({ ok: true, version: BUILD_VERSION, would_send_to: recipients.map((s) => ({ name: s.name, email: s.email })), no_email: everyone.filter((s) => !(s.email || '').trim()).map((s) => s.name) })
+    }
+    if (resend) {
+      const want = Array.isArray(body.staff_ids) ? body.staff_ids.map(String) : []
+      if (want.length) recipients = recipients.filter((s) => want.includes(s.id))
     }
     let redirect: Staff | undefined
     if (testFor) {
@@ -282,7 +332,7 @@ Deno.serve(async (req) => {
       admin.from('staff_free_times').select('staff_id, scope, day_of_week, free_date, start_time, end_time').in('staff_id', ids).eq('scope', 'usual'),
       admin.from('staff_free_times').select('staff_id, scope, day_of_week, free_date, start_time, end_time').in('staff_id', ids).eq('scope', 'date').gte('free_date', m1).lte('free_date', rangeEnd),
       admin.from('staff_free_day_overrides').select('staff_id, free_date').in('staff_id', ids).gte('free_date', m1).lte('free_date', rangeEnd),
-      admin.from('game_bookings').select('id, game_id, game_name, booking_date, slot_time, players_booked, assigned_staff_ids').gte('booking_date', m1).lte('booking_date', rangeEnd).neq('status', 'cancelled'),
+      admin.from('game_bookings').select('id, game_id, game_name, booking_date, slot_time, players_booked, assigned_staff_ids, status, group_booking_id').gte('booking_date', m1).lte('booking_date', rangeEnd).not('status', 'in', '(cancelled,abandoned)'),
       admin.from('staff_calendar_busy').select('staff_id, busy_start, busy_end').in('staff_id', ids).gte('busy_end', addDays(m1, -1) + 'T00:00:00Z').lte('busy_start', addDays(rangeEnd, 2) + 'T00:00:00Z'),
       admin.from('staff_week_confirmations').select('staff_id, week_start, stage, confirmed_at, free_snapshot').in('week_start', [m1, m2]),
       admin.from('staff_week_email_log').select('staff_id').eq('send_date', now.date),
@@ -305,12 +355,12 @@ Deno.serve(async (req) => {
 
     const results: Record<string, unknown>[] = []
     for (const person of recipients) {
-      if (!testFor && alreadySent.has(person.id)) { results.push({ name: person.name, skipped: 'already sent today' }); continue }
-      const html = buildEmail({ person, mondays: [m1, m2], free, overrides, confs: (confR.data || []) as Conf[], bookings: (bkR.data || []) as Booking[], busy: (busyR.data || []) as { staff_id: string; busy_start: string; busy_end: string }[], nameById, everyone, shifts, gameLen, wednesday })
+      if (!testFor && !resend && alreadySent.has(person.id)) { results.push({ name: person.name, skipped: 'already sent today' }); continue }
+      const html = buildEmail({ person, mondays: [m1, m2], free, overrides, confs: (confR.data || []) as Conf[], bookings: (bkR.data || []) as Booking[], busy: (busyR.data || []) as { staff_id: string; busy_start: string; busy_end: string }[], nameById, everyone, shifts, gameLen, wednesday, updatedNote })
       if (preview) { results.push({ name: person.name, html }); continue }
       if (!resendKey) return json({ error: 'RESEND_API_KEY not configured' }, 500)
       const toAddr = redirect ? redirect.email : person.email
-      const subj = `${testFor ? '[TEST] ' : ''}${redirect ? `(${person.name}'s version) ` : ''}Your availability — next two weeks (please confirm)`
+      const subj = `${testFor ? '[TEST] ' : ''}${resend ? 'Updated: ' : ''}${redirect ? `(${person.name}'s version) ` : ''}Your availability — next two weeks (please confirm)`
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
@@ -318,7 +368,7 @@ Deno.serve(async (req) => {
       })
       const data = await res.json()
       if (!res.ok) { console.error('Resend error:', JSON.stringify(data)); results.push({ name: person.name, error: data?.message || 'Resend error' }); continue }
-      if (!testFor) await admin.from('staff_week_email_log').insert({ staff_id: person.id, send_date: now.date, resend_id: data?.id || null })
+      if (!testFor && !resend) await admin.from('staff_week_email_log').insert({ staff_id: person.id, send_date: now.date, resend_id: data?.id || null })
       results.push({ name: person.name, sent: true, to: redirect ? redirect.name : person.name, id: data?.id })
     }
     return json({ ok: true, weeks: [m1, m2], results, version: BUILD_VERSION })
