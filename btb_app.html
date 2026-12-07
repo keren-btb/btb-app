@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="btb_icon.js?v=1.0.0"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Beyond the Box — BtB App</title>
@@ -1109,7 +1110,7 @@ function togglePkg(){
 function renderPkgGames(){
   const hg=games.filter(g=>g.hireable===true&&g.active!==false);
   document.getElementById('pkGames').innerHTML=hg.length?hg.map(g=>`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #f3f4f6">
-    <label style="display:flex;align-items:center;gap:8px;flex:1;font-size:13px;cursor:pointer"><input type="checkbox" id="pkChk_${g.id}" onchange="updatePkgTotal()" style="accent-color:#07b4c5;width:16px;height:16px"> ${g.icon||''} ${escapeHtml(g.name)}</label>
+    <label style="display:flex;align-items:center;gap:8px;flex:1;font-size:13px;cursor:pointer"><input type="checkbox" id="pkChk_${g.id}" onchange="updatePkgTotal()" style="accent-color:#07b4c5;width:16px;height:16px"> ${gameIconHtml(g.icon)} ${escapeHtml(g.name)}</label>
     <span class="pk-price" style="display:inline-flex">$<input type="number" id="pkPrice_${g.id}" min="0" step="0.01" value="${g.hirePrice??''}" oninput="updatePkgTotal()"></span>
   </div>`).join(''):'<div style="font-size:12px;color:#9ca3af">No games are flagged "Can be hired out" yet (Settings > Games & Activities).</div>';
 }
@@ -1132,7 +1133,7 @@ function renderPkgRooms(){
   // v16.4.72: short game names; no time per game (one start time + order below)
   pkOrder=[];pkWithAbove=new Set();
   el.innerHTML=pkInhouseGames().map(g=>`<div class="pk-row">
-    <label class="pk-name" title="${escapeHtml(g.name)}"><input type="checkbox" id="pkRChk_${g.id}" onchange="pkRoomTouched('${g.id}')"> ${g.icon||''} ${escapeHtml(abbrevGameName(g.name))}</label>
+    <label class="pk-name" title="${escapeHtml(g.name)}"><input type="checkbox" id="pkRChk_${g.id}" onchange="pkRoomTouched('${g.id}')"> ${gameIconHtml(g.icon)} ${escapeHtml(abbrevGameName(g.name))}</label>
     <span class="pk-step" title="Players"><button type="button" onclick="pkStepPlayers('${g.id}',-1)">−</button><input type="number" id="pkRPl_${g.id}" min="1" inputmode="numeric" placeholder="0" oninput="pkRoomTouched('${g.id}',true)"><button type="button" onclick="pkStepPlayers('${g.id}',1)">+</button></span>
     <span class="pk-price">$<input type="number" id="pkRPrice_${g.id}" min="0" step="0.01" oninput="pkPriceTyped(this)"><small class="pk-fixed">fixed</small></span>
   </div>`).join('')||'<div style="font-size:12px;color:#9ca3af">No bookable games.</div>';
@@ -1902,7 +1903,7 @@ function renderQuickBookRow(){
   const row=document.getElementById('quickBookRow');if(!row)return;
   const qbGames=games.filter(g=>g.showOnQuickBook===true);
   if(!qbGames.length){row.innerHTML='';document.getElementById('quickBookPopup').style.display='none';return;}
-  row.innerHTML=qbGames.map(g=>`<button class="qb-btn icon-only ${qbOpenGameId===g.id?'active':''}" onclick="toggleQuickBookPopup('${g.id}')" title="${escapeHtml(g.name)}">${g.icon||escapeHtml(g.name.charAt(0))}</button>`).join('');
+  row.innerHTML=qbGames.map(g=>`<button class="qb-btn icon-only ${qbOpenGameId===g.id?'active':''}" onclick="toggleQuickBookPopup('${g.id}')" title="${escapeHtml(g.name)}">${gameIconHtml(g.icon)||escapeHtml(g.name.charAt(0))}</button>`).join('');
   if(qbOpenGameId)renderQuickBookPopup(qbOpenGameId);
   else document.getElementById('quickBookPopup').style.display='none';
 }
@@ -1950,14 +1951,14 @@ function renderQuickBookPopup(gameId){
   const dateLabel=quickBookDateLabel();
   const officialSlots=getOfficialSlotsForSelectedDate();
   if(!officialSlots.length){
-    popup.innerHTML=`<div class="qb-popup-title">${game.icon||''} ${game.name} — ${dateLabel}</div><div class="qb-popup-empty">No slot times configured for this day.</div>`+quickBookCustomTimeRow(gameId);
+    popup.innerHTML=`<div class="qb-popup-title">${gameIconHtml(game.icon)} ${game.name} — ${dateLabel}</div><div class="qb-popup-empty">No slot times configured for this day.</div>`+quickBookCustomTimeRow(gameId);
     return;
   }
   const dayBookings=bookings.filter(b=>b.date===selectedDate&&b.month===viewMonth&&b.year===viewYear&&!b.isEnquiry&&b.game_id===gameId);
   const bookedTimes=new Set(dayBookings.map(b=>b.time));
   const openSlots=officialSlots.filter(t=>!bookedTimes.has(t));
   if(!openSlots.length){
-    popup.innerHTML=`<div class="qb-popup-title">${game.icon||''} ${game.name} — ${dateLabel}</div><div class="qb-popup-empty">Fully booked at all official slot times.</div>`+quickBookCustomTimeRow(gameId);
+    popup.innerHTML=`<div class="qb-popup-title">${gameIconHtml(game.icon)} ${game.name} — ${dateLabel}</div><div class="qb-popup-empty">Fully booked at all official slot times.</div>`+quickBookCustomTimeRow(gameId);
     return;
   }
   // Group consecutive open slots (in official slot order) into ranges
@@ -1967,7 +1968,7 @@ function renderQuickBookPopup(gameId){
     else if(current.length){ranges.push(current);current=[]}
   });
   if(current.length)ranges.push(current);
-  popup.innerHTML=`<div class="qb-popup-title">${game.icon||''} ${game.name} — available ${dateLabel} (tap a time to walk in, or 🔗 to send a booking link)</div>`+
+  popup.innerHTML=`<div class="qb-popup-title">${gameIconHtml(game.icon)} ${game.name} — available ${dateLabel} (tap a time to walk in, or 🔗 to send a booking link)</div>`+
     ranges.map(r=>`
       <div class="qb-range">
         <div class="qb-range-label">${fmt12(r[0])} – ${fmt12(r[r.length-1])}</div>
@@ -2000,7 +2001,7 @@ function openEmailBookingLinkModal(gameId,timeStr){
   modal.innerHTML=`
     <div style="background:#fff;border-radius:14px;padding:20px;max-width:360px;width:100%;box-shadow:0 12px 32px rgba(0,0,0,.25)">
       <div style="font-size:14px;font-weight:700;color:#1a1035;margin-bottom:4px">Send booking link</div>
-      <div style="font-size:12px;color:#6b7280;margin-bottom:14px">${game.icon||''} ${escapeHtml(game.name)} — ${dateLabel} at ${fmt12(timeStr)}</div>
+      <div style="font-size:12px;color:#6b7280;margin-bottom:14px">${gameIconHtml(game.icon)} ${escapeHtml(game.name)} — ${dateLabel} at ${fmt12(timeStr)}</div>
       <div style="font-size:12px;font-weight:600;color:#374151;margin-bottom:4px">Customer name</div>
       <input id="elmName" class="add-input" style="width:100%;margin-bottom:10px;box-sizing:border-box" type="text" placeholder="e.g. Sarah">
       <div style="font-size:12px;font-weight:600;color:#374151;margin-bottom:4px">Customer email</div>
@@ -3169,10 +3170,15 @@ function renderGamesList(){
         <div style="font-size:11px;font-weight:700;color:#0e7490;margin-bottom:6px">Choose an emoji for ${escapeHtml(g.name)}</div>
         <div style="display:flex;flex-wrap:wrap;gap:4px">${GAME_ICON_CHOICES.map(e=>`<button type="button" onclick="saveGameIcon('${g.id}','${e}')" style="font-size:22px;width:40px;height:40px;border:1px solid ${e===g.icon?'#07b4c5':'#e5e7eb'};background:${e===g.icon?'#e0f7fa':'#fff'};border-radius:8px;cursor:pointer;padding:0">${e}</button>`).join('')}</div>
         <div style="display:flex;gap:6px;align-items:center;margin-top:8px"><input id="iconPickInput" class="add-input" type="text" maxlength="8" placeholder="Or type / paste one" style="flex:1;min-width:0;font-size:16px" onkeydown="if(event.key==='Enter')saveGameIcon('${g.id}',this.value)"><button class="icon-btn" onclick="saveGameIcon('${g.id}',document.getElementById('iconPickInput').value)" title="Use this"><i class="ti ti-check"></i></button><button class="icon-btn" onclick="openIconPicker(null)" title="Close"><i class="ti ti-x"></i></button></div>
-        <div style="font-size:10px;color:#9ca3af;margin-top:2px">tip: Win + . opens the emoji keyboard</div></div>`:'';
+        <div style="font-size:10px;color:#9ca3af;margin-top:2px">tip: Win + . opens the emoji keyboard</div>
+        <div style="border-top:1px solid #e5e7eb;margin-top:8px;padding-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <label class="btn-sm" style="display:inline-flex;align-items:center;gap:6px;border:1px solid #07b4c5;color:#0e7490;background:#f0fafb;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer"><i class="ti ti-photo-up"></i> Upload a picture instead<input type="file" accept="image/png,image/webp,image/jpeg,image/gif" style="display:none" onchange="uploadGameIcon('${g.id}',this.files[0])"></label>
+          <span style="font-size:10px;color:#9ca3af">Square PNG with a see-through background works best (e.g. made in Canva). It's shrunk to icon size.</span>
+          ${gameIconIsImage(g.icon)?`<span style="font-size:11px;color:#374151">Now: ${gameIconHtml(g.icon)}</span>`:''}
+        </div></div>`:'';
     return`<div style="background:#f9fafb;border:2px solid #9ca3af;border-radius:12px;padding:0 11px 11px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 6px rgba(0,0,0,.08);overflow:hidden">
       <div style="display:flex;align-items:center;gap:8px;background:#e0f7fa;border-bottom:2px solid #07b4c5;margin:0 -11px;padding:9px 11px">
-        <div class="game-swatch" onclick="openIconPicker('${g.id}')" title="Change the emoji" style="cursor:pointer">${g.icon||'🚪'}</div>
+        <div class="game-swatch" onclick="openIconPicker('${g.id}')" title="Change the icon" style="cursor:pointer">${gameIconHtml(g.icon,'🚪')}</div>
         <div style="flex:1;min-width:0">
           ${editingGameId===g.id?`<div style="display:flex;gap:4px;align-items:center"><input id="renameGameInput" class="add-input" type="text" value="${escapeHtml(g.name)}" onkeydown="if(event.key==='Enter')saveGameName('${g.id}');if(event.key==='Escape')cancelRenameGame()" style="flex:1;min-width:0;font-size:13px"><button class="icon-btn" onclick="saveGameName('${g.id}')" title="Save name"><i class="ti ti-check"></i></button><button class="icon-btn" onclick="cancelRenameGame()" title="Cancel"><i class="ti ti-x"></i></button></div><div style="font-size:10px;color:#9ca3af;margin-top:2px">tip: Win + . for emoji</div>`:`<div class="row-label" style="line-height:1.2;display:flex;align-items:center;gap:4px">${g.name}<button class="icon-btn" onclick="startRenameGame('${g.id}')" title="Rename"><i class="ti ti-pencil"></i></button></div>`}
           <div class="row-sub">${cats[g.category]||g.category}</div>
@@ -3384,6 +3390,25 @@ function saveGameIcon(id,val){
   g.icon=v;iconPickGameId=null;
   renderGamesList();saveGames();saveBookingConfigSetting();
   try{buildCalendar();renderActiveView()}catch(e){}
+}
+// v16.6.5: a picture as the game's icon (e.g. made in Canva). Shrunk to 128 × 128 (keeps a see-through background),
+// saved in the public game-photos storage, and the link is kept in the game's icon field — every page shows it via btb_icon.js
+async function uploadGameIcon(id,file){
+  if(!file)return;const g=games.find(x=>x.id===id);if(!g)return;
+  if(!/^image\//.test(file.type)){alert('Please choose a picture file (PNG, WebP, JPG or GIF).');return}
+  try{
+    const img=await new Promise((res,rej)=>{const u=URL.createObjectURL(file);const i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>rej(new Error('That picture could not be opened.'));i.src=u});
+    const S=128,c=document.createElement('canvas');c.width=S;c.height=S;const x=c.getContext('2d');
+    const k=Math.min(S/img.width,S/img.height),w=img.width*k,h=img.height*k;
+    x.imageSmoothingQuality='high';x.drawImage(img,(S-w)/2,(S-h)/2,w,h);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)throw new Error('Could not shrink the picture.');
+    const path=`${id}/icon_${Date.now()}.png`;const auth=H();
+    const r=await fetch(`${SB_URL}/storage/v1/object/game-photos/${path}`,{method:'POST',headers:{'Authorization':auth.Authorization,'apikey':SB_ANON,'Content-Type':'image/png','x-upsert':'true'},body:blob});
+    if(!r.ok)throw new Error(await r.text());
+    g.icon=`${SB_URL}/storage/v1/object/public/game-photos/${path}`;iconPickGameId=null;
+    renderGamesList();saveGames();saveBookingConfigSetting();
+    try{buildCalendar();renderActiveView()}catch(e){}
+  }catch(e){alert('Picture not saved: '+e.message)}
 }
 let editingGameId=null;
 function startRenameGame(id){
@@ -4979,7 +5004,7 @@ async function saveShiftTimes() {
   } catch(e) { console.error('Error saving shift times:', e); }
 }
 
-const BUILD_VERSION = '16.6.4'; // v16.6.4: Settings > Games & activities — tap a game's emoji to change it (pick from a list, or type / paste any emoji). | v16.6.3: Number of players has big − / + buttons (btb_stepper.js) on the New booking form and the Change game / split boxes; the package form's − / + buttons are bigger. | v16.6.2: A walk-in booked with a name but no phone or email now still adds the customer to Clients (name only) and links the booking — before, no client was made unless there was a phone or email. | v16.6.1: Walk-in / new booking form asks the same questions as the online booking form — occasion list matches it (Just for fun, Birthday, Date night, Family outing, School group, Hen/Stag do, Company team building, Company fun event, Other); Birthday asks the birthday person's name and age, Hen/Stag the hen/stag's name, company occasions the company name, School group the school and age group; escape room experience (tick all that apply) and 'Played with us before?' + which game. Birthday bookings get the birthday tag automatically, like online ones. | v16.6.0: NEW 'Change game / split rooms' in a booking's ⋮ menu (in-house bookings). Change game: same time and players, new game, total worked out again from that game's price (plus any extras already on it) and can be changed. Split into 2 rooms: this booking keeps room 1 (game + players), a new linked booking is made for room 2 (game, players, start time — same customer, same group so POS shows one bill); deposit and payments stay with room 1. Clash check as Reschedule; a note is added saying what changed and who did it. | v16.5.9: Booking cards — room status is now short tags under the player line: red 'Not reset' / green '✓ Reset' and, for rooms with a Task Hub set-up checklist, red 'Not set up' / green '✓ Set up' on the room's next game today (tap a red tag to open that checklist; hover for the details, e.g. which game it wasn't reset since). The long 'Room not reset since…' banner is gone. A part-paid booking shows '✓ $35 paid' under the '$… owing' badge. | v16.5.8: Room reset warning — a reset ticked while a game was still on no longer counts for that game.
+const BUILD_VERSION = '16.6.5'; // v16.6.5: A game's icon can be a picture (e.g. made in Canva): 'Upload a picture instead' in the icon picker (Settings > Games & activities) — shrunk to 128 × 128 PNG, saved in game-photos storage. Every page shows it the size of an emoji (new btb_icon.js); dropdown lists show just the name. | v16.6.4: Settings > Games & activities — tap a game's emoji to change it (pick from a list, or type / paste any emoji). | v16.6.3: Number of players has big − / + buttons (btb_stepper.js) on the New booking form and the Change game / split boxes; the package form's − / + buttons are bigger. | v16.6.2: A walk-in booked with a name but no phone or email now still adds the customer to Clients (name only) and links the booking — before, no client was made unless there was a phone or email. | v16.6.1: Walk-in / new booking form asks the same questions as the online booking form — occasion list matches it (Just for fun, Birthday, Date night, Family outing, School group, Hen/Stag do, Company team building, Company fun event, Other); Birthday asks the birthday person's name and age, Hen/Stag the hen/stag's name, company occasions the company name, School group the school and age group; escape room experience (tick all that apply) and 'Played with us before?' + which game. Birthday bookings get the birthday tag automatically, like online ones. | v16.6.0: NEW 'Change game / split rooms' in a booking's ⋮ menu (in-house bookings). Change game: same time and players, new game, total worked out again from that game's price (plus any extras already on it) and can be changed. Split into 2 rooms: this booking keeps room 1 (game + players), a new linked booking is made for room 2 (game, players, start time — same customer, same group so POS shows one bill); deposit and payments stay with room 1. Clash check as Reschedule; a note is added saying what changed and who did it. | v16.5.9: Booking cards — room status is now short tags under the player line: red 'Not reset' / green '✓ Reset' and, for rooms with a Task Hub set-up checklist, red 'Not set up' / green '✓ Set up' on the room's next game today (tap a red tag to open that checklist; hover for the details, e.g. which game it wasn't reset since). The long 'Room not reset since…' banner is gone. A part-paid booking shows '✓ $35 paid' under the '$… owing' badge. | v16.5.8: Room reset warning — a reset ticked while a game was still on no longer counts for that game.
 // Previous build: 16.5.7 — // v16.5.7: Settings > Website > Website wording — change any heading, paragraph, button or label on the website (original words from new-site/site-text.json, changes saved in bookingConfig.siteText); v16.5.6: Website photos — thumbnails of the original and every uploaded photo; tap one to show it on the website (e.g. for a promotion), ✕ takes one off the list; v16.5.5: Website photos upload fixed (storage refused 'replace if exists'; each photo now uploads as a new file); v16.5.4: Settings > Website > Website photos — upload a new logo, top picture, VR chairs, brain buzz and board games photo for the website (shrunk in the browser, stored in site-photos), or go back to the original; v16.5.3: v16.5.3: Settings > Games > Add activity — Type first, then Price with the same choices as the game cards (own price per person / per session / per person per hour / set on each booking, or a shared preset) and a $ box; a new game is fully priced in one go.
 // v16.5.2: Settings > Games — game name in a header bar on each card; delete asks first (and warns if bookings use the game); a game can have its own price ($ per person / per session / per person per hour / set on each booking) instead of a shared preset (bookingConfig.gameOwnPrice).
 // v16.5.1: Settings > Website > Business details (phone, email, address, map, Facebook/Instagram, holiday hours, hours note) saved in the booking config for the new website.

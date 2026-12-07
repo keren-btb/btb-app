@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="btb_icon.js?v=1.0.0"></script>
 <meta charset="UTF-8">
 <!-- Optimizes scaling on mobile tablets, preventing double-tap zooming issues on signature inputs -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -413,7 +414,7 @@ const H = {'Content-Type':'application/json','Authorization':`Bearer ${SB_ANON}`
 // BUILD VERSION — bump this each time this file is shipped, so you can confirm
 // in the browser console which copy you're looking at. (No header UI tag for
 // this one yet — this file didn't have build version tracking before.)
-const BUILD_VERSION = '1.0.7'; // v1.0.7: Pre-fill works when staff open it from BtB App (uses their login); public visitors fill it in by hand.
+const BUILD_VERSION = '1.0.8'; // v1.0.8: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.0.7: Pre-fill works when staff open it from BtB App (uses their login); public visitors fill it in by hand.
 
 // Previous build: 1.0.6 — // v1.0.6: Error logging. Uncaught errors and failed background tasks on this page are now saved to the Supabase error_logs table so they show up in the app under Settings > Errors (page name, build version, time, device; at most 20 per page load, duplicates skipped). Nothing visible changes for customers and no customer details are sent. Nothing existing was changed or removed. | v1.0.5: Suite-wide mobile viewport fix — body now uses 100dvh instead of 100vh, and its bottom padding now adds env(safe-area-inset-bottom) so the signature/submit area isn't hidden under the iPhone home-indicator area.
 // v1.0.1: Security fix — escaped roster names and role before inserting into innerHTML on the review screen, closing a same-session reflected-XSS risk on shared front-desk devices
@@ -457,7 +458,7 @@ async function loadGames() {
   games.forEach(g => {
     const o = document.createElement('option');
     o.value = g.id;
-    o.textContent = `${g.icon||''} ${g.name}`.trim();
+    o.textContent = `${gameIconText(g.icon)} ${g.name}`.trim();
     sel.appendChild(o);
   });
 }
@@ -485,7 +486,7 @@ async function loadBooking() {
     const game = games.find(g => g.id === bookingData.game_id);
     const bar = document.getElementById('bookingBar');
     bar.classList.add('show');
-    document.getElementById('bbIcon').textContent = game?.icon || '🚪';
+    document.getElementById('bbIcon').innerHTML = gameIconHtml(game?.icon, '🚪');
     document.getElementById('bbName').textContent = bookingData.game_name;
     document.getElementById('bbDetail').textContent = bookingData.players_booked ? `${dateStr} · ${bookingData.players_booked} player${bookingData.players_booked!==1?'s':''}` : dateStr;
     

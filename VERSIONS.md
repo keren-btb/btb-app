@@ -6,6 +6,9 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## btb_icon.js
+- v1.0.0 — 2026-12-07 — New shared helper: a game icon is an emoji or a picture link; gameIconHtml() shows either at emoji size, gameIconText() for text-only places.
+
 ## btb_stepper.js
 - v1.0.0 — 2026-12-07 — New shared script: big − / + buttons beside any number box marked data-stepper (players), including boxes added to the page later.
 
@@ -152,6 +155,7 @@ Newest entry per file goes at the top of that file's list.
 - v16.4.6 — 2026-08-03 — Added .time-group-wrapper / .time-group-label styles for the new same-time booking grouping, then thickened the connecting line (4px→8px) and enlarged the shared time label (13px→17px, bold) for better readability
 
 ## btb_app.html
+- v16.6.5 — 2026-12-07 — Game icon can be an uploaded picture (Settings > Games & activities > tap icon > Upload a picture instead): shrunk to 128px PNG in game-photos storage; shown emoji-sized everywhere via btb_icon.js.
 - v16.6.4 — 2026-12-07 — Settings > Games & activities: tap a game's emoji to change it (list of choices or type/paste any emoji). Gregg in the Box set to 🤖.
 - v16.6.3 — 2026-12-07 — Players boxes (New booking, Change game / split) get big − / + buttons via new btb_stepper.js; package form − / + buttons bigger (btb_app.css).
 - v16.6.2 — 2026-12-07 — Walk-in with a name but no phone/email now adds a name-only client and links it (was left with no client). No database change.
@@ -268,6 +272,7 @@ Newest entry per file goes at the top of that file's list.
 - v16.4.1 — 2026-07-28 — Seeded from repo (no changelog note found in code at this version)
 
 ## staff_portal.html
+- v1.9.50 — 2026-12-07 — Game icons can be pictures (btb_icon.js).
 - v1.9.49 — 2026-11-28 — My Week for Gamemaster Own adds other bookings (plain 'Booked' blocks) from the booking times list, since they can only read their own bookings now. Page access check: added btb_access.js — opening this page by link now needs the right tick/role in Settings > Logins & Roles, otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). Role fallback is now Gamemaster Own.
 - v1.9.48 — 2026-11-28 — Personal email box on My Profile and admin staff details (needs staff.personal_email column); Email relabelled Login email. Token refresh no longer signs out on network/server trouble; login renewed before Supabase requests if it has run out; 401 'JWT expired' renewed and retried once.
 - v1.9.47 — 2026-11-26 — Roster: each blue shift box and green free-time box now grows to hold the games that fall inside it, shown with start and finish times (e.g. "3:00–4:00 PM Saving Christmas" inside "Free 10:00 AM–7:30 PM"). A game inside both goes in the shift. A game that doesn't fit inside any of that person's boxes shows underneath in red ("⚠ … — outside free time/shift"). Tapping the box heading works as before. Nothing removed.
@@ -350,6 +355,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.0.3 — 2026-07-28 — Single sign-on (shared localStorage session key 'btb_staff_session') + fixed login screen briefly flashing on load when already logged in
 
 ## control_room.html
+- v28 — 2026-12-07 — Game icons can be pictures (btb_icon.js).
 - v27 — 2026-12-04 — Room reset warning fix: a reset ticked while a game was still on no longer counts as that game's reset.
 - v26 — 2026-11-28 — NOT RESET check reads the room's previous game from the booking times list (works for Gamemaster Own). Page access check: added btb_access.js — opening this page by link now needs the right tick/role in Settings > Logins & Roles, otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down).
 - v25 — 2026-11-28 — NOT RESET warning clears when any reset of the room was finished after the previous game started (Task Hub room board resets). No sign-out on network/server trouble (refresh retries in a minute; session check only signs out on 401/403); login renewed before Supabase requests if it has run out; 401 'JWT expired' renewed and retried once.
@@ -398,6 +404,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.0.0 — 2026-11-27 — NEW page: Google reviews for the website (copy-and-paste version). Paste a review from Google and it fills in name, stars, rough date (from "3 weeks ago"), room and words (your own reply is left out) for you to check and Save. Each review has a Show / Hide switch, a pin (first on the website), Change and Delete (asks first). The website shows only reviews switched to Show. Admin / manager / owner only (enforced by the database). Needs sql/2026-11-27_site_reviews.sql run first (new table site_reviews + public_site_reviews() for the website; starts with the 3 reviews already on the new site). Later: automatic import once Google approves Business Profile API access.
 
 ## booking_widget.html
+- v1.7.73 — 2026-12-07 — Game icons can be pictures (btb_icon.js).
 - v1.7.72 — 2026-12-07 — Error logger skips search-engine bots (Googlebot, Bingbot, GoogleOther, etc.), which were filling Settings > Errors with 'Failed to fetch' from crawling the page. Real visitors are still logged as before.
 - v1.7.71 — 2026-11-29 — Player limits now come only from Settings > Games (Min/Max players); the old hidden gamePlayerLimits setting is no longer used (Gregg in the Box and The Cube could be booked for 8). No built-in prices any more: prices come only from the booking config, else the game's pricing preset, else 'Price on request' (was a hidden $35). Same change in booking_widget_demo.html (1.7.71-theme-demo).
 - v1.7.70 — 2026-11-28 — Games booked by enquiry only (booking config enquiryOnlyGames; The Cube if that isn't set) show "✉️ The Cube is booked by enquiry" with an "Ask about The Cube" button instead of times (game page and By date). It opens the enquiry form for that game; the enquiry is saved against The Cube. Demo copy is 1.7.70-theme-demo.
@@ -477,6 +484,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.1.1 — 2026-07-28 — Seeded from repo (no changelog note found in code at this version)
 
 ## waiver.html
+- v1.0.8 — 2026-12-07 — Game icons can be pictures (btb_icon.js); game dropdown shows the name only for picture icons.
 - v1.0.7 — 2026-11-23 — Pre-fill works when staff open it from BtB App (their login); public visitors fill in by hand.
 - v1.0.6 — 2026-11-16 — Error logging. Uncaught errors and failed background tasks on this page are now saved to the Supabase error_logs table so they show up in the app under Settings > Errors (page name, build version, time, device; at most 20 per page load, duplicates skipped). Nothing visible changes for customers and no customer details are sent. Nothing existing was changed or removed.
 - v1.0.5 — 2026-08-30 — Suite-wide mobile viewport fix: body now uses 100dvh instead of 100vh, and its bottom padding now adds env(safe-area-inset-bottom) so the signature/submit area isn't hidden under the iPhone home-indicator area.

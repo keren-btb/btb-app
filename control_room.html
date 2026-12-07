@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="btb_icon.js?v=1.0.0"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BTB Game Master Control Room</title>
@@ -416,13 +417,13 @@ function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
             if(!el) return;
             el.innerHTML = escapeGames.map(g => `
                 <button onclick="selectRoom('${g.name.replace(/'/g,"\\'")}')" class="p-6 rounded-xl bg-[#231647] hover:bg-[#2d1d5b] border border-purple-800/40 text-left transition transform hover:-translate-y-1 shadow-md group">
-                    <div class="text-2xl mb-2">${g.icon||'🚪'}</div>
+                    <div class="text-2xl mb-2">${gameIconHtml(g.icon,'🚪')}</div>
                     <div class="text-xl font-bold group-hover:text-[#07b4c5] transition">${g.name}</div>
                     <div class="text-xs text-gray-400 mt-1">Manage live game & clues</div>
                 </button>`).join('');
         }
 
-        const BUILD_VERSION = 27; // v27: ROOM NOT RESET — a reset ticked while a game was still on no longer counts for that game.
+        const BUILD_VERSION = 28; // v28: Game icons can be a picture as well as an emoji (btb_icon.js). | v27: ROOM NOT RESET — a reset ticked while a game was still on no longer counts for that game.
         // Previous build: 26 — // v26: NOT RESET check uses the booking times list (works for Gamemaster Own, who only see their own bookings); page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v25: NOT RESET warning clears when the room was reset from Task Hub's room board (any reset of the room finished after the previous game started counts); no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out and a 'JWT expired' answer is renewed and retried once. // v24: opening Control Room on its own jumps to your own game that's on now or next today (Change Session to pick another); 'Players in room' is one small line. // v23: NOT RESET warning also checks the room's last game on an earlier day (since the reset checklist was set up) and 'sent back' rooms from earlier days; header fits on phones; session badge shows 'Sat 28 Nov'. // v22: the All Timers reset/complete buttons show an error if the save fails; timer saves that fail are written to the error log. // v21: NOT RESET warning also shows when a room was sent back as 'not reset' in Task Hub, with the reason.
 
 
@@ -1302,4 +1303,4 @@ async function resetTimer(){
     </script>
 <script>window.BTB_ACCESS={tab:'control_room'};</script><script src="btb_access.js?v=1.0.0"></script>
 </body>
-</html>
+</html>
