@@ -1,6 +1,9 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 
+// v31 (2026-12-07): 'get_voucher_design_url' hands back a short-lived signed URL so staff can
+// view the design image already uploaded for a voucher (the storage bucket is private, so the
+// browser can't reach it directly).
 // v30 (2026-12-07): send_voucher_email now accepts an optional cc — a second email address
 // (e.g. staff's own, for a copy) CC'd on the same send alongside the customer.
 // v29 (2026-12-07): voucher design images — 'upload_voucher_design' uploads a staff-provided
@@ -241,6 +244,19 @@ Deno.serve(async (req) => {
       const { error: dbErr } = await admin.from('vouchers').update({ design_image_path: path }).eq('id', voucherId)
       if (dbErr) return json({ error: dbErr.message }, 500)
       return json({ ok: true, path })
+    }
+
+    // v31: staff viewing the design already uploaded against a voucher — a signed URL
+    // valid for 5 minutes, since the 'voucher-designs' bucket is private.
+    if (action === 'get_voucher_design_url') {
+      const { voucherId } = body
+      if (!voucherId) return json({ error: 'Missing voucherId' }, 400)
+      const { data: row, error: rowErr } = await admin.from('vouchers').select('design_image_path').eq('id', voucherId).maybeSingle()
+      if (rowErr) return json({ error: rowErr.message }, 500)
+      if (!row?.design_image_path) return json({ error: 'No design has been uploaded for this voucher yet' }, 404)
+      const { data: signed, error: signErr } = await admin.storage.from('voucher-designs').createSignedUrl(row.design_image_path, 300)
+      if (signErr) return json({ error: signErr.message }, 500)
+      return json({ ok: true, url: signed.signedUrl })
     }
 
     if (action === 'close_open_email_interactions') {
