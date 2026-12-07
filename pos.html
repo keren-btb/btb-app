@@ -783,7 +783,8 @@ async function callEdgeFunction(action,params={},token=null){
 
 // BUILD VERSION — bump this each time this file is shipped, so you can
 // confirm in the header (and browser console) which copy you're looking at.
-const BUILD_VERSION = '1.9.26'; // v1.9.26: 'Attach design & send' — upload a finished voucher design image (e.g. made in Canva) against a specific voucher and email it as an attachment, any time after the voucher was issued; the card shows when a design was last emailed.
+const BUILD_VERSION = '1.9.27'; // v1.9.27: voucher emails for a still-unpaid (pay-later) voucher now include a 'How to pay' bank-transfer box with the account details and the voucher code as reference; every voucher send (quick send, Activate, Attach design & send) can also CC a second email address (e.g. your own, for a copy).
+// Previous build: 1.9.26 — // v1.9.26: 'Attach design & send' — upload a finished voucher design image (e.g. made in Canva) against a specific voucher and email it as an attachment, any time after the voucher was issued; the card shows when a design was last emailed.
 // Previous build: 1.9.25 — // v1.9.25: Issue voucher panel redesigned — proper Purchaser name/phone/email fields (find-or-creates a real client record, same pattern as walk-in bookings, so vouchers.client_id actually gets set); new Paid now / Will pay later toggle (pay later saves as a pending request, same as online voucher requests, to be marked paid from Find a voucher's Activate button).
 // Previous build: 1.9.24 — // v1.9.24: deposit and payments sit above the total, which now shows what's left to pay; ✎ edits the deposit reference.
 // Previous build: 1.9.23 — // v1.9.23: Split — an online deposit (or any earlier payment) counts as player(s) already paid, so 1p shows the full per-person price.
@@ -3397,16 +3398,17 @@ function buildVoucherEmailHtml(v, personalMessage) {
     </div>
     <div style="font-size:14px;color:#374151;margin-bottom:6px">${escapeHtml(valueLine)}</div>
     ${v.recipient ? `<div style="font-size:13px;color:#6b7280">For: ${escapeHtml(v.recipient)}${v.fromName ? ' · From: ' + escapeHtml(v.fromName) : ''}</div>` : ''}
+    ${v.status === 'requested' ? `<div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:12px;margin-top:12px;font-size:13px;color:#92400e"><b>How to pay</b><br>Internet banking to <b>Keane and Matthews Partnership</b><br>Account number <b>38-9022-0859175-00</b><br>Reference: <b>${escapeHtml(v.code)}</b></div>` : ''}
     <div style="color:#9ca3af;font-size:12px;margin-top:20px">Present this code when booking online or in person at Beyond the Box, Hastings. Thanks for supporting us!</div>
   </div>`;
 }
 
 // Sends the voucher email and appends a ✓/⚠️ note to whichever status
 // element is passed in — non-blocking, never throws back to the caller.
-async function sendVoucherEmail(v, to, personalMessage, msgEl, designPath = null) {
+async function sendVoucherEmail(v, to, personalMessage, msgEl, designPath = null, cc = null) {
   try {
     const htmlBody = buildVoucherEmailHtml(v, personalMessage);
-    await callEdgeFunction('send_voucher_email', { to, subject: 'Your Beyond the Box gift voucher', htmlBody, voucherId: v.id || null, designPath }, currentUser?.token);
+    await callEdgeFunction('send_voucher_email', { to, subject: 'Your Beyond the Box gift voucher', htmlBody, voucherId: v.id || null, designPath, cc }, currentUser?.token);
     if (msgEl) msgEl.innerHTML += ` · ✓ Emailed to ${escapeHtml(to)}`;
   } catch (e) {
     if (msgEl) msgEl.innerHTML += ` · ⚠️ Email failed: ${escapeHtml(e.message)}`;
@@ -3491,7 +3493,7 @@ async function issueVoucher(){
     msgEl.innerHTML=`✓ Voucher ${payingNow?'issued':'saved as a pending request'}! Code: <strong style="font-family:monospace;font-size:14px;letter-spacing:1px;background:#dcfce7;padding:2px 8px;border-radius:6px">${code}</strong>`;
     if(voucherEmailOnIssue&&emailTo){
       msgEl.innerHTML+=' · Sending email…';
-      sendVoucherEmail({id:saved[0]?.id,code,type:voucherType,value,players,gameName,recipient,fromName:from_name},emailTo,personalMsgInput||buildDefaultVoucherMessage(buyerName,recipient),msgEl);
+      sendVoucherEmail({id:saved[0]?.id,code,type:voucherType,value,players,gameName,recipient,fromName:from_name,status:payingNow?'active':'requested'},emailTo,personalMsgInput||buildDefaultVoucherMessage(buyerName,recipient),msgEl);
     }
     ['vAmt','vPaid','vPlayers','vPlayersAmt','vPlayersPaid','vBuyerName','vBuyerPhone','vBuyerEmail','vNotes','vRecipient','vMessage','vFrom','vIssueEmail','vIssueMessage'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
     if(voucherPersonalised)toggleVoucherPersonalised();
@@ -3608,6 +3610,7 @@ function designPanelHtml(v){
     <div style="font-size:12px;font-weight:700;color:#7c3aed;margin-bottom:8px"><i class="ti ti-photo" style="margin-right:4px"></i>Attach design &amp; send</div>
     <div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Design image${v.design_image_path?' (already uploaded — pick a new file only to replace it)':''}</div><input style="width:100%;font-size:13px;font-family:inherit;color:#374151;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:7px 10px" type="file" accept="image/*" id="dp-file-${v.id}"></div>
     <div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Customer email</div><input style="width:100%;font-size:13px;font-family:inherit;color:#374151;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:7px 10px" type="email" id="dp-email-${v.id}" value="${escapeHtml(prefEmail)}" placeholder="customer@example.com"></div>
+    <div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">CC (optional)</div><input style="width:100%;font-size:13px;font-family:inherit;color:#374151;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:7px 10px" type="email" id="dp-cc-${v.id}" placeholder="e.g. your own email, for a copy"></div>
     <div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Personal message</div><textarea style="width:100%;font-size:13px;font-family:inherit;color:#374151;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:7px 10px;min-height:56px;resize:vertical" id="dp-message-${v.id}">${escapeHtml(defaultMsg)}</textarea></div>
     <div style="display:flex;gap:8px">
       <button onclick="submitDesignSend('${v.id}')" style="flex:1;background:#7c3aed;color:#fff;border:none;border-radius:8px;padding:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">Send with design</button>
@@ -3630,6 +3633,7 @@ async function submitDesignSend(id){
   const msgEl=document.getElementById('dp-msg-'+id);
   const emailTo=document.getElementById('dp-email-'+id)?.value.trim();
   const personalMsg=document.getElementById('dp-message-'+id)?.value.trim();
+  const ccEmail=document.getElementById('dp-cc-'+id)?.value.trim()||null;
   const fileInput=document.getElementById('dp-file-'+id);
   const file=fileInput?.files?.[0]||null;
   if(!emailTo){if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent="Enter the customer's email."}return}
@@ -3649,7 +3653,7 @@ async function submitDesignSend(id){
       v.design_image_path=designPath;
     }
     if(msgEl)msgEl.textContent='Sending…';
-    await sendVoucherEmail(v,emailTo,personalMsg,msgEl,designPath);
+    await sendVoucherEmail(v,emailTo,personalMsg,msgEl,designPath,ccEmail);
     v.design_sent_at=new Date().toISOString();
     if(msgEl)msgEl.style.color='#15803d';
     setTimeout(()=>{renderVoucherList()},1200);

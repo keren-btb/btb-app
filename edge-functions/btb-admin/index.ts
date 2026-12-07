@@ -1,6 +1,8 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 
+// v30 (2026-12-07): send_voucher_email now accepts an optional cc — a second email address
+// (e.g. staff's own, for a copy) CC'd on the same send alongside the customer.
 // v29 (2026-12-07): voucher design images — 'upload_voucher_design' uploads a staff-provided
 // design image to the private 'voucher-designs' storage bucket and links it to that voucher;
 // send_voucher_email now accepts an optional designPath and attaches that file to the email.
@@ -169,7 +171,7 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'send_voucher_email') {
-      const { to, subject, htmlBody, fromEmail, fromName, voucherId, staffId, designPath } = body
+      const { to, subject, htmlBody, fromEmail, fromName, voucherId, staffId, designPath, cc } = body
       const resendKey = Deno.env.get('RESEND_API_KEY')
       if (!resendKey) return json({ error: 'RESEND_API_KEY not configured yet' }, 500)
       if (!to || !subject || !htmlBody) return json({ error: 'Missing to/subject/body' }, 400)
@@ -193,6 +195,7 @@ Deno.serve(async (req) => {
           from: `${safeName(fromName)} <${safeFrom(fromEmail, 'vouchers@mail.btbescaperooms.co.nz')}>`,
           to: [to], subject, html: htmlBody,
           ...(attachments ? { attachments } : {}),
+          ...(cc && typeof cc === 'string' ? { cc: [cc] } : {}),
         }),
       })
       const sendData = await sendRes.json()
