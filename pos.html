@@ -783,7 +783,8 @@ async function callEdgeFunction(action,params={},token=null){
 
 // BUILD VERSION — bump this each time this file is shipped, so you can
 // confirm in the header (and browser console) which copy you're looking at.
-const BUILD_VERSION = '1.9.25'; // v1.9.25: Issue voucher panel redesigned — proper Purchaser name/phone/email fields (find-or-creates a real client record, same pattern as walk-in bookings, so vouchers.client_id actually gets set); new Paid now / Will pay later toggle (pay later saves as a pending request, same as online voucher requests, to be marked paid from Find a voucher's Activate button).
+const BUILD_VERSION = '1.9.26'; // v1.9.26: 'Attach design & send' — upload a finished voucher design image (e.g. made in Canva) against a specific voucher and email it as an attachment, any time after the voucher was issued; the card shows when a design was last emailed.
+// Previous build: 1.9.25 — // v1.9.25: Issue voucher panel redesigned — proper Purchaser name/phone/email fields (find-or-creates a real client record, same pattern as walk-in bookings, so vouchers.client_id actually gets set); new Paid now / Will pay later toggle (pay later saves as a pending request, same as online voucher requests, to be marked paid from Find a voucher's Activate button).
 // Previous build: 1.9.24 — // v1.9.24: deposit and payments sit above the total, which now shows what's left to pay; ✎ edits the deposit reference.
 // Previous build: 1.9.23 — // v1.9.23: Split — an online deposit (or any earlier payment) counts as player(s) already paid, so 1p shows the full per-person price.
 // Previous build: 1.9.22 — // v1.9.22: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.9.21: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); the login is renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.9.20: when a booking/package becomes fully paid, a green 'Fully paid' box offers to email the receipt (email filled in, can be changed); goes back after Send or No thanks. // v1.9.19: Ready to pay tidied — amount box full width, bigger payment buttons, '↔ Split' sits next to Record; once a booking/package is fully paid it shows 'Fully paid' and goes back by itself (phone closes the pop-up); header fits on one line on phones. // v1.9.18: links from the calendar's 'owing' badge (?pay=1) open the booking with Ready to pay already open (whole package for group bookings); on phones a linked booking now opens its pop-up. // v1.9.17: '↩ Give a refund' on a booking records money given back (amount, how, reason) as a negative payment, shown in the payment history. // v1.9.16: vouchers must be paid (active) to be used; booking saves are checked and only save what changed, on top of the latest saved booking (no more undoing deposits/payments recorded elsewhere); split payments share what is actually still owed; removing a product/voucher from a booking puts stock/voucher back; discounts can't exceed the total and warn if the customer has now overpaid. // v1.9.15: 'Deposit received' asks for the amount, the date it was received, how it was paid and the bank reference (saved as deposit_paid_at / deposit_ref / deposit_recorded_by) and shows them in the payment history; undoing a deposit asks first and clears those details; deposit saves are checked.
@@ -3402,10 +3403,10 @@ function buildVoucherEmailHtml(v, personalMessage) {
 
 // Sends the voucher email and appends a ✓/⚠️ note to whichever status
 // element is passed in — non-blocking, never throws back to the caller.
-async function sendVoucherEmail(v, to, personalMessage, msgEl) {
+async function sendVoucherEmail(v, to, personalMessage, msgEl, designPath = null) {
   try {
     const htmlBody = buildVoucherEmailHtml(v, personalMessage);
-    await callEdgeFunction('send_voucher_email', { to, subject: 'Your Beyond the Box gift voucher', htmlBody, voucherId: v.id || null }, currentUser?.token);
+    await callEdgeFunction('send_voucher_email', { to, subject: 'Your Beyond the Box gift voucher', htmlBody, voucherId: v.id || null, designPath }, currentUser?.token);
     if (msgEl) msgEl.innerHTML += ` · ✓ Emailed to ${escapeHtml(to)}`;
   } catch (e) {
     if (msgEl) msgEl.innerHTML += ` · ⚠️ Email failed: ${escapeHtml(e.message)}`;
@@ -3503,7 +3504,7 @@ async function issueVoucher(){
 function setVoucherFilter(f,btn){voucherStatusFilter=f;['vf-all','vf-requested','vf-active','vf-used','vf-expired'].forEach(id=>{const el=document.getElementById(id);if(el)el.className='avail-slot'});if(btn)btn.className='avail-slot on';loadAndRenderVouchers()}
 async function searchVouchers(){const q=document.getElementById('vSearch').value.trim();await loadAndRenderVouchers(q)}
 async function loadAndRenderVouchers(search=''){const listEl=document.getElementById('voucherList');if(!listEl)return;listEl.innerHTML='<div class="empty-state">Loading…</div>';try{let url=`${SB_URL}/rest/v1/vouchers?select=*,clients(email,first_name,last_name)&order=issued_at.desc&limit=50`;if(voucherStatusFilter!=='all')url+=`&status=eq.${voucherStatusFilter}`;if(search){const es=encodeURIComponent(search);url+=`&or=(code.ilike.*${es}*,purchased_by.ilike.*${es}*,recipient.ilike.*${es}*)`}const r=await fetch(url,{headers:H()});vouchers=await r.json();renderVoucherList()}catch(e){listEl.innerHTML='<div class="empty-state">Error loading vouchers.</div>'}}
-function renderVoucherList(){const listEl=document.getElementById('voucherList');if(!listEl)return;if(!vouchers.length){listEl.innerHTML='<div class="empty-state">No vouchers found.</div>';return}const statusStyle={requested:'background:#dbeafe;color:#1d4ed8',active:'background:#dcfce7;color:#15803d',used:'background:#f3f4f6;color:#9ca3af',expired:'background:#fee2e2;color:#dc2626',cancelled:'background:#fee2e2;color:#dc2626'};listEl.innerHTML=vouchers.map(v=>{const valLabel=v.type==='players'?`${v.players} player${v.players!==1?'s':''} ${v.game_name?'— '+v.game_name:''} ($${parseFloat(v.value||0).toFixed(0)} value)`:`$${parseFloat(v.value||0).toFixed(0)}`;const issued=v.issued_at?new Date(v.issued_at).toLocaleDateString('en-NZ',{day:'numeric',month:'short',year:'numeric',timeZone:'Pacific/Auckland'}):'';const usedDate=v.used_at?new Date(v.used_at).toLocaleDateString('en-NZ',{day:'numeric',month:'short',timeZone:'Pacific/Auckland'}):'';return`<div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:11px 13px;margin-bottom:8px"><div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:6px"><div style="flex:1"><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><span style="font-family:monospace;font-size:14px;font-weight:700;color:#07b4c5;letter-spacing:1px;background:#e0f7f9;padding:2px 8px;border-radius:6px">${v.code}</span><span style="font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600;${statusStyle[v.status]||''}">${v.status}</span>${v.personalised?'<span style="font-size:10px;background:#ede9fe;color:#7c3aed;padding:2px 7px;border-radius:99px;font-weight:600">✨ Personalised</span>':''}</div><div style="font-size:13px;font-weight:600;color:#374151;margin-top:4px">${valLabel}</div>${v.purchased_by?`<div style="font-size:12px;color:#6b7280">Bought by: ${escapeHtml(v.purchased_by)}</div>`:''} ${v.recipient?`<div style="font-size:12px;color:#6b7280">For: ${escapeHtml(v.recipient)}${v.from_name?' · From: '+escapeHtml(v.from_name):''}</div>`:''} ${v.message?`<div style="font-size:12px;color:#6b7280;font-style:italic">"${escapeHtml(v.message)}"</div>`:''}<div style="font-size:11px;color:#9ca3af;margin-top:3px">Issued ${issued}${v.paid_amount?' · Paid $'+parseFloat(v.paid_amount).toFixed(0):''}${v.how_paid?' · '+v.how_paid:''}${usedDate?' · Used '+usedDate:''}</div>${v.notes?`<div style="font-size:11px;color:#9ca3af">${escapeHtml(v.notes)}</div>`:''}</div><div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0">${v.status==='requested'?`<button onclick="openActivatePanel('${v.id}')" class="icon-btn" title="Activate" style="color:#15803d"><i class="ti ti-check"></i></button>`:''} ${v.status==='active'?`<button onclick="cancelVoucher('${v.id}')" class="icon-btn danger" title="Cancel"><i class="ti ti-ban"></i></button>`:''} ${v.status==='active'?`<button onclick="unpayVoucher('${v.id}')" class="icon-btn" title="Mark unpaid" style="color:#d97706"><i class="ti ti-receipt-refund"></i></button>`:''} ${v.status==='used'?`<button onclick="reinstateVoucher('${v.id}')" class="icon-btn" title="Reinstate" style="color:#d97706"><i class="ti ti-refresh"></i></button>`:''}</div></div></div><div id="activate-panel-${v.id}"></div>`}).join('')}
+function renderVoucherList(){const listEl=document.getElementById('voucherList');if(!listEl)return;if(!vouchers.length){listEl.innerHTML='<div class="empty-state">No vouchers found.</div>';return}const statusStyle={requested:'background:#dbeafe;color:#1d4ed8',active:'background:#dcfce7;color:#15803d',used:'background:#f3f4f6;color:#9ca3af',expired:'background:#fee2e2;color:#dc2626',cancelled:'background:#fee2e2;color:#dc2626'};listEl.innerHTML=vouchers.map(v=>{const valLabel=v.type==='players'?`${v.players} player${v.players!==1?'s':''} ${v.game_name?'— '+v.game_name:''} ($${parseFloat(v.value||0).toFixed(0)} value)`:`$${parseFloat(v.value||0).toFixed(0)}`;const issued=v.issued_at?new Date(v.issued_at).toLocaleDateString('en-NZ',{day:'numeric',month:'short',year:'numeric',timeZone:'Pacific/Auckland'}):'';const usedDate=v.used_at?new Date(v.used_at).toLocaleDateString('en-NZ',{day:'numeric',month:'short',timeZone:'Pacific/Auckland'}):'';return`<div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:11px 13px;margin-bottom:8px"><div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:6px"><div style="flex:1"><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><span style="font-family:monospace;font-size:14px;font-weight:700;color:#07b4c5;letter-spacing:1px;background:#e0f7f9;padding:2px 8px;border-radius:6px">${v.code}</span><span style="font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600;${statusStyle[v.status]||''}">${v.status}</span>${v.personalised?'<span style="font-size:10px;background:#ede9fe;color:#7c3aed;padding:2px 7px;border-radius:99px;font-weight:600">✨ Personalised</span>':''}</div><div style="font-size:13px;font-weight:600;color:#374151;margin-top:4px">${valLabel}</div>${v.purchased_by?`<div style="font-size:12px;color:#6b7280">Bought by: ${escapeHtml(v.purchased_by)}</div>`:''} ${v.recipient?`<div style="font-size:12px;color:#6b7280">For: ${escapeHtml(v.recipient)}${v.from_name?' · From: '+escapeHtml(v.from_name):''}</div>`:''} ${v.message?`<div style="font-size:12px;color:#6b7280;font-style:italic">"${escapeHtml(v.message)}"</div>`:''}<div style="font-size:11px;color:#9ca3af;margin-top:3px">Issued ${issued}${v.paid_amount?' · Paid $'+parseFloat(v.paid_amount).toFixed(0):''}${v.how_paid?' · '+v.how_paid:''}${usedDate?' · Used '+usedDate:''}</div>${v.notes?`<div style="font-size:11px;color:#9ca3af">${escapeHtml(v.notes)}</div>`:''}${v.design_sent_at?`<div style="font-size:11px;color:#7c3aed">📎 Design emailed ${new Date(v.design_sent_at).toLocaleDateString('en-NZ',{day:'numeric',month:'short',timeZone:'Pacific/Auckland'})}</div>`:''}</div><div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0">${v.status==='requested'?`<button onclick="openActivatePanel('${v.id}')" class="icon-btn" title="Activate" style="color:#15803d"><i class="ti ti-check"></i></button>`:''} ${v.status==='active'?`<button onclick="cancelVoucher('${v.id}')" class="icon-btn danger" title="Cancel"><i class="ti ti-ban"></i></button>`:''} ${v.status==='active'?`<button onclick="unpayVoucher('${v.id}')" class="icon-btn" title="Mark unpaid" style="color:#d97706"><i class="ti ti-receipt-refund"></i></button>`:''} ${v.status==='used'?`<button onclick="reinstateVoucher('${v.id}')" class="icon-btn" title="Reinstate" style="color:#d97706"><i class="ti ti-refresh"></i></button>`:''} ${v.status!=='cancelled'?`<button onclick="openDesignPanel('${v.id}')" class="icon-btn" title="Attach design & send" style="color:#7c3aed"><i class="ti ti-photo"></i></button>`:''}</div></div></div><div id="activate-panel-${v.id}"></div><div id="design-panel-${v.id}"></div>`}).join('')}
 // ── Activate voucher (mark paid) — inline panel, replaces old prompt() flow ──
 let apEmailOn={};
 
@@ -3595,6 +3596,68 @@ async function unpayVoucher(id){
 }
 async function cancelVoucher(id){if(!confirm('Cancel this voucher?'))return;await fetch(`${SB_URL}/rest/v1/vouchers?id=eq.${id}`,{method:'PATCH',headers:H(),body:JSON.stringify({status:'cancelled'})});const v=vouchers.find(x=>x.id===id);if(v)v.status='cancelled';renderVoucherList()}
 async function reinstateVoucher(id){await fetch(`${SB_URL}/rest/v1/vouchers?id=eq.${id}`,{method:'PATCH',headers:H(),body:JSON.stringify({status:'active',used_at:null,used_on_booking:null})});const v=vouchers.find(x=>x.id===id);if(v){v.status='active';v.used_at=null}renderVoucherList()}
+
+// v1.9.26: Attach design & send — upload a finished voucher design image (e.g. made in
+// Canva) against a specific voucher, then email it as an attachment. The upload goes to
+// the private 'voucher-designs' storage bucket via the edge function (never straight from
+// the browser); design_image_path/design_sent_at on the voucher track it.
+function designPanelHtml(v){
+  const prefEmail=v.clients?.email||'';
+  const defaultMsg=buildDefaultVoucherMessage(v.purchased_by||v.clients?.first_name,v.recipient);
+  return `<div style="background:#faf5ff;border:1px solid #7c3aed;border-radius:10px;padding:12px;margin:-2px 0 8px">
+    <div style="font-size:12px;font-weight:700;color:#7c3aed;margin-bottom:8px"><i class="ti ti-photo" style="margin-right:4px"></i>Attach design &amp; send</div>
+    <div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Design image${v.design_image_path?' (already uploaded — pick a new file only to replace it)':''}</div><input style="width:100%;font-size:13px;font-family:inherit;color:#374151;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:7px 10px" type="file" accept="image/*" id="dp-file-${v.id}"></div>
+    <div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Customer email</div><input style="width:100%;font-size:13px;font-family:inherit;color:#374151;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:7px 10px" type="email" id="dp-email-${v.id}" value="${escapeHtml(prefEmail)}" placeholder="customer@example.com"></div>
+    <div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Personal message</div><textarea style="width:100%;font-size:13px;font-family:inherit;color:#374151;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:7px 10px;min-height:56px;resize:vertical" id="dp-message-${v.id}">${escapeHtml(defaultMsg)}</textarea></div>
+    <div style="display:flex;gap:8px">
+      <button onclick="submitDesignSend('${v.id}')" style="flex:1;background:#7c3aed;color:#fff;border:none;border-radius:8px;padding:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">Send with design</button>
+      <button onclick="closeDesignPanel('${v.id}')" style="background:#fff;color:#6b7280;border:1px solid #e5e7eb;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">Cancel</button>
+    </div>
+    <div id="dp-msg-${v.id}" style="font-size:12px;margin-top:6px;text-align:center;min-height:16px"></div>
+  </div>`;
+}
+function openDesignPanel(id){
+  const v=vouchers.find(x=>x.id===id);if(!v)return;
+  const el=document.getElementById('design-panel-'+id);
+  if(el)el.innerHTML=designPanelHtml(v);
+}
+function closeDesignPanel(id){
+  const el=document.getElementById('design-panel-'+id);
+  if(el)el.innerHTML='';
+}
+async function submitDesignSend(id){
+  const v=vouchers.find(x=>x.id===id);if(!v)return;
+  const msgEl=document.getElementById('dp-msg-'+id);
+  const emailTo=document.getElementById('dp-email-'+id)?.value.trim();
+  const personalMsg=document.getElementById('dp-message-'+id)?.value.trim();
+  const fileInput=document.getElementById('dp-file-'+id);
+  const file=fileInput?.files?.[0]||null;
+  if(!emailTo){if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent="Enter the customer's email."}return}
+  if(!file&&!v.design_image_path){if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent='Choose a design image to upload.'}return}
+  if(msgEl){msgEl.style.color='#6b7280';msgEl.textContent='Uploading…'}
+  try{
+    let designPath=v.design_image_path||null;
+    if(file){
+      const dataBase64=await new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');
+        reader.onerror=reject;
+        reader.readAsDataURL(file);
+      });
+      const up=await callEdgeFunction('upload_voucher_design',{voucherId:v.id,filename:file.name,contentType:file.type,dataBase64},currentUser?.token);
+      designPath=up.path;
+      v.design_image_path=designPath;
+    }
+    if(msgEl)msgEl.textContent='Sending…';
+    await sendVoucherEmail(v,emailTo,personalMsg,msgEl,designPath);
+    v.design_sent_at=new Date().toISOString();
+    if(msgEl)msgEl.style.color='#15803d';
+    setTimeout(()=>{renderVoucherList()},1200);
+  }catch(e){
+    if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent='Error: '+e.message}
+    console.error(e);
+  }
+}
 
 // ── INIT ───────────────────────────────────────────
 window.addEventListener('DOMContentLoaded',async()=>{

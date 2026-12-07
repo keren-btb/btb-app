@@ -1,6 +1,9 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 
+// v29 (2026-12-07): voucher design images — 'upload_voucher_design' uploads a staff-provided
+// design image to the private 'voucher-designs' storage bucket and links it to that voucher;
+// send_voucher_email now accepts an optional designPath and attaches that file to the email.
 // v28 (2026-11-23): 'confirmation_email' action — staff preview / send a booking's confirmation email from BtB App.
 // v27 (2026-11-23): security — every action now needs a staff login (a user_roles row), not just any
 // signed-in account; the client-email push is internal-only; email "from" addresses are locked to
@@ -166,10 +169,22 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'send_voucher_email') {
-      const { to, subject, htmlBody, fromEmail, fromName, voucherId, staffId } = body
+      const { to, subject, htmlBody, fromEmail, fromName, voucherId, staffId, designPath } = body
       const resendKey = Deno.env.get('RESEND_API_KEY')
       if (!resendKey) return json({ error: 'RESEND_API_KEY not configured yet' }, 500)
       if (!to || !subject || !htmlBody) return json({ error: 'Missing to/subject/body' }, 400)
+
+      // v29: optional designPath — a file in the private 'voucher-designs' storage bucket —
+      // gets downloaded here (service role) and attached to the email as a file.
+      let attachments: { filename: string; content: string }[] | undefined
+      if (designPath) {
+        const { data: fileData, error: dlErr } = await admin.storage.from('voucher-designs').download(designPath)
+        if (dlErr) return json({ error: 'Could not load the design image: ' + dlErr.message }, 500)
+        const buf = new Uint8Array(await fileData.arrayBuffer())
+        let bin = ''
+        for (let i = 0; i < buf.length; i++) bin += String.fromCharCode(buf[i])
+        attachments = [{ filename: String(designPath).split('/').pop() || 'voucher-design.png', content: btoa(bin) }]
+      }
 
       const sendRes = await fetch('https://api.resend.com/emails', {
         method: 'POST',
@@ -177,6 +192,7 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           from: `${safeName(fromName)} <${safeFrom(fromEmail, 'vouchers@mail.btbescaperooms.co.nz')}>`,
           to: [to], subject, html: htmlBody,
+          ...(attachments ? { attachments } : {}),
         }),
       })
       const sendData = await sendRes.json()
@@ -185,13 +201,43 @@ Deno.serve(async (req) => {
       if (voucherId) {
         try {
           const { data: row } = await admin.from('vouchers').select('notes').eq('id', voucherId).maybeSingle()
-          const stamp = `Emailed to ${to} on ${new Date().toISOString().slice(0,10)} by ${user!.email}`
-          const newNotes = row?.notes ? `${row.notes} · ${stamp}` : stamp
-          await admin.from('vouchers').update({ notes: newNotes }).eq('id', voucherId)
+          const stamp = `Emailed to ${to} on ${new Date().toISOString().slice(0,10)} by ${user!.email}${designPath ? ' (with design)' : ''}`
+          const updates: Record<string, unknown> = { notes: row?.notes ? `${row.notes} · ${stamp}` : stamp }
+          if (designPath) updates.design_sent_at = new Date().toISOString()
+          await admin.from('vouchers').update(updates).eq('id', voucherId)
         } catch (_e) { /* logging is best-effort, never blocks the email send */ }
       }
 
       return json({ ok: true, id: sendData?.id })
+    }
+
+    // v29: staff upload a finished voucher design image (e.g. made in Canva) and
+    // link it to a specific voucher record, ready for send_voucher_email to attach.
+    if (action === 'upload_voucher_design') {
+      const { voucherId, filename, contentType, dataBase64 } = body
+      if (!voucherId || !dataBase64) return json({ error: 'Missing voucherId or file data' }, 400)
+      const ct = typeof contentType === 'string' ? contentType : ''
+      const extFromType: Record<string, string> = {
+        'image/png': 'png', 'image/jpeg': 'jpg', 'image/jpg': 'jpg',
+        'image/webp': 'webp', 'image/gif': 'gif',
+      }
+      const ext = extFromType[ct] || (String(filename || '').split('.').pop() || 'png').toLowerCase()
+      const path = `${voucherId}.${ext}`
+      let bytes: Uint8Array
+      try {
+        const bin = atob(String(dataBase64))
+        bytes = new Uint8Array(bin.length)
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+      } catch (_e) {
+        return json({ error: 'Could not decode the uploaded file' }, 400)
+      }
+      const { error: upErr } = await admin.storage.from('voucher-designs').upload(path, bytes, {
+        contentType: ct || 'image/png', upsert: true,
+      })
+      if (upErr) return json({ error: upErr.message }, 500)
+      const { error: dbErr } = await admin.from('vouchers').update({ design_image_path: path }).eq('id', voucherId)
+      if (dbErr) return json({ error: dbErr.message }, 500)
+      return json({ ok: true, path })
     }
 
     if (action === 'close_open_email_interactions') {
