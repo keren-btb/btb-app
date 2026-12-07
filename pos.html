@@ -783,7 +783,8 @@ async function callEdgeFunction(action,params={},token=null){
 
 // BUILD VERSION — bump this each time this file is shipped, so you can
 // confirm in the header (and browser console) which copy you're looking at.
-const BUILD_VERSION = '1.9.27'; // v1.9.27: voucher emails for a still-unpaid (pay-later) voucher now include a 'How to pay' bank-transfer box with the account details and the voucher code as reference; every voucher send (quick send, Activate, Attach design & send) can also CC a second email address (e.g. your own, for a copy).
+const BUILD_VERSION = '1.9.28'; // v1.9.28: hover help text now shows in a small dark bubble that follows your mouse, instead of the browser's own tooltip (which can't be seen or positioned reliably) — applies to every ⓘ-style button across POS. The voucher 'Attach design & send' button/panel relabels itself to 'Resend design' once a design has already been emailed for that voucher.
+// Previous build: 1.9.27 — // v1.9.27: voucher emails for a still-unpaid (pay-later) voucher now include a 'How to pay' bank-transfer box with the account details and the voucher code as reference; every voucher send (quick send, Activate, Attach design & send) can also CC a second email address (e.g. your own, for a copy).
 // Previous build: 1.9.26 — // v1.9.26: 'Attach design & send' — upload a finished voucher design image (e.g. made in Canva) against a specific voucher and email it as an attachment, any time after the voucher was issued; the card shows when a design was last emailed.
 // Previous build: 1.9.25 — // v1.9.25: Issue voucher panel redesigned — proper Purchaser name/phone/email fields (find-or-creates a real client record, same pattern as walk-in bookings, so vouchers.client_id actually gets set); new Paid now / Will pay later toggle (pay later saves as a pending request, same as online voucher requests, to be marked paid from Find a voucher's Activate button).
 // Previous build: 1.9.24 — // v1.9.24: deposit and payments sit above the total, which now shows what's left to pay; ✎ edits the deposit reference.
@@ -808,6 +809,58 @@ const BUILD_VERSION = '1.9.27'; // v1.9.27: voucher emails for a still-unpaid (p
 // NZ timezone fix: 'today' is now always Pacific/Auckland time, not the device's local timezone
 // show app immediately from cached role and validate in background instead of blocking on it
 console.log(`%cPOS — build v${BUILD_VERSION}`, 'color:#07b4c5;font-weight:bold;font-size:13px');
+
+// ============================================================
+// CUSTOM TOOLTIPS (v1.9.28) — replaces the browser's native title-attribute
+// tooltip (which can't be styled or positioned, and is often unreadable/cut
+// off) with a small dark bubble that follows the mouse. Works automatically
+// for any element with a title="…" attribute, including ones rendered later
+// via innerHTML, because it listens on document rather than each element.
+// The native title is temporarily removed while hovering (so the browser's
+// own tooltip doesn't also appear) and restored afterwards.
+(function(){
+  let tipEl=null, activeEl=null, activeTitle=null;
+  function ensureTip(){
+    if(!tipEl){
+      tipEl=document.createElement('div');
+      tipEl.id='btbTooltip';
+      tipEl.style.cssText='position:fixed;z-index:99999;pointer-events:none;background:#1f2937;color:#fff;font-size:12px;font-weight:600;padding:5px 9px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:nowrap;display:none;font-family:inherit;max-width:260px;line-height:1.3';
+      document.body.appendChild(tipEl);
+    }
+    return tipEl;
+  }
+  function positionTip(e){
+    const tip=tipEl; if(!tip||tip.style.display==='none')return;
+    let x=e.clientX+14, y=e.clientY+18;
+    const rect=tip.getBoundingClientRect();
+    if(x+rect.width>window.innerWidth-8)x=window.innerWidth-rect.width-8;
+    if(y+rect.height>window.innerHeight-8)y=e.clientY-rect.height-12;
+    tip.style.left=x+'px'; tip.style.top=y+'px';
+  }
+  function hideTip(){
+    if(activeEl&&activeTitle){activeEl.setAttribute('title',activeTitle);}
+    activeEl=null; activeTitle=null;
+    if(tipEl)tipEl.style.display='none';
+  }
+  document.addEventListener('mouseover',e=>{
+    const el=e.target.closest&&e.target.closest('[title]');
+    if(!el||!el.getAttribute('title'))return;
+    if(el===activeEl)return;
+    if(activeEl)hideTip();
+    activeEl=el; activeTitle=el.getAttribute('title');
+    el.removeAttribute('title');
+    const tip=ensureTip();
+    tip.textContent=activeTitle;
+    tip.style.display='block';
+    positionTip(e);
+  });
+  document.addEventListener('mousemove',e=>{ if(activeEl)positionTip(e); });
+  document.addEventListener('mouseout',e=>{
+    if(activeEl&&(!e.relatedTarget||!activeEl.contains(e.relatedTarget)))hideTip();
+  });
+  document.addEventListener('mousedown',hideTip);
+  document.addEventListener('scroll',hideTip,true);
+})();
 
 // ============================================================
 // NZ TIMEZONE HELPERS — always use these instead of new Date() when you mean "today" in NZ
@@ -3506,7 +3559,7 @@ async function issueVoucher(){
 function setVoucherFilter(f,btn){voucherStatusFilter=f;['vf-all','vf-requested','vf-active','vf-used','vf-expired'].forEach(id=>{const el=document.getElementById(id);if(el)el.className='avail-slot'});if(btn)btn.className='avail-slot on';loadAndRenderVouchers()}
 async function searchVouchers(){const q=document.getElementById('vSearch').value.trim();await loadAndRenderVouchers(q)}
 async function loadAndRenderVouchers(search=''){const listEl=document.getElementById('voucherList');if(!listEl)return;listEl.innerHTML='<div class="empty-state">Loading…</div>';try{let url=`${SB_URL}/rest/v1/vouchers?select=*,clients(email,first_name,last_name)&order=issued_at.desc&limit=50`;if(voucherStatusFilter!=='all')url+=`&status=eq.${voucherStatusFilter}`;if(search){const es=encodeURIComponent(search);url+=`&or=(code.ilike.*${es}*,purchased_by.ilike.*${es}*,recipient.ilike.*${es}*)`}const r=await fetch(url,{headers:H()});vouchers=await r.json();renderVoucherList()}catch(e){listEl.innerHTML='<div class="empty-state">Error loading vouchers.</div>'}}
-function renderVoucherList(){const listEl=document.getElementById('voucherList');if(!listEl)return;if(!vouchers.length){listEl.innerHTML='<div class="empty-state">No vouchers found.</div>';return}const statusStyle={requested:'background:#dbeafe;color:#1d4ed8',active:'background:#dcfce7;color:#15803d',used:'background:#f3f4f6;color:#9ca3af',expired:'background:#fee2e2;color:#dc2626',cancelled:'background:#fee2e2;color:#dc2626'};listEl.innerHTML=vouchers.map(v=>{const valLabel=v.type==='players'?`${v.players} player${v.players!==1?'s':''} ${v.game_name?'— '+v.game_name:''} ($${parseFloat(v.value||0).toFixed(0)} value)`:`$${parseFloat(v.value||0).toFixed(0)}`;const issued=v.issued_at?new Date(v.issued_at).toLocaleDateString('en-NZ',{day:'numeric',month:'short',year:'numeric',timeZone:'Pacific/Auckland'}):'';const usedDate=v.used_at?new Date(v.used_at).toLocaleDateString('en-NZ',{day:'numeric',month:'short',timeZone:'Pacific/Auckland'}):'';return`<div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:11px 13px;margin-bottom:8px"><div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:6px"><div style="flex:1"><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><span style="font-family:monospace;font-size:14px;font-weight:700;color:#07b4c5;letter-spacing:1px;background:#e0f7f9;padding:2px 8px;border-radius:6px">${v.code}</span><span style="font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600;${statusStyle[v.status]||''}">${v.status}</span>${v.personalised?'<span style="font-size:10px;background:#ede9fe;color:#7c3aed;padding:2px 7px;border-radius:99px;font-weight:600">✨ Personalised</span>':''}</div><div style="font-size:13px;font-weight:600;color:#374151;margin-top:4px">${valLabel}</div>${v.purchased_by?`<div style="font-size:12px;color:#6b7280">Bought by: ${escapeHtml(v.purchased_by)}</div>`:''} ${v.recipient?`<div style="font-size:12px;color:#6b7280">For: ${escapeHtml(v.recipient)}${v.from_name?' · From: '+escapeHtml(v.from_name):''}</div>`:''} ${v.message?`<div style="font-size:12px;color:#6b7280;font-style:italic">"${escapeHtml(v.message)}"</div>`:''}<div style="font-size:11px;color:#9ca3af;margin-top:3px">Issued ${issued}${v.paid_amount?' · Paid $'+parseFloat(v.paid_amount).toFixed(0):''}${v.how_paid?' · '+v.how_paid:''}${usedDate?' · Used '+usedDate:''}</div>${v.notes?`<div style="font-size:11px;color:#9ca3af">${escapeHtml(v.notes)}</div>`:''}${v.design_sent_at?`<div style="font-size:11px;color:#7c3aed">📎 Design emailed ${new Date(v.design_sent_at).toLocaleDateString('en-NZ',{day:'numeric',month:'short',timeZone:'Pacific/Auckland'})}</div>`:''}</div><div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0">${v.status==='requested'?`<button onclick="openActivatePanel('${v.id}')" class="icon-btn" title="Activate" style="color:#15803d"><i class="ti ti-check"></i></button>`:''} ${v.status==='active'?`<button onclick="cancelVoucher('${v.id}')" class="icon-btn danger" title="Cancel"><i class="ti ti-ban"></i></button>`:''} ${v.status==='active'?`<button onclick="unpayVoucher('${v.id}')" class="icon-btn" title="Mark unpaid" style="color:#d97706"><i class="ti ti-receipt-refund"></i></button>`:''} ${v.status==='used'?`<button onclick="reinstateVoucher('${v.id}')" class="icon-btn" title="Reinstate" style="color:#d97706"><i class="ti ti-refresh"></i></button>`:''} ${v.status!=='cancelled'?`<button onclick="openDesignPanel('${v.id}')" class="icon-btn" title="Attach design & send" style="color:#7c3aed"><i class="ti ti-photo"></i></button>`:''}</div></div></div><div id="activate-panel-${v.id}"></div><div id="design-panel-${v.id}"></div>`}).join('')}
+function renderVoucherList(){const listEl=document.getElementById('voucherList');if(!listEl)return;if(!vouchers.length){listEl.innerHTML='<div class="empty-state">No vouchers found.</div>';return}const statusStyle={requested:'background:#dbeafe;color:#1d4ed8',active:'background:#dcfce7;color:#15803d',used:'background:#f3f4f6;color:#9ca3af',expired:'background:#fee2e2;color:#dc2626',cancelled:'background:#fee2e2;color:#dc2626'};listEl.innerHTML=vouchers.map(v=>{const valLabel=v.type==='players'?`${v.players} player${v.players!==1?'s':''} ${v.game_name?'— '+v.game_name:''} ($${parseFloat(v.value||0).toFixed(0)} value)`:`$${parseFloat(v.value||0).toFixed(0)}`;const issued=v.issued_at?new Date(v.issued_at).toLocaleDateString('en-NZ',{day:'numeric',month:'short',year:'numeric',timeZone:'Pacific/Auckland'}):'';const usedDate=v.used_at?new Date(v.used_at).toLocaleDateString('en-NZ',{day:'numeric',month:'short',timeZone:'Pacific/Auckland'}):'';return`<div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:11px 13px;margin-bottom:8px"><div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:6px"><div style="flex:1"><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><span style="font-family:monospace;font-size:14px;font-weight:700;color:#07b4c5;letter-spacing:1px;background:#e0f7f9;padding:2px 8px;border-radius:6px">${v.code}</span><span style="font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600;${statusStyle[v.status]||''}">${v.status}</span>${v.personalised?'<span style="font-size:10px;background:#ede9fe;color:#7c3aed;padding:2px 7px;border-radius:99px;font-weight:600">✨ Personalised</span>':''}</div><div style="font-size:13px;font-weight:600;color:#374151;margin-top:4px">${valLabel}</div>${v.purchased_by?`<div style="font-size:12px;color:#6b7280">Bought by: ${escapeHtml(v.purchased_by)}</div>`:''} ${v.recipient?`<div style="font-size:12px;color:#6b7280">For: ${escapeHtml(v.recipient)}${v.from_name?' · From: '+escapeHtml(v.from_name):''}</div>`:''} ${v.message?`<div style="font-size:12px;color:#6b7280;font-style:italic">"${escapeHtml(v.message)}"</div>`:''}<div style="font-size:11px;color:#9ca3af;margin-top:3px">Issued ${issued}${v.paid_amount?' · Paid $'+parseFloat(v.paid_amount).toFixed(0):''}${v.how_paid?' · '+v.how_paid:''}${usedDate?' · Used '+usedDate:''}</div>${v.notes?`<div style="font-size:11px;color:#9ca3af">${escapeHtml(v.notes)}</div>`:''}${v.design_sent_at?`<div style="font-size:11px;color:#7c3aed">📎 Design emailed ${new Date(v.design_sent_at).toLocaleDateString('en-NZ',{day:'numeric',month:'short',timeZone:'Pacific/Auckland'})}</div>`:''}</div><div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0">${v.status==='requested'?`<button onclick="openActivatePanel('${v.id}')" class="icon-btn" title="Activate" style="color:#15803d"><i class="ti ti-check"></i></button>`:''} ${v.status==='active'?`<button onclick="cancelVoucher('${v.id}')" class="icon-btn danger" title="Cancel"><i class="ti ti-ban"></i></button>`:''} ${v.status==='active'?`<button onclick="unpayVoucher('${v.id}')" class="icon-btn" title="Mark unpaid" style="color:#d97706"><i class="ti ti-receipt-refund"></i></button>`:''} ${v.status==='used'?`<button onclick="reinstateVoucher('${v.id}')" class="icon-btn" title="Reinstate" style="color:#d97706"><i class="ti ti-refresh"></i></button>`:''} ${v.status!=='cancelled'?`<button onclick="openDesignPanel('${v.id}')" class="icon-btn" title="${v.design_sent_at?'Resend design':'Attach design & send'}" style="color:#7c3aed"><i class="ti ti-photo"></i></button>`:''}</div></div></div><div id="activate-panel-${v.id}"></div><div id="design-panel-${v.id}"></div>`}).join('')}
 // ── Activate voucher (mark paid) — inline panel, replaces old prompt() flow ──
 let apEmailOn={};
 
@@ -3607,13 +3660,13 @@ function designPanelHtml(v){
   const prefEmail=v.clients?.email||'';
   const defaultMsg=buildDefaultVoucherMessage(v.purchased_by||v.clients?.first_name,v.recipient);
   return `<div style="background:#faf5ff;border:1px solid #7c3aed;border-radius:10px;padding:12px;margin:-2px 0 8px">
-    <div style="font-size:12px;font-weight:700;color:#7c3aed;margin-bottom:8px"><i class="ti ti-photo" style="margin-right:4px"></i>Attach design &amp; send</div>
+    <div style="font-size:12px;font-weight:700;color:#7c3aed;margin-bottom:8px"><i class="ti ti-photo" style="margin-right:4px"></i>${v.design_sent_at?'Resend design':'Attach design & send'}</div>
     <div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Design image${v.design_image_path?' (already uploaded — pick a new file only to replace it)':''}</div><input style="width:100%;font-size:13px;font-family:inherit;color:#374151;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:7px 10px" type="file" accept="image/*" id="dp-file-${v.id}"></div>
     <div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Customer email</div><input style="width:100%;font-size:13px;font-family:inherit;color:#374151;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:7px 10px" type="email" id="dp-email-${v.id}" value="${escapeHtml(prefEmail)}" placeholder="customer@example.com"></div>
     <div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">CC (optional)</div><input style="width:100%;font-size:13px;font-family:inherit;color:#374151;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:7px 10px" type="email" id="dp-cc-${v.id}" placeholder="e.g. your own email, for a copy"></div>
     <div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Personal message</div><textarea style="width:100%;font-size:13px;font-family:inherit;color:#374151;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:7px 10px;min-height:56px;resize:vertical" id="dp-message-${v.id}">${escapeHtml(defaultMsg)}</textarea></div>
     <div style="display:flex;gap:8px">
-      <button onclick="submitDesignSend('${v.id}')" style="flex:1;background:#7c3aed;color:#fff;border:none;border-radius:8px;padding:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">Send with design</button>
+      <button onclick="submitDesignSend('${v.id}')" style="flex:1;background:#7c3aed;color:#fff;border:none;border-radius:8px;padding:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">${v.design_sent_at?'Resend':'Send with design'}</button>
       <button onclick="closeDesignPanel('${v.id}')" style="background:#fff;color:#6b7280;border:1px solid #e5e7eb;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">Cancel</button>
     </div>
     <div id="dp-msg-${v.id}" style="font-size:12px;margin-top:6px;text-align:center;min-height:16px"></div>
