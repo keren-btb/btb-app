@@ -152,6 +152,7 @@ Newest entry per file goes at the top of that file's list.
 - v16.4.6 — 2026-08-03 — Added .time-group-wrapper / .time-group-label styles for the new same-time booking grouping, then thickened the connecting line (4px→8px) and enlarged the shared time label (13px→17px, bold) for better readability
 
 ## btb_app.html
+- v16.6.4 — 2026-12-07 — Settings > Games & activities: tap a game's emoji to change it (list of choices or type/paste any emoji). Gregg in the Box set to 🤖.
 - v16.6.3 — 2026-12-07 — Players boxes (New booking, Change game / split) get big − / + buttons via new btb_stepper.js; package form − / + buttons bigger (btb_app.css).
 - v16.6.2 — 2026-12-07 — Walk-in with a name but no phone/email now adds a name-only client and links it (was left with no client). No database change.
 - v16.6.1 — 2026-12-07 — Walk-in / new booking form now asks what the online form asks: same occasion list; birthday person's name + age, hen/stag name, company name, school + age group; escape room experience; played before + which game. Saved to the same booking fields; Birthday auto-tagged. No database change.
