@@ -1,6 +1,9 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 
+// v32 (2026-12-07): send_voucher_email now also logs to the linked client's Emails/Calls/Notes
+// timeline (client_interactions), the same way enquiry template emails already do — voucher
+// emails weren't doing this before, so a sent voucher never showed up on the client's profile.
 // v31 (2026-12-07): 'get_voucher_design_url' hands back a short-lived signed URL so staff can
 // view the design image already uploaded for a voucher (the storage bucket is private, so the
 // browser can't reach it directly).
@@ -174,7 +177,7 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'send_voucher_email') {
-      const { to, subject, htmlBody, fromEmail, fromName, voucherId, staffId, designPath, cc } = body
+      const { to, subject, htmlBody, fromEmail, fromName, voucherId, staffId, designPath, cc, clientId, plainBody } = body
       const resendKey = Deno.env.get('RESEND_API_KEY')
       if (!resendKey) return json({ error: 'RESEND_API_KEY not configured yet' }, 500)
       if (!to || !subject || !htmlBody) return json({ error: 'Missing to/subject/body' }, 400)
@@ -211,6 +214,24 @@ Deno.serve(async (req) => {
           const updates: Record<string, unknown> = { notes: row?.notes ? `${row.notes} · ${stamp}` : stamp }
           if (designPath) updates.design_sent_at = new Date().toISOString()
           await admin.from('vouchers').update(updates).eq('id', voucherId)
+        } catch (_e) { /* logging is best-effort, never blocks the email send */ }
+      }
+
+      // v32: also log this send to the linked client's Emails/Calls/Notes timeline,
+      // same as enquiry template emails — best-effort, never blocks the email send.
+      if (clientId) {
+        try {
+          await admin.from('client_interactions').insert({
+            client_id: clientId,
+            staff_id: staffId || null,
+            type: 'email',
+            direction: 'outbound',
+            subject: subject,
+            content: (plainBody && String(plainBody).trim()) || subject,
+            from_email: safeFrom(fromEmail, 'vouchers@mail.btbescaperooms.co.nz'),
+            to_do: false,
+            to_do_done: true,
+          })
         } catch (_e) { /* logging is best-effort, never blocks the email send */ }
       }
 

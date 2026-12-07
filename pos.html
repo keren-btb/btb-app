@@ -783,7 +783,8 @@ async function callEdgeFunction(action,params={},token=null){
 
 // BUILD VERSION — bump this each time this file is shipped, so you can
 // confirm in the header (and browser console) which copy you're looking at.
-const BUILD_VERSION = '1.9.32'; // v1.9.32: hover tooltip now shows above the cursor by default (falling back below only if there's no room above) instead of below-right, so a larger mouse pointer doesn't sit over/hide the text.
+const BUILD_VERSION = '1.9.33'; // v1.9.33: every voucher email (quick send on issue, Activate, Attach/Resend design) now also logs to the linked client's Emails/Calls/Notes timeline, the same way enquiry emails do — it wasn't doing this before, so sent vouchers never showed up there.
+// Previous build: 1.9.32 — // v1.9.32: hover tooltip now shows above the cursor by default (falling back below only if there's no room above) instead of below-right, so a larger mouse pointer doesn't sit over/hide the text.
 // Previous build: 1.9.31 — // v1.9.31: 'View design' link — on both the voucher card (once a design has been emailed) and the Resend design panel — opens the design image that was actually uploaded, in a new tab, via a short-lived link from btb-admin (the storage it's kept in is private).
 // Previous build: 1.9.30 — // v1.9.30: new 'Preview email' button on the Attach design / Resend design panel — shows exactly what the customer will receive (personal message, voucher code, and the How to pay box if still unpaid) in a new tab, without uploading or sending anything.
 // Previous build: 1.9.29 — // v1.9.29: Resend design panel: clearer confirmation that a design is already attached (instead of just a plain file input that looked empty); the customer email now also prefills from the last 'Emailed to' note if no client is linked yet; sending now links the voucher to a real client record by email if it wasn't already (find-or-create, same as issuing); and the default message no longer thanks the customer for a payment that hasn't happened yet on a still-unpaid voucher.
@@ -3470,7 +3471,9 @@ function buildVoucherEmailHtml(v, personalMessage) {
 async function sendVoucherEmail(v, to, personalMessage, msgEl, designPath = null, cc = null) {
   try {
     const htmlBody = buildVoucherEmailHtml(v, personalMessage);
-    await callEdgeFunction('send_voucher_email', { to, subject: 'Your Beyond the Box gift voucher', htmlBody, voucherId: v.id || null, designPath, cc }, currentUser?.token);
+    // v1.9.33: pass the linked client (if any) and the plain message through so the send
+    // also logs to that client's Emails/Calls/Notes timeline, same as enquiry emails do.
+    await callEdgeFunction('send_voucher_email', { to, subject: 'Your Beyond the Box gift voucher', htmlBody, voucherId: v.id || null, designPath, cc, clientId: v.client_id || v.clients?.id || null, plainBody: personalMessage || null }, currentUser?.token);
     if (msgEl) msgEl.innerHTML += ` · ✓ Emailed to ${escapeHtml(to)}`;
   } catch (e) {
     if (msgEl) msgEl.innerHTML += ` · ⚠️ Email failed: ${escapeHtml(e.message)}`;
@@ -3555,7 +3558,7 @@ async function issueVoucher(){
     msgEl.innerHTML=`✓ Voucher ${payingNow?'issued':'saved as a pending request'}! Code: <strong style="font-family:monospace;font-size:14px;letter-spacing:1px;background:#dcfce7;padding:2px 8px;border-radius:6px">${code}</strong>`;
     if(voucherEmailOnIssue&&emailTo){
       msgEl.innerHTML+=' · Sending email…';
-      sendVoucherEmail({id:saved[0]?.id,code,type:voucherType,value,players,gameName,recipient,fromName:from_name,status:payingNow?'active':'requested'},emailTo,personalMsgInput||buildDefaultVoucherMessage(buyerName,recipient,payingNow),msgEl);
+      sendVoucherEmail({id:saved[0]?.id,code,type:voucherType,value,players,gameName,recipient,fromName:from_name,status:payingNow?'active':'requested',client_id:clientId},emailTo,personalMsgInput||buildDefaultVoucherMessage(buyerName,recipient,payingNow),msgEl);
     }
     ['vAmt','vPaid','vPlayers','vPlayersAmt','vPlayersPaid','vBuyerName','vBuyerPhone','vBuyerEmail','vNotes','vRecipient','vMessage','vFrom','vIssueEmail','vIssueMessage'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
     if(voucherPersonalised)toggleVoucherPersonalised();
@@ -3640,7 +3643,7 @@ async function submitActivateVoucher(id){
     Object.assign(v,{status:'active',paid_amount:paid,how_paid:howPaid,paid_at:paidAt});
     if(msgEl){msgEl.style.color='#15803d';msgEl.textContent='✓ Marked as paid'}
     if(wantEmail&&emailTo){
-      await sendVoucherEmail({id:v.id,code:v.code,type:v.type,value:v.value,players:v.players,gameName:v.game_name,recipient:v.recipient,fromName:v.from_name},emailTo,personalMsg||buildDefaultVoucherMessage(v.purchased_by||v.clients?.first_name,v.recipient),msgEl);
+      await sendVoucherEmail({id:v.id,code:v.code,type:v.type,value:v.value,players:v.players,gameName:v.game_name,recipient:v.recipient,fromName:v.from_name,client_id:v.client_id},emailTo,personalMsg||buildDefaultVoucherMessage(v.purchased_by||v.clients?.first_name,v.recipient),msgEl);
     }
     setTimeout(()=>{renderVoucherList()},1100);
   }catch(e){
