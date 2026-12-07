@@ -4356,7 +4356,7 @@ m-418 -30 c0 -5 -5 -11 -11 -13 -6 -2 -11 4 -11 13 0 9 5 15 11 13 6 -2 11 -8
 <!-- ============================================================ -->
 <!-- ====== SCRIPT ====== -->
 <script>
-// BtB error logger v1.0.0 — sends uncaught errors to the Supabase error_logs table (see Settings > Errors).
+// BtB error logger v1.0.1 — sends uncaught errors to the Supabase error_logs table (see Settings > Errors).
 // Never throws, ignores browser-extension noise, de-duplicates, and sends at most 20 per page load.
 (function(){
   var PAGE='booking_widget.html', EP='https://dcksohetvlonijtcbjwe.supabase.co/rest/v1/error_logs', KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRja3NvaGV0dmxvbmlqdGNiandlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NTQ1NzgsImV4cCI6MjA5NjQzMDU3OH0.M_oDB2e0upZUYZijNmigsmXtcKaAFx8iF-nn5FZUkzk';
@@ -4364,6 +4364,7 @@ m-418 -30 c0 -5 -5 -11 -11 -13 -6 -2 -11 4 -11 13 0 9 5 15 11 13 6 -2 11 -8
   function clip(v,n){v=(v==null?'':String(v));return v.length>n?v.slice(0,n):v;}
   function send(level,source,msg,stack,ctx){
     try{
+      if(/bot\b|bot\/|crawl|spider|slurp|GoogleOther|Google-InspectionTool|Lighthouse|HeadlessChrome/i.test(navigator.userAgent||''))return; // v1.0.1: skip search-engine bots
       msg=clip(msg||'(no message)',2000);
       if(/ResizeObserver loop|^Script error\.?$/i.test(msg))return;
       var key=source+'|'+msg; if(seen[key]||sent>=20)return; seen[key]=1; sent++;
@@ -4403,7 +4404,8 @@ m-418 -30 c0 -5 -5 -11 -11 -13 -6 -2 -11 4 -11 13 0 9 5 15 11 13 6 -2 11 -8
 
 // === CONFIG ===
 const SB_URL = 'https://dcksohetvlonijtcbjwe.supabase.co';
-const BUILD_VERSION = '1.7.71'; // v1.7.71: player limits from Settings > Games (Min/Max players) only — the old hidden gamePlayerLimits setting is no longer used; no built-in fallback prices. // v1.7.70: games booked by enquiry only (booking config enquiryOnlyGames; The Cube by default) show 'Ask about this game' instead of times and open the enquiry form for that game. | v1.7.69: // v1.7.69: today's box no longer says 'not bookable online'; times start at opening + 30 min (booking config openPrepMinutes); new 'Ask for a time today' form (status time_request, owners notified). | v1.7.67: // v1.7.67: customer lookup uses public_get_client_id (one find-or-add step) so the page can no longer be used to test whether an email or phone belongs to a customer. Nothing visible changes. // v1.7.66: a game with max players 50+ shows its players as "3+" (no top limit) instead of "3–99". Previous build: 1.7.65 — v1.7.65: today box wording 'may be able to start' (was 'can start').
+const BUILD_VERSION = '1.7.72'; // v1.7.72: error logger ignores search-engine bots (Googlebot, Bingbot etc.) so their failed loads don't fill Settings > Errors.
+// Previous build: 1.7.71 — // v1.7.71: player limits from Settings > Games (Min/Max players) only — the old hidden gamePlayerLimits setting is no longer used; no built-in fallback prices. // v1.7.70: games booked by enquiry only (booking config enquiryOnlyGames; The Cube by default) show 'Ask about this game' instead of times and open the enquiry form for that game. | v1.7.69: // v1.7.69: today's box no longer says 'not bookable online'; times start at opening + 30 min (booking config openPrepMinutes); new 'Ask for a time today' form (status time_request, owners notified). | v1.7.67: // v1.7.67: customer lookup uses public_get_client_id (one find-or-add step) so the page can no longer be used to test whether an email or phone belongs to a customer. Nothing visible changes. // v1.7.66: a game with max players 50+ shows its players as "3+" (no top limit) instead of "3–99". Previous build: 1.7.65 — v1.7.65: today box wording 'may be able to start' (was 'can start').
 // v1.7.70: games booked by enquiry only (booking config enquiryOnlyGames; The Cube by default) show 'Ask about this game' instead of times and open the enquiry form for that game. | v1.7.69: // v1.7.69: today's box no longer says 'not bookable online'; times start at opening + 30 min (booking config openPrepMinutes); new 'Ask for a time today' form (status time_request, owners notified). | v1.7.67: // v1.7.67: customer lookup uses public_get_client_id (one find-or-add step) so the page can no longer be used to test whether an email or phone belongs to a customer. Nothing visible changes. // v1.7.66: a game with max players 50+ shows its players as "3+" (no top limit) instead of "3–99". Previous build: 1.7.65 — v1.7.65: today box wording 'may be able to start' (was 'can start').
 // Previous build: 1.7.64 — v1.7.64: optional per-game note above a game's times (booking config gameNotes — used for the Mini Escape Room); the 'today' call-to-book box never goes past a game's last start time that day.
 // Previous build: 1.7.63 — v1.7.63: times that have already started today are hidden (booking page and Slot checker); a game/day with nothing left is left out unless the call-to-book box applies.
