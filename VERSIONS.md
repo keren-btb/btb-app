@@ -24,8 +24,6 @@ Newest entry per file goes at the top of that file's list.
 - v1.0.0 — 2026-11-23 — New page (replaces EasyExpense for capture). Take or choose a photo of a receipt (shrunk to save space, stored in the private 'receipts' bucket), enter date, shop, total, how it was paid and GST (tax invoice with GST number / second-hand claim / none / not sure; GST to claim worked out as 3/23 of the total, editable). The GST type and number are filled in automatically from the last receipt from the same shop. Add what was bought: name, qty, cost each, and a type (For resale / Props / Expense / Other); "Split total evenly" shares an op-shop lump total across the items to the cent. Save draft or Save receipt (checks date, shop, total, item names; warns if items don't add up to the total or there's no photo). Receipts list with All / Drafts / Void and search; tap to edit; Void and Restore (nothing is deleted — removed items are marked removed). Own home-screen icon via manifest_receipts.json; back link to BtB App. Manual entry only for now — automatic reading needs an Anthropic API key. For-resale items don't reach products yet (Check & price screen is next). Error logger included.
 
 ## pos.html
-- v1.9.36 — 2026-12-07 — pos.html?voucher_code=<code> opens Vouchers with that voucher searched and shown (used by the Vouchers box on a client).
-- v1.9.35 — 2026-12-07 — pos.html?voucher_client=<client id> (from the new Voucher button on a client) opens Vouchers with the client's name, phone and email filled in as purchaser and email-to; the voucher links to that exact client (unless the contact details are changed); header has a 'Back to <client>' link.
 - v1.9.34 — 2026-12-07 — Voucher-by-players and add-a-room Players boxes get big − / + buttons (btb_stepper.js).
 - v1.9.33 — 2026-12-07 — Every voucher email (quick send on issue, Activate, Attach/Resend design) now also logs to the linked client's Emails/Calls/Notes timeline, the same way enquiry emails already do — it wasn't doing this before, so a sent voucher never showed up on the client's profile. Paired with btb-admin edge function v32.
 - v1.9.32 — 2026-12-07 — Hover tooltip now shows above the cursor by default (dropping below only if there's no room above the button), so a larger-than-default mouse pointer doesn't sit over the text and hide it.
@@ -157,8 +155,6 @@ Newest entry per file goes at the top of that file's list.
 - v16.4.6 — 2026-08-03 — Added .time-group-wrapper / .time-group-label styles for the new same-time booking grouping, then thickened the connecting line (4px→8px) and enlarged the shared time label (13px→17px, bold) for better readability
 
 ## btb_app.html
-- v16.6.7 — 2026-12-07 — A customer's 'Anything we should know?' note shows on the booking card in a yellow '📝 Customer says:' box. Red number on the Clients tab = customer messages still waiting (open to-dos from customers); also on the installed app's icon. Checked every 2 min and when you come back to the app.
-- v16.6.6 — 2026-12-07 — Group requests (several rooms at once, from the booking page) show on the calendar as an orange '👥 GROUP REQUEST — not booked yet' card: customer, phone/email, rooms, players, what they wrote, when it came in. Buttons: Book the rooms (package form 'Book here' filled in with date, start time and customer; saving it closes the request), Open client, Close request (asks first; nothing emailed). Day gets a dot on the month calendar. Hidden from Gamemaster Own. Before, group requests never showed on the calendar.
 - v16.6.5 — 2026-12-07 — Game icon can be an uploaded picture (Settings > Games & activities > tap icon > Upload a picture instead): shrunk to 128px PNG in game-photos storage; shown emoji-sized everywhere via btb_icon.js.
 - v16.6.4 — 2026-12-07 — Settings > Games & activities: tap a game's emoji to change it (list of choices or type/paste any emoji). Gregg in the Box set to 🤖.
 - v16.6.3 — 2026-12-07 — Players boxes (New booking, Change game / split) get big − / + buttons via new btb_stepper.js; package form − / + buttons bigger (btb_app.css).
@@ -276,6 +272,7 @@ Newest entry per file goes at the top of that file's list.
 - v16.4.1 — 2026-07-28 — Seeded from repo (no changelog note found in code at this version)
 
 ## staff_portal.html
+- v2.0.0 — 2026-12-07 — Staff Portal overhaul (check 1 of 3). New look and a menu grouped into Me (Home, My week, My hours, My profile), Shop (Game wishlist) and Team (Roster, Timesheets, Staff), with a bottom bar on phones (Home, My week, My hours, More) and number badges for things waiting. Home now shows 'what needs you' tiles (owners/managers: bookings needing a GM in the next 7 days, booking requests, timesheets to approve, staff messages, shift claims/swaps; staff: next shift, open shifts), today's bookings with who is running them, your shifts and open shifts to take. 'Request More Hours' became a 'Message the managers' box on Home (owners get a phone alert; managers reply and mark done from Home, the staff member gets the reply as an alert). My Training moved into My profile. Old Shifts tab moved into Roster > Shift list; Clock + Approve merged into Timesheets; Staff Training moved into Staff > Training. Removed for good (Keren's OK, 7 Dec): Usual Weekly Routine, Request Specific Time Off, Home 'My availability this week', the Staff panel's old Availability grid, 'Fine-tune individual slots', 'Recurring away blocks', the Roster's 'Old routine grid', and the duplicate timesheet list on the Clock tab — plus their code. No database changes; old availability data left untouched.
 - v1.9.50 — 2026-12-07 — Game icons can be pictures (btb_icon.js).
 - v1.9.49 — 2026-11-28 — My Week for Gamemaster Own adds other bookings (plain 'Booked' blocks) from the booking times list, since they can only read their own bookings now. Page access check: added btb_access.js — opening this page by link now needs the right tick/role in Settings > Logins & Roles, otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). Role fallback is now Gamemaster Own.
 - v1.9.48 — 2026-11-28 — Personal email box on My Profile and admin staff details (needs staff.personal_email column); Email relabelled Login email. Token refresh no longer signs out on network/server trouble; login renewed before Supabase requests if it has run out; 401 'JWT expired' renewed and retried once.
@@ -408,8 +405,6 @@ Newest entry per file goes at the top of that file's list.
 - v1.0.0 — 2026-11-27 — NEW page: Google reviews for the website (copy-and-paste version). Paste a review from Google and it fills in name, stars, rough date (from "3 weeks ago"), room and words (your own reply is left out) for you to check and Save. Each review has a Show / Hide switch, a pin (first on the website), Change and Delete (asks first). The website shows only reviews switched to Show. Admin / manager / owner only (enforced by the database). Needs sql/2026-11-27_site_reviews.sql run first (new table site_reviews + public_site_reviews() for the website; starts with the 3 reviews already on the new site). Later: automatic import once Google approves Business Profile API access.
 
 ## booking_widget.html
-- v1.7.75 — 2026-12-07 — New optional 'Anything we should know?' box on the booking form (fears, access needs, surprises). Shown on the review screen, saved with the booking as 'Customer notes: …' (calendar card, Control Room), and put in full on the client record with an email + phone alert to the owners.
-- v1.7.74 — 2026-12-07 — Group requests, enquiries, contact-form messages, waitlist and time-for-today requests now put everything the customer typed on their client record, one item per line (name, phone, email, date, time, players, occasion, company/school, message, reference…). Time requests are logged there too now (they weren't before). Owners are emailed + phone-notified for each (new customer-alert function).
 - v1.7.73 — 2026-12-07 — Game icons can be pictures (btb_icon.js).
 - v1.7.72 — 2026-12-07 — Error logger skips search-engine bots (Googlebot, Bingbot, GoogleOther, etc.), which were filling Settings > Errors with 'Failed to fetch' from crawling the page. Real visitors are still logged as before.
 - v1.7.71 — 2026-11-29 — Player limits now come only from Settings > Games (Min/Max players); the old hidden gamePlayerLimits setting is no longer used (Gregg in the Box and The Cube could be booked for 8). No built-in prices any more: prices come only from the booking config, else the game's pricing preset, else 'Price on request' (was a hidden $35). Same change in booking_widget_demo.html (1.7.71-theme-demo).
@@ -477,7 +472,6 @@ Newest entry per file goes at the top of that file's list.
 - v1.7.1 — 2026-07-28 — Seeded from repo (no changelog note found in code at this version)
 
 ## gift_voucher_request.html
-- v1.1.12 — 2026-12-07 — The request on the client record lists everything the customer typed (name, phone, email, voucher, recipient, message, from, notes, code).
 - v1.1.11 — 2026-12-07 — Players box gets big − / + buttons (btb_stepper.js).
 - v1.1.10 — 2026-11-28 — Customer lookup now uses one find-or-add step (public_get_client_id), so the page can no longer be used to test whether an email or phone belongs to a customer. Nothing visible changes.
 - v1.1.9 — 2026-11-16 — Error logging. Uncaught errors and failed background tasks on this page are now saved to the Supabase error_logs table so they show up in the app under Settings > Errors (page name, build version, time, device; at most 20 per page load, duplicates skipped). Nothing visible changes for customers and no customer details are sent. Nothing existing was changed or removed.
@@ -501,7 +495,6 @@ Newest entry per file goes at the top of that file's list.
 - v1.0.0 — 2026-07-28 — Seeded from repo (no changelog note found in code at this version)
 
 ## client_profile.html
-- v1.1.4 — 2026-12-07 — New Voucher button in the top bar: goes straight to Issue voucher in POS with this client filled in.
 - v1.1.3 — 2026-12-07 — Back arrow fixed: it did nothing when the profile had been opened in a new tab from Clients. Now that tab closes and the Clients tab refreshes the client (so changes like a new company show); if you came to the profile in the same tab it goes back; from a bookmark or link it opens the client on the Clients page.
 - v1.1.2 — 2026-11-28 — Page access check: added btb_access.js — opening this page by link now needs the right tick/role in Settings > Logins & Roles, otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down).
 - v1.1.1 — 2026-11-28 — No sign-out on network/server trouble (token refresh retries in a minute; session check only signs out on 401/403); login renewed before Supabase requests if it has run out; 401 'JWT expired' renewed and retried once.
@@ -517,9 +510,6 @@ Newest entry per file goes at the top of that file's list.
 - v1.0.0 — (undated, pre-existing) — Initial build
 
 ## clients.html
-- v1.5.21 — 2026-12-07 — Installed app's icon shows the number of customer messages waiting.
-- v1.5.20 — 2026-12-07 — Vouchers box on the client page (between To-dos and Emails) lists every voucher linked to the client: code, value, Paid · ready to use / Not paid yet / Used, issued date, who it's for. Tap one to open it in POS.
-- v1.5.19 — 2026-12-07 — New Voucher button on the client (under Hire package): goes straight to Issue voucher in POS with this client filled in.
 - v1.5.18 — 2026-12-07 — New-booking Players box gets big − / + buttons (btb_stepper.js).
 - v1.5.17 — 2026-12-07 — Companies: clients with the same Company text are grouped (ignores capitals, spaces, full stops, 'C/-' and 'Ltd'; junk like 'n/a' or a phone number doesn't count). The client page shows the company under the contact details with everyone else at it (tap a name to open them), a pencil / '+ Add company' to set or change it right there, and '+ Add someone at this company' (New client form opens with the company filled in). The New client form has a Company / group box (an existing client matched by email/phone only gets it if they had no company). List search also finds companies. The Email box has a 'To' picker when others at the company have an email: send to this client or a colleague; a template's {{first_name}} uses the person it goes to, and the email is saved on that person's record (a note says so before sending). Reply on an email always goes back to the person who wrote. No database or edge function change.
 - v1.5.16 — 2026-12-07 — Abandoned bookings no longer create a to-do. The client is still matched/created, tagged "Incomplete booking", and the abandoned booking is still noted in their history.
@@ -541,9 +531,6 @@ Newest entry per file goes at the top of that file's list.
 - (earlier history not logged here before today — VERSIONS.md didn't have a section for this file until now)
 
 ## clients_mobile.html
-- v1.3.14 — 2026-12-07 — Installed app's icon shows the number of customer messages waiting.
-- v1.3.13 — 2026-12-07 — Same Vouchers box on the phone client view; tap a voucher to open it in POS.
-- v1.3.12 — 2026-12-07 — New Voucher button on the client: goes straight to Issue voucher in POS with this client filled in.
 - v1.3.11 — 2026-12-07 — Same tidy client view as clients.html v1.5.15: tappable email/phone, button grid, short to-do lines that jump to the message, one-line message rows (newest first) that open to the full email with paragraphs, quoted earlier emails tucked away, Reply on each email, Email/Log forms open from buttons, phone Back button returns to the list, inbox previews cleaned up.
 - v1.3.10 — 2026-11-28 — Page access check: added btb_access.js — opening this page by link now needs the right tick/role in Settings > Logins & Roles, otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). Gamemaster Own only see their own clients (database rule). Role fallback is now Gamemaster Own.
 - v1.3.9 — 2026-11-28 — No sign-out on network/server trouble (token refresh retries in a minute; session check only signs out on 401/403); login renewed before Supabase requests if it has run out; 401 'JWT expired' renewed and retried once.
@@ -621,10 +608,3 @@ Newest entry per file goes at the top of that file's list.
 ## edge-functions/today-request
 - v1.0.1 — 2026-11-28 — Phone notification and owners' email link open BtB App straight on the request.
 - v1.0.0 — 2026-11-28 — New. 'new' (from the database trigger): phone notification + email to the owners about a time request. 'reply' (owners/managers from BtB App): accept / decline / suggest, emails the customer.
-
-## Edge functions & database — 2026-12-07
-- customer-alert v1.0.0 (new) — emails each owner + phone notification the moment a customer sends something in: website forms (group request, enquiry, contact form, waitlist, gift voucher request, game wishlist), invoice requests, and customers' email replies (which only land in the app). Full message in the email + link to the client. Time-for-today requests skipped (today-request already alerts). Called by the new on_customer_message_alert trigger on client_interactions (customer items only — never staff-typed notes). sql/2026-12-07_customer_message_alerts.sql.
-- btb-public v5 — invoice request note on the client lists everything the customer filled in.
-- public_submit_wishlist — the game wishlist form now also logs the request (full details) on the client.
-
-- customer-alert v1.1.0 — 2026-12-07 — Email + phone notification: group requests, enquiries/contact form, gift voucher requests, invoice requests, notes with a booking. Phone notification only: waitlist, game wishlist, customers' email replies. Each notification carries the number of messages waiting for the app icon (sw.js v1.0.2 shows it).
