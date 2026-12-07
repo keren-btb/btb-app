@@ -783,7 +783,8 @@ async function callEdgeFunction(action,params={},token=null){
 
 // BUILD VERSION — bump this each time this file is shipped, so you can
 // confirm in the header (and browser console) which copy you're looking at.
-const BUILD_VERSION = '1.9.29'; // v1.9.29: Resend design panel: clearer confirmation that a design is already attached (instead of just a plain file input that looked empty); the customer email now also prefills from the last 'Emailed to' note if no client is linked yet; sending now links the voucher to a real client record by email if it wasn't already (find-or-create, same as issuing); and the default message no longer thanks the customer for a payment that hasn't happened yet on a still-unpaid voucher.
+const BUILD_VERSION = '1.9.30'; // v1.9.30: new 'Preview email' button on the Attach design / Resend design panel — shows exactly what the customer will receive (personal message, voucher code, and the How to pay box if still unpaid) in a new tab, without uploading or sending anything.
+// Previous build: 1.9.29 — // v1.9.29: Resend design panel: clearer confirmation that a design is already attached (instead of just a plain file input that looked empty); the customer email now also prefills from the last 'Emailed to' note if no client is linked yet; sending now links the voucher to a real client record by email if it wasn't already (find-or-create, same as issuing); and the default message no longer thanks the customer for a payment that hasn't happened yet on a still-unpaid voucher.
 // Previous build: 1.9.28 — // v1.9.28: hover help text now shows in a small dark bubble that follows your mouse, instead of the browser's own tooltip (which can't be seen or positioned reliably) — applies to every ⓘ-style button across POS. The voucher 'Attach design & send' button/panel relabels itself to 'Resend design' once a design has already been emailed for that voucher.
 // Previous build: 1.9.27 — // v1.9.27: voucher emails for a still-unpaid (pay-later) voucher now include a 'How to pay' bank-transfer box with the account details and the voucher code as reference; every voucher send (quick send, Activate, Attach design & send) can also CC a second email address (e.g. your own, for a copy).
 // Previous build: 1.9.26 — // v1.9.26: 'Attach design & send' — upload a finished voucher design image (e.g. made in Canva) against a specific voucher and email it as an attachment, any time after the voucher was issued; the card shows when a design was last emailed.
@@ -3676,11 +3677,25 @@ function designPanelHtml(v){
     <div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">CC (optional)</div><input style="width:100%;font-size:13px;font-family:inherit;color:#374151;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:7px 10px" type="email" id="dp-cc-${v.id}" placeholder="e.g. your own email, for a copy"></div>
     <div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Personal message</div><textarea style="width:100%;font-size:13px;font-family:inherit;color:#374151;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:7px 10px;min-height:56px;resize:vertical" id="dp-message-${v.id}">${escapeHtml(defaultMsg)}</textarea></div>
     <div style="display:flex;gap:8px">
+      <button onclick="previewDesignEmail('${v.id}')" style="background:#fff;color:#7c3aed;border:1px solid #7c3aed;border-radius:8px;padding:9px 12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">Preview email</button>
       <button onclick="submitDesignSend('${v.id}')" style="flex:1;background:#7c3aed;color:#fff;border:none;border-radius:8px;padding:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">${v.design_sent_at?'Resend':'Send with design'}</button>
       <button onclick="closeDesignPanel('${v.id}')" style="background:#fff;color:#6b7280;border:1px solid #e5e7eb;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">Cancel</button>
     </div>
     <div id="dp-msg-${v.id}" style="font-size:12px;margin-top:6px;text-align:center;min-height:16px"></div>
   </div>`;
+}
+// v1.9.30: shows exactly what the customer's email will look like (text, voucher
+// code, and the 'How to pay' box if still unpaid) in a new tab — no file is uploaded
+// and no email is sent. Does not show the design image, since that's only an
+// attachment on the real email, never part of the HTML body.
+function previewDesignEmail(id){
+  const v=vouchers.find(x=>x.id===id);if(!v)return;
+  const personalMsg=document.getElementById('dp-message-'+id)?.value.trim();
+  const html=buildVoucherEmailHtml(v,personalMsg);
+  const w=window.open('','_blank');
+  if(!w){alert('Please allow pop-ups to preview the email.');return}
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Voucher email preview</title></head><body style="margin:0;padding:28px 16px;background:#f3f4f6;font-family:Arial,sans-serif">${html}</body></html>`);
+  w.document.close();
 }
 function openDesignPanel(id){
   const v=vouchers.find(x=>x.id===id);if(!v)return;
