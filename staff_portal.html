@@ -69,6 +69,12 @@ body{background:#f5f4fa;min-height:100vh;min-height:100dvh;font-family:-apple-sy
 .subtab{border:none;background:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;color:#5b5675;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
 .subtab.active{background:#fff;color:#1a1035;box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .subtab .nav-badge{margin-left:2px}
+.r-fold{display:block;width:100%;text-align:left;border:1px dashed #d1d5db;background:#fafafa;border-radius:8px;padding:5px 7px;font-size:11px;color:#374151;cursor:pointer;font-family:inherit;line-height:1.35}
+.r-fold:hover{border-color:#07b4c5}
+.r-fold-open{border:none;background:none;color:#6b7280;padding:0 2px 4px}
+.ts-void{background:#f3f4f6;color:#6b7280;text-decoration:line-through}
+.ts-paid{font-size:12px;color:#374151;margin:2px 0 6px}
+.ts-extra{font-size:12px;border-radius:8px;padding:6px 9px;margin-top:6px;background:#fffbeb;color:#92400e;border:1px solid #fde68a}
 
 /* ── PHONE BOTTOM BAR (v2.0.0) ── */
 .bottom-bar{display:none}
@@ -707,6 +713,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <button class="btn-secondary btn-sm" onclick="rosterWeekOffset++; loadRosterOverview()">Next week →</button>
       <button class="btn-secondary btn-sm" onclick="rosterWeekOffset=0; loadRosterOverview()">This week</button>
       <button class="btn-secondary btn-sm" id="rosterHideClosedBtn" onclick="rosterHideClosed=!rosterHideClosed; loadRosterOverview()">Hide closed days</button>
+      <button class="btn-secondary btn-sm" id="rosterBookingsBtn" onclick="rosterToggleAll()">Show all bookings</button>
     </div>
 <div id="rosterEditor" style="display:none"></div>
 <div id="rosterGridWrap"></div>
@@ -1064,7 +1071,7 @@ const H = (k) => {
 
 // BUILD VERSION — bump this every time this file is shipped, so you can confirm
 // in the header (and browser console) which copy you're actually looking at.
-const BUILD_VERSION = '2.0.0'; // v2.0.0: Staff Portal overhaul — new look; menu grouped into Me / Shop / Team with a phone bottom bar; Home shows what needs you (tiles), your shifts and open shifts, and a 'Message the managers' box (replaces Request More Hours; owners get a phone alert; managers reply from Home); My Training moved into My profile; Roster now has Week plan + Shift list (old Shifts tab); Clock + Approve merged into Timesheets; Staff has People + Training; old hidden availability screens and their code removed. | v1.9.50: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.9.49: My Week for Gamemaster Own adds other bookings from the booking times list (they can only read their own bookings now); page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.9.48: 'Personal email' box on My Profile and in the admin staff details (Email renamed 'Login email'); no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out and a 'JWT expired' answer is renewed and retried once. | v1.9.47: Roster — each shift / free-time box grows to hold the games inside it, with start–finish times; a game outside all of the person's boxes shows in red ('⚠ … — outside free time/shift'). // v1.9.46: Roster 'Needs cover' treats a GM going out with a hire as away from drop-off to pick-up. // v1.9.45: GM ticks on booking requests (My Week, Roster) accept them properly; 'Accept for' lists people trained for the game first and asks before accepting for someone untrained; claiming a shift someone has just taken says so. // v1.9.44: Step 6 tidy-up (hidden, nothing deleted): Home 'My availability this week' card (old Morning/Midday/Evening routine), the Staff panel's old Availability grid, 'Fine-tune individual slots' and 'Recurring away blocks', and Roster's 'Old routine grid' button. Free times now live only in My Week. Previous build: 1.9.43 — v1.9.43: Booking requests — Home shows '🙋 Booking requests' for anyone asked to run a requested game (Accept / Decline; first to accept gets the shift and the customer gets their confirmation). Owners see every waiting request, who was asked and their answers, the answer-by time, and can accept for anyone. Roster: requested bookings show as 'Request' and Needs cover offers 'accept for' buttons. Previous build: 1.9.42 — v1.9.42: New Roster tab — whole week on a computer, one day on a phone: each person's free times (green, owners only) and shifts (blue), bookings and open shifts per day, 'Needs cover' list of bookings with no GM and who is free/on shift and trained; tap to give a shift (confirmed straight away, phone notification), tap a shift to change/unassign/delete; can also make someone the GM. Old Morning/Midday/Evening grid still available via 'Old routine grid'. Previous build: 1.9.41 — v1.9.41: Casual My Week shows only bookings they are running plus other bookings during their own shifts (grey); bookings outside their shifts are not shown. Previous build: 1.9.40 — v1.9.40: My Week for everyone — casual staff see their own week (own free times, own shifts, own calendar items) and can add/change free times and confirm their week; other bookings show as plain 'Booked' blocks (no customer details, no GM changes). Owners now see everyone (not just calendar-mode staff) and each person's shifts. Booking page unchanged — it does not use casual free times yet. Previous build: 1.9.39 — v1.9.39: Phone layout — menu opens from the ☰ button over the page and closes after choosing; compact header; Shifts admin stacks; timesheet and clock tables scroll sideways.
+const BUILD_VERSION = '2.1.0'; // v2.1.0: Roster — each day's bookings fold into a one-line summary (tap a day, or Show all bookings). Timesheets — owners/managers can Void (with a reason, kept but not paid) or Delete for good; paid time worked out on the database from the rostered shift (paid from shift start or the later clock-in, to shift end or the earlier clock-out, to the minute); time after the shift end waits for an owner/manager to Pay or Don't pay, and staff are asked why they stayed; 'Manual Hours' is now an owners/managers-only 'Override paid hours'; CSV export has clocked and paid times. Needs SQL 2026-12-07_timesheets_void_and_paid_time.sql. | v2.0.0: Staff Portal overhaul — new look; menu grouped into Me / Shop / Team with a phone bottom bar; Home shows what needs you (tiles), your shifts and open shifts, and a 'Message the managers' box (replaces Request More Hours; owners get a phone alert; managers reply from Home); My Training moved into My profile; Roster now has Week plan + Shift list (old Shifts tab); Clock + Approve merged into Timesheets; Staff has People + Training; old hidden availability screens and their code removed. | v1.9.50: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.9.49: My Week for Gamemaster Own adds other bookings from the booking times list (they can only read their own bookings now); page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.9.48: 'Personal email' box on My Profile and in the admin staff details (Email renamed 'Login email'); no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out and a 'JWT expired' answer is renewed and retried once. | v1.9.47: Roster — each shift / free-time box grows to hold the games inside it, with start–finish times; a game outside all of the person's boxes shows in red ('⚠ … — outside free time/shift'). // v1.9.46: Roster 'Needs cover' treats a GM going out with a hire as away from drop-off to pick-up. // v1.9.45: GM ticks on booking requests (My Week, Roster) accept them properly; 'Accept for' lists people trained for the game first and asks before accepting for someone untrained; claiming a shift someone has just taken says so. // v1.9.44: Step 6 tidy-up (hidden, nothing deleted): Home 'My availability this week' card (old Morning/Midday/Evening routine), the Staff panel's old Availability grid, 'Fine-tune individual slots' and 'Recurring away blocks', and Roster's 'Old routine grid' button. Free times now live only in My Week. Previous build: 1.9.43 — v1.9.43: Booking requests — Home shows '🙋 Booking requests' for anyone asked to run a requested game (Accept / Decline; first to accept gets the shift and the customer gets their confirmation). Owners see every waiting request, who was asked and their answers, the answer-by time, and can accept for anyone. Roster: requested bookings show as 'Request' and Needs cover offers 'accept for' buttons. Previous build: 1.9.42 — v1.9.42: New Roster tab — whole week on a computer, one day on a phone: each person's free times (green, owners only) and shifts (blue), bookings and open shifts per day, 'Needs cover' list of bookings with no GM and who is free/on shift and trained; tap to give a shift (confirmed straight away, phone notification), tap a shift to change/unassign/delete; can also make someone the GM. Old Morning/Midday/Evening grid still available via 'Old routine grid'. Previous build: 1.9.41 — v1.9.41: Casual My Week shows only bookings they are running plus other bookings during their own shifts (grey); bookings outside their shifts are not shown. Previous build: 1.9.40 — v1.9.40: My Week for everyone — casual staff see their own week (own free times, own shifts, own calendar items) and can add/change free times and confirm their week; other bookings show as plain 'Booked' blocks (no customer details, no GM changes). Owners now see everyone (not just calendar-mode staff) and each person's shifts. Booking page unchanged — it does not use casual free times yet. Previous build: 1.9.39 — v1.9.39: Phone layout — menu opens from the ☰ button over the page and closes after choosing; compact header; Shifts admin stacks; timesheet and clock tables scroll sideways.
 
 // Previous build: 1.9.38 — // v1.9.38: My Week shows BtB meetings for the people going; new 'Jobs & problems' phone notification setting (My Profile).
 // Previous build: 1.9.37 — // v1.9.37: Timesheets — approvals, queries, admin time edits, "approve direct" and staff notes now check they really saved and show an error if not (before they could fail silently and still look approved). A session left clocked in from an earlier day now shows "Still clocked in from…" with a "Fix finish time" button (staff can put in the real finish time) instead of being invisible, and you can't clock in again on top of it. Clock-out before clock-in (negative hours) is refused. Timesheet CSV export shows clock times in NZ time (was UTC).
@@ -1908,6 +1915,7 @@ async function loadRosterOverview() {
   const ds = dates.map(d => toDateStr(d));
   const label = document.getElementById('rosterWeekLabel');
   if (label) label.textContent = `${dates[0].getDate()} ${MONTHS[dates[0].getMonth()]} – ${dates[6].getDate()} ${MONTHS[dates[6].getMonth()]}`;
+  rosterBookingsBtnLabel();
   const hideBtn = document.getElementById('rosterHideClosedBtn');
   if (hideBtn) hideBtn.textContent = rosterHideClosed ? 'Show all days' : 'Hide closed days';
   const wrap = document.getElementById('rosterGridWrap');
@@ -2033,15 +2041,36 @@ function rCell(st, dateStr, i) {
   if (!past) h += `<button type="button" onclick="rosterNewShift('${st.id}','${dateStr}',null,null)" style="margin-top:2px;border:1px dashed #d1d5db;background:none;color:#9ca3af;font-size:11px;border-radius:6px;padding:1px 6px;cursor:pointer;font-family:inherit">+ shift</button>`;
   return h;
 }
+// v2.1.0: each day's bookings start folded into a one-line summary; tap the day to open it
+let rosterOpenDays = new Set();
+let rosterAllOpen = false;
+try { rosterAllOpen = localStorage.getItem('btb_roster_bookings_open') === '1'; } catch (e) {}
+function rosterToggleDay(ds) { if (rosterOpenDays.has(ds)) rosterOpenDays.delete(ds); else rosterOpenDays.add(ds); renderRoster(); }
+function rosterToggleAll() {
+  rosterAllOpen = !rosterAllOpen; rosterOpenDays = new Set();
+  try { localStorage.setItem('btb_roster_bookings_open', rosterAllOpen ? '1' : '0'); } catch (e) {}
+  rosterBookingsBtnLabel(); renderRoster();
+}
+function rosterBookingsBtnLabel() { const b = document.getElementById('rosterBookingsBtn'); if (b) b.textContent = rosterAllOpen ? 'Fold bookings away' : 'Show all bookings'; }
 function rBookingsCell(dateStr) {
   const list = RD.bookings.filter(b => b.booking_date === dateStr);
-  let h = list.map(b => {
+  const openSh = RD.shifts.filter(s => s.shift_date === dateStr && s.status === 'open');
+  if (!rosterAllOpen && !rosterOpenDays.has(dateStr)) {
+    if (!list.length && !openSh.length) return '<span style="color:#9ca3af;font-size:11px">—</span>';
+    const need = list.filter(b => rNeedsGm(b)).length;
+    const bits = [];
+    if (list.length) bits.push(`${list.length} booking${list.length === 1 ? '' : 's'}`);
+    if (need) bits.push(`<b style="color:#b91c1c">${need} need${need === 1 ? 's' : ''} a GM</b>`);
+    if (openSh.length) bits.push(`${openSh.length} open shift${openSh.length === 1 ? '' : 's'}`);
+    return `<button class="r-fold" onclick="rosterToggleDay('${dateStr}')" title="Tap to see them"><i class="ti ti-chevron-right"></i> ${bits.join(' · ')}</button>`;
+  }
+  let h = (!rosterAllOpen ? `<button class="r-fold r-fold-open" onclick="rosterToggleDay('${dateStr}')"><i class="ti ti-chevron-down"></i> Fold away</button>` : '') + list.map(b => {
     const ids = weekParseIds(b.assigned_staff_ids);
     const names = ids.map(id => (allStaff.find(s => s.id === id) || {}).name).filter(Boolean).join(', ');
     const need = rNeedsGm(b);
     return `<div style="font-size:11px;margin:2px 0;padding:2px 6px;border-radius:6px;${need ? 'background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5' : 'background:#f3f4f6;color:#374151'}">${fmt12(String(b.slot_time).slice(0, 5))} ${escapeHtml(b.game_name || '')}<br><span style="opacity:.8">${need ? (b.status === 'requested' ? '🙋 Request — no GM yet' : 'No GM') : escapeHtml(names || (b.play_location === 'hire' ? 'Self-run hire' : ''))}</span></div>`;
   }).join('');
-  RD.shifts.filter(s => s.shift_date === dateStr && s.status === 'open').forEach(sh => {
+  openSh.forEach(sh => {
     h += rChip('#fff', '#4338ca', '#a5b4fc', `Open shift ${rLbl(rMins(sh.custom_start_time))}–${rLbl(rMins(sh.custom_end_time))}`, `rosterOpenShift('${sh.id}')`, 'Not taken yet — tap to give it to someone');
   });
   return h || '<span style="color:#9ca3af;font-size:11px">—</span>';
@@ -2708,7 +2737,7 @@ async function loadAdminTimesheets() {
   try {
     let url = `${SB_URL}/rest/v1/timesheets?order=work_date.desc&limit=100`;
     if (tsFilter !== 'all') url += `&status=eq.${tsFilter}`;
-    else url += `&status=neq.admin_approved`;
+    else url += `&status=not.in.(admin_approved,void)`;
     const r = await fetch(url, {headers:H()});
     adminTs = await r.json();
     if (tsFilter === 'all' && Array.isArray(adminTs)) pendingTsCount = adminTs.filter(t => ['pending','staff_approved','queried','clocked_in'].includes(t.status)).length;
@@ -3194,7 +3223,7 @@ function renderMyTimesheets() {
       dayEntries.forEach((ts, idx) => {
         const inTime = ts.clock_in ? new Date(ts.clock_in).toLocaleTimeString('en-NZ', {hour:'2-digit',minute:'2-digit'}) : '—';
         const outTime = ts.clock_out ? new Date(ts.clock_out).toLocaleTimeString('en-NZ', {hour:'2-digit',minute:'2-digit'}) : '—';
-        const hrs = ts.hours_worked || 0;
+        const hrs = ts.status === 'void' ? 0 : (Number(ts.hours_worked) || 0); // v2.1.0: void = not paid
         cumulativeHours += hrs;
 
         if (ts.status === 'pending' || ts.status === 'queried' || ts.status === 'clocked_in') {
@@ -3214,7 +3243,8 @@ function renderMyTimesheets() {
           pending: 'color:#d97706',
           staff_approved: 'color:#059669; font-weight:700;',
           admin_approved: 'color:#10b981; font-weight:700;',
-          queried: 'color:#dc2626; font-weight:700;'
+          queried: 'color:#dc2626; font-weight:700;',
+          void: 'color:#9ca3af; text-decoration:line-through;'
         };
 
         const statusLabels = {
@@ -3222,7 +3252,8 @@ function renderMyTimesheets() {
           pending: 'Pending Signature',
           staff_approved: 'Signed ✓',
           admin_approved: 'Approved ✓',
-          queried: 'Action Required ⚠️'
+          queried: 'Action Required ⚠️',
+          void: 'Void (not paid)'
         };
 
         html += `
@@ -3467,14 +3498,14 @@ function openTsDetail(tsId, isAdmin) {
 
   const isAdminUser = ['admin','manager'].includes(currentUser.role);
   // v1.9.37: staff can also put in the finish time of a session left open from an earlier day
-  const canEdit = isAdminUser || (ts.status === 'pending' || ts.status === 'queried') ||
-    (ts.status === 'clocked_in' && ts.work_date !== nzToday());
+  const canEdit = ts.status !== 'void' && (isAdminUser || (ts.status === 'pending' || ts.status === 'queried') ||
+    (ts.status === 'clocked_in' && ts.work_date !== nzToday()));
   
   const canApproveStaff = !isAdminUser && (ts.status === 'pending' || ts.status === 'queried');
   const canApproveAdmin = isAdminUser && (ts.status === 'staff_approved' || ts.status === 'pending');
   const canQuery = isAdminUser && (ts.status === 'staff_approved' || ts.status === 'pending');
 
-  document.getElementById('tsDetailBody').innerHTML = `
+  document.getElementById('tsDetailBody').innerHTML = `${tsPaidCard(ts, isAdminUser)}
     <div class="card" style="${!canEdit ? 'opacity: 0.85; border: 1px solid #e2e8f0;' : 'border: 1px solid #bfdbfe; background:#f0f7ff;'}">
       <div class="card-title" style="color:#1d4ed8;"><i class="ti ti-clock"></i> Record Adjustments</div>
       <p style="font-size:11px; color:#475569; margin-bottom:12px;">
@@ -3495,13 +3526,13 @@ function openTsDetail(tsId, isAdmin) {
           onchange="recalcTsEditHours()"
           ${!canEdit ? 'disabled' : ''}>
       </div>
-      <div class="time-edit-row" style="margin-top:10px;">
-        <span class="time-edit-label" style="font-weight:600;">Manual Hours</span>
+      ${isAdminUser ? `<div class="time-edit-row" style="margin-top:10px;">
+        <span class="time-edit-label" style="font-weight:600;">Override paid hours</span>
         <input type="number" class="time-edit-input" id="tsEditHours"
-          value="${ts.hours_worked || ''}" min="0" step="0.25"
-          placeholder="auto-calculate" style="width:140px"
+          value="${ts.hours_override != null ? ts.hours_override : ''}" min="0" step="0.01"
+          placeholder="leave blank = worked out from the shift" style="width:220px"
           ${!canEdit ? 'disabled' : ''}>
-      </div>
+      </div>` : ''}
       ${canEdit ? `
         <div class="btn-row" style="margin-top:14px;">
           <button class="btn-primary btn-sm" style="width:100%; justify-content:center;" onclick="saveTsEdits('${ts.id}', ${isAdminUser})">
@@ -3536,6 +3567,7 @@ function openTsDetail(tsId, isAdmin) {
       ${canQuery ? `<button class="btn-danger" onclick="queryTs('${ts.id}')"><i class="ti ti-alert-circle"></i> Send back — query</button>` : ''}
       ${!isAdminUser && (ts.status === 'pending' || ts.status === 'queried') ? `<button class="btn-secondary" style="width:100%; justify-content:center;" onclick="saveTsStaffNote('${ts.id}')"><i class="ti ti-device-floppy"></i> Save Adjustment Notes Only</button>` : ''}
     </div>
+    ${isAdminUser ? tsAdminDangerButtons(ts) : ''}
     <div class="msg" id="tsDetailMsg"></div>`;
 
   openPanel('panelTsDetail');
@@ -3547,6 +3579,7 @@ function recalcTsEditHours() {
   const inEl = document.getElementById('tsEditIn');
   const outEl = document.getElementById('tsEditOut');
   const hoursEl = document.getElementById('tsEditHours');
+  return; // v2.1.0: the box is now 'Override paid hours' — never filled in automatically
   if (!inEl || !outEl || !hoursEl) return;
   if (inEl.value && outEl.value) {
     const ci = nzDatetimeLocalToIso(inEl.value);
@@ -3587,6 +3620,7 @@ async function saveTsEdits(id, isAdminUser) {
     };
     
     if (isAdminUser) {
+      payload.hours_override = hoursVal; // v2.1.0: blank = worked out from the shift
       payload.admin_notes = adminNote;
       // If an admin fills in a clock-out time on a still-"clocked_in" record,
       // move it out of "clocked_in" so it shows up correctly for approval
@@ -3651,7 +3685,8 @@ function buildTsCard(ts, isAdmin) {
     pending:        'Pending approval',
     staff_approved: isAdmin ? 'Staff approved' : 'You approved',
     admin_approved: 'Approved ✓',
-    queried:        isAdmin ? 'Queried' : 'Queried — please review'
+    queried:        isAdmin ? 'Queried' : 'Queried — please review',
+    void:           'Void — not paid'
   }[ts.status] || ts.status;
 
   const statusCls = `ts-${ts.status.replace(/_/g,'-')}`;
@@ -3666,9 +3701,12 @@ function buildTsCard(ts, isAdmin) {
       <span class="timesheet-status ${statusCls}">${statusLabel}</span>
     </div>
     <div class="timesheet-times">
-      In: ${fmtDatetime(ts.clock_in)} &nbsp;|&nbsp; Out: ${fmtDatetime(ts.clock_out)}
+      Clocked in: ${fmtDatetime(ts.clock_in)} &nbsp;|&nbsp; Out: ${fmtDatetime(ts.clock_out)}
     </div>
-    <div class="timesheet-hours">${hours}</div>
+    ${ts.paid_start && ts.status !== 'void' ? `<div class="ts-paid">Paid ${tsTime(ts.paid_start)}–${tsTime(ts.paid_end)}${ts.hours_override != null ? ' (hours set by hand)' : ''}</div>` : ''}
+    <div class="timesheet-hours">${ts.status === 'void' ? '<span style="color:#9ca3af">0h</span>' : hours}</div>
+    ${ts.status === 'void' && ts.void_reason ? `<div class="timesheet-notes">Voided: ${escapeHtml(ts.void_reason)}</div>` : ''}
+    ${ts.extra_status === 'waiting' && ts.status !== 'void' ? `<div class="ts-extra">⏱ Stayed ${ts.extra_minutes} min after the shift — ${isAdmin ? 'needs your OK' : 'waiting for the managers'}${ts.extra_reason ? ': “' + escapeHtml(ts.extra_reason) + '”' : ''}</div>` : ''}
     ${ts.admin_notes ? `<div class="timesheet-notes">Admin: ${escapeHtml(ts.admin_notes)}</div>` : ''}
     ${ts.staff_notes ? `<div class="timesheet-notes">You: ${escapeHtml(ts.staff_notes)}</div>` : ''}
   </div>`;
@@ -4182,7 +4220,7 @@ async function exportTimesheets() {
     const rows = await r.json();
     if (!rows.length) { alert('No approved timesheets in that range.'); return; }
 
-    const headers = ['staff_name','work_date','clock_in','clock_out','hours_worked','hourly_rate_used','pay_total','admin_notes','staff_notes'];
+    const headers = ['staff_name','work_date','clock_in','clock_out','paid_start','paid_end','paid_hours','extra_minutes','extra_time','hourly_rate_used','pay_total','admin_notes','staff_notes'];
     const csvRows = rows.map(ts => {
       const staff = allStaff.find(s=>s.id===ts.staff_id);
       const pay = ts.hours_worked && ts.hourly_rate_used ? (ts.hours_worked * ts.hourly_rate_used).toFixed(2) : '';
@@ -4193,7 +4231,11 @@ async function exportTimesheets() {
         ts.work_date,
         nzTime(ts.clock_in),
         nzTime(ts.clock_out),
+        nzTime(ts.paid_start),
+        nzTime(ts.paid_end),
         ts.hours_worked||'',
+        ts.extra_minutes||'',
+        ts.extra_status === 'paid' ? 'paid' : ts.extra_status === 'not_paid' ? 'not paid' : '',
         ts.hourly_rate_used||'',
         pay,
         `"${(ts.admin_notes||'').replace(/"/g,"'")}"`,
@@ -4541,6 +4583,120 @@ function refreshTabData(id) {
 }
 
 // ============================================================
+// TIMESHEETS — paid time, extra time, void and delete (v2.1.0)
+// Paid times are worked out on the database (timesheet_paid_time trigger).
+// ============================================================
+function tsTime(iso) { return iso ? new Date(iso).toLocaleTimeString('en-NZ', { timeZone: 'Pacific/Auckland', hour: 'numeric', minute: '2-digit' }) : '—'; }
+function tsStaffName(id) { return (allStaff.find(s => s.id === id) || {}).name || ''; }
+
+function tsPaidCard(ts, boss) {
+  if (ts.status === 'void') {
+    return `<div class="card" style="background:#f9fafb">
+      <div class="card-title" style="color:#6b7280"><i class="ti ti-ban"></i> Voided — not paid</div>
+      <div style="font-size:13px;color:#374151">${escapeHtml(ts.void_reason || '')}</div>
+      <div style="font-size:12px;color:#9ca3af;margin-top:4px">${ts.voided_at ? 'Voided ' + fmtDatetime(ts.voided_at) : ''}${ts.voided_by ? ' by ' + escapeHtml(tsStaffName(ts.voided_by)) : ''}</div></div>`;
+  }
+  if (!ts.clock_out) return '';
+  const m = ts.extra_minutes;
+  let extra = '';
+  if (m) {
+    if (ts.extra_status === 'waiting') {
+      extra = `<div class="ts-extra" style="padding:10px 12px">
+        <div style="font-weight:700;margin-bottom:4px">⏱ ${boss ? 'Stayed' : 'You stayed'} ${m} min after the shift ended</div>
+        <div style="margin-bottom:8px">This time isn't paid until a manager says yes.</div>
+        ${boss
+          ? `<div style="margin-bottom:8px"><b>Why:</b> ${ts.extra_reason ? escapeHtml(ts.extra_reason) : '<i>no reason given yet</i>'}</div>
+             <div style="font-size:11px;margin-bottom:8px">If they were working — customers, or finishing jobs you asked them to do — it generally counts as work time that must be paid.</div>
+             <div class="btn-row" style="margin-top:0"><button class="btn-primary btn-sm" onclick="decideExtra('${ts.id}',true)">Pay the extra ${m} min</button><button class="btn-secondary btn-sm" onclick="decideExtra('${ts.id}',false)">Don't pay</button></div>`
+          : `<textarea id="tsExtraReason" class="field-input" rows="2" placeholder="Why did you stay? e.g. customers still here, game ran over">${escapeHtml(ts.extra_reason || '')}</textarea>
+             <div class="btn-row" style="margin-top:6px"><button class="btn-primary btn-sm" onclick="saveExtraReason('${ts.id}')"><i class="ti ti-send"></i> Send to the managers</button></div>`}
+      </div>`;
+    } else if (ts.extra_status === 'paid' || ts.extra_status === 'not_paid') {
+      const paid = ts.extra_status === 'paid';
+      extra = `<div class="ts-extra" style="${paid ? 'background:#f0fdf4;color:#166534;border-color:#bbf7d0' : 'background:#f9fafb;color:#4b5563;border-color:#e5e7eb'}">
+        ⏱ Extra ${m} min ${paid ? 'paid' : 'not paid'}${ts.extra_decided_by ? ' — ' + escapeHtml(tsStaffName(ts.extra_decided_by)) : ''}${ts.extra_reason ? '<br>Reason given: ' + escapeHtml(ts.extra_reason) : ''}
+        ${boss ? `<div style="margin-top:6px"><button class="btn-secondary btn-sm" onclick="decideExtra('${ts.id}',${!paid})">Change to ${paid ? "don't pay" : 'pay'}</button></div>` : ''}</div>`;
+    }
+  }
+  return `<div class="card">
+    <div class="card-title"><i class="ti ti-cash"></i> Paid time</div>
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px">
+      <span style="color:#6b7280">Clocked</span><span>${tsTime(ts.clock_in)} – ${tsTime(ts.clock_out)}</span>
+      <span style="color:#6b7280">Paid</span><span><b>${ts.paid_start ? tsTime(ts.paid_start) + ' – ' + tsTime(ts.paid_end) : '—'}</b> · ${ts.hours_worked != null ? ts.hours_worked + 'h' : '—'}${ts.hours_override != null ? ' (hours set by hand)' : ''}</span>
+      <span style="color:#6b7280">Based on</span><span>${ts.shift_id ? 'Your rostered shift — paid from shift start, to the minute' : 'No shift that day — paid for the clocked time'}</span>
+    </div>${extra}</div>`;
+}
+
+function tsAdminDangerButtons(ts) {
+  if (ts.status === 'void') {
+    return `<div class="btn-row"><button class="btn-secondary" onclick="unvoidTs('${ts.id}')"><i class="ti ti-arrow-back-up"></i> Undo void</button>
+      <button class="btn-danger" onclick="deleteTsForGood('${ts.id}')"><i class="ti ti-trash"></i> Delete for good</button></div>`;
+  }
+  return `<div style="margin-top:18px;padding-top:12px;border-top:1px solid #f3f4f6">
+    <div style="font-size:12px;color:#6b7280;margin-bottom:6px">Shouldn't be paid? <b>Void</b> keeps it on record with your reason. <b>Delete for good</b> is for mistakes and tests.</div>
+    <div class="btn-row" style="margin-top:0"><button class="btn-secondary" onclick="voidTs('${ts.id}')"><i class="ti ti-ban"></i> Void…</button>
+    <button class="btn-danger" onclick="deleteTsForGood('${ts.id}')"><i class="ti ti-trash"></i> Delete for good</button></div></div>`;
+}
+
+function tsDetailMsg(text, ok) { const el = document.getElementById('tsDetailMsg'); if (el) { el.className = 'msg ' + (ok ? 'ok' : 'err'); el.textContent = text; } }
+
+async function resyncTimesheets() {
+  try {
+    await loadMyTimesheets(); renderMyTimesheets(); renderClockWidget();
+    if (isAdminUser()) { await loadAdminTimesheets(); if (currentTabId === 'tabApprove') loadClockGrid(); }
+  } catch (e) { console.error('Timesheet refresh:', e); }
+}
+function tsReopen(id) { const ts = [...timesheets, ...adminTs].find(t => t.id === id); if (ts) openTsDetail(id, isAdminUser()); }
+
+async function saveExtraReason(id) {
+  const v = (document.getElementById('tsExtraReason')?.value || '').trim();
+  if (!v) { tsDetailMsg('Type why you stayed first.', false); return; }
+  try {
+    const row = await patchTimesheet(id, { extra_reason: v, updated_at: new Date().toISOString() });
+    fetch(`${SB_URL}/functions/v1/btb-notify`, { method: 'POST', headers: H(), body: JSON.stringify({ owners: true, title: '⏱ Extra time to approve', body: `${myStaffRecord?.name || 'Staff'} stayed ${row.extra_minutes || ''} min after their shift: ${v}`.slice(0, 190), url: 'staff_portal.html' }) }).catch(() => {});
+    await resyncTimesheets(); tsReopen(id); tsDetailMsg('✓ Sent — a manager will decide whether it is paid', true);
+  } catch (e) { tsDetailMsg('Not saved: ' + e.message, false); }
+}
+
+async function decideExtra(id, pay) {
+  try {
+    const row = await patchTimesheet(id, { extra_status: pay ? 'paid' : 'not_paid', extra_decided_by: myStaffRecord?.id || null, extra_decided_at: new Date().toISOString(), updated_at: new Date().toISOString() });
+    rosterNotify(row.staff_id, pay ? '⏱ Extra time approved' : '⏱ Extra time not paid', `${fmtFriendlyDate(row.work_date)}: your ${row.extra_minutes} min after the shift ${pay ? 'will be paid' : 'won\'t be paid'}.`);
+    await resyncTimesheets(); tsReopen(id); tsDetailMsg(pay ? '✓ Extra time will be paid' : '✓ Marked as not paid', true);
+  } catch (e) { tsDetailMsg('Not saved: ' + e.message, false); }
+}
+
+async function voidTs(id) {
+  const reason = prompt('Why are you voiding this timesheet?\n(The staff member will see this reason.)');
+  if (reason === null) return;
+  if (!reason.trim()) { alert('Please give a reason.'); return; }
+  try {
+    await patchTimesheet(id, { status: 'void', void_reason: reason.trim(), voided_at: new Date().toISOString(), voided_by: myStaffRecord?.id || null, updated_at: new Date().toISOString() });
+    await resyncTimesheets(); tsReopen(id); tsDetailMsg('✓ Voided — it won\'t be paid', true);
+  } catch (e) { tsDetailMsg('Not voided: ' + e.message, false); }
+}
+
+async function unvoidTs(id) {
+  if (!confirm('Undo the void? The timesheet goes back to waiting for approval.')) return;
+  try {
+    await patchTimesheet(id, { status: 'pending', void_reason: null, voided_at: null, voided_by: null, updated_at: new Date().toISOString() });
+    await resyncTimesheets(); tsReopen(id); tsDetailMsg('✓ Back to waiting for approval', true);
+  } catch (e) { tsDetailMsg('Not changed: ' + e.message, false); }
+}
+
+async function deleteTsForGood(id) {
+  if (!confirm('Delete this timesheet for good?\n\nThis can\'t be undone. For a real timesheet that just shouldn\'t be paid, use Void instead.')) return;
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/timesheets?id=eq.${id}`, { method: 'DELETE', headers: { ...H(), 'Prefer': 'return=representation' } });
+    if (!r.ok) throw new Error(await r.text());
+    const rows = await r.json();
+    if (!Array.isArray(rows) || !rows.length) throw new Error('it was not deleted (only owners and managers can delete timesheets)');
+    closePanel('panelTsDetail');
+    await resyncTimesheets();
+  } catch (e) { tsDetailMsg('Not deleted: ' + e.message, false); }
+}
+
+// ============================================================
 // HOME — 'what needs you' tiles (v2.0.0)
 // ============================================================
 let needsGmList = null;      // bookings in the next 7 days with no game master (admins)
@@ -4592,6 +4748,8 @@ function renderHomeTiles() {
     const msgs = (allHoursRequests || []).filter(r => r.status === 'pending').length;
     tiles.push(homeTile(msgs, 'Messages from staff', 'Not answered yet', "homeScrollTo('staffMsgsCard')"));
     if (swaps) tiles.push(homeTile(swaps, 'Shift claims & swaps', 'Need your OK', "showTab('tabRoster');showSub('roster','list')"));
+    const extraWaiting = (adminTs || []).filter(t => t.extra_status === 'waiting' && t.status !== 'void').length;
+    if (extraWaiting) tiles.push(homeTile(extraWaiting, 'Extra time', 'Stayed after their shift — pay it?', "showTab('tabApprove')"));
   } else {
     if (reqWaitingCount) tiles.push(homeTile(reqWaitingCount, 'Booking requests', 'Can you run these?', "homeScrollTo('requestsBox')", 'bad'));
     const next = mine[0];
@@ -4616,6 +4774,22 @@ function renderHomeTiles() {
   }
   const ow = document.getElementById('openShiftsWrap'); if (ow) ow.style.display = open ? '' : 'none';
 }
+
+(function () {
+  ['saveTsEdits', 'adminSaveTimes', 'adminClockOut', 'submitManualTs', 'approveTs', 'adminApproveDirect', 'adminClockIn', 'clockIn'].forEach(n => {
+    const f = window[n]; if (typeof f !== 'function') return;
+    window[n] = async function () { const r = await f.apply(this, arguments); await resyncTimesheets(); return r; };
+  });
+  const _clockOut = window.clockOut;
+  window.clockOut = async function () {
+    const a = getActiveClock(); const id = a && a.id;
+    const r = await _clockOut.apply(this, arguments);
+    await resyncTimesheets();
+    const t = timesheets.find(x => x.id === id);
+    if (t && t.extra_status === 'waiting' && !t.extra_reason) openTsDetail(id, false);
+    return r;
+  };
+})();
 
 // Auto-refresh: if the app is backgrounded (phone locked, switched apps/tabs)
 // and then comes back into view, re-pull fresh data for whichever tab is
