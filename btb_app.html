@@ -699,7 +699,7 @@ let bookingText={
   },
 };
 let staff=[],staffTraining=[],bookings=[],enquiries=[];
-var meetings=[],resetInfo={templateByGame:{},runsByBooking:{}}; // v16.4.69 (declared up here so the calendar can draw before they load)
+var meetings=[],resetInfo={templateByGame:{},runsByBooking:{}},setupInfo={templateByGame:{},runsByBooking:{},doneByGame:{}}; // v16.4.69 (declared up here so the calendar can draw before they load)
 let openTrainingPanels=new Set(),openPanels=new Set();
 let openActionsId=null,rescheduleOpenIds=new Set(),cancelOpenIds=new Set();
 const _n=nzNow();
@@ -1716,8 +1716,8 @@ function getPaymentStatus(b){
   const depositAmt=b.deposit_amount!=null?parseFloat(b.deposit_amount):Math.min(bookingConfig.depositAmount??35,total);
   const depositTotal=b.deposit_paid?depositAmt:0;
   const paid=paymentsTotal+depositTotal;
-  if(paid>=total)return{label:'Paid',owing:0};
-  return{label:'$'+(total-paid).toFixed(2)+' owing',owing:total-paid};
+  if(paid>=total)return{label:'Paid',owing:0,paid};
+  return{label:'$'+(total-paid).toFixed(2)+' owing',owing:total-paid,paid};
 }
 function buildCard(b,hideTime){
   const isOpen=openPanels.has(b.id);
@@ -1739,6 +1739,7 @@ function buildCard(b,hideTime){
 ${b.isWaitlist?`<div style="margin:2px 0 4px"><span style="font-size:10px;font-weight:700;letter-spacing:.5px;color:#fff;background:#e8920a;padding:2px 7px;border-radius:99px">🔔 WAITLIST</span></div>`:''}${b.isRequest?`<div style="margin:2px 0 4px"><span style="font-size:10px;font-weight:700;letter-spacing:.5px;color:#fff;background:#7c3aed;padding:2px 7px;border-radius:99px">🙋 REQUEST — finding a GM</span></div>`:''}
 ${b.isTimeReq?`<div style="margin:2px 0 4px"><span style="font-size:10px;font-weight:700;letter-spacing:.5px;color:#fff;background:#0891b2;padding:2px 7px;border-radius:99px">⏰ TIME REQUEST — needs an answer</span></div>`:''}<div class="booking-name">${escapeHtml(b.customer)||'—'}${b.occasion&&b.occasion.toLowerCase().includes('birthday')?' 🎂':''}</div>
         <div class="booking-meta">${b.meta||''}</div>
+        ${(()=>{const c=resetChipHtml(b)+setupChipHtml(b);return c?`<div class="room-chips" onclick="event.stopPropagation()" style="display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 2px">${c}</div>`:''})()}
         ${b.isTimeReq?`<div onclick="event.stopPropagation()" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px">
           <button onclick="answerTimeRequest('${b.id}','accept')" style="border:none;background:#168a5a;color:#fff;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">✓ Accept</button>
           <button onclick="answerTimeRequest('${b.id}','suggest')" style="border:1px solid #0891b2;background:#fff;color:#0e7490;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">🕑 Suggest a time</button>
@@ -1749,7 +1750,7 @@ ${b.isTimeReq?`<div style="margin:2px 0 4px"><span style="font-size:10px;font-we
       </div>
       <div class="booking-col-right" onclick="event.stopPropagation()">
         <div style="position:relative;align-self:flex-end;display:flex;align-items:center;gap:6px">
-          ${(()=>{const ps=getPaymentStatus(b);if(!ps)return'';return ps.owing>0?`<span class="pay-badge owing" onclick="event.stopPropagation();openInPOS('${b.id}',true)" title="Take payment in POS" style="cursor:pointer"><i class="ti ti-alert-circle"></i> ${ps.label}</span>`:`<span class="pay-badge paid"><i class="ti ti-circle-check"></i> ${ps.label}</span>`})()}
+          ${(()=>{const ps=getPaymentStatus(b);if(!ps)return'';return ps.owing>0?`<span style="display:inline-flex;flex-direction:column;align-items:flex-end;gap:2px"><span class="pay-badge owing" onclick="event.stopPropagation();openInPOS('${b.id}',true)" title="Take payment in POS" style="cursor:pointer"><i class="ti ti-alert-circle"></i> ${ps.label}</span>${ps.paid>0?`<span class="pay-badge paid" title="Already paid (deposit and payments)"><i class="ti ti-circle-check"></i> $${(+ps.paid.toFixed(2)).toString()} paid</span>`:''}</span>`:`<span class="pay-badge paid"><i class="ti ti-circle-check"></i> ${ps.label}</span>`})()}
           <button class="icon-btn actions-btn" onclick="toggleBookingActions('${b.id}',this,event)" title="Actions" style="border:1px solid #e5e7eb;border-radius:8px;padding:4px 9px"><i class="ti ti-dots-vertical"></i></button>
           <div id="actionsDD-${b.id}" style="display:none;position:fixed;background:#fff;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.18);min-width:200px;overflow:hidden;z-index:400;border:1px solid #eef0f2">
             <button class="action-menu-item" ${b.customerPhone?'':'disabled'} onclick="callCustomer('${b.id}')" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 13px;border:none;background:none;font-size:13px;color:#374151;cursor:pointer;font-family:inherit"><i class="ti ti-phone" style="font-size:15px;color:#6b7280"></i>Call${b.customerPhone?'':' (no phone)'}</button>
@@ -1776,7 +1777,7 @@ ${b.isTimeReq?`<div style="margin:2px 0 4px"><span style="font-size:10px;font-we
         ${runGameBtnHtml(b)}
         ${isDone?`<span style="font-size:11px;padding:3px 9px;border-radius:6px;border:1px solid #4ade80;color:#15803d;background:#f0fdf8;display:flex;align-items:center;gap:3px;width:fit-content"><i class="ti ti-check"></i> Done</span>`:''}
       </div>
-      ${(()=>{const rc=resetChipHtml(b);const nt=(b.notes||[]).length>0?`<div class="notes-preview">${(b.notes||[]).map(n=>`<div class="note-line">📝 ${escapeHtml(n)}</div>`).join('')}</div>`:'';return(rc||nt)?`<div style="grid-column:1/-1;padding:0 13px 10px;border-top:1px solid #e5e7eb">${rc}${nt}</div>`:''})()}
+      ${(()=>{const rc='';const nt=(b.notes||[]).length>0?`<div class="notes-preview">${(b.notes||[]).map(n=>`<div class="note-line">📝 ${escapeHtml(n)}</div>`).join('')}</div>`:'';return(rc||nt)?`<div style="grid-column:1/-1;padding:0 13px 10px;border-top:1px solid #e5e7eb">${rc}${nt}</div>`:''})()}
     </div>
     <div class="booking-panel ${isOpen?'open':''}" id="panel-${b.id}">
 
@@ -2367,6 +2368,20 @@ async function cancelMeeting(id){
 
 // ───────── v16.4.69: ROOM RESET STATUS ON TODAY'S BOOKING CARDS (Task Hub checklists) ─────────
 async function loadResetInfo(){
+  // v16.5.9: today's room set-ups (for the 'Not set up' chip) — separate so a problem here never stops the reset chips
+  try{
+    const today=ymd(TODAY_Y,TODAY_M,TODAY);
+    const [tr,ar,rr]=await Promise.all([
+      fetch(`${SB_URL}/rest/v1/cl_templates?kind=eq.setup&active=eq.true&select=id,name,area_id`,{headers:H()}),
+      fetch(`${SB_URL}/rest/v1/cl_areas?game_id=not.is.null&select=id,game_id`,{headers:H()}),
+      fetch(`${SB_URL}/rest/v1/cl_runs?kind=eq.setup&or=(run_date.eq.${today},completed_at.gte.${today})&select=id,booking_id,game_id,status,completed_by,completed_at&order=completed_at.desc.nullslast`,{headers:H()})]);
+    const [ts,as,rs]=[await tr.json(),await ar.json(),await rr.json()];
+    if(Array.isArray(ts)&&Array.isArray(as)&&Array.isArray(rs)){
+      const tbg={};ts.forEach(t=>{const a=as.find(x=>x.id===t.area_id);if(a&&!tbg[a.game_id])tbg[a.game_id]=t});
+      const rbb={},db={};rs.forEach(r=>{if(r.booking_id&&!rbb[r.booking_id])rbb[r.booking_id]=r;if(r.status==='done'&&r.completed_at&&r.game_id)(db[r.game_id]=db[r.game_id]||[]).push(r)});
+      setupInfo={templateByGame:tbg,runsByBooking:rbb,doneByGame:db};
+    }
+  }catch(e){console.error('Set-up status load:',e)}
   try{
     const today=ymd(TODAY_Y,TODAY_M,TODAY);
     // v16.4.87: look back up to 60 days (or to when the reset checklists were set up, if later) so a reset
@@ -2433,7 +2448,7 @@ function resetChipHtml(b){
   if(b.status==='completed'||!resetInfo.templateByGame[b.game_id])return'';
   // v16.4.70: room marked "not reset" in Task Hub (something was missed) — shows on today's upcoming games for that room
   const sbk=(resetInfo.sentBackByGame||{})[b.game_id];
-  if(sbk&&!isPastDayBk(b)&&isNextForRoom(b))return`<div style="margin:4px 0" onclick="event.stopPropagation()"><span onclick="window.open('task_hub.html?run=${sbk.id}','_blank')" title="${escapeHtml(sbk.note||'')}" style="cursor:pointer;font-size:11px;font-weight:800;color:#fff;background:#dc2626;padding:3px 9px;border-radius:99px">⚠ Room not reset — ${escapeHtml((sbk.note||'').replace(/^Sent back by [^:]*: /,'').slice(0,50))}</span></div>`;
+  if(sbk&&!isPastDayBk(b)&&isNextForRoom(b))return`<span onclick="window.open('task_hub.html?run=${sbk.id}','_blank')" title="Room not reset — ${escapeHtml((sbk.note||'').replace(/^Sent back by [^:]*: /,''))}" style="cursor:pointer;font-size:11px;font-weight:800;color:#fff;background:#dc2626;padding:3px 9px;border-radius:99px">Not reset</span>`;
   const prev=previousFinished(b);if(!prev)return'';
   let run=resetInfo.runsByBooking[prev.id];
   // v16.4.99: the room also counts as reset if ANY reset of it was finished after the previous game started
@@ -2445,9 +2460,43 @@ function resetChipHtml(b){
     if(!isTodayBk(b))return''; // v16.4.87: green 'Room ready' only on today's games
     const who=staff.find(s=>s.id===run.completed_by)?.name||'';
     const at=run.completed_at?new Date(run.completed_at).toLocaleTimeString('en-NZ',{timeZone:'Pacific/Auckland',hour:'numeric',minute:'2-digit'}):'';
-    return`<div style="margin:4px 0"><span style="font-size:11px;font-weight:700;color:#15803d;background:#dcfce7;padding:3px 9px;border-radius:99px">✓ Room ready${who||at?` (${escapeHtml(who)}${who&&at?', ':''}${at})`:''}</span></div>`;
+    return`<span title="Room reset${who||at?` by ${escapeHtml(who)}${who&&at?', ':''}${at}`:''}" style="font-size:11px;font-weight:700;color:#15803d;background:#dcfce7;padding:3px 9px;border-radius:99px">✓ Reset</span>`;
   }
-  return`<div style="margin:4px 0" onclick="event.stopPropagation()"><span onclick="openResetFor('${prev.id}')" title="Open the reset checklist" style="cursor:pointer;font-size:11px;font-weight:800;color:#fff;background:#dc2626;padding:3px 9px;border-radius:99px">⚠ Room not reset since the ${fmt12(prev.time||'00:00')}${(prev.date!==b.date||prev.month!==b.month||prev.year!==b.year)?' ('+new Date(prev.year,prev.month-1,prev.date).toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short'})+')':''} game</span></div>`;
+  return`<span onclick="openResetFor('${prev.id}')" title="Room not reset since the ${fmt12(prev.time||'00:00')}${(prev.date!==b.date||prev.month!==b.month||prev.year!==b.year)?' ('+new Date(prev.year,prev.month-1,prev.date).toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short'})+')':''} game — tap to open the reset checklist" style="cursor:pointer;font-size:11px;font-weight:800;color:#fff;background:#dc2626;padding:3px 9px;border-radius:99px">Not reset</span>`;
+}
+// v16.5.9: 'Not set up' / '✓ Set up' on the room's next game today (rooms with a set-up checklist in Task Hub).
+// Set up = that game's own set-up job is done, or any set-up of the room finished after the game before it ended.
+function setupChipHtml(b){
+  const t=(setupInfo.templateByGame||{})[b.game_id];
+  if(!t||b.playLocation==='hire'||b.status==='completed'||!isTodayBk(b)||!isNextForRoom(b))return'';
+  const own=(setupInfo.runsByBooking||{})[b.id];
+  let done=own&&own.status==='done'?own:null;
+  if(!done){
+    const n=nzNow(),toM=x=>{const[h,m]=String(x||'0:0').split(':').map(Number);return h*60+m};
+    const prevToday=bookings.filter(x=>x.id!==b.id&&x.game_id===b.game_id&&isTodayBk(x)&&x.playLocation!=='hire'&&!x.isEnquiry&&!x.isWaitlist&&!x.isRequest&&!x.isTimeReq&&x.status!=='cancelled'&&bkKey(x)<bkKey(b))
+      .sort((x,y)=>bkKey(y).localeCompare(bkKey(x)))[0];
+    const fromKey=prevToday?addMinsKey(bkKey(prevToday),prevToday.duration||60):ymd(TODAY_Y,TODAY_M,TODAY)+' 00:00';
+    done=((setupInfo.doneByGame||{})[b.game_id]||[]).find(r=>nzKeyOf(r.completed_at)>=fromKey)||null;
+  }
+  if(done){
+    const who=staff.find(s=>s.id===done.completed_by)?.name||'';
+    const at=done.completed_at?new Date(done.completed_at).toLocaleTimeString('en-NZ',{timeZone:'Pacific/Auckland',hour:'numeric',minute:'2-digit'}):'';
+    return`<span title="Set up${who||at?` by ${escapeHtml(who)}${who&&at?', ':''}${at}`:''}" style="font-size:11px;font-weight:700;color:#15803d;background:#dcfce7;padding:3px 9px;border-radius:99px">✓ Set up</span>`;
+  }
+  return`<span onclick="openSetupFor('${b.id}')" title="Room not set up for this game — tap to open the set-up checklist" style="cursor:pointer;font-size:11px;font-weight:800;color:#fff;background:#dc2626;padding:3px 9px;border-radius:99px">Not set up</span>`;
+}
+async function openSetupFor(bid){
+  const b=bookings.find(x=>x.id===bid);const t=b&&(setupInfo.templateByGame||{})[b.game_id];if(!t)return;
+  try{
+    let run=(setupInfo.runsByBooking||{})[bid];
+    if(!run){
+      const r=await fetch(`${SB_URL}/rest/v1/cl_runs`,{method:'POST',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify({template_id:t.id,template_name:t.name,kind:'setup',owners_only:false,area_id:t.area_id,game_id:b.game_id,booking_id:b.id,run_date:ymd(b.year,b.month,b.date),auto:true,created_by:currentUser?.staffId||null})});
+      if(r.ok)run=(await r.json())[0];
+      else if(r.status===409){const q=await fetch(`${SB_URL}/rest/v1/cl_runs?template_id=eq.${t.id}&booking_id=eq.${b.id}&select=*`,{headers:H()});run=(await q.json())[0]}
+      else throw new Error(await r.text());
+    }
+    if(run)window.open('task_hub.html?run='+run.id,'_blank');
+  }catch(e){alert('Could not open the set-up checklist: '+e.message)}
 }
 async function openResetFor(prevId){
   const prev=bookings.find(x=>x.id===prevId)||(resetInfo.pastGames||[]).find(x=>x.id===prevId);const t=prev&&resetInfo.templateByGame[prev.game_id];if(!t)return;
@@ -4731,7 +4780,7 @@ async function saveShiftTimes() {
   } catch(e) { console.error('Error saving shift times:', e); }
 }
 
-const BUILD_VERSION = '16.5.8'; // v16.5.8: Room reset warning — a reset ticked while a game was still on no longer counts for that game.
+const BUILD_VERSION = '16.5.9'; // v16.5.9: Booking cards — room status is now short tags under the player line: red 'Not reset' / green '✓ Reset' and, for rooms with a Task Hub set-up checklist, red 'Not set up' / green '✓ Set up' on the room's next game today (tap a red tag to open that checklist; hover for the details, e.g. which game it wasn't reset since). The long 'Room not reset since…' banner is gone. A part-paid booking shows '✓ $35 paid' under the '$… owing' badge. | v16.5.8: Room reset warning — a reset ticked while a game was still on no longer counts for that game.
 // Previous build: 16.5.7 — // v16.5.7: Settings > Website > Website wording — change any heading, paragraph, button or label on the website (original words from new-site/site-text.json, changes saved in bookingConfig.siteText); v16.5.6: Website photos — thumbnails of the original and every uploaded photo; tap one to show it on the website (e.g. for a promotion), ✕ takes one off the list; v16.5.5: Website photos upload fixed (storage refused 'replace if exists'; each photo now uploads as a new file); v16.5.4: Settings > Website > Website photos — upload a new logo, top picture, VR chairs, brain buzz and board games photo for the website (shrunk in the browser, stored in site-photos), or go back to the original; v16.5.3: v16.5.3: Settings > Games > Add activity — Type first, then Price with the same choices as the game cards (own price per person / per session / per person per hour / set on each booking, or a shared preset) and a $ box; a new game is fully priced in one go.
 // v16.5.2: Settings > Games — game name in a header bar on each card; delete asks first (and warns if bookings use the game); a game can have its own price ($ per person / per session / per person per hour / set on each booking) instead of a shared preset (bookingConfig.gameOwnPrice).
 // v16.5.1: Settings > Website > Business details (phone, email, address, map, Facebook/Instagram, holiday hours, hours note) saved in the booking config for the new website.
