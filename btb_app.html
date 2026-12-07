@@ -701,7 +701,7 @@ let bookingText={
 let staff=[],staffTraining=[],bookings=[],enquiries=[];
 var meetings=[],resetInfo={templateByGame:{},runsByBooking:{}},setupInfo={templateByGame:{},runsByBooking:{},doneByGame:{}}; // v16.4.69 (declared up here so the calendar can draw before they load)
 let openTrainingPanels=new Set(),openPanels=new Set();
-let openActionsId=null,rescheduleOpenIds=new Set(),cancelOpenIds=new Set();
+let openActionsId=null,rescheduleOpenIds=new Set(),cancelOpenIds=new Set(),changeGameOpenIds=new Set();
 const _n=nzNow();
 const TODAY=_n.getDate(),TODAY_M=_n.getMonth()+1,TODAY_Y=_n.getFullYear();
 let viewMonth=TODAY_M,viewYear=TODAY_Y,selectedDate=TODAY;
@@ -1762,6 +1762,7 @@ ${b.isTimeReq?`<div style="margin:2px 0 4px"><span style="font-size:10px;font-we
             <button class="action-menu-item" onclick="closeBookingActions();openConfirmEmail('${b.id}')" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 13px;border-top:1px solid #f1f2f4;background:none;font-size:13px;color:#374151;cursor:pointer;font-family:inherit"><i class="ti ti-mail-check" style="font-size:15px;color:#6b7280"></i>Confirmation email</button>
             <button class="action-menu-item" onclick="openWishlistForm('${b.id}')" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 13px;border-top:1px solid #f1f2f4;background:none;font-size:13px;color:#374151;cursor:pointer;font-family:inherit"><i class="ti ti-heart" style="font-size:15px;color:#6b7280"></i>Add to game wishlist</button>
             <button class="action-menu-item" onclick="openReschedule('${b.id}')" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 13px;border-top:1px solid #f1f2f4;background:none;font-size:13px;color:#374151;cursor:pointer;font-family:inherit"><i class="ti ti-calendar-time" style="font-size:15px;color:#6b7280"></i>Reschedule</button>
+            ${b.playLocation!=='hire'?`<button class="action-menu-item" onclick="openChangeGame('${b.id}')" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 13px;border-top:1px solid #f1f2f4;background:none;font-size:13px;color:#374151;cursor:pointer;font-family:inherit"><i class="ti ti-arrows-exchange" style="font-size:15px;color:#6b7280"></i>Change game / split rooms</button>`:''}
             ${b.isWaitlist?`
             <button class="action-menu-item" onclick="confirmWaitlistBooking('${b.id}')" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 13px;border-top:1px solid #f1f2f4;background:none;font-size:13px;color:#168a5a;cursor:pointer;font-family:inherit"><i class="ti ti-check" style="font-size:15px;color:#168a5a"></i>Confirm booking</button>
             <button class="action-menu-item" onclick="removeWaitlist('${b.id}')" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 13px;background:none;font-size:13px;color:#dc2626;cursor:pointer;font-family:inherit"><i class="ti ti-x" style="font-size:15px;color:#dc2626"></i>Remove from waitlist</button>
@@ -1809,6 +1810,7 @@ ${b.isTimeReq?`<div style="margin:2px 0 4px"><span style="font-size:10px;font-we
       <button onclick="window.open('waiver.html?booking_id=${b.id}','_blank')" style="width:100%;margin-top:10px;background:#7c3aed;color:#fff;border:none;border-radius:8px;padding:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px">
         📋 Open waiver for this booking
       </button>
+      ${changeGameOpenIds.has(b.id)?changeGameBoxHtml(b):''}
       ${rescheduleOpenIds.has(b.id)?`
       <div id="rescheduleBox-${b.id}" style="border:1px solid #07b4c5;background:#f0fafb;border-radius:10px;padding:12px;margin-top:10px">
         <div style="font-size:12px;font-weight:700;color:#07b4c5;margin-bottom:8px;display:flex;align-items:center;gap:5px"><i class="ti ti-calendar-time"></i> Reschedule this booking</div>
@@ -2673,6 +2675,132 @@ function openReschedule(id){closeBookingActions();openPanels.add(id);rescheduleO
 function closeReschedule(id){rescheduleOpenIds.delete(id);renderActiveView()}
 function openCancel(id){closeBookingActions();openPanels.add(id);cancelOpenIds.add(id);rescheduleOpenIds.delete(id);renderActiveView();scrollBoxIntoView('cancelBox-'+id)}
 function closeCancel(id){cancelOpenIds.delete(id);renderActiveView()}
+// ───────── v16.6.0: CHANGE GAME / SPLIT INTO 2 ROOMS ─────────
+// Change game: same booking, new game (price worked out again, can be changed). Split: this booking keeps room 1,
+// a new linked booking is made for room 2 (same customer, same group so POS shows ONE bill). Deposit and payments stay
+// on this booking. A note is added to each booking saying what was changed and by whom.
+function cgExtras(b){// anything in the stored total on top of the game price (e.g. food added), kept on room 1
+  const t=parseFloat(b.total_amount);if(!(t>0))return 0;
+  const x=t-calcPrice(b.game_id,b.players_booked||1);return x>0?Math.round(x*100)/100:0;
+}
+function openChangeGame(id){closeBookingActions();openPanels.add(id);changeGameOpenIds.add(id);rescheduleOpenIds.delete(id);cancelOpenIds.delete(id);renderActiveView();scrollBoxIntoView('changeGameBox-'+id)}
+function closeChangeGame(id){changeGameOpenIds.delete(id);renderActiveView()}
+function changeGameBoxHtml(b){
+  const gs=pkInhouseGames();
+  const opt=sel=>gs.map(g=>`<option value="${g.id}" ${g.id===sel?'selected':''}>${escapeHtml(g.name)}</option>`).join('');
+  const other=(gs.find(g=>g.id!==b.game_id)||{}).id||'';
+  const pl=b.players_booked||1,p1=Math.ceil(pl/2),p2=pl-p1;
+  const ex=cgExtras(b);
+  const box='border:1px solid #7c3aed;background:#f5f3ff;border-radius:10px;padding:12px;margin-top:10px';
+  return`<div id="changeGameBox-${b.id}" style="${box}" onclick="event.stopPropagation()">
+    <div style="font-size:12px;font-weight:700;color:#7c3aed;margin-bottom:8px;display:flex;align-items:center;gap:5px"><i class="ti ti-arrows-exchange"></i> Change game / split rooms</div>
+    <div style="display:flex;gap:14px;font-size:13px;margin-bottom:10px">
+      <label style="cursor:pointer"><input type="radio" name="cgMode-${b.id}" value="change" checked onchange="cgMode('${b.id}')"> Change game</label>
+      <label style="cursor:pointer"><input type="radio" name="cgMode-${b.id}" value="split" onchange="cgMode('${b.id}')"> Split into 2 rooms</label>
+    </div>
+    <div id="cgChange-${b.id}">
+      <div class="form-2col">
+        <div><div class="form-label">New game</div><select class="form-input" id="cgGame-${b.id}" onchange="cgReprice('${b.id}')">${opt(b.game_id)}</select></div>
+        <div><div class="form-label">Total $</div><input class="form-input" type="number" min="0" step="0.01" id="cgTotal-${b.id}" value="${(calcPrice(b.game_id,pl)+ex).toFixed(2)}"></div>
+      </div>
+      <div style="font-size:11px;color:#6b7280;margin-top:4px">Same time, same ${pl} player${pl!==1?'s':''}. Total is worked out from the new game's price${ex?` plus $${ex.toFixed(2)} extras already on the booking`:''} — change it if needed.</div>
+    </div>
+    <div id="cgSplit-${b.id}" style="display:none">
+      <div style="font-size:12px;font-weight:700;color:#374151;margin:2px 0 4px">Room 1 (this booking)</div>
+      <div class="form-2col">
+        <div><div class="form-label">Game</div><select class="form-input" id="cgG1-${b.id}" onchange="cgReprice('${b.id}')">${opt(b.game_id)}</select></div>
+        <div><div class="form-label">Players</div><input class="form-input" type="number" min="1" id="cgP1-${b.id}" value="${p1}" oninput="cgReprice('${b.id}')"></div>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:#374151;margin:8px 0 4px">Room 2 (new linked booking)</div>
+      <div class="form-2col">
+        <div><div class="form-label">Game</div><select class="form-input" id="cgG2-${b.id}" onchange="cgReprice('${b.id}')">${opt(other)}</select></div>
+        <div><div class="form-label">Players</div><input class="form-input" type="number" min="1" id="cgP2-${b.id}" value="${p2||1}" oninput="cgReprice('${b.id}')"></div>
+      </div>
+      <div class="form-2col" style="margin-top:6px">
+        <div><div class="form-label">Room 2 start time</div><input class="form-input" type="time" id="cgT2-${b.id}" value="${b.time||''}"></div>
+        <div></div>
+      </div>
+      <div class="form-2col" style="margin-top:6px">
+        <div><div class="form-label">Room 1 total $</div><input class="form-input" type="number" min="0" step="0.01" id="cgTot1-${b.id}"></div>
+        <div><div class="form-label">Room 2 total $</div><input class="form-input" type="number" min="0" step="0.01" id="cgTot2-${b.id}"></div>
+      </div>
+      <div id="cgSplitInfo-${b.id}" style="font-size:11px;color:#6b7280;margin-top:4px"></div>
+    </div>
+    <div class="form-btns" style="margin-top:10px">
+      <button class="form-cancel" onclick="closeChangeGame('${b.id}')">Cancel</button>
+      <button class="form-submit" style="background:#7c3aed" id="cgSave-${b.id}" onclick="saveChangeGame('${b.id}')">Save change</button>
+    </div>
+  </div>`;
+}
+function cgMode(id){
+  const m=document.querySelector(`input[name="cgMode-${id}"]:checked`)?.value;
+  document.getElementById('cgChange-'+id).style.display=m==='change'?'':'none';
+  document.getElementById('cgSplit-'+id).style.display=m==='split'?'':'none';
+  document.getElementById('cgSave-'+id).textContent=m==='split'?'Split booking':'Save change';
+  cgReprice(id);
+}
+function cgReprice(id){
+  const b=bookings.find(x=>x.id===id);if(!b)return;const ex=cgExtras(b);const v=k=>document.getElementById(k+'-'+id);
+  const m=document.querySelector(`input[name="cgMode-${id}"]:checked`)?.value;
+  if(m==='change'){v('cgTotal').value=(calcPrice(v('cgGame').value,b.players_booked||1)+ex).toFixed(2);return}
+  const p1=parseInt(v('cgP1').value)||0,p2=parseInt(v('cgP2').value)||0;
+  v('cgTot1').value=(calcPrice(v('cgG1').value,p1||1)+ex).toFixed(2);
+  v('cgTot2').value=calcPrice(v('cgG2').value,p2||1).toFixed(2);
+  const pl=b.players_booked||1;
+  v('cgSplitInfo').textContent=`${p1+p2} player${p1+p2!==1?'s':''} altogether (booked for ${pl}).`+(ex?` Room 1 keeps the $${ex.toFixed(2)} extras.`:'')+' Deposit and payments stay with room 1; POS shows both rooms as one bill.';
+}
+async function saveChangeGame(id){
+  const b=bookings.find(x=>x.id===id);if(!b)return;const v=k=>document.getElementById(k+'-'+id);
+  const m=document.querySelector(`input[name="cgMode-${id}"]:checked`)?.value;
+  const gName=gid=>games.find(g=>g.id===gid)?.name||gid;
+  const who=currentUser?.name||'staff';const when=new Date().toLocaleString('en-NZ',{timeZone:'Pacific/Auckland',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+  const dateStr=ymd(b.year,b.month,b.date);
+  const notes=Array.isArray(b.notes)?b.notes.slice():[];
+  const btn=v('cgSave');
+  try{
+    if(m==='change'){
+      const g=v('cgGame').value,tot=parseFloat(v('cgTotal').value);
+      if(g===b.game_id&&tot===parseFloat(b.total_amount)){alert('Nothing has changed.');return}
+      if(!(tot>=0)){alert('Please enter the total.');return}
+      if(g!==b.game_id){const c=await findGameClash(g,dateStr,b.time,null,id);if(c&&!confirm(`Heads up: ${gName(g)} ${clashText(gName(g),c)}, which overlaps. Change anyway?`))return}
+      btn.disabled=true;
+      if(g!==b.game_id)notes.push(`Game changed from ${b.name} to ${gName(g)} (${who}, ${when})`);
+      const r=await fetch(`${SB_URL}/rest/v1/game_bookings?id=eq.${id}`,{method:'PATCH',headers:H(),body:JSON.stringify({game_id:g,game_name:gName(g),total_amount:tot,staff_notes:JSON.stringify(notes),updated_at:new Date().toISOString()})});
+      if(!r.ok)throw new Error(await r.text());
+    }else{
+      const g1=v('cgG1').value,g2=v('cgG2').value,p1=parseInt(v('cgP1').value)||0,p2=parseInt(v('cgP2').value)||0,t2=v('cgT2').value||b.time;
+      const tot1=parseFloat(v('cgTot1').value),tot2=parseFloat(v('cgTot2').value);
+      if(p1<1||p2<1){alert('Each room needs at least 1 player.');return}
+      if(g1===g2&&t2===b.time){alert('Both rooms are the same game at the same time — please choose a different game or time for room 2.');return}
+      if(!(tot1>=0)||!(tot2>=0)){alert('Please enter a total for each room.');return}
+      const clashes=[];
+      if(g1!==b.game_id){const c=await findGameClash(g1,dateStr,b.time,null,id);if(c)clashes.push(`${gName(g1)} ${clashText(gName(g1),c)}`)}
+      {const c=await findGameClash(g2,dateStr,t2,null,id);if(c)clashes.push(`${gName(g2)} ${clashText(gName(g2),c)}`)}
+      if(clashes.length&&!confirm('Heads up — these overlap:\n'+clashes.join('\n')+'\n\nSplit anyway?'))return;
+      btn.disabled=true;
+      const gid=b.groupId||(crypto.randomUUID?crypto.randomUUID():null);
+      if(!gid)throw new Error('This browser could not make a link between the two bookings.');
+      // read the full row so the new booking copies the customer details exactly
+      const rr=await fetch(`${SB_URL}/rest/v1/game_bookings?id=eq.${id}&select=*`,{headers:H()});const row=(await rr.json())[0];
+      if(!row)throw new Error('Could not read the booking.');
+      const n1=notes.concat([`Split into 2 rooms: ${gName(g1)} (${p1}) + ${gName(g2)} (${p2}) (${who}, ${when})`]);
+      const n2=[`Split from the ${fmt12(b.time)} ${b.name} booking — ${gName(g2)} (${p2}) (${who}, ${when})`];
+      const newRow={id:crypto.randomUUID(),client_id:row.client_id,group_booking_id:gid,game_id:g2,game_name:gName(g2),booking_date:row.booking_date,slot_time:t2+':00',
+        players_booked:p2,status:row.status==='completed'?'confirmed':row.status,source:row.source,play_location:'in_house',
+        assigned_staff_ids:row.assigned_staff_ids||'[]',tags:row.tags||'[]',staff_notes:JSON.stringify(n2),notes_when_booked:row.notes_when_booked,
+        occasion:row.occasion,name_of_special_person:row.name_of_special_person,age_of_special_person:row.age_of_special_person,experience:row.experience,played_before:row.played_before,
+        skip_confirmation_email:true,total_amount:tot2,deposit_paid:false,timer_running:false,timer_sec:0,created_by_staff:currentUser?.staffId||null};
+      const r2=await fetch(`${SB_URL}/rest/v1/game_bookings`,{method:'POST',headers:{...H(),'Prefer':'return=minimal'},body:JSON.stringify(newRow)});
+      if(!r2.ok)throw new Error('Room 2 was not made: '+await r2.text());
+      const r1=await fetch(`${SB_URL}/rest/v1/game_bookings?id=eq.${id}`,{method:'PATCH',headers:H(),body:JSON.stringify({game_id:g1,game_name:gName(g1),players_booked:p1,total_amount:tot1,group_booking_id:gid,staff_notes:JSON.stringify(n1),updated_at:new Date().toISOString()})});
+      if(!r1.ok)throw new Error('Room 2 was made, but this booking was not updated: '+await r1.text());
+    }
+  }catch(e){alert('Not saved: '+e.message);if(btn)btn.disabled=false;return}
+  changeGameOpenIds.delete(id);
+  bookings=bookings.filter(x=>!(x.month===b.month&&x.year===b.year));
+  await loadBookings(b.month,b.year);
+  renderActiveView();updateHeader();
+}
 async function confirmReschedule(id){
   const b=bookings.find(x=>x.id===id);if(!b)return;
   const dateVal=document.getElementById('resDate-'+id).value;
@@ -4780,7 +4908,7 @@ async function saveShiftTimes() {
   } catch(e) { console.error('Error saving shift times:', e); }
 }
 
-const BUILD_VERSION = '16.5.9'; // v16.5.9: Booking cards — room status is now short tags under the player line: red 'Not reset' / green '✓ Reset' and, for rooms with a Task Hub set-up checklist, red 'Not set up' / green '✓ Set up' on the room's next game today (tap a red tag to open that checklist; hover for the details, e.g. which game it wasn't reset since). The long 'Room not reset since…' banner is gone. A part-paid booking shows '✓ $35 paid' under the '$… owing' badge. | v16.5.8: Room reset warning — a reset ticked while a game was still on no longer counts for that game.
+const BUILD_VERSION = '16.6.0'; // v16.6.0: NEW 'Change game / split rooms' in a booking's ⋮ menu (in-house bookings). Change game: same time and players, new game, total worked out again from that game's price (plus any extras already on it) and can be changed. Split into 2 rooms: this booking keeps room 1 (game + players), a new linked booking is made for room 2 (game, players, start time — same customer, same group so POS shows one bill); deposit and payments stay with room 1. Clash check as Reschedule; a note is added saying what changed and who did it. | v16.5.9: Booking cards — room status is now short tags under the player line: red 'Not reset' / green '✓ Reset' and, for rooms with a Task Hub set-up checklist, red 'Not set up' / green '✓ Set up' on the room's next game today (tap a red tag to open that checklist; hover for the details, e.g. which game it wasn't reset since). The long 'Room not reset since…' banner is gone. A part-paid booking shows '✓ $35 paid' under the '$… owing' badge. | v16.5.8: Room reset warning — a reset ticked while a game was still on no longer counts for that game.
 // Previous build: 16.5.7 — // v16.5.7: Settings > Website > Website wording — change any heading, paragraph, button or label on the website (original words from new-site/site-text.json, changes saved in bookingConfig.siteText); v16.5.6: Website photos — thumbnails of the original and every uploaded photo; tap one to show it on the website (e.g. for a promotion), ✕ takes one off the list; v16.5.5: Website photos upload fixed (storage refused 'replace if exists'; each photo now uploads as a new file); v16.5.4: Settings > Website > Website photos — upload a new logo, top picture, VR chairs, brain buzz and board games photo for the website (shrunk in the browser, stored in site-photos), or go back to the original; v16.5.3: v16.5.3: Settings > Games > Add activity — Type first, then Price with the same choices as the game cards (own price per person / per session / per person per hour / set on each booking, or a shared preset) and a $ box; a new game is fully priced in one go.
 // v16.5.2: Settings > Games — game name in a header bar on each card; delete asks first (and warns if bookings use the game); a game can have its own price ($ per person / per session / per person per hour / set on each booking) instead of a shared preset (bookingConfig.gameOwnPrice).
 // v16.5.1: Settings > Website > Business details (phone, email, address, map, Facebook/Instagram, holiday hours, hours note) saved in the booking config for the new website.
