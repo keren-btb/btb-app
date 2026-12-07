@@ -86,6 +86,12 @@
 .todo-assign-select{font-size:11px;color:#6b7280;border:1px solid #e5e7eb;border-radius:6px;padding:2px 6px;background:#fff;cursor:pointer}
 .todo-edit-btn{background:none;border:none;color:#6b7280;cursor:pointer;font-size:14px;flex-shrink:0;padding:2px}
 .todo-edit-btn:hover{color:#07b4c5}
+.cp-vouchers .v-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #eef0f2;border-radius:8px;margin-bottom:6px;text-decoration:none;color:inherit;background:#fff}
+.cp-vouchers .v-row:hover{border-color:#07b4c5;background:#f0fafb}
+.cp-vouchers .v-code{font-family:monospace;font-size:13px;font-weight:700;color:#07b4c5;background:#e0f7f9;padding:2px 7px;border-radius:6px;letter-spacing:.5px;white-space:nowrap}
+.cp-vouchers .v-mid{flex:1;min-width:0;font-size:13px;color:#374151}
+.cp-vouchers .v-sub{font-size:11px;color:#9ca3af}
+.cp-vouchers .v-pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
 .todo-section-title{font-size:12px;font-weight:700;color:#111827;display:flex;align-items:center;gap:6px;margin-bottom:8px}
 
 /* MODAL (to-do edit) */
@@ -165,6 +171,10 @@
     <div id="threadTodoSection" style="display:none;margin-bottom:14px">
       <div class="todo-section-title"><i class="ti ti-checklist"></i> To-dos</div>
       <div id="threadTodoList"></div>
+    </div>
+    <div class="cp-vouchers" id="threadVoucherSection" style="display:none;margin-bottom:14px">
+      <div class="todo-section-title"><i class="ti ti-ticket"></i> Vouchers</div>
+      <div id="threadVoucherList"></div>
     </div>
     <div class="cp-convo">
       <div class="cp-convo-hdr">
@@ -315,7 +325,7 @@ async function callEdgeFunction(action,params={},token=null){
 // global cross-client To-Dos view here (kept to the desktop hub) and no new
 // client-creation change — this page stays view/reply/log-note only.
 const SOURCE_LABELS_M={online:'Booking',staff:'Staff',walkin:'Walk-in',phone:'Phone',text:'Text',enquiry:'Enquiry',voucher:'Voucher'};
-const BUILD_VERSION = '1.3.12'; // v1.3.12: new Voucher button on the client — opens Vouchers in POS with this client filled in as the purchaser. | v1.3.11: tidier client view (same as desktop Clients v1.5.15) — tappable email/phone, Book/Hire package/Profile buttons in a grid, short to-do lines that jump to their message, messages as one-line rows (newest first) that open to the full email with paragraphs, earlier quoted emails tucked away, Reply button on each email, Email/Log forms open from buttons, phone Back button returns to the list. | v1.3.10: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). Gamemaster Own only see their own clients (database rule). | v1.3.9: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.3.8: to-do ticks, assigning, note edits and quick-added notes now show an error if they don't save. // v1.3.7: Same as desktop — 'Clear to-dos' only shows when there are open to-dos; open to-dos not repeated in the thread; clear is checked.
+const BUILD_VERSION = '1.3.13'; // v1.3.13: Vouchers box on the client lists the vouchers linked to them — tap one to open it in POS. | v1.3.12: new Voucher button on the client — opens Vouchers in POS with this client filled in as the purchaser. | v1.3.11: tidier client view (same as desktop Clients v1.5.15) — tappable email/phone, Book/Hire package/Profile buttons in a grid, short to-do lines that jump to their message, messages as one-line rows (newest first) that open to the full email with paragraphs, earlier quoted emails tucked away, Reply button on each email, Email/Log forms open from buttons, phone Back button returns to the list. | v1.3.10: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). Gamemaster Own only see their own clients (database rule). | v1.3.9: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.3.8: to-do ticks, assigning, note edits and quick-added notes now show an error if they don't save. // v1.3.7: Same as desktop — 'Clear to-dos' only shows when there are open to-dos; open to-dos not repeated in the thread; clear is checked.
 
 // Previous build: 1.3.6 — // v1.3.6: The bottom-bar button back to the main app now says "BtB App" with a home icon (was "Calendar"), the same as every other page.
 // Previous build: 1.3.5 — // v1.3.5: New "Package" button next to Book — opens the hire package builder in btb_app.html for this client.
@@ -641,6 +651,7 @@ function renderThread(){
   // v1.3.11: 'Clear all' only when there's more than one to tick off (each to-do has its own tick box)
   document.getElementById('resolveBtn').style.display=g.interactions.filter(i=>i.to_do&&!i.to_do_done).length>1?'':'none';
   renderThreadTodos(g);
+  cpLoadVouchers(g.clientId); // v1.3.13
 
   const hasEmail=!!g.client.email;
   document.getElementById('replyNoEmail').style.display=hasEmail?'none':'';
@@ -687,6 +698,35 @@ function renderThread(){
   }).join('')||'<div class="empty-state" style="padding:20px 0;border-top:1px solid #eef0f2">No contact logged yet.</div>';
 }
 
+
+// v1.3.13: vouchers linked to this client, shown on the client page. Tap one to open it in POS.
+const cpVoucherCache={};
+async function cpLoadVouchers(clientId,force){
+  if(!clientId)return;
+  if(cpVoucherCache[clientId]&&!force){cpRenderVouchers(clientId);return}
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/vouchers?client_id=eq.${encodeURIComponent(clientId)}&select=id,code,type,value,players,game_name,status,paid_amount,how_paid,recipient,issued_at,used_at&order=issued_at.desc`,{headers:H()});
+    if(!r.ok)throw new Error(await r.text());
+    cpVoucherCache[clientId]=await r.json();
+  }catch(e){console.error('Load client vouchers:',e);cpVoucherCache[clientId]=null}
+  cpRenderVouchers(clientId);
+}
+function cpRenderVouchers(clientId){
+  if(clientId!==activeClientId)return;
+  const sec=document.getElementById('threadVoucherSection'),list=document.getElementById('threadVoucherList');
+  if(!sec||!list)return;
+  const vs=cpVoucherCache[clientId];
+  if(!Array.isArray(vs)||!vs.length){sec.style.display='none';return}
+  const pill={active:['Paid · ready to use','background:#dcfce7;color:#15803d'],requested:['Not paid yet','background:#fef3c7;color:#b45309'],used:['Used','background:#f3f4f6;color:#6b7280'],expired:['Expired','background:#fee2e2;color:#dc2626'],cancelled:['Cancelled','background:#fee2e2;color:#dc2626']};
+  list.innerHTML=vs.map(v=>{
+    const val=v.type==='players'?`${v.players||''} player${v.players==1?'':'s'}${v.game_name?' — '+escapeHtml(v.game_name):''} ($${parseFloat(v.value||0).toFixed(0)})`:`$${parseFloat(v.value||0).toFixed(0)} voucher`;
+    const issued=v.issued_at?new Date(v.issued_at).toLocaleDateString('en-NZ',{day:'numeric',month:'short',year:'numeric',timeZone:'Pacific/Auckland'}):'';
+    const p=pill[v.status]||[v.status||'',''];
+    const sub=['Issued '+issued,v.recipient?'for '+escapeHtml(v.recipient):'',v.status==='active'&&v.how_paid?'paid by '+escapeHtml(String(v.how_paid).replace('_',' ')):'',v.used_at?'used '+new Date(v.used_at).toLocaleDateString('en-NZ',{day:'numeric',month:'short',timeZone:'Pacific/Auckland'}):''].filter(Boolean).join(' · ');
+    return `<a class="v-row" href="pos.html?voucher_code=${encodeURIComponent(v.code)}" title="Open this voucher in POS"><span class="v-code">${escapeHtml(v.code)}</span><div class="v-mid">${val}<div class="v-sub">${sub}</div></div><span class="v-pill" style="${p[1]}">${escapeHtml(p[0])}</span></a>`;
+  }).join('');
+  sec.style.display='';
+}
 function renderThreadTodos(g){
   const openTodos=g.interactions.filter(i=>i.to_do&&!i.to_do_done);
   const section=document.getElementById('threadTodoSection');

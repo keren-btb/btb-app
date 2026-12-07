@@ -783,7 +783,7 @@ async function callEdgeFunction(action,params={},token=null){
 
 // BUILD VERSION — bump this each time this file is shipped, so you can
 // confirm in the header (and browser console) which copy you're looking at.
-const BUILD_VERSION = '1.9.35'; // v1.9.35: pos.html?voucher_client=<id> (the Voucher button on a client) opens Vouchers with that client's name, phone and email filled in, links the voucher to that client, and shows a Back to client link. | v1.9.34: Players boxes (voucher by players, add a room to a group) have big − / + buttons (btb_stepper.js). | v1.9.33: every voucher email (quick send on issue, Activate, Attach/Resend design) now also logs to the linked client's Emails/Calls/Notes timeline, the same way enquiry emails do — it wasn't doing this before, so sent vouchers never showed up there.
+const BUILD_VERSION = '1.9.36'; // v1.9.36: pos.html?voucher_code=<code> opens Vouchers with that voucher found (from the Vouchers box on a client). | v1.9.35: pos.html?voucher_client=<id> (the Voucher button on a client) opens Vouchers with that client's name, phone and email filled in, links the voucher to that client, and shows a Back to client link. | v1.9.34: Players boxes (voucher by players, add a room to a group) have big − / + buttons (btb_stepper.js). | v1.9.33: every voucher email (quick send on issue, Activate, Attach/Resend design) now also logs to the linked client's Emails/Calls/Notes timeline, the same way enquiry emails do — it wasn't doing this before, so sent vouchers never showed up there.
 // Previous build: 1.9.32 — // v1.9.32: hover tooltip now shows above the cursor by default (falling back below only if there's no room above) instead of below-right, so a larger mouse pointer doesn't sit over/hide the text.
 // Previous build: 1.9.31 — // v1.9.31: 'View design' link — on both the voucher card (once a design has been emailed) and the Resend design panel — opens the design image that was actually uploaded, in a new tab, via a short-lived link from btb-admin (the storage it's kept in is private).
 // Previous build: 1.9.30 — // v1.9.30: new 'Preview email' button on the Attach design / Resend design panel — shows exactly what the customer will receive (personal message, voucher code, and the How to pay box if still unpaid) in a new tab, without uploading or sending anything.
@@ -1138,6 +1138,7 @@ function showApp(){
   const urlVoucherClient=new URLSearchParams(location.search).get('voucher_client');
   if(urlBookingId)jumpToBookingFromURL(urlBookingId);
   else if(urlVoucherClient)openVoucherForClient(urlVoucherClient);
+  else if(new URLSearchParams(location.search).get('voucher_code'))openVoucherByCode(new URLSearchParams(location.search).get('voucher_code'));
   else showPOSHome();
 }
 // v1.9.35: arriving from a client's "Voucher" button (clients.html / clients_mobile.html /
@@ -1145,6 +1146,13 @@ function showApp(){
 // purchaser name, phone and email (and the email-to box) filled in from that client, and
 // the voucher is linked to that exact client record when issued (unless the contact
 // details are changed to someone else's). A "Back to client" link sits in the header.
+// v1.9.36: pos.html?voucher_code=<code> (tapping a voucher on a client's page) opens Vouchers with that voucher found.
+function openVoucherByCode(code){
+  try{const u=new URL(location.href);u.searchParams.delete('voucher_code');history.replaceState(null,'',u)}catch(e){}
+  showVouchers();
+  const box=document.getElementById('vSearch');if(box)box.value=code;
+  searchVouchers().then(()=>{const l=document.getElementById('voucherList');if(l)l.scrollIntoView({block:'start'})}).catch(e=>console.error(e));
+}
 let voucherPresetClient=null;
 async function openVoucherForClient(clientId){
   try{const u=new URL(location.href);u.searchParams.delete('voucher_client');history.replaceState(null,'',u)}catch(e){}
