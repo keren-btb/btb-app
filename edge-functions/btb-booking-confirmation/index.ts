@@ -1,5 +1,8 @@
 // btb-booking-confirmation
-// BUILD VERSION: v1.8.0 — 2026-12-07
+// BUILD VERSION: v1.9.0 — 2026-12-07
+// v1.9.0 changes: booking policy — 'Need to change or cancel' now lists the deposit rules (7+ days refund; under 7 days
+//   moved to a new date with 24h notice for one room / 48h for groups and multi-room; later or no-show not refunded);
+//   'fewer people' answers: one room minimum 3 players; packages at least 4 per room booked (a game master per room).
 // v1.8.0 changes: the deposit asked for is the one set on the booking (BtB App 'Deposit to ask for'): a booking with
 //   deposit_amount set asks for that amount, one without it the standard $35 per game; a package adds its games up
 //   (BtB App puts a package's whole deposit on its first game, the others $0). No deposit set (0) = no deposit box.
@@ -40,7 +43,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
-const BUILD_VERSION = 'v1.8.0'
+const BUILD_VERSION = 'v1.9.0'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -182,7 +185,12 @@ const SIGN_OFF = `
     <hr style="border:none;border-top:1px solid #e5e7eb;margin:20px 0">
 
     <p style="font-size:13px;color:#6b7280;margin:0 0 4px"><strong>Need to change or cancel your booking?</strong></p>
-    <p style="font-size:13px;color:#6b7280;margin:0">Just reply to this email or give us a call/text on 0220 537 365 as soon as you can. We ask for as much notice as possible — ideally at least 24 hours — so we can offer your slot to someone else. Deposits may not be refundable for late cancellations or no-shows, but we're always happy to talk through rescheduling instead.</p>
+    <p style="font-size:13px;color:#6b7280;margin:0 0 6px">Just reply to this email or give us a call/text on 0220 537 365 as soon as you can.</p>
+    <ul style="font-size:13px;color:#6b7280;margin:0;padding-left:18px">
+      <li><strong>7 or more days' notice:</strong> we'll refund your deposit in full.</li>
+      <li><strong>Less than 7 days:</strong> we can't refund the deposit, but we'll move it to a new date if you give us at least 24 hours' notice (one room) or 48 hours' notice (groups and bookings of two or more rooms).</li>
+      <li><strong>Later than that, or no-shows:</strong> the deposit isn't refundable.</li>
+    </ul>
 
     <p style="font-size:12px;color:#9ca3af;margin:20px 0 0">A calendar invite is attached to this email.</p>`
 
@@ -248,7 +256,7 @@ function buildEmailHtml(opts: {
     <p style="font-size:14px;color:#374151;margin:0 0 12px">Yes, up to the room maximum — extra guests can pay individually.</p>
 
     <p style="font-size:14px;margin:0 0 4px"><strong>Can I bring fewer people than I booked for?</strong></p>
-    <p style="font-size:14px;color:#374151;margin:0 0 12px">Yes — just note the room has a minimum charge regardless of numbers, which is already reflected in your total above.</p>
+    <p style="font-size:14px;color:#374151;margin:0 0 12px">Yes — we charge for the people who come on the day, down to a minimum of 3 players for one room.</p>
     ${SIGN_OFF}
   </div>`
 }
@@ -347,7 +355,7 @@ export function buildPackageHtml(o: { firstName: string; dateDisplay: string; ro
     <p style="font-size:14px;color:#374151;margin:0 0 12px">Briefing starts at your booking time — doors open 5 minutes before. Please arrive a few minutes before the first game.</p>`}
 
     <p style="font-size:14px;margin:0 0 4px"><strong>Can numbers change?</strong></p>
-    <p style="font-size:14px;color:#374151;margin:0 0 12px">Yes — just let us know. Extra guests can pay on the day, and each room has a minimum charge that's already included in your total above.</p>
+    <p style="font-size:14px;color:#374151;margin:0 0 12px">Yes — just let us know. Extra guests can pay on the day. If fewer people come, we charge for at least 4 players per room booked (e.g. 8 for two rooms), because each room needs its own game master. If your numbers drop, tell us at least 48 hours ahead and we can change your booking to fewer rooms.</p>
     ${SIGN_OFF}
   </div>`
   return { html, total }

@@ -25,6 +25,7 @@ const DEPOSIT_PER_GAME = 35
 // private link token, so a customer can only ever see or fill in their own.
 // v4 (2026-11-23): invoice_view also returns deposit_due ("Deposit of $X due now" on the invoice).
 // v5 (2026-12-07): the invoice request note on the client lists everything the customer filled in.
+// v6 (2026-12-07): invoice_view also returns customer_note (the 'Note' printed on the invoice).
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
 
@@ -164,7 +165,7 @@ Deno.serve(async (req) => {
       const id = String(body.invoiceId || ''), tok = String(body.token || '')
       if (!UUID.test(id) || !UUID.test(tok)) return json({ ok: false }, 404)
       const { data: inv } = await admin.from('invoices')
-        .select('invoice_number, kind, status, issue_date, due_date, bill_to, contact_name, bill_address, po_number, reference, lines, total, gst, paid_amount, deposit_due, public_token')
+        .select('invoice_number, kind, status, issue_date, due_date, bill_to, contact_name, bill_address, po_number, reference, lines, total, gst, paid_amount, deposit_due, customer_note, public_token')
         .eq('id', id).maybeSingle()
       if (!inv || inv.public_token !== tok || inv.status === 'draft') return json({ ok: false }, 404)
       delete (inv as any).public_token
