@@ -1,5 +1,9 @@
 // btb-booking-confirmation
-// BUILD VERSION: v1.7.0 — 2026-12-07
+// BUILD VERSION: v1.8.0 — 2026-12-07
+// v1.8.0 changes: the deposit asked for is the one set on the booking (BtB App 'Deposit to ask for'): a booking with
+//   deposit_amount set asks for that amount, one without it the standard $35 per game; a package adds its games up
+//   (BtB App puts a package's whole deposit on its first game, the others $0). No deposit set (0) = no deposit box.
+//   Single bookings whose deposit is already marked paid now say 'Deposit received — thank you!' instead of asking again.
 // v1.7.0 changes: PAY BY INVOICE — if a sent (or paid) invoice already covers the booking/package, the email says
 //   it's being paid by invoice (number, amount, due date) instead of asking for a $35 deposit; the deposit/balance
 //   lines, the 'Need a tax invoice?' link and the general payment options are left out. The history note it adds
@@ -36,7 +40,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
-const BUILD_VERSION = 'v1.7.0'
+const BUILD_VERSION = 'v1.8.0'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -126,7 +130,9 @@ const PUBLIC_BASE = 'https://btbescaperooms.co.nz/test/'
 function invoiceBox(url: string): string {
   return `<p style="margin:14px 0 0;font-size:14px;color:#374151">🧾 <strong>Need a tax invoice?</strong> <a href="${url}" style="color:#07b4c5">Fill in your invoice details</a> (company name, PO number, accounts email) and we'll email you an invoice.</p>`
 }
-const DEPOSIT_REQUEST_AMOUNT = 35 // per game
+const DEPOSIT_REQUEST_AMOUNT = 35 // per game, when the booking has no deposit amount set
+// v1.8.0: deposit asked for one booking row
+function depositAsk(r: Record<string, any>): number { return r.deposit_amount != null ? Math.max(0, Number(r.deposit_amount) || 0) : DEPOSIT_REQUEST_AMOUNT }
 
 // v1.7.0: booking paid by invoice
 type InvInfo = { number: string; total: number; due: string; paid: boolean; email: string }
@@ -183,9 +189,10 @@ const SIGN_OFF = `
 function buildEmailHtml(opts: {
   firstName: string; gameName: string; dateDisplay: string; timeDisplay: string; players: number;
   total: string; depositAmount: number; depositMethod: string | null; invoiceUrl?: string; inv?: InvInfo | null;
+  depositPaid?: boolean;
 }): string {
   const greeting = opts.firstName ? `Hi ${esc(opts.firstName)},` : 'Hi there,'
-  const deposit = formatMoney(DEPOSIT_REQUEST_AMOUNT)
+  const deposit = formatMoney(opts.depositAmount)
   let depositText: string
   if (opts.depositMethod === 'stripe') {
     // Card can't be taken online — ask them to call and pop in during open hours
@@ -198,7 +205,10 @@ function buildEmailHtml(opts: {
     const methodLine = methodText ? ` You chose to pay by ${methodText}.` : ''
     depositText = `Your booking is made. Please pay your ${deposit} deposit as soon as you can using one of the options below.${methodLine} The remaining balance is due on the day.`
   }
-  const depositLine = `<div style="margin:12px 0 0;padding:12px 14px;background:#ecfeff;border:1px dashed #07b4c5;border-radius:8px">
+  const depositLine = opts.depositAmount <= 0 ? ''
+    : opts.depositPaid ? `<div style="margin:12px 0 0;padding:12px 14px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px">
+      <p style="margin:0;font-size:14px;color:#166534"><strong>Your ${deposit} deposit has been received — thank you!</strong> The remaining balance is due on the day.</p></div>`
+    : `<div style="margin:12px 0 0;padding:12px 14px;background:#ecfeff;border:1px dashed #07b4c5;border-radius:8px">
       <p style="margin:0 0 4px;font-size:15px;color:#111827"><strong>Please pay your ${deposit} deposit</strong></p>
       <p style="margin:0;font-size:14px;color:#374151">${depositText}</p>
     </div>`
@@ -282,7 +292,8 @@ export function buildPackageHtml(o: { firstName: string; dateDisplay: string; ro
   }
 
   const games = rows.length
-  const depositDue = DEPOSIT_REQUEST_AMOUNT * games
+  const depositDue = rows.reduce((a, r) => a + depositAsk(r), 0)
+  const standardDeposit = rows.every(r => r.deposit_amount == null)
   const depositPaid = rows.reduce((a, r) => a + (r.deposit_paid ? Number(r.deposit_amount || 0) : 0), 0)
   const depositStill = Math.max(0, Math.min(depositDue, total) - depositPaid)
   const balance = Math.max(0, total - Math.max(depositPaid, Math.min(depositDue, total)))
@@ -292,10 +303,10 @@ export function buildPackageHtml(o: { firstName: string; dateDisplay: string; ro
     ? (tbc ? 'Time: to be confirmed — we\'ll be in touch' : `Starting ${formatTime(start)}`)
     : sameTime ? `All games start at ${formatTime(start)}` : `Starting ${formatTime(start)} — times for each game below`
 
-  const depositBox = depositStill > 0
+  const depositBox = depositDue <= 0 ? '' : depositStill > 0
     ? `<div style="margin:14px 0 0;padding:12px 14px;background:#ecfeff;border:1px dashed #07b4c5;border-radius:8px">
         <p style="margin:0 0 4px;font-size:15px;color:#111827"><strong>Please pay your ${formatMoney(depositStill)} deposit</strong></p>
-        <p style="margin:0;font-size:14px;color:#374151">That's ${formatMoney(DEPOSIT_REQUEST_AMOUNT)} per game${depositPaid ? ` (less the ${formatMoney(depositPaid)} already paid — thank you)` : ''}. Please pay it as soon as you can using one of the options below. The rest is due on the day.</p></div>`
+        <p style="margin:0;font-size:14px;color:#374151">${standardDeposit ? `That's ${formatMoney(DEPOSIT_REQUEST_AMOUNT)} per game${depositPaid ? ` (less the ${formatMoney(depositPaid)} already paid — thank you)` : ''}. ` : depositPaid ? `(Less the ${formatMoney(depositPaid)} already paid — thank you.) ` : ''}Please pay it as soon as you can using one of the options below. The rest is due on the day.</p></div>`
     : `<div style="margin:14px 0 0;padding:12px 14px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px">
         <p style="margin:0;font-size:14px;color:#166534"><strong>Deposit received — thank you!</strong> The rest is due on the day.</p></div>`
 
@@ -319,7 +330,7 @@ export function buildPackageHtml(o: { firstName: string; dateDisplay: string; ro
       ${extraLines.join('')}
       <tr><td style="padding:10px 6px;font-size:16px"><strong>Total</strong></td><td style="padding:10px 6px;font-size:16px;text-align:right"><strong>${formatMoney(total)}</strong></td></tr>
       ${o.inv ? `<tr><td style="padding:2px 6px;font-size:14px;color:#374151">${o.inv.paid ? 'Paid by' : 'To pay by'} invoice ${esc(o.inv.number)}</td><td style="padding:2px 6px;font-size:14px;text-align:right;color:#374151">${o.inv.paid ? 'Paid' : (o.inv.due ? 'Due ' + esc(o.inv.due) : '')}</td></tr>` : `
-      <tr><td style="padding:2px 6px;font-size:14px;color:#374151">Deposit (${formatMoney(DEPOSIT_REQUEST_AMOUNT)} × ${games} game${games === 1 ? '' : 's'})</td><td style="padding:2px 6px;font-size:14px;text-align:right;color:#374151">${formatMoney(Math.min(depositDue, total))}</td></tr>
+      ${depositDue > 0 ? `<tr><td style="padding:2px 6px;font-size:14px;color:#374151">Deposit${standardDeposit ? ` (${formatMoney(DEPOSIT_REQUEST_AMOUNT)} × ${games} game${games === 1 ? '' : 's'})` : ''}</td><td style="padding:2px 6px;font-size:14px;text-align:right;color:#374151">${formatMoney(Math.min(depositDue, total))}</td></tr>` : ''}
       <tr><td style="padding:2px 6px;font-size:14px;color:#374151">Balance due on the day</td><td style="padding:2px 6px;font-size:14px;text-align:right;color:#374151">${formatMoney(balance)}</td></tr>`}
     </table>
     ${o.inv ? invoicePayBox(o.inv) : depositBox}
@@ -423,7 +434,8 @@ Deno.serve(async (req) => {
         timeDisplay: formatTime(booking.slot_time),
         players: booking.players_booked,
         total: formatMoney(booking.total_amount),
-        depositAmount: Number(booking.deposit_amount || 0),
+        depositAmount: depositAsk(booking),
+        depositPaid: !!booking.deposit_paid,
         depositMethod: booking.deposit_method,
         invoiceUrl,
         inv,

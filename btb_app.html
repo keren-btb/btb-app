@@ -160,8 +160,8 @@
         <div class="form-row"><div class="form-label">Gamemaster(s)</div><div class="gm-chip-row" id="wGMChips"></div></div>
         <div class="form-row"><div class="form-label">Note (optional)</div><input class="form-input" type="text" id="wNote"></div>
         <div class="form-2col">
-          <div><div class="form-label">Deposit paid ($)</div><input class="form-input" type="number" id="wDeposit" min="0"></div>
-          <div><div class="form-label">How paid</div>
+          <div><div class="form-label">Deposit to ask for ($)</div><input class="form-input" type="number" id="wDeposit" min="0" step="0.01" placeholder="35"></div>
+          <div><div class="form-label">Deposit paid?</div>
             <select class="form-select" id="wHowPaid">
               <option value="">Not paid yet</option>
               <option value="cash">Cash</option>
@@ -187,16 +187,15 @@
             <label class="pk-type"><input type="radio" name="pkTypeR" value="inhouse" checked onchange="setPkType(this.value)"> 🏠 Book here</label>
             <label class="pk-type"><input type="radio" name="pkTypeR" value="hire" onchange="setPkType(this.value)"> 🚚 Hire out</label>
           </div></div>
-        <div class="form-2col">
-          <div><div class="form-label" id="pkDateLabel">Date going out</div><input class="form-input" type="date" id="pkDate"></div>
-          <div class="pk-hire"><div class="form-label">Time out</div><input class="form-input" type="time" id="pkTime" oninput="if(this.value)document.getElementById('pkTbc').checked=false"></div>
-        </div>
+        <!-- v16.6.8: date, then the time under it (normal booking order) -->
+        <div class="form-row"><div class="form-label" id="pkDateLabel">Date going out</div><input class="form-input" type="date" id="pkDate"></div>
+        <div class="form-row pk-hire"><div class="form-label">Time out</div><input class="form-input" type="time" id="pkTime" oninput="if(this.value)document.getElementById('pkTbc').checked=false"></div>
+        <div class="form-row pk-inhouse" style="display:none"><div class="form-label">Start time</div><input class="form-input" type="time" id="pkStart" oninput="renderPkgOrder()"></div>
         <div class="form-row pk-hire"><label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#4b5563;cursor:pointer"><input type="checkbox" id="pkTbc" onchange="if(this.checked)document.getElementById('pkTime').value=''"> Time not agreed yet — we'll confirm a time with the customer</label></div>
         <div class="form-row pk-hire"><div class="form-label">Games going out (tick each one, price can be changed)</div><div id="pkGames"></div></div>
         <div class="form-row pk-inhouse" style="display:none"><div class="form-label">What they're booking — tick each and set players</div><div id="pkRooms"></div>
           <!-- v16.4.72: one start time; games either all at once or one after the other -->
           <div class="pk-timing">
-            <label class="pk-tl">Start<input type="time" id="pkStart" class="pk-time" oninput="updatePkgTotal()"></label>
             <div class="pk-mode"><label><input type="radio" name="pkMode" value="same" checked onchange="renderPkgOrder()"> All at the same time</label><label><input type="radio" name="pkMode" value="seq" onchange="renderPkgOrder()"> One after the other</label></div>
             <label class="pk-tl pk-seq">Between games<select id="pkGap" onchange="renderPkgOrder()"><option value="0">Straight after</option><option value="10">10 min gap</option><option value="15">15 min gap</option><option value="30">30 min gap</option><option value="45">45 min gap</option><option value="60">1 hour gap</option></select></label>
           </div>
@@ -224,9 +223,10 @@
         </div>
         <div class="form-row pk-hire"><div class="form-label">Travel fee ($)</div><input class="form-input" type="number" id="pkTravel" min="0" step="0.01" oninput="updatePkgTotal()"></div>
         <div class="form-2col">
-          <div><div class="form-label">Deposit paid ($)</div><input class="form-input" type="number" id="pkDeposit" min="0"></div>
-          <div><div class="form-label">How paid</div><select class="form-select" id="pkHowPaid"><option value="">Not paid yet</option><option value="cash">Cash</option><option value="eftpos">Eftpos</option><option value="bank_transfer">Bank transfer</option><option value="stripe">Card (Stripe)</option><option value="invoice">Invoice</option></select></div>
+          <div><div class="form-label">Deposit to ask for ($)</div><input class="form-input" type="number" id="pkDeposit" min="0" step="0.01" oninput="updatePkgTotal()"></div>
+          <div><div class="form-label">Deposit paid?</div><select class="form-select" id="pkHowPaid" onchange="updatePkgTotal()"><option value="">Not paid yet</option><option value="cash">Cash</option><option value="eftpos">Eftpos</option><option value="bank_transfer">Bank transfer</option><option value="stripe">Card (Stripe)</option><option value="invoice">Invoice</option></select></div>
         </div>
+        <div id="pkDepInfo" style="font-size:12px;color:#6b7280;margin:-4px 0 10px"></div>
         <div class="form-row"><div class="form-label">Note (optional)</div><input class="form-input" type="text" id="pkNote"></div>
         <div class="form-row"><label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#4b5563;cursor:pointer"><input type="checkbox" id="pkSkipEmail" checked> Don't send confirmation email</label></div>
         <div class="form-row"><label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#4b5563;cursor:pointer"><input type="checkbox" id="pkInvoice"> Pay by invoice — open the invoice to fill in and send after saving</label></div>
@@ -1216,7 +1216,8 @@ function renderPkgOrder(){
   const el=document.getElementById('pkOrder');
   if(el){
     const times=pkTimes();
-    el.innerHTML=pkOrder.length?pkOrder.map((gid,i)=>{const g=games.find(x=>x.id===gid);
+    // v16.6.8: all at the same time = nothing to list (the start time above is everyone's time)
+    el.innerHTML=(seq&&pkOrder.length)?pkOrder.map((gid,i)=>{const g=games.find(x=>x.id===gid);
       const linked=seq&&i>0&&pkWithAbove.has(gid);
       return`<div class="pk-ord ${linked?'linked':''}">${seq?`<span class="pk-ord-n">${i+1}</span>`:''}<span style="flex:1">${escapeHtml(abbrevGameName(g?.name||''))}</span>
         ${seq&&i>0?`<button type="button" class="pk-with" onclick="pkToggleWithAbove('${gid}')" title="Start at the same time as the game above">${linked?'✓ With above':'With above'}</button>`:''}
@@ -1273,7 +1274,31 @@ function togglePkGM(id){const i=pkGMs.indexOf(id);if(i===-1)pkGMs.push(id);else 
 function pkgSelected(){
   return games.filter(g=>g.hireable===true&&document.getElementById('pkChk_'+g.id)?.checked).map(g=>({game:g,price:parseFloat(document.getElementById('pkPrice_'+g.id).value)||0}));
 }
+// v16.6.8: deposit to ASK for (the customer is asked for it in the confirmation email / invoice). Blank = the
+// standard deposit per game (Settings > Booking config). It's saved on the first game of the package (the others
+// get 0) and only counts as paid when 'Deposit paid?' says how it was paid.
+function stdDepositPerGame(){return bookingConfig.depositType==='percent'?35:(bookingConfig.depositAmount??35)}
+function pkDepositRows(n){
+  const typed=document.getElementById('pkDeposit').value.trim(),howPaid=document.getElementById('pkHowPaid').value||null;
+  const paid=!!howPaid;let amt=typed===''?null:Math.max(0,parseFloat(typed)||0);
+  if(amt===null&&!paid)return Array.from({length:n},()=>({deposit_amount:null,deposit_paid:false,how_paid:null})); // standard per game
+  if(amt===null)amt=stdDepositPerGame()*n;
+  const at=new Date().toISOString();
+  return Array.from({length:n},(_,i)=>i===0
+    ?{deposit_amount:amt,deposit_paid:paid&&amt>0,how_paid:howPaid,...(paid&&amt>0?{deposit_method:howPaid,deposit_paid_at:at,deposit_recorded_by:currentUser?.name||null}:{})}
+    :{deposit_amount:0,deposit_paid:false,how_paid:null});
+}
+function pkDepositHint(n){
+  const el=document.getElementById('pkDepInfo');if(!el)return;
+  const typed=document.getElementById('pkDeposit').value.trim(),paid=!!document.getElementById('pkHowPaid').value;
+  const std=stdDepositPerGame()*Math.max(1,n);
+  document.getElementById('pkDeposit').placeholder=String(std);
+  const amt=typed===''?std:(parseFloat(typed)||0);
+  el.textContent=amt<=0?'No deposit will be asked for.':paid?`$${amt.toFixed(2)} deposit recorded as paid.`
+    :`Not paid yet — the confirmation email (and any invoice) will ask for a $${amt.toFixed(2)} deposit.${typed===''?' Leave blank for the standard $'+stdDepositPerGame()+' per game, or type your own amount.':''}`;
+}
 function updatePkgTotal(){
+  pkDepositHint(pkIsInhouse()?pkgRoomsSelected().length:pkgSelected().length);
   if(pkIsInhouse()){
     document.getElementById('pkGmRow').style.display='';
     const rs=pkgRoomsSelected(),rt=rs.reduce((a,x)=>a+x.price,0),et=pkExtrasClean().reduce((q,x)=>q+x.amount,0);
@@ -1396,13 +1421,14 @@ async function submitInhousePkg(){
     const extras=pkExtrasClean();const extrasTotal=extras.reduce((q,x)=>q+x.amount,0);
     const gid=sel.length>1?(crypto.randomUUID?crypto.randomUUID():null):null;
     const at=new Date().toISOString();
+    const depRows=pkDepositRows(sel.length);
     const rows=sel.sort((a,b)=>a.time.localeCompare(b.time)).map((x,i)=>({
       id:(crypto.randomUUID?crypto.randomUUID():undefined),client_id:clientId,skip_confirmation_email:skipEmail,group_booking_id:gid,
       game_id:x.game.id,game_name:x.game.name,booking_date:date,slot_time:x.time+':00',
       players_booked:x.players,status:'confirmed',source:'walkin',play_location:'in_house',
       assigned_staff_ids:JSON.stringify(pkGMs),tags:JSON.stringify([]),staff_notes:JSON.stringify(note?[note]:[]),
       notes_when_booked:name+(phone?' · '+phone:''),
-      deposit_amount:i===0?deposit:null,deposit_paid:i===0?!!(deposit&&deposit>0):false,how_paid:i===0?howPaid:null,...(i===0&&deposit>0?{deposit_method:howPaid||null,deposit_paid_at:new Date().toISOString(),deposit_recorded_by:currentUser?.name||null}:{}),
+      ...depRows[i],
       timer_running:false,timer_sec:0,
       addons:i===0&&extras.length?JSON.stringify(extras.map(e=>({...e,at}))):null,
       total_amount:x.price+(i===0?extrasTotal:0),
@@ -1457,6 +1483,7 @@ async function submitPkg(){
     const clientId=await pkResolveClient(name,email,phone);
     const extrasClean=pkExtrasClean();const extrasTotal=extrasClean.reduce((q,x)=>q+x.amount,0);
     const gid=sel.length>1?(crypto.randomUUID?crypto.randomUUID():null):null;
+    const depRows=pkDepositRows(sel.length);
     const rows=sel.map((x,i)=>({
       id:(crypto.randomUUID?crypto.randomUUID():undefined),client_id:clientId,skip_confirmation_email:skipEmail,group_booking_id:gid,
       game_id:x.game.id,game_name:x.game.name,booking_date:date,slot_time:time+':00',
@@ -1464,7 +1491,7 @@ async function submitPkg(){
       assigned_staff_ids:JSON.stringify(gm?pkGMs:[]),tags:JSON.stringify([]),
       staff_notes:JSON.stringify(note?[note]:[]),
       notes_when_booked:name+(phone?' · '+phone:''),
-      deposit_amount:i===0?deposit:null,deposit_paid:i===0?!!(deposit&&deposit>0):false,how_paid:i===0?howPaid:null,...(i===0&&deposit>0?{deposit_method:howPaid||null,deposit_paid_at:new Date().toISOString(),deposit_recorded_by:currentUser?.name||null}:{}),
+      ...depRows[i],
       timer_running:false,timer_sec:0,
       play_location:'hire',gm_attends:gm,venue_address:venue,venue_contact_phone:venuePhone||null,
       travel_fee:i===0?travel:0,gm_fee:i===0?gmFee:0,hire_extras:i===0?extrasClean:[],
@@ -1609,8 +1636,11 @@ async function submitWalkin(){
   const expLabels=[...document.querySelectorAll('.wExpChk:checked')].map(c=>(WALKIN_EXP_LEVELS.find(x=>x[0]===c.value)||[])[1]).filter(Boolean).join(', ');
   const playedSel=document.getElementById('wPlayedBefore')?.value||'';const prevGame=playedSel==='yes'?(document.getElementById('wPrevGame')?.value||''):'';
   const note=document.getElementById('wNote').value.trim();
-  const deposit=parseFloat(document.getElementById('wDeposit')?.value)||null;
+  // v16.6.8: the deposit box is the amount to ASK for (blank = standard); it only counts as paid when 'Deposit paid?' is set
+  const depTyped=(document.getElementById('wDeposit')?.value||'').trim();
   const howPaid=document.getElementById('wHowPaid')?.value||null;
+  const deposit=depTyped===''?(howPaid?stdDepositPerGame():null):Math.max(0,parseFloat(depTyped)||0);
+  const depPaid=!!(howPaid&&deposit>0);
   const game=games.find(g=>g.id===gameId);if(!game)return;
   const isHire=walkinIsHire();
   const gmAttends=isHire?document.getElementById('wGmAttends').value==='yes':null;
@@ -1688,7 +1718,7 @@ async function submitWalkin(){
         assigned_staff_ids:JSON.stringify(walkinGMs),tags:JSON.stringify(occasion==='Birthday'?['birthday']:[]),
         staff_notes:JSON.stringify(note?[note]:[]),
         notes_when_booked:name+(phone?' · '+phone:'')+(companyName?' · Company: '+companyName:'')+(schoolName?` · School: ${schoolName}${schoolAgeGroup?' ('+schoolAgeGroup+')':''}`:''),
-        deposit_amount:deposit,deposit_paid:!!(deposit&&deposit>0),how_paid:howPaid||null,...(deposit>0?{deposit_method:howPaid||null,deposit_paid_at:new Date().toISOString(),deposit_recorded_by:currentUser?.name||null}:{}),
+        deposit_amount:deposit,deposit_paid:depPaid,how_paid:howPaid||null,...(depPaid?{deposit_method:howPaid||null,deposit_paid_at:new Date().toISOString(),deposit_recorded_by:currentUser?.name||null}:{}),
         timer_running:false,timer_sec:0,
         ...(isHire?{}:{total_amount:inHouseTotal}),
         ...(isHire?{play_location:'hire',gm_attends:gmAttends,venue_address:venueAddress,venue_contact_phone:venuePhone||null,travel_fee:travelFee,gm_fee:gmFee,dropoff_method:dropoffMethod,dropoff_time:dropoffTime?dropoffTime+':00':null,pickup_method:pickupMethod,pickup_time:pickupTime?pickupTime+':00':null,total_amount:hirePrice+gmFee+travelFee}:{}),
@@ -1698,7 +1728,7 @@ async function submitWalkin(){
     const saved=(await r.json())[0];
     if(saved){
       const d=new Date(ds+'T12:00');
-      bookings.push({id:saved.id,date:d.getDate(),month:d.getMonth()+1,year:d.getFullYear(),name:game.name,game_id:gameId,customer:name,time,duration:isHire?Math.round((game.hirePeriodHours||game.duration/60)*60):game.duration,meta:`${players} player${players!==1?'s':''} · ${isHire?'Hired out — '+venueAddress+(gmAttends?' · GM goes':' · self-run')+(dropoffMethod==='we_drop_off'?' · we drop off':' · they collect')+(pickupMethod==='we_pick_up'?' · we pick up':' · they return'):'Walk-in'}`,tags:[],notes:note?[note]:[],gms:[...walkinGMs],status:'confirmed',timerSec:0,timerRunning:false,timerStartedAt:null,timerInterval:null,source:'walkin',occasion:occasion||'',players_booked:players,...(isHire?{}:{total_amount:inHouseTotal,deposit_amount:deposit,deposit_paid:!!(deposit&&deposit>0)}),...(isHire?{playLocation:'hire',venueAddress,venuePhone,gmAttends,travelFee,gmFee,dropoffMethod,dropoffTime:dropoffTime||'',pickupMethod,pickupTime:pickupTime||'',total_amount:hirePrice+gmFee+travelFee,deposit_amount:deposit,deposit_paid:!!(deposit&&deposit>0)}:{})});
+      bookings.push({id:saved.id,date:d.getDate(),month:d.getMonth()+1,year:d.getFullYear(),name:game.name,game_id:gameId,customer:name,time,duration:isHire?Math.round((game.hirePeriodHours||game.duration/60)*60):game.duration,meta:`${players} player${players!==1?'s':''} · ${isHire?'Hired out — '+venueAddress+(gmAttends?' · GM goes':' · self-run')+(dropoffMethod==='we_drop_off'?' · we drop off':' · they collect')+(pickupMethod==='we_pick_up'?' · we pick up':' · they return'):'Walk-in'}`,tags:[],notes:note?[note]:[],gms:[...walkinGMs],status:'confirmed',timerSec:0,timerRunning:false,timerStartedAt:null,timerInterval:null,source:'walkin',occasion:occasion||'',players_booked:players,...(isHire?{}:{total_amount:inHouseTotal,deposit_amount:deposit,deposit_paid:depPaid}),...(isHire?{playLocation:'hire',venueAddress,venuePhone,gmAttends,travelFee,gmFee,dropoffMethod,dropoffTime:dropoffTime||'',pickupMethod,pickupTime:pickupTime||'',total_amount:hirePrice+gmFee+travelFee,deposit_amount:deposit,deposit_paid:depPaid}:{})});
     }
   }catch(e){alert('Error: '+e.message);return}
   walkinGMs=[];walkinOpen=false;walkinClientId=null;walkinClientOrig=null;document.getElementById('walkinForm').style.display='none';
@@ -5111,7 +5141,7 @@ async function saveShiftTimes() {
   } catch(e) { console.error('Error saving shift times:', e); }
 }
 
-const BUILD_VERSION = '16.6.7'; // v16.6.7: (1) a customer's 'Anything we should know?' note from the booking page shows on the booking card in a yellow '📝 Customer says:' box. (2) Red number on the Clients tab — customer messages still waiting (open to-dos from customers) — also shown on the installed app's icon; checked every 2 minutes and when you come back to the app. | v16.6.6: Group requests from the booking page (several rooms at once) now show on the calendar as an orange '👥 GROUP REQUEST — not booked yet' card with the customer, contact details and everything they wrote, plus Book the rooms (opens the package form filled in; saving it closes the request), Open client and Close request. The day also gets a dot on the month calendar. Before, they never appeared on the calendar at all. | v16.6.5: A game's icon can be a picture (e.g. made in Canva): 'Upload a picture instead' in the icon picker (Settings > Games & activities) — shrunk to 128 × 128 PNG, saved in game-photos storage. Every page shows it the size of an emoji (new btb_icon.js); dropdown lists show just the name. | v16.6.4: Settings > Games & activities — tap a game's emoji to change it (pick from a list, or type / paste any emoji). | v16.6.3: Number of players has big − / + buttons (btb_stepper.js) on the New booking form and the Change game / split boxes; the package form's − / + buttons are bigger. | v16.6.2: A walk-in booked with a name but no phone or email now still adds the customer to Clients (name only) and links the booking — before, no client was made unless there was a phone or email. | v16.6.1: Walk-in / new booking form asks the same questions as the online booking form — occasion list matches it (Just for fun, Birthday, Date night, Family outing, School group, Hen/Stag do, Company team building, Company fun event, Other); Birthday asks the birthday person's name and age, Hen/Stag the hen/stag's name, company occasions the company name, School group the school and age group; escape room experience (tick all that apply) and 'Played with us before?' + which game. Birthday bookings get the birthday tag automatically, like online ones. | v16.6.0: NEW 'Change game / split rooms' in a booking's ⋮ menu (in-house bookings). Change game: same time and players, new game, total worked out again from that game's price (plus any extras already on it) and can be changed. Split into 2 rooms: this booking keeps room 1 (game + players), a new linked booking is made for room 2 (game, players, start time — same customer, same group so POS shows one bill); deposit and payments stay with room 1. Clash check as Reschedule; a note is added saying what changed and who did it. | v16.5.9: Booking cards — room status is now short tags under the player line: red 'Not reset' / green '✓ Reset' and, for rooms with a Task Hub set-up checklist, red 'Not set up' / green '✓ Set up' on the room's next game today (tap a red tag to open that checklist; hover for the details, e.g. which game it wasn't reset since). The long 'Room not reset since…' banner is gone. A part-paid booking shows '✓ $35 paid' under the '$… owing' badge. | v16.5.8: Room reset warning — a reset ticked while a game was still on no longer counts for that game.
+const BUILD_VERSION = '16.6.8'; // v16.6.8: Package form (and New booking form): 'Deposit to ask for ($)' + 'Deposit paid?' — set how much deposit to ask the customer for (blank = standard $35 per game, 0 = none); it only counts as paid when you pick how it was paid. The confirmation email and invoices ask for that amount. Package form: the start time now sits under the date, and the list of games with start times only shows for 'One after the other'. | v16.6.7: (1) a customer's 'Anything we should know?' note from the booking page shows on the booking card in a yellow '📝 Customer says:' box. (2) Red number on the Clients tab — customer messages still waiting (open to-dos from customers) — also shown on the installed app's icon; checked every 2 minutes and when you come back to the app. | v16.6.6: Group requests from the booking page (several rooms at once) now show on the calendar as an orange '👥 GROUP REQUEST — not booked yet' card with the customer, contact details and everything they wrote, plus Book the rooms (opens the package form filled in; saving it closes the request), Open client and Close request. The day also gets a dot on the month calendar. Before, they never appeared on the calendar at all. | v16.6.5: A game's icon can be a picture (e.g. made in Canva): 'Upload a picture instead' in the icon picker (Settings > Games & activities) — shrunk to 128 × 128 PNG, saved in game-photos storage. Every page shows it the size of an emoji (new btb_icon.js); dropdown lists show just the name. | v16.6.4: Settings > Games & activities — tap a game's emoji to change it (pick from a list, or type / paste any emoji). | v16.6.3: Number of players has big − / + buttons (btb_stepper.js) on the New booking form and the Change game / split boxes; the package form's − / + buttons are bigger. | v16.6.2: A walk-in booked with a name but no phone or email now still adds the customer to Clients (name only) and links the booking — before, no client was made unless there was a phone or email. | v16.6.1: Walk-in / new booking form asks the same questions as the online booking form — occasion list matches it (Just for fun, Birthday, Date night, Family outing, School group, Hen/Stag do, Company team building, Company fun event, Other); Birthday asks the birthday person's name and age, Hen/Stag the hen/stag's name, company occasions the company name, School group the school and age group; escape room experience (tick all that apply) and 'Played with us before?' + which game. Birthday bookings get the birthday tag automatically, like online ones. | v16.6.0: NEW 'Change game / split rooms' in a booking's ⋮ menu (in-house bookings). Change game: same time and players, new game, total worked out again from that game's price (plus any extras already on it) and can be changed. Split into 2 rooms: this booking keeps room 1 (game + players), a new linked booking is made for room 2 (game, players, start time — same customer, same group so POS shows one bill); deposit and payments stay with room 1. Clash check as Reschedule; a note is added saying what changed and who did it. | v16.5.9: Booking cards — room status is now short tags under the player line: red 'Not reset' / green '✓ Reset' and, for rooms with a Task Hub set-up checklist, red 'Not set up' / green '✓ Set up' on the room's next game today (tap a red tag to open that checklist; hover for the details, e.g. which game it wasn't reset since). The long 'Room not reset since…' banner is gone. A part-paid booking shows '✓ $35 paid' under the '$… owing' badge. | v16.5.8: Room reset warning — a reset ticked while a game was still on no longer counts for that game.
 // Previous build: 16.5.7 — // v16.5.7: Settings > Website > Website wording — change any heading, paragraph, button or label on the website (original words from new-site/site-text.json, changes saved in bookingConfig.siteText); v16.5.6: Website photos — thumbnails of the original and every uploaded photo; tap one to show it on the website (e.g. for a promotion), ✕ takes one off the list; v16.5.5: Website photos upload fixed (storage refused 'replace if exists'; each photo now uploads as a new file); v16.5.4: Settings > Website > Website photos — upload a new logo, top picture, VR chairs, brain buzz and board games photo for the website (shrunk in the browser, stored in site-photos), or go back to the original; v16.5.3: v16.5.3: Settings > Games > Add activity — Type first, then Price with the same choices as the game cards (own price per person / per session / per person per hour / set on each booking, or a shared preset) and a $ box; a new game is fully priced in one go.
 // v16.5.2: Settings > Games — game name in a header bar on each card; delete asks first (and warns if bookings use the game); a game can have its own price ($ per person / per session / per person per hour / set on each booking) instead of a shared preset (bookingConfig.gameOwnPrice).
 // v16.5.1: Settings > Website > Business details (phone, email, address, map, Facebook/Instagram, holiday hours, hours note) saved in the booking config for the new website.

@@ -71,6 +71,18 @@ body{background:#f5f4fa;min-height:100vh;min-height:100dvh;font-family:-apple-sy
 .subtab .nav-badge{margin-left:2px}
 .r-fold{display:block;width:100%;text-align:left;border:1px dashed #d1d5db;background:#fafafa;border-radius:8px;padding:5px 7px;font-size:11px;color:#374151;cursor:pointer;font-family:inherit;line-height:1.35}
 .r-fold:hover{border-color:#07b4c5}
+.wsw-table{border-collapse:collapse;width:100%;min-width:560px;font-size:13px}
+.wsw-table th{font-size:11px;font-weight:600;color:#6b7280;text-align:center;padding:6px 4px;border-bottom:1px solid #e5e7eb;white-space:nowrap}
+.wsw-table th.wsw-team{color:#522081}
+.wsw-table td{padding:6px 4px;border-bottom:1px solid #f3f4f6;text-align:center}
+.wsw-table td:first-child,.wsw-table th:first-child{text-align:left}
+.wsw-btn{width:34px;height:30px;border-radius:8px;border:1px solid #e5e7eb;background:#fff;cursor:pointer;font-size:15px;color:#d1d5db;font-family:inherit}
+.wsw-btn.on{background:#dcfce7;border-color:#86efac;color:#15803d}
+.wsw-na{color:#d1d5db}
+.lg-row{border:1px solid #eee;border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.lg-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.lg-chip{border:1px solid #e5e7eb;background:#fff;border-radius:99px;padding:4px 11px;font-size:12px;cursor:pointer;font-family:inherit;color:#6b7280}
+.lg-chip.on{background:#e0f7f9;border-color:#07b4c5;color:#0e7490;font-weight:600}
 .r-fold-open{border:none;background:none;color:#6b7280;padding:0 2px 4px}
 .ts-void{background:#f3f4f6;color:#6b7280;text-decoration:line-through}
 .ts-paid{font-size:12px;color:#374151;margin:2px 0 6px}
@@ -513,7 +525,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <button class="nav-btn" id="navWeekBtn" data-tab="tabWeek" onclick="showTab('tabWeek',this)" style="display:none"><i class="ti ti-calendar-week"></i><span>My week</span></button>
       <button class="nav-btn" data-tab="tabTs" onclick="showTab('tabTs',this)"><i class="ti ti-clock"></i><span>My hours</span></button>
       <button class="nav-btn" data-tab="tabProfile" onclick="showTab('tabProfile',this)"><i class="ti ti-user"></i><span>My profile</span></button>
-      <div class="nav-group">Shop</div>
+      <div class="nav-group" id="navShopGroup">Shop</div>
       <button class="nav-btn" data-tab="tabWishlist" onclick="showTab('tabWishlist',this)"><i class="ti ti-heart"></i><span>Game wishlist</span></button>
       <div class="nav-group admin-only" style="display:none">Team</div>
       <button class="nav-btn admin-only" data-tab="tabRoster" onclick="showTab('tabRoster',this)" style="display:none"><i class="ti ti-layout-grid"></i><span>Roster</span></button>
@@ -853,6 +865,7 @@ document.addEventListener('DOMContentLoaded', () => {
   <div id="tabStaff" class="section"><div class="page-head"><h1>Staff</h1><div class="page-sub">Everyone on the team, and what they are trained to do.</div></div><div class="subtabs" data-group="staff">
       <button class="subtab active" data-sub="people" onclick="showSub('staff','people')"><i class="ti ti-users"></i> People</button>
       <button class="subtab" data-sub="training" onclick="showSub('staff','training')"><i class="ti ti-certificate"></i> Training</button>
+      <button class="subtab" data-sub="logins" id="loginsSubBtn" style="display:none" onclick="showSub('staff','logins')"><i class="ti ti-key"></i> Logins &amp; access</button>
     </div>
     <div class="subpane" data-group="staff" data-sub="people">
     
@@ -868,6 +881,37 @@ document.addEventListener('DOMContentLoaded', () => {
       <table class="training-grid-table" id="trainingGridTable"></table>
     </div>
   </div>
+    <div class="subpane" data-group="staff" data-sub="logins" style="display:none">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-eye"></i> Who sees what in the Staff Portal</div>
+        <p class="page-hint">Tap a box to turn a page on or off for that person. <b>Home</b> and <b>My profile</b> are always on. Owners always see everything. Team pages only work for Manager or Admin logins, because the database only lets those roles see everyone's details. Changes show the next time they open the Staff Portal.</p>
+        <div id="wswGrid" style="overflow-x:auto"></div>
+        <div class="msg" id="wswMsg"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-key"></i> Logins — role and BtB pages</div>
+        <p class="page-hint">The role decides what the database lets them see. The page buttons decide which parts of the BtB App they can open.</p>
+        <div id="loginsList"></div>
+        <div class="msg" id="loginsMsg"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-user-plus"></i> Create a new login</div>
+        <div class="field"><div class="field-label">Name</div><input class="field-input" type="text" id="lgName" placeholder="Alex Smith" oninput="lgFillEmail()"></div>
+        <div class="field"><div class="field-label">Login email</div><input class="field-input" type="email" id="lgEmail" placeholder="alex@btbescaperooms.co.nz" oninput="this.dataset.typed='1'"><div class="field-hint">Fills in from the first name — they log in by typing just their first name.</div></div>
+        <div class="field"><div class="field-label">Personal email</div><input class="field-input" type="email" id="lgPersonal" placeholder="their own email (optional)"></div>
+        <div class="field-2col">
+          <div class="field"><div class="field-label">Temporary password</div><input class="field-input" type="text" id="lgPass" placeholder="at least 6 characters"></div>
+          <div class="field"><div class="field-label">Role</div><select class="field-select" id="lgRole">
+            <option value="gamemaster_own">Gamemaster Own — only their bookings</option>
+            <option value="gamemaster">Gamemaster — all calendar</option>
+            <option value="manager">Manager — all except Settings</option>
+            <option value="admin">Admin — everything</option></select></div>
+        </div>
+        <p class="field-hint" style="margin-bottom:8px">If you've already added this person under People (same name, no login yet), the login is linked to them.</p>
+        <div class="btn-row"><button class="btn-primary" onclick="lgCreate()"><i class="ti ti-plus"></i> Create login</button></div>
+        <div class="msg" id="lgMsg"></div>
+      </div>
+    </div>
   </div>
 
     </div><!-- /content-area -->
@@ -979,7 +1023,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="field"><div class="field-label">Hourly rate $</div><input class="field-input" type="number" id="newStaffRate" min="0" step="0.50" placeholder="0.00"></div>
     </div>
     <div class="field"><div class="field-label">Hire date <span style="color:#9ca3af;font-weight:400;text-transform:none">(optional)</span></div><input class="field-input" type="date" id="newStaffHireDate"></div>
-    <p class="field-hint" style="margin-bottom:10px">Login credentials are set separately in BtB App → Settings → Logins & Roles.</p>
+    <p class="field-hint" style="margin-bottom:10px">Their login is made separately, in Staff › Logins &amp; access.</p>
     <div class="btn-row">
       <button class="btn-primary" onclick="createStaff()"><i class="ti ti-plus"></i> Add staff member</button>
       <button class="btn-secondary" onclick="closePanel('panelNewStaff')">Cancel</button>
@@ -1071,7 +1115,7 @@ const H = (k) => {
 
 // BUILD VERSION — bump this every time this file is shipped, so you can confirm
 // in the header (and browser console) which copy you're actually looking at.
-const BUILD_VERSION = '2.1.0'; // v2.1.0: Roster — each day's bookings fold into a one-line summary (tap a day, or Show all bookings). Timesheets — owners/managers can Void (with a reason, kept but not paid) or Delete for good; paid time worked out on the database from the rostered shift (paid from shift start or the later clock-in, to shift end or the earlier clock-out, to the minute); time after the shift end waits for an owner/manager to Pay or Don't pay, and staff are asked why they stayed; 'Manual Hours' is now an owners/managers-only 'Override paid hours'; CSV export has clocked and paid times. Needs SQL 2026-12-07_timesheets_void_and_paid_time.sql. | v2.0.0: Staff Portal overhaul — new look; menu grouped into Me / Shop / Team with a phone bottom bar; Home shows what needs you (tiles), your shifts and open shifts, and a 'Message the managers' box (replaces Request More Hours; owners get a phone alert; managers reply from Home); My Training moved into My profile; Roster now has Week plan + Shift list (old Shifts tab); Clock + Approve merged into Timesheets; Staff has People + Training; old hidden availability screens and their code removed. | v1.9.50: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.9.49: My Week for Gamemaster Own adds other bookings from the booking times list (they can only read their own bookings now); page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.9.48: 'Personal email' box on My Profile and in the admin staff details (Email renamed 'Login email'); no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out and a 'JWT expired' answer is renewed and retried once. | v1.9.47: Roster — each shift / free-time box grows to hold the games inside it, with start–finish times; a game outside all of the person's boxes shows in red ('⚠ … — outside free time/shift'). // v1.9.46: Roster 'Needs cover' treats a GM going out with a hire as away from drop-off to pick-up. // v1.9.45: GM ticks on booking requests (My Week, Roster) accept them properly; 'Accept for' lists people trained for the game first and asks before accepting for someone untrained; claiming a shift someone has just taken says so. // v1.9.44: Step 6 tidy-up (hidden, nothing deleted): Home 'My availability this week' card (old Morning/Midday/Evening routine), the Staff panel's old Availability grid, 'Fine-tune individual slots' and 'Recurring away blocks', and Roster's 'Old routine grid' button. Free times now live only in My Week. Previous build: 1.9.43 — v1.9.43: Booking requests — Home shows '🙋 Booking requests' for anyone asked to run a requested game (Accept / Decline; first to accept gets the shift and the customer gets their confirmation). Owners see every waiting request, who was asked and their answers, the answer-by time, and can accept for anyone. Roster: requested bookings show as 'Request' and Needs cover offers 'accept for' buttons. Previous build: 1.9.42 — v1.9.42: New Roster tab — whole week on a computer, one day on a phone: each person's free times (green, owners only) and shifts (blue), bookings and open shifts per day, 'Needs cover' list of bookings with no GM and who is free/on shift and trained; tap to give a shift (confirmed straight away, phone notification), tap a shift to change/unassign/delete; can also make someone the GM. Old Morning/Midday/Evening grid still available via 'Old routine grid'. Previous build: 1.9.41 — v1.9.41: Casual My Week shows only bookings they are running plus other bookings during their own shifts (grey); bookings outside their shifts are not shown. Previous build: 1.9.40 — v1.9.40: My Week for everyone — casual staff see their own week (own free times, own shifts, own calendar items) and can add/change free times and confirm their week; other bookings show as plain 'Booked' blocks (no customer details, no GM changes). Owners now see everyone (not just calendar-mode staff) and each person's shifts. Booking page unchanged — it does not use casual free times yet. Previous build: 1.9.39 — v1.9.39: Phone layout — menu opens from the ☰ button over the page and closes after choosing; compact header; Shifts admin stacks; timesheet and clock tables scroll sideways.
+const BUILD_VERSION = '2.2.0'; // v2.2.0: Owners always see every page. New Staff › Logins & access (admins): 'Who sees what' grid — tick which Staff Portal pages each login sees (Home and My profile always on; Team pages only for Manager/Admin logins); each login's role and BtB page ticks; create a new login (moved here from BtB App › Settings › Logins & Roles). Page ticks are re-read every time the portal opens. | v2.1.0: Roster — each day's bookings fold into a one-line summary (tap a day, or Show all bookings). Timesheets — owners/managers can Void (with a reason, kept but not paid) or Delete for good; paid time worked out on the database from the rostered shift (paid from shift start or the later clock-in, to shift end or the earlier clock-out, to the minute); time after the shift end waits for an owner/manager to Pay or Don't pay, and staff are asked why they stayed; 'Manual Hours' is now an owners/managers-only 'Override paid hours'; CSV export has clocked and paid times. Needs SQL 2026-12-07_timesheets_void_and_paid_time.sql. | v2.0.0: Staff Portal overhaul — new look; menu grouped into Me / Shop / Team with a phone bottom bar; Home shows what needs you (tiles), your shifts and open shifts, and a 'Message the managers' box (replaces Request More Hours; owners get a phone alert; managers reply from Home); My Training moved into My profile; Roster now has Week plan + Shift list (old Shifts tab); Clock + Approve merged into Timesheets; Staff has People + Training; old hidden availability screens and their code removed. | v1.9.50: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.9.49: My Week for Gamemaster Own adds other bookings from the booking times list (they can only read their own bookings now); page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.9.48: 'Personal email' box on My Profile and in the admin staff details (Email renamed 'Login email'); no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out and a 'JWT expired' answer is renewed and retried once. | v1.9.47: Roster — each shift / free-time box grows to hold the games inside it, with start–finish times; a game outside all of the person's boxes shows in red ('⚠ … — outside free time/shift'). // v1.9.46: Roster 'Needs cover' treats a GM going out with a hire as away from drop-off to pick-up. // v1.9.45: GM ticks on booking requests (My Week, Roster) accept them properly; 'Accept for' lists people trained for the game first and asks before accepting for someone untrained; claiming a shift someone has just taken says so. // v1.9.44: Step 6 tidy-up (hidden, nothing deleted): Home 'My availability this week' card (old Morning/Midday/Evening routine), the Staff panel's old Availability grid, 'Fine-tune individual slots' and 'Recurring away blocks', and Roster's 'Old routine grid' button. Free times now live only in My Week. Previous build: 1.9.43 — v1.9.43: Booking requests — Home shows '🙋 Booking requests' for anyone asked to run a requested game (Accept / Decline; first to accept gets the shift and the customer gets their confirmation). Owners see every waiting request, who was asked and their answers, the answer-by time, and can accept for anyone. Roster: requested bookings show as 'Request' and Needs cover offers 'accept for' buttons. Previous build: 1.9.42 — v1.9.42: New Roster tab — whole week on a computer, one day on a phone: each person's free times (green, owners only) and shifts (blue), bookings and open shifts per day, 'Needs cover' list of bookings with no GM and who is free/on shift and trained; tap to give a shift (confirmed straight away, phone notification), tap a shift to change/unassign/delete; can also make someone the GM. Old Morning/Midday/Evening grid still available via 'Old routine grid'. Previous build: 1.9.41 — v1.9.41: Casual My Week shows only bookings they are running plus other bookings during their own shifts (grey); bookings outside their shifts are not shown. Previous build: 1.9.40 — v1.9.40: My Week for everyone — casual staff see their own week (own free times, own shifts, own calendar items) and can add/change free times and confirm their week; other bookings show as plain 'Booked' blocks (no customer details, no GM changes). Owners now see everyone (not just calendar-mode staff) and each person's shifts. Booking page unchanged — it does not use casual free times yet. Previous build: 1.9.39 — v1.9.39: Phone layout — menu opens from the ☰ button over the page and closes after choosing; compact header; Shifts admin stacks; timesheet and clock tables scroll sideways.
 
 // Previous build: 1.9.38 — // v1.9.38: My Week shows BtB meetings for the people going; new 'Jobs & problems' phone notification setting (My Profile).
 // Previous build: 1.9.37 — // v1.9.37: Timesheets — approvals, queries, admin time edits, "approve direct" and staff notes now check they really saved and show an error if not (before they could fail silently and still look approved). A session left clocked in from an earlier day now shows "Still clocked in from…" with a "Fix finish time" button (staff can put in the real finish time) instead of being invisible, and you can't clock in again on top of it. Clock-out before clock-in (negative hours) is refused. Timesheet CSV export shows clock times in NZ time (was UTC).
@@ -2584,6 +2628,15 @@ function doLogout() {
 // INIT
 // ============================================================
 async function initApp() {
+  // v2.2.0: re-read this login's role and page ticks each time, so changes made by an owner apply straight away
+  try {
+    const rr = await callEdgeFunction('get_my_role', {}, currentUser.token);
+    if (rr && rr.role) {
+      currentUser.role = rr.role; currentUser.allowedTabs = parseAllowedTabs(rr.allowed_tabs);
+      if (rr.name) currentUser.name = rr.name;
+      try { localStorage.setItem('btb_staff_session', JSON.stringify(currentUser)); } catch (e) {}
+    }
+  } catch (e) { /* offline — keep what we had */ }
   document.getElementById('loginScreen').classList.remove('active');
   document.getElementById('mainApp').style.display = '';
   document.getElementById('authName').textContent = currentUser.name;
@@ -2599,7 +2652,7 @@ async function initApp() {
   await loadSettings();
   await Promise.all([loadAllStaff(), loadMyTraining()]);
   await findMyStaffRecord();
-  ['navWeekBtn','bbWeekBtn'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = myStaffRecord ? '' : 'none'; }); // v1.9.40: everyone (casuals see only their own week)
+  applySectionAccess(); // v2.2.0: owners see everything; otherwise the 'Who sees what' ticks (or the usual for their role)
   await Promise.all([loadMyShifts(), loadMyTimesheets()]);
 
    renderClockWidget();
@@ -2637,6 +2690,7 @@ async function initApp() {
   { const hh = document.getElementById('homeHello'); if (hh) hh.textContent = 'Kia ora ' + String((myStaffRecord && myStaffRecord.name) || currentUser.name || '').split(' ')[0]; }
   { const hd = document.getElementById('homeDate'); if (hd) hd.textContent = todayLong; }
   renderHomeTiles();
+  if (location.hash === '#logins' && currentUser.role === 'admin') { showTab('tabStaff'); showSub('staff', 'logins'); }
 }
 
 // ============================================================
@@ -4522,6 +4576,7 @@ let currentTabId = 'tabHome';
 
 function showTab(id, btn) {
     // v2.0.0: works for the side menu, the phone bottom bar and links inside pages
+    if (currentUser && !canSee(id)) id = 'tabHome'; // v2.2.0
     document.querySelectorAll('.section').forEach(s => {
         s.classList.remove('active');
         s.style.setProperty('display', 'none', 'important');
@@ -4550,6 +4605,7 @@ function showSub(group, name) {
     if (group === 'roster' && name === 'week') loadRosterOverview();
     if (group === 'staff' && name === 'training') renderStaffTrainingGrid();
     if (group === 'staff' && name === 'people') { renderAdminStaffList(); renderStaffCelebrations(); }
+    if (group === 'staff' && name === 'logins') loadLogins();
 }
 
 // v2.0.0: phone menu (slides in from the left) — More button / ☰
@@ -4697,6 +4753,154 @@ async function deleteTsForGood(id) {
 }
 
 // ============================================================
+// WHO SEES WHAT + LOGINS (v2.2.0)
+// Page ticks are stored in the login's allowed_tabs list (user_roles), next to the BtB page ticks:
+// 'sp_custom' = this person has their own ticks; without it they get the usual for their role.
+// Owners always see everything. Team pages need a Manager/Admin login (the database decides the data).
+// ============================================================
+const SP_SECTIONS = [
+  { key: 'sp_week', tab: 'tabWeek', label: 'My week' },
+  { key: 'sp_hours', tab: 'tabTs', label: 'My hours' },
+  { key: 'sp_wishlist', tab: 'tabWishlist', label: 'Game wishlist' },
+  { key: 'sp_roster', tab: 'tabRoster', label: 'Roster', team: true },
+  { key: 'sp_timesheets', tab: 'tabApprove', label: 'Timesheets', team: true },
+  { key: 'sp_staff', tab: 'tabStaff', label: 'Staff', team: true }
+];
+const BOSS_ROLES = ['admin', 'manager'];
+const PAGE_TABS = [{id:'calendar',label:'Calendar'},{id:'leads',label:'Clients'},{id:'pos',label:'POS'},{id:'waiver',label:'Waiver'},{id:'task_hub',label:'Task Hub'},{id:'reports',label:'Reports'},{id:'control_room',label:'Control Room'},{id:'staff_portal',label:'Staff Portal'},{id:'settings',label:'Settings'}];
+function spDefaultKeys(role) { return SP_SECTIONS.filter(x => !x.team || BOSS_ROLES.includes(role)).map(x => x.key); }
+function spAllowed(key, role, tabs, owner) {
+  const sec = SP_SECTIONS.find(x => x.key === key); if (!sec) return true;
+  if (owner) return true;
+  if (sec.team && !BOSS_ROLES.includes(role)) return false;
+  tabs = tabs || [];
+  return tabs.includes('sp_custom') ? tabs.includes(key) : spDefaultKeys(role).includes(key);
+}
+function canSee(tabId) {
+  if (!currentUser || tabId === 'tabHome' || tabId === 'tabProfile') return true;
+  if (tabId === 'tabWeek' && !myStaffRecord) return false;
+  const sec = SP_SECTIONS.find(x => x.tab === tabId); if (!sec) return true;
+  return spAllowed(sec.key, currentUser.role, currentUser.allowedTabs, !!(myStaffRecord && myStaffRecord.is_owner));
+}
+function applySectionAccess() {
+  document.querySelectorAll('.nav-btn[data-tab], .bottom-bar [data-tab]').forEach(b => { b.style.display = canSee(b.dataset.tab) ? '' : 'none'; });
+  const anyTeam = ['tabRoster', 'tabApprove', 'tabStaff'].some(canSee);
+  document.querySelectorAll('.nav-group.admin-only').forEach(g => g.style.display = anyTeam ? '' : 'none');
+  const shop = document.getElementById('navShopGroup'); if (shop) shop.style.display = canSee('tabWishlist') ? '' : 'none';
+  const lb = document.getElementById('loginsSubBtn'); if (lb) lb.style.display = currentUser.role === 'admin' ? '' : 'none';
+}
+
+let loginRows = [];
+async function loadLogins() {
+  const el = document.getElementById('wswGrid'); if (el && !loginRows.length) el.innerHTML = '<div class="empty-state" style="padding:10px 0">Loading…</div>';
+  try { const rows = await callEdgeFunction('list_roles', {}, currentUser.token); loginRows = Array.isArray(rows) ? rows : []; }
+  catch (e) { loginRows = []; const m = document.getElementById('wswMsg'); if (m) { m.className = 'msg err'; m.textContent = 'Could not load logins: ' + e.message; } }
+  renderWhoSeesWhat(); renderLoginsList();
+}
+function loginStaff(r) { return allStaff.find(x => x.user_role_id === r.id); }
+function loginIsOwner(r) { const st = loginStaff(r); return !!(st && st.is_owner); }
+function renderWhoSeesWhat() {
+  const el = document.getElementById('wswGrid'); if (!el) return;
+  if (!loginRows.length) { el.innerHTML = '<div class="empty-state" style="padding:10px 0">No logins yet.</div>'; return; }
+  const head = '<tr><th>Person</th>' + SP_SECTIONS.map(x => `<th class="${x.team ? 'wsw-team' : ''}">${x.label}</th>`).join('') + '</tr>';
+  const rows = loginRows.map(r => {
+    const name = `<div style="font-weight:600;color:#1f2937">${escapeHtml(r.name || r.email || '?')}</div><div style="font-size:11px;color:#9ca3af">${escapeHtml(ROLE_LABELS[r.role] || r.role || '')}</div>`;
+    if (loginIsOwner(r)) return `<tr><td>${name}</td><td colspan="${SP_SECTIONS.length}" style="color:#6b7280;font-size:12px">Owner — sees everything</td></tr>`;
+    const tabs = parseAllowedTabs(r.allowed_tabs);
+    const cells = SP_SECTIONS.map(x => {
+      if (x.team && !BOSS_ROLES.includes(r.role)) return '<td><span class="wsw-na" title="Needs a Manager or Admin login">—</span></td>';
+      const on = spAllowed(x.key, r.role, tabs, false);
+      return `<td><button class="wsw-btn ${on ? 'on' : ''}" onclick="spToggle('${r.id}','${x.key}')" aria-label="${x.label}">${on ? '✓' : ''}</button></td>`;
+    }).join('');
+    return `<tr><td>${name}${tabs.includes('sp_custom') ? '' : '<div style="font-size:11px;color:#9ca3af">usual for their role</div>'}</td>${cells}</tr>`;
+  }).join('');
+  el.innerHTML = `<table class="wsw-table">${head}${rows}</table>`;
+}
+async function spToggle(userId, key) {
+  const r = loginRows.find(x => x.id === userId); if (!r) return;
+  const msg = document.getElementById('wswMsg');
+  let tabs = parseAllowedTabs(r.allowed_tabs);
+  if (!tabs.includes('sp_custom')) tabs = tabs.filter(t => !String(t).startsWith('sp_')).concat(['sp_custom'], spDefaultKeys(r.role));
+  tabs = tabs.includes(key) ? tabs.filter(t => t !== key) : tabs.concat([key]);
+  try {
+    if (msg) { msg.className = 'msg'; msg.textContent = 'Saving…'; }
+    await callEdgeFunction('update_tab_access', { userId, allowed_tabs: JSON.stringify(tabs) }, currentUser.token);
+    r.allowed_tabs = JSON.stringify(tabs);
+    renderWhoSeesWhat();
+    if (msg) { msg.className = 'msg ok'; msg.textContent = `✓ Saved — ${r.name || 'they'} will see the change next time they open the Staff Portal`; }
+  } catch (e) { if (msg) { msg.className = 'msg err'; msg.textContent = 'Not saved: ' + e.message; } }
+}
+function renderLoginsList() {
+  const el = document.getElementById('loginsList'); if (!el) return;
+  el.innerHTML = loginRows.map(r => {
+    const tabs = parseAllowedTabs(r.allowed_tabs);
+    const opts = Object.keys(ROLE_LABELS).map(k => `<option value="${k}"${k === r.role ? ' selected' : ''}>${ROLE_LABELS[k]}</option>`).join('');
+    return `<div class="lg-row">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <div style="flex:1;min-width:160px"><div style="font-weight:600;color:#1f2937">${escapeHtml(r.name || '')}${loginIsOwner(r) ? ' <span class="pill">owner</span>' : ''}</div><div style="font-size:12px;color:#9ca3af">${escapeHtml(r.email || '')}</div></div>
+        <select class="field-select" style="width:auto" onchange="lgSetRole('${r.id}',this.value,this)">${opts}</select>
+      </div>
+      <div class="lg-chips">${PAGE_TABS.map(t => `<button class="lg-chip ${tabs.includes(t.id) ? 'on' : ''}" onclick="lgToggleTab('${r.id}','${t.id}')">${t.label}</button>`).join('')}</div>
+    </div>`;
+  }).join('') || '<div class="empty-state" style="padding:10px 0">No logins yet.</div>';
+}
+function lgMsg(id, text, ok) { const m = document.getElementById(id); if (m) { m.className = 'msg ' + (ok === true ? 'ok' : ok === false ? 'err' : ''); m.textContent = text; } }
+async function lgSetRole(userId, role, sel) {
+  const r = loginRows.find(x => x.id === userId); if (!r) return;
+  if (userId === currentUser.id && role !== 'admin' && !confirm('This is your own login. If you take Admin away from yourself you lose this screen. Carry on?')) { sel.value = r.role; return; }
+  try {
+    lgMsg('loginsMsg', 'Saving…');
+    await callEdgeFunction('update_staff_role', { userId, role }, currentUser.token);
+    r.role = role; const ar = adminRolesList.find(x => x.id === userId); if (ar) ar.role = role;
+    renderWhoSeesWhat(); renderLoginsList();
+    lgMsg('loginsMsg', `✓ ${r.name || 'Login'} is now ${ROLE_LABELS[role] || role}`, true);
+  } catch (e) { sel.value = r.role; lgMsg('loginsMsg', 'Not saved: ' + e.message, false); }
+}
+async function lgToggleTab(userId, tabId) {
+  const r = loginRows.find(x => x.id === userId); if (!r) return;
+  let tabs = parseAllowedTabs(r.allowed_tabs);
+  tabs = tabs.includes(tabId) ? tabs.filter(t => t !== tabId) : tabs.concat([tabId]);
+  try {
+    await callEdgeFunction('update_tab_access', { userId, allowed_tabs: JSON.stringify(tabs) }, currentUser.token);
+    r.allowed_tabs = JSON.stringify(tabs); renderLoginsList();
+    lgMsg('loginsMsg', '✓ Saved', true);
+  } catch (e) { lgMsg('loginsMsg', 'Not saved: ' + e.message, false); }
+}
+function lgFillEmail() {
+  const el = document.getElementById('lgEmail'); if (!el || el.dataset.typed) return;
+  const first = (document.getElementById('lgName').value.trim().split(/\s+/)[0] || '').toLowerCase().replace(/[^a-z0-9.-]/g, '');
+  el.value = first ? first + '@btbescaperooms.co.nz' : '';
+}
+async function lgCreate() {
+  const name = document.getElementById('lgName').value.trim();
+  const email = document.getElementById('lgEmail').value.trim().toLowerCase();
+  const personal = document.getElementById('lgPersonal').value.trim() || null;
+  const pass = document.getElementById('lgPass').value.trim();
+  const role = document.getElementById('lgRole').value;
+  if (!name || !email || !pass) { lgMsg('lgMsg', 'Fill in name, login email and password.', false); return; }
+  if (pass.length < 6) { lgMsg('lgMsg', 'The password needs at least 6 characters.', false); return; }
+  lgMsg('lgMsg', 'Creating…');
+  // same starting BtB pages as BtB App's Logins & Roles (v16.5.0)
+  const tabs = { admin: '["calendar","leads","pos","waiver","task_hub","reports","control_room","staff_portal","settings"]', manager: '["calendar","leads","pos","waiver","task_hub","reports","control_room","staff_portal"]', gamemaster: '["calendar","pos","task_hub","control_room","staff_portal"]', gamemaster_own: '["calendar","leads","pos","task_hub","control_room","staff_portal"]' };
+  try {
+    const result = await callEdgeFunction('create_staff_login', { email, password: pass, name, role, allowed_tabs: tabs[role] || '["calendar"]' }, currentUser.token);
+    // link to an existing staff record with the same name and no login (stops duplicates), otherwise make one
+    let linked = null;
+    try { const er = await fetch(`${SB_URL}/rest/v1/staff?name=ilike.${encodeURIComponent(name)}&active=eq.true&user_role_id=is.null&select=id`, { headers: H() }); const ex = er.ok ? await er.json() : []; if (ex.length === 1) linked = ex[0].id; } catch (e) {}
+    const fields = { name, email, user_role_id: result.id, active: true }; if (personal) fields.personal_email = personal;
+    const sr = linked
+      ? await fetch(`${SB_URL}/rest/v1/staff?id=eq.${linked}`, { method: 'PATCH', headers: { ...H(), 'Prefer': 'return=representation' }, body: JSON.stringify(fields) })
+      : await fetch(`${SB_URL}/rest/v1/staff`, { method: 'POST', headers: { ...H(), 'Prefer': 'return=representation' }, body: JSON.stringify(fields) });
+    if (!sr.ok) throw new Error('the login was made but the staff record was not saved: ' + await sr.text());
+    ['lgName', 'lgPass', 'lgPersonal'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    const ee = document.getElementById('lgEmail'); ee.value = ''; delete ee.dataset.typed;
+    lgMsg('lgMsg', `✓ Login created for ${name}${linked ? ' (linked to their existing staff record)' : ''} — they log in as ${email.split('@')[0]}`, true);
+    await loadAllStaff(); await loadAdminRoles(); renderAdminStaffList(); populateShiftStaffDropdown();
+    await loadLogins();
+  } catch (e) { lgMsg('lgMsg', 'Not created: ' + e.message, false); }
+}
+
+// ============================================================
 // HOME — 'what needs you' tiles (v2.0.0)
 // ============================================================
 let needsGmList = null;      // bookings in the next 7 days with no game master (admins)
@@ -4742,14 +4946,14 @@ function renderHomeTiles() {
   const swaps = (allShifts || []).filter(s => s.status === 'claimed' || s.status === 'unclaim_requested').length;
   const tiles = [];
   if (isAdminUser()) {
-    if (needsGmList) tiles.push(homeTile(needsGmList.length, 'Need a game master', 'Next 7 days — open the Roster', "showTab('tabRoster')", 'bad'));
+    if (needsGmList && canSee('tabRoster')) tiles.push(homeTile(needsGmList.length, 'Need a game master', 'Next 7 days — open the Roster', "showTab('tabRoster')", 'bad'));
     if (reqWaitingCount || (myStaffRecord && myStaffRecord.is_owner)) tiles.push(homeTile(reqWaitingCount, 'Booking requests', 'Waiting for a GM to accept', "homeScrollTo('requestsBox')", 'bad'));
-    if (pendingTsCount !== null) tiles.push(homeTile(pendingTsCount, 'Timesheets', 'Waiting for approval', "showTab('tabApprove')"));
+    if (pendingTsCount !== null && canSee('tabApprove')) tiles.push(homeTile(pendingTsCount, 'Timesheets', 'Waiting for approval', "showTab('tabApprove')"));
     const msgs = (allHoursRequests || []).filter(r => r.status === 'pending').length;
     tiles.push(homeTile(msgs, 'Messages from staff', 'Not answered yet', "homeScrollTo('staffMsgsCard')"));
-    if (swaps) tiles.push(homeTile(swaps, 'Shift claims & swaps', 'Need your OK', "showTab('tabRoster');showSub('roster','list')"));
+    if (swaps && canSee('tabRoster')) tiles.push(homeTile(swaps, 'Shift claims & swaps', 'Need your OK', "showTab('tabRoster');showSub('roster','list')"));
     const extraWaiting = (adminTs || []).filter(t => t.extra_status === 'waiting' && t.status !== 'void').length;
-    if (extraWaiting) tiles.push(homeTile(extraWaiting, 'Extra time', 'Stayed after their shift — pay it?', "showTab('tabApprove')"));
+    if (extraWaiting && canSee('tabApprove')) tiles.push(homeTile(extraWaiting, 'Extra time', 'Stayed after their shift — pay it?', "showTab('tabApprove')"));
   } else {
     if (reqWaitingCount) tiles.push(homeTile(reqWaitingCount, 'Booking requests', 'Can you run these?', "homeScrollTo('requestsBox')", 'bad'));
     const next = mine[0];
