@@ -157,6 +157,7 @@ Newest entry per file goes at the top of that file's list.
 - v16.4.6 — 2026-08-03 — Added .time-group-wrapper / .time-group-label styles for the new same-time booking grouping, then thickened the connecting line (4px→8px) and enlarged the shared time label (13px→17px, bold) for better readability
 
 ## btb_app.html
+- v16.6.7 — 2026-12-07 — A customer's 'Anything we should know?' note shows on the booking card in a yellow '📝 Customer says:' box. Red number on the Clients tab = customer messages still waiting (open to-dos from customers); also on the installed app's icon. Checked every 2 min and when you come back to the app.
 - v16.6.6 — 2026-12-07 — Group requests (several rooms at once, from the booking page) show on the calendar as an orange '👥 GROUP REQUEST — not booked yet' card: customer, phone/email, rooms, players, what they wrote, when it came in. Buttons: Book the rooms (package form 'Book here' filled in with date, start time and customer; saving it closes the request), Open client, Close request (asks first; nothing emailed). Day gets a dot on the month calendar. Hidden from Gamemaster Own. Before, group requests never showed on the calendar.
 - v16.6.5 — 2026-12-07 — Game icon can be an uploaded picture (Settings > Games & activities > tap icon > Upload a picture instead): shrunk to 128px PNG in game-photos storage; shown emoji-sized everywhere via btb_icon.js.
 - v16.6.4 — 2026-12-07 — Settings > Games & activities: tap a game's emoji to change it (list of choices or type/paste any emoji). Gregg in the Box set to 🤖.
@@ -407,6 +408,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.0.0 — 2026-11-27 — NEW page: Google reviews for the website (copy-and-paste version). Paste a review from Google and it fills in name, stars, rough date (from "3 weeks ago"), room and words (your own reply is left out) for you to check and Save. Each review has a Show / Hide switch, a pin (first on the website), Change and Delete (asks first). The website shows only reviews switched to Show. Admin / manager / owner only (enforced by the database). Needs sql/2026-11-27_site_reviews.sql run first (new table site_reviews + public_site_reviews() for the website; starts with the 3 reviews already on the new site). Later: automatic import once Google approves Business Profile API access.
 
 ## booking_widget.html
+- v1.7.75 — 2026-12-07 — New optional 'Anything we should know?' box on the booking form (fears, access needs, surprises). Shown on the review screen, saved with the booking as 'Customer notes: …' (calendar card, Control Room), and put in full on the client record with an email + phone alert to the owners.
 - v1.7.74 — 2026-12-07 — Group requests, enquiries, contact-form messages, waitlist and time-for-today requests now put everything the customer typed on their client record, one item per line (name, phone, email, date, time, players, occasion, company/school, message, reference…). Time requests are logged there too now (they weren't before). Owners are emailed + phone-notified for each (new customer-alert function).
 - v1.7.73 — 2026-12-07 — Game icons can be pictures (btb_icon.js).
 - v1.7.72 — 2026-12-07 — Error logger skips search-engine bots (Googlebot, Bingbot, GoogleOther, etc.), which were filling Settings > Errors with 'Failed to fetch' from crawling the page. Real visitors are still logged as before.
@@ -515,6 +517,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.0.0 — (undated, pre-existing) — Initial build
 
 ## clients.html
+- v1.5.21 — 2026-12-07 — Installed app's icon shows the number of customer messages waiting.
 - v1.5.20 — 2026-12-07 — Vouchers box on the client page (between To-dos and Emails) lists every voucher linked to the client: code, value, Paid · ready to use / Not paid yet / Used, issued date, who it's for. Tap one to open it in POS.
 - v1.5.19 — 2026-12-07 — New Voucher button on the client (under Hire package): goes straight to Issue voucher in POS with this client filled in.
 - v1.5.18 — 2026-12-07 — New-booking Players box gets big − / + buttons (btb_stepper.js).
@@ -538,6 +541,7 @@ Newest entry per file goes at the top of that file's list.
 - (earlier history not logged here before today — VERSIONS.md didn't have a section for this file until now)
 
 ## clients_mobile.html
+- v1.3.14 — 2026-12-07 — Installed app's icon shows the number of customer messages waiting.
 - v1.3.13 — 2026-12-07 — Same Vouchers box on the phone client view; tap a voucher to open it in POS.
 - v1.3.12 — 2026-12-07 — New Voucher button on the client: goes straight to Issue voucher in POS with this client filled in.
 - v1.3.11 — 2026-12-07 — Same tidy client view as clients.html v1.5.15: tappable email/phone, button grid, short to-do lines that jump to the message, one-line message rows (newest first) that open to the full email with paragraphs, quoted earlier emails tucked away, Reply on each email, Email/Log forms open from buttons, phone Back button returns to the list, inbox previews cleaned up.
@@ -622,3 +626,5 @@ Newest entry per file goes at the top of that file's list.
 - customer-alert v1.0.0 (new) — emails each owner + phone notification the moment a customer sends something in: website forms (group request, enquiry, contact form, waitlist, gift voucher request, game wishlist), invoice requests, and customers' email replies (which only land in the app). Full message in the email + link to the client. Time-for-today requests skipped (today-request already alerts). Called by the new on_customer_message_alert trigger on client_interactions (customer items only — never staff-typed notes). sql/2026-12-07_customer_message_alerts.sql.
 - btb-public v5 — invoice request note on the client lists everything the customer filled in.
 - public_submit_wishlist — the game wishlist form now also logs the request (full details) on the client.
+
+- customer-alert v1.1.0 — 2026-12-07 — Email + phone notification: group requests, enquiries/contact form, gift voucher requests, invoice requests, notes with a booking. Phone notification only: waitlist, game wishlist, customers' email replies. Each notification carries the number of messages waiting for the app icon (sw.js v1.0.2 shows it).

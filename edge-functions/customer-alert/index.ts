@@ -1,5 +1,9 @@
 // customer-alert
-// BUILD VERSION: v1.0.0 — 2026-12-07
+// BUILD VERSION: v1.1.0 — 2026-12-07
+// v1.1.0: Keren's rules — EMAIL + phone notification: group requests 👥, enquiries/contact form 💬, gift voucher
+//   requests 🎁, invoice requests 🧾, notes with a booking 📝. PHONE NOTIFICATION ONLY: waitlist 🔔, game wishlist 🎲,
+//   customers' email replies. Every notification also carries the number of customer messages waiting, which the
+//   phone shows on the app icon.
 // Tells the owners (Keren & Joolz) straight away when a customer sends something in from the website:
 // group booking requests, enquiries, contact-form messages, waitlist, gift voucher requests, game wishlist,
 // invoice requests, and customers' email replies to emails sent from the app (those only land in the app,
@@ -16,7 +20,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 
-const BUILD_VERSION = 'v1.0.0'
+const BUILD_VERSION = 'v1.1.0'
 const FROM = 'Beyond the Box <enquiries@mail.btbescaperooms.co.nz>'
 const APP_BASE = 'https://www.btbescaperooms.co.nz/test/'
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' }
@@ -32,14 +36,14 @@ async function sendEmail(to: string, subject: string, html: string, replyTo?: st
   const d = await r.json().catch(() => ({}))
   return r.ok ? { ok: true } : { ok: false, error: d?.message || 'Resend error' }
 }
-async function pushTo(admin: any, staffIds: string[], title: string, body: string, url: string) {
+async function pushTo(admin: any, staffIds: string[], title: string, body: string, url: string, badge?: number) {
   const ids = [...new Set(staffIds)]
   const pub = Deno.env.get('VAPID_PUBLIC_KEY'), priv = Deno.env.get('VAPID_PRIVATE_KEY')
   if (!ids.length || !pub || !priv) return 0
   webpush.setVapidDetails('mailto:info@btbescaperooms.co.nz', pub, priv)
   const { data: subs } = await admin.from('push_subscriptions').select('*').in('staff_id', ids)
   if (!subs || !subs.length) return 0
-  const payload = JSON.stringify({ title: title.slice(0, 80), body: body.slice(0, 200), url, tag: 'btb-customer-' + Date.now() })
+  const payload = JSON.stringify({ title: title.slice(0, 80), body: body.slice(0, 200), url, tag: 'btb-customer-' + Date.now(), badge })
   const res = await Promise.allSettled(subs.map((s: any) => webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload)))
   const dead: string[] = []
   res.forEach((r, i) => { if (r.status === 'rejected') { const c = (r.reason as any)?.statusCode; if (c === 404 || c === 410) dead.push(subs[i].endpoint) } })
@@ -69,10 +73,15 @@ Deno.serve(async (req) => {
     const page = i.client_id ? `clients.html?client=${encodeURIComponent(i.client_id)}` : 'clients.html'
     const link = APP_BASE + page
 
+    // Which ones also get an email (the rest are a phone notification only)
+    const wantsEmail = !isEmail && (/^(👥|💬|🎁|🧾|📝)/u.test(text) || /^(New enquiry|Group booking request|Requested a)/.test(text))
+    const { count: waiting } = await admin.from('client_interactions').select('id', { count: 'exact', head: true })
+      .eq('direction', 'inbound').eq('to_do', true).eq('to_do_done', false)
+
     const { data: owners } = await admin.from('staff').select('id, name, email').eq('is_owner', true).eq('active', true)
-    const pushed = await pushTo(admin, (owners || []).map((o: any) => o.id), `📨 ${who}`, headline, page)
+    const pushed = await pushTo(admin, (owners || []).map((o: any) => o.id), `📨 ${who}`, headline, page, waiting ?? undefined)
     let emailed = 0
-    for (const o of owners || []) {
+    for (const o of (wantsEmail ? owners : []) || []) {
       if (!o.email) continue
       const r = await sendEmail(o.email, `📨 ${who}: ${headline}`, `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;color:#111827">
         <p>Hi ${esc(String(o.name || '').split(' ')[0])},</p>
@@ -82,7 +91,7 @@ Deno.serve(async (req) => {
         <p><a href="${link}" style="color:#07b4c5;font-weight:bold">Open ${esc(who)} in BtB App</a> — it's a to-do on their client page. Reply from there so the conversation is kept with the client.</p></div>`)
       if (r.ok) emailed++
     }
-    return json({ ok: true, version: BUILD_VERSION, pushed, emailed })
+    return json({ ok: true, version: BUILD_VERSION, pushed, emailed, wantsEmail, waiting })
   } catch (e) {
     return json({ error: (e as Error).message }, 500)
   }

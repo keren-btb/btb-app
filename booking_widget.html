@@ -4144,6 +4144,12 @@ m-418 -30 c0 -5 -5 -11 -11 -13 -6 -2 -11 4 -11 13 0 9 5 15 11 13 6 -2 11 -8
                 </select>
               </div>
 
+              <!-- v1.7.75: free-text note for the team (fears, access needs, surprises…) -->
+              <div class="field">
+                <div class="field-label">Anything we should know? <span style="font-weight:400;opacity:.7">(optional)</span></div>
+                <textarea class="field-input" id="fNotes" rows="3" maxlength="1000" placeholder="e.g. fears (clowns, the dark, small spaces…), access needs, a surprise we should keep quiet…" style="resize:vertical"></textarea>
+              </div>
+
               <div class="field">
                 <div class="field-label">How would you like to pay your deposit?</div>
                 <div class="radio-group" id="depositPrefGroup">
@@ -4405,7 +4411,7 @@ m-418 -30 c0 -5 -5 -11 -11 -13 -6 -2 -11 4 -11 13 0 9 5 15 11 13 6 -2 11 -8
 
 // === CONFIG ===
 const SB_URL = 'https://dcksohetvlonijtcbjwe.supabase.co';
-const BUILD_VERSION = '1.7.74'; // v1.7.74: group requests, enquiries, contact-form messages, waitlist and time-for-today requests now put EVERYTHING the customer typed on their client record (one item per line: name, phone, email, date, time, players, occasion, company/school, message, reference…), not just a short summary. | v1.7.73: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.7.72: error logger ignores search-engine bots (Googlebot, Bingbot etc.) so their failed loads don't fill Settings > Errors.
+const BUILD_VERSION = '1.7.75'; // v1.7.75: new optional 'Anything we should know?' box on the booking form (fears, access needs, surprises…). It shows on the review screen, is saved with the booking (Customer notes: … — seen on the calendar card and in Control Room), and goes in full on the client's record with an alert to the owners. | v1.7.74: group requests, enquiries, contact-form messages, waitlist and time-for-today requests now put EVERYTHING the customer typed on their client record (one item per line: name, phone, email, date, time, players, occasion, company/school, message, reference…), not just a short summary. | v1.7.73: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.7.72: error logger ignores search-engine bots (Googlebot, Bingbot etc.) so their failed loads don't fill Settings > Errors.
 // Previous build: 1.7.71 — // v1.7.71: player limits from Settings > Games (Min/Max players) only — the old hidden gamePlayerLimits setting is no longer used; no built-in fallback prices. // v1.7.70: games booked by enquiry only (booking config enquiryOnlyGames; The Cube by default) show 'Ask about this game' instead of times and open the enquiry form for that game. | v1.7.69: // v1.7.69: today's box no longer says 'not bookable online'; times start at opening + 30 min (booking config openPrepMinutes); new 'Ask for a time today' form (status time_request, owners notified). | v1.7.67: // v1.7.67: customer lookup uses public_get_client_id (one find-or-add step) so the page can no longer be used to test whether an email or phone belongs to a customer. Nothing visible changes. // v1.7.66: a game with max players 50+ shows its players as "3+" (no top limit) instead of "3–99". Previous build: 1.7.65 — v1.7.65: today box wording 'may be able to start' (was 'can start').
 // v1.7.70: games booked by enquiry only (booking config enquiryOnlyGames; The Cube by default) show 'Ask about this game' instead of times and open the enquiry form for that game. | v1.7.69: // v1.7.69: today's box no longer says 'not bookable online'; times start at opening + 30 min (booking config openPrepMinutes); new 'Ask for a time today' form (status time_request, owners notified). | v1.7.67: // v1.7.67: customer lookup uses public_get_client_id (one find-or-add step) so the page can no longer be used to test whether an email or phone belongs to a customer. Nothing visible changes. // v1.7.66: a game with max players 50+ shows its players as "3+" (no top limit) instead of "3–99". Previous build: 1.7.65 — v1.7.65: today box wording 'may be able to start' (was 'can start').
 // Previous build: 1.7.64 — v1.7.64: optional per-game note above a game's times (booking config gameNotes — used for the Mini Escape Room); the 'today' call-to-book box never goes past a game's last start time that day.
@@ -6452,6 +6458,8 @@ function showReviewScreen() {
   if (playedBefore) rows.push(['Played before', 'Yes' + (prevGame ? ' — ' + escapeHtml(prevGame) : '')]);
   if (expRows.length) rows.push(['Add-ons', expRows.map(e => e.label).join(', ')]);
   if (depositPref) rows.push(['Deposit payment', depositLabels[depositPref] || depositPref]);
+  const custNotes = (document.getElementById('fNotes')?.value || '').trim(); // v1.7.75
+  if (custNotes) rows.push(['Anything we should know', `<span style="white-space:pre-wrap">${escapeHtml(custNotes)}</span>`]);
 
   document.getElementById('reviewCard').innerHTML = rows.map(([l, v]) =>
     `<div class="confirm-row"><span class="confirm-lbl">${l}</span><span class="confirm-val">${v}</span></div>`
@@ -6541,6 +6549,7 @@ async function submitBooking() {
   const schoolAgeGroup = document.getElementById('fSchoolAgeGroup')?.value.trim();
   const experience = getExperienceLabel();
   const prevGame = document.getElementById('fPrevGame').value;
+  const custNotes = (document.getElementById('fNotes')?.value || '').trim().slice(0, 1000); // v1.7.75
 
   if (!first || !last) { showErr('Please enter your full name.'); return; }
   if (!email || !email.includes('@')) { showErr('Please enter a valid email address.'); return; }
@@ -6626,7 +6635,8 @@ async function submitBooking() {
 assigned_staff_ids: isRequest ? JSON.stringify([]) : JSON.stringify(avail.slice(0, 1)),
       tags: JSON.stringify(autoTagsForOccasion(occasion)),
       staff_notes: JSON.stringify([]),
-      notes_when_booked: `${first} ${last} · ${ref}` + (companyName ? ` · Company: ${companyName}` : '') + (schoolName ? ` · School: ${schoolName}${schoolAgeGroup ? ' (' + schoolAgeGroup + ')' : ''}` : ''),
+      notes_when_booked: `${first} ${last} · ${ref}` + (companyName ? ` · Company: ${companyName}` : '') + (schoolName ? ` · School: ${schoolName}${schoolAgeGroup ? ' (' + schoolAgeGroup + ')' : ''}` : '')
+        + (custNotes ? ` · Customer notes: ${custNotes.replace(/\s*·\s*/g, ' - ').replace(/\s*\n+\s*/g, ' / ')}` : ''), // v1.7.75
     };
 
     // The public page is allowed to add bookings but not read them back, so we
@@ -6650,6 +6660,15 @@ assigned_staff_ids: isRequest ? JSON.stringify([]) : JSON.stringify(avail.slice(
       body: JSON.stringify(bookingData),
     });
     if (!br.ok) throw new Error('Booking save failed: ' + await br.text());
+
+    // v1.7.75: a note from the customer goes on their client record in full (and the owners are alerted)
+    if (custNotes) logClientContact(clientId, detailText(`📝 Note with ${isRequest ? 'booking request' : 'booking'} — ${selGame.name}, ${fmtDateLong(selDate)} at ${fmt12(selSlot)}`, [
+      ['Their note', custNotes], ['Name', `${first} ${last}`], ['Phone', phone], ['Email', email],
+      ['Game', selGame.name], ['Date', fmtDateLong(selDate)], ['Time', fmt12(selSlot)], ['Players', playerCount],
+      ['Occasion', occasion ? occasion + (specialName ? ' — ' + specialName + (specialAge ? ' (' + specialAge + ')' : '') : '') : ''],
+      ['Company', companyName], ['School', schoolName ? schoolName + (schoolAgeGroup ? ' (' + schoolAgeGroup + ')' : '') : ''],
+      ['Reference', ref],
+    ]), 'Booking note');
 
     existingBookings.push({
       game_id: selGame.id,
@@ -6768,7 +6787,7 @@ function startOver() {
   playedBeforeAuto = false;
   escapeView = 'game';
   appliedVoucher = null;
-  ['fFirst', 'fLast', 'fEmail', 'fPhone', 'fSpecialName', 'fCompanyName', 'fSchoolName', 'fSchoolAgeGroup'].forEach(id => {
+  ['fFirst', 'fLast', 'fEmail', 'fPhone', 'fSpecialName', 'fCompanyName', 'fSchoolName', 'fSchoolAgeGroup', 'fNotes'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });

@@ -2,7 +2,7 @@
 // Handles background push notifications (e.g. 🚨 help alerts).
 // This file itself has no BUILD_VERSION UI tag — deployment updates are picked up
 // automatically by the browser checking for byte changes to this file.
-const SW_VERSION = '1.0.1'; // v1.0.1: notificationclick now matches against the notification's own target URL (e.g. clients_mobile.html for a client-email alert) instead of always re-focusing an already-open staff_portal.html tab regardless of which notification was tapped.
+const SW_VERSION = '1.0.2'; // v1.0.2: a push can carry a number (badge) — shown on the installed app's icon (customer messages waiting). | v1.0.1: notificationclick now matches against the notification's own target URL (e.g. clients_mobile.html for a client-email alert) instead of always re-focusing an already-open staff_portal.html tab regardless of which notification was tapped.
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -32,7 +32,11 @@ self.addEventListener('push', (event) => {
     data: { url: data.url || 'staff_portal.html' }
   };
 
-  event.waitUntil(self.registration.showNotification(title, options));
+  const jobs = [self.registration.showNotification(title, options)];
+  if (typeof data.badge === 'number' && self.navigator && 'setAppBadge' in self.navigator) {
+    jobs.push((data.badge > 0 ? self.navigator.setAppBadge(data.badge) : self.navigator.clearAppBadge()).catch(() => {}));
+  }
+  event.waitUntil(Promise.all(jobs));
 });
 
 // Staff tapped the notification — bring the staff portal to the front, or open it.
