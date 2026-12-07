@@ -1,4 +1,4 @@
-// invoice_render.js v1.1.0 — 2026-11-23 (v1.1.0: 'Deposit of $X due now' box when the invoice has a deposit_due)
+// invoice_render.js v1.2.0 — 2026-12-07 (v1.2.0: 'Note' box with the invoice's customer_note — a message to the customer printed on the invoice) | v1.1.0 — 2026-11-23 ('Deposit of $X due now' box when the invoice has a deposit_due)
 // Builds a Beyond the Box TAX INVOICE as HTML (same layout as the Xero template). Used by invoices.html
 // (preview, print, email) and invoice_view.html (customer's view / print link). Prices are GST-inclusive.
 (function(){
@@ -68,6 +68,7 @@
       </table>
       ${depNow(inv,t)?`<div style="margin-top:14px;padding:10px 12px;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;font-size:14px"><b>Deposit of $${n2(depNow(inv,t))} due now</b> to secure your booking.<br>Balance of $${n2(Math.max(0,t.due-depNow(inv,t)))} due by ${d(inv.due_date)}.</div>`
         :`<div style="margin-top:14px;font-size:14px"><b>Due Date: ${d(inv.due_date)}</b></div>`}
+      ${inv.customer_note?`<div style="margin-top:14px;padding:10px 12px;background:#f9fafb;border:1px solid #d1d5db;border-radius:8px;font-size:14px;line-height:1.5;white-space:pre-wrap"><b>Note:</b> ${esc(inv.customer_note)}</div>`:''}
       <div style="margin-top:18px;padding:12px 14px;border:1px dashed #07b4c5;border-radius:8px;font-size:13px;line-height:1.5;background:#f0fafb">
         <b>How to pay</b><br>Internet banking to <b>${SELLER.bankName}</b><br>Account number <b>${SELLER.bankAccount}</b><br>
         Please use reference <b>${esc(inv.invoice_number)}</b>${inv.po_number?` or <b>${esc(inv.po_number)}</b>`:''}.</div>

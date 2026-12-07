@@ -275,6 +275,7 @@ Newest entry per file goes at the top of that file's list.
 - v16.4.1 — 2026-07-28 — Seeded from repo (no changelog note found in code at this version)
 
 ## staff_portal.html
+- v2.4.1 — 2026-12-07 — Group booking requests (status group_request, rooms 'To be assigned') show as '👥 Group request — not confirmed yet' on the Roster, My Week and Home instead of looking like a game with no GM, and no longer count as needing a game master (Needs cover, Roster badge).
 - v2.4.0 — 2026-12-07 — Add staff member now makes the login too (username from first name; login email name@btbescaperooms.co.nz; temporary password shown to pass on; role, job type, pay rate, hire date, personal email, phone); adds an owners' to-do in Task Hub to set up the email forwarding. Separate 'Create a new login' card removed from Logins & access. Job type Contractor added. Example text that looked like real details removed. My profile shows the username instead of the login email; staff can fill in their own birthday once. My hours: their own pay rate (no $25 stand-in), pay summary folded away by default, automatic overtime removed (not required by NZ law unless the agreement says so), NZ public holidays incl. Hawke's Bay Anniversary paid at time-and-a-half with a day-in-lieu note (Mondayised days flagged to check). CSV export has a public_holiday column and time-and-a-half pay on those days. Cash-up added to the page ticks. Needs SQL: birthday-once rule + cash_up ticks for admin/manager logins.
 - v2.3.0 — 2026-12-07 — New 'My documents' page (Me menu, everyone): staff manual, contracts and other documents — a file (private 'staff-documents' storage, up to 20 MB) or a link (e.g. Google Doc), for everyone or for one person; 'I've read and understood this' recorded per version with the date; Home tile and menu badge for documents to read. Owners: add, edit, replace the file, archive/bring back, delete for good, see who has and hasn't read each one, and 'Ask to read again' (new version, earlier reads kept); staff get a phone alert for new documents. Needs SQL: staff_documents, staff_document_reads, my_staff_id(), storage bucket staff-documents with owner-only upload.
 - v2.2.0 — 2026-12-07 — Owners always see every page. New Staff › Logins & access (admins only): 'Who sees what' grid — tick which Staff Portal pages each login sees (Home and My profile always on; Roster/Timesheets/Staff only for Manager/Admin logins; untouched logins get the usual for their role); each login's role and BtB page ticks; Create a new login (same as BtB App › Settings › Logins & Roles: same starting pages, same link-to-existing-staff rule). Ticks are stored in the login's allowed_tabs (sp_custom + sp_* keys) — no database change. Role and page ticks are re-read each time the portal opens. Opening staff_portal.html#logins goes straight there.
@@ -585,6 +586,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.0.0 — (undated, pre-existing) — Initial build
 
 ## invoices.html
+- v1.7.0 — 2026-12-07 — New 'Note on the invoice (the customer sees this)' box under the private note; it prints on the invoice, in the email and on the view/PDF link. 'Pay for who comes' button fills in: booked for N people, charged only for who comes down to a minimum (default 4 per game, change it in the box) as each room needs a game master; updated invoice after the visit. Needs new column invoices.customer_note.
 - v1.6.5 — 2026-12-07 — Deposit invoices (and "Deposit due now") use the deposit set on the booking in BtB App ("Deposit to ask for") instead of always $35 per game; deposits already paid aren't asked for again.
 - v1.6.4 — 2026-12-07 — Emailing or resending an invoice now also adds it to the customer's Emails, calls and notes on the Clients page (invoice number, who it went to, total, deposit, due date, PO and the view link; not a to-do). If that note can't be saved the invoice is still sent. INV-1176 (Olivia Sila, sent before this) was added to her history by hand.
 - v1.6.3 — 2026-11-28 — Page access check: added btb_access.js — opening this page by link now needs the right tick/role in Settings > Logins & Roles, otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). (admin/manager)
@@ -602,9 +604,11 @@ Newest entry per file goes at the top of that file's list.
 - v1.0.0 — 2026-11-23 — New public page (private link from the confirmation email / booking page): customer gives company name, contact, invoice email, phone, PO / reference, what the invoice should say, deposit / full now / full after, billing address, payment terms, notes. Saved as an invoice request + a to-do on the client.
 
 ## invoice_view.html
+- v1.0.1 — 2026-12-07 — Loads invoice_render.js v1.2.0 so the Note shows. Paired with btb-public v6 (invoice_view returns customer_note).
 - v1.0.0 — 2026-11-23 — New public page: the customer's link to view / print / save their invoice as PDF (private link in the invoice email).
 
 ## invoice_render.js / invoice_letterhead.png
+- invoice_render.js v1.2.0 — 2026-12-07 — Grey 'Note:' box (the invoice's customer_note) under the due date / deposit box.
 - v1.1.0 — 2026-11-23 — Deposit-due-now box.
 - v1.0.0 — 2026-11-23 — Shared TAX INVOICE layout (matches the Xero template: date, number, reference, GST number 132-864-330, address, lines with quantity / unit price / GST / amount, subtotal, GST, total, payments, amount due, due date, how to pay). Letterhead image from the Xero template.
 
