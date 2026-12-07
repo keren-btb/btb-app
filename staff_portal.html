@@ -71,6 +71,13 @@ body{background:#f5f4fa;min-height:100vh;min-height:100dvh;font-family:-apple-sy
 .subtab .nav-badge{margin-left:2px}
 .r-fold{display:block;width:100%;text-align:left;border:1px dashed #d1d5db;background:#fafafa;border-radius:8px;padding:5px 7px;font-size:11px;color:#374151;cursor:pointer;font-family:inherit;line-height:1.35}
 .r-fold:hover{border-color:#07b4c5}
+.doc-card{border:1px solid #eee;border-radius:12px;padding:12px 14px;margin-bottom:8px;background:#fff}
+.doc-card.todo{border-color:#fcd34d;background:#fffbeb}
+.doc-title{font-weight:700;color:#1f2937;font-size:14px}
+.doc-meta{font-size:12px;color:#6b7280;margin-top:2px}
+.doc-read{font-size:12px;color:#15803d;margin-top:6px}
+.doc-who{font-size:12px;margin-top:6px;line-height:1.7}
+.doc-who span{display:inline-block;margin-right:10px}
 .wsw-table{border-collapse:collapse;width:100%;min-width:560px;font-size:13px}
 .wsw-table th{font-size:11px;font-weight:600;color:#6b7280;text-align:center;padding:6px 4px;border-bottom:1px solid #e5e7eb;white-space:nowrap}
 .wsw-table th.wsw-team{color:#522081}
@@ -525,6 +532,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <button class="nav-btn" id="navWeekBtn" data-tab="tabWeek" onclick="showTab('tabWeek',this)" style="display:none"><i class="ti ti-calendar-week"></i><span>My week</span></button>
       <button class="nav-btn" data-tab="tabTs" onclick="showTab('tabTs',this)"><i class="ti ti-clock"></i><span>My hours</span></button>
       <button class="nav-btn" data-tab="tabProfile" onclick="showTab('tabProfile',this)"><i class="ti ti-user"></i><span>My profile</span></button>
+      <button class="nav-btn" data-tab="tabDocs" onclick="showTab('tabDocs',this)"><i class="ti ti-files"></i><span>My documents</span></button>
       <div class="nav-group" id="navShopGroup">Shop</div>
       <button class="nav-btn" data-tab="tabWishlist" onclick="showTab('tabWishlist',this)"><i class="ti ti-heart"></i><span>Game wishlist</span></button>
       <div class="nav-group admin-only" style="display:none">Team</div>
@@ -696,6 +704,41 @@ document.addEventListener('DOMContentLoaded', () => {
     <div class="card">
       <div class="card-title"><i class="ti ti-certificate"></i> My training</div>
       <div class="train-list" id="myTraining"></div>
+    </div>
+  </div>
+
+<div id="tabDocs" class="section"><div class="page-head"><h1>My documents</h1><div class="page-sub">The staff manual, your contract and anything else you need to read.</div></div>
+    <div id="docsToRead"></div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-files"></i> Your documents</div>
+      <div id="docsList"></div>
+    </div>
+    <div id="docsManage" style="display:none">
+      <div class="card" id="docFormCard">
+        <div class="card-title" id="docFormTitle"><i class="ti ti-file-plus"></i> Add a document</div>
+        <input type="hidden" id="docEditId">
+        <div class="field"><div class="field-label">Title</div><input class="field-input" type="text" id="docTitle" placeholder="Staff manual"></div>
+        <div class="field"><div class="field-label">Short note (optional)</div><input class="field-input" type="text" id="docDesc" placeholder="Please read before your first shift"></div>
+        <div class="field-2col">
+          <div class="field"><div class="field-label">Who is it for?</div>
+            <select class="field-select" id="docAudience" onchange="docFormSync()"><option value="everyone">Everyone</option><option value="person">One person</option></select></div>
+          <div class="field" id="docPersonWrap" style="display:none"><div class="field-label">Which person?</div><select class="field-select" id="docPerson"></select></div>
+        </div>
+        <div class="field"><div class="field-label">What is it?</div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:14px">
+            <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="radio" name="docKind" value="file" checked onchange="docFormSync()"> A file (PDF, Word, photo…)</label>
+            <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="radio" name="docKind" value="link" onchange="docFormSync()"> A link (e.g. a Google Doc)</label>
+          </div></div>
+        <div class="field" id="docFileWrap"><div class="field-label">File <span id="docFileNow" style="text-transform:none;font-weight:400;color:#9ca3af"></span></div><input class="field-input" type="file" id="docFile"><div class="field-hint">Up to 20 MB. Only the people it's for (and owners) can open it.</div></div>
+        <div class="field" id="docLinkWrap" style="display:none"><div class="field-label">Link</div><input class="field-input" type="url" id="docLink" placeholder="https://docs.google.com/..."><div class="field-hint">Make sure the link is shared so staff can open it.</div></div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0 10px;cursor:pointer"><input type="checkbox" id="docNeedsAck" checked style="width:16px;height:16px"> Ask them to tap "I've read this"</label>
+        <div class="btn-row"><button class="btn-primary" onclick="docSave()"><i class="ti ti-device-floppy"></i> <span id="docSaveLabel">Add document</span></button><button class="btn-secondary" id="docCancelBtn" style="display:none" onclick="docFormReset()">Cancel</button></div>
+        <div class="msg" id="docMsg"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-list-check"></i> All documents — who has read them</div>
+        <div id="docsManageList"></div>
+      </div>
     </div>
   </div>
 
@@ -1115,7 +1158,7 @@ const H = (k) => {
 
 // BUILD VERSION — bump this every time this file is shipped, so you can confirm
 // in the header (and browser console) which copy you're actually looking at.
-const BUILD_VERSION = '2.2.0'; // v2.2.0: Owners always see every page. New Staff › Logins & access (admins): 'Who sees what' grid — tick which Staff Portal pages each login sees (Home and My profile always on; Team pages only for Manager/Admin logins); each login's role and BtB page ticks; create a new login (moved here from BtB App › Settings › Logins & Roles). Page ticks are re-read every time the portal opens. | v2.1.0: Roster — each day's bookings fold into a one-line summary (tap a day, or Show all bookings). Timesheets — owners/managers can Void (with a reason, kept but not paid) or Delete for good; paid time worked out on the database from the rostered shift (paid from shift start or the later clock-in, to shift end or the earlier clock-out, to the minute); time after the shift end waits for an owner/manager to Pay or Don't pay, and staff are asked why they stayed; 'Manual Hours' is now an owners/managers-only 'Override paid hours'; CSV export has clocked and paid times. Needs SQL 2026-12-07_timesheets_void_and_paid_time.sql. | v2.0.0: Staff Portal overhaul — new look; menu grouped into Me / Shop / Team with a phone bottom bar; Home shows what needs you (tiles), your shifts and open shifts, and a 'Message the managers' box (replaces Request More Hours; owners get a phone alert; managers reply from Home); My Training moved into My profile; Roster now has Week plan + Shift list (old Shifts tab); Clock + Approve merged into Timesheets; Staff has People + Training; old hidden availability screens and their code removed. | v1.9.50: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.9.49: My Week for Gamemaster Own adds other bookings from the booking times list (they can only read their own bookings now); page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.9.48: 'Personal email' box on My Profile and in the admin staff details (Email renamed 'Login email'); no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out and a 'JWT expired' answer is renewed and retried once. | v1.9.47: Roster — each shift / free-time box grows to hold the games inside it, with start–finish times; a game outside all of the person's boxes shows in red ('⚠ … — outside free time/shift'). // v1.9.46: Roster 'Needs cover' treats a GM going out with a hire as away from drop-off to pick-up. // v1.9.45: GM ticks on booking requests (My Week, Roster) accept them properly; 'Accept for' lists people trained for the game first and asks before accepting for someone untrained; claiming a shift someone has just taken says so. // v1.9.44: Step 6 tidy-up (hidden, nothing deleted): Home 'My availability this week' card (old Morning/Midday/Evening routine), the Staff panel's old Availability grid, 'Fine-tune individual slots' and 'Recurring away blocks', and Roster's 'Old routine grid' button. Free times now live only in My Week. Previous build: 1.9.43 — v1.9.43: Booking requests — Home shows '🙋 Booking requests' for anyone asked to run a requested game (Accept / Decline; first to accept gets the shift and the customer gets their confirmation). Owners see every waiting request, who was asked and their answers, the answer-by time, and can accept for anyone. Roster: requested bookings show as 'Request' and Needs cover offers 'accept for' buttons. Previous build: 1.9.42 — v1.9.42: New Roster tab — whole week on a computer, one day on a phone: each person's free times (green, owners only) and shifts (blue), bookings and open shifts per day, 'Needs cover' list of bookings with no GM and who is free/on shift and trained; tap to give a shift (confirmed straight away, phone notification), tap a shift to change/unassign/delete; can also make someone the GM. Old Morning/Midday/Evening grid still available via 'Old routine grid'. Previous build: 1.9.41 — v1.9.41: Casual My Week shows only bookings they are running plus other bookings during their own shifts (grey); bookings outside their shifts are not shown. Previous build: 1.9.40 — v1.9.40: My Week for everyone — casual staff see their own week (own free times, own shifts, own calendar items) and can add/change free times and confirm their week; other bookings show as plain 'Booked' blocks (no customer details, no GM changes). Owners now see everyone (not just calendar-mode staff) and each person's shifts. Booking page unchanged — it does not use casual free times yet. Previous build: 1.9.39 — v1.9.39: Phone layout — menu opens from the ☰ button over the page and closes after choosing; compact header; Shifts admin stacks; timesheet and clock tables scroll sideways.
+const BUILD_VERSION = '2.3.0'; // v2.3.0: New 'My documents' page for everyone — the staff manual, contracts and other documents (a file or a link such as a Google Doc), for everyone or for one person; 'I've read this' is recorded with the date; owners add, edit, replace, archive or delete documents, see who has and hasn't read each one, and can ask everyone to read one again; Home shows documents waiting to be read. Needs the staff documents SQL. | v2.2.0: Owners always see every page. New Staff › Logins & access (admins): 'Who sees what' grid — tick which Staff Portal pages each login sees (Home and My profile always on; Team pages only for Manager/Admin logins); each login's role and BtB page ticks; create a new login (moved here from BtB App › Settings › Logins & Roles). Page ticks are re-read every time the portal opens. | v2.1.0: Roster — each day's bookings fold into a one-line summary (tap a day, or Show all bookings). Timesheets — owners/managers can Void (with a reason, kept but not paid) or Delete for good; paid time worked out on the database from the rostered shift (paid from shift start or the later clock-in, to shift end or the earlier clock-out, to the minute); time after the shift end waits for an owner/manager to Pay or Don't pay, and staff are asked why they stayed; 'Manual Hours' is now an owners/managers-only 'Override paid hours'; CSV export has clocked and paid times. Needs SQL 2026-12-07_timesheets_void_and_paid_time.sql. | v2.0.0: Staff Portal overhaul — new look; menu grouped into Me / Shop / Team with a phone bottom bar; Home shows what needs you (tiles), your shifts and open shifts, and a 'Message the managers' box (replaces Request More Hours; owners get a phone alert; managers reply from Home); My Training moved into My profile; Roster now has Week plan + Shift list (old Shifts tab); Clock + Approve merged into Timesheets; Staff has People + Training; old hidden availability screens and their code removed. | v1.9.50: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.9.49: My Week for Gamemaster Own adds other bookings from the booking times list (they can only read their own bookings now); page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.9.48: 'Personal email' box on My Profile and in the admin staff details (Email renamed 'Login email'); no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out and a 'JWT expired' answer is renewed and retried once. | v1.9.47: Roster — each shift / free-time box grows to hold the games inside it, with start–finish times; a game outside all of the person's boxes shows in red ('⚠ … — outside free time/shift'). // v1.9.46: Roster 'Needs cover' treats a GM going out with a hire as away from drop-off to pick-up. // v1.9.45: GM ticks on booking requests (My Week, Roster) accept them properly; 'Accept for' lists people trained for the game first and asks before accepting for someone untrained; claiming a shift someone has just taken says so. // v1.9.44: Step 6 tidy-up (hidden, nothing deleted): Home 'My availability this week' card (old Morning/Midday/Evening routine), the Staff panel's old Availability grid, 'Fine-tune individual slots' and 'Recurring away blocks', and Roster's 'Old routine grid' button. Free times now live only in My Week. Previous build: 1.9.43 — v1.9.43: Booking requests — Home shows '🙋 Booking requests' for anyone asked to run a requested game (Accept / Decline; first to accept gets the shift and the customer gets their confirmation). Owners see every waiting request, who was asked and their answers, the answer-by time, and can accept for anyone. Roster: requested bookings show as 'Request' and Needs cover offers 'accept for' buttons. Previous build: 1.9.42 — v1.9.42: New Roster tab — whole week on a computer, one day on a phone: each person's free times (green, owners only) and shifts (blue), bookings and open shifts per day, 'Needs cover' list of bookings with no GM and who is free/on shift and trained; tap to give a shift (confirmed straight away, phone notification), tap a shift to change/unassign/delete; can also make someone the GM. Old Morning/Midday/Evening grid still available via 'Old routine grid'. Previous build: 1.9.41 — v1.9.41: Casual My Week shows only bookings they are running plus other bookings during their own shifts (grey); bookings outside their shifts are not shown. Previous build: 1.9.40 — v1.9.40: My Week for everyone — casual staff see their own week (own free times, own shifts, own calendar items) and can add/change free times and confirm their week; other bookings show as plain 'Booked' blocks (no customer details, no GM changes). Owners now see everyone (not just calendar-mode staff) and each person's shifts. Booking page unchanged — it does not use casual free times yet. Previous build: 1.9.39 — v1.9.39: Phone layout — menu opens from the ☰ button over the page and closes after choosing; compact header; Shifts admin stacks; timesheet and clock tables scroll sideways.
 
 // Previous build: 1.9.38 — // v1.9.38: My Week shows BtB meetings for the people going; new 'Jobs & problems' phone notification setting (My Profile).
 // Previous build: 1.9.37 — // v1.9.37: Timesheets — approvals, queries, admin time edits, "approve direct" and staff notes now check they really saved and show an error if not (before they could fail silently and still look approved). A session left clocked in from an earlier day now shows "Still clocked in from…" with a "Fix finish time" button (staff can put in the real finish time) instead of being invisible, and you can't clock in again on top of it. Clock-out before clock-in (negative hours) is refused. Timesheet CSV export shows clock times in NZ time (was UTC).
@@ -2690,6 +2733,7 @@ async function initApp() {
   { const hh = document.getElementById('homeHello'); if (hh) hh.textContent = 'Kia ora ' + String((myStaffRecord && myStaffRecord.name) || currentUser.name || '').split(' ')[0]; }
   { const hd = document.getElementById('homeDate'); if (hd) hd.textContent = todayLong; }
   renderHomeTiles();
+  loadDocs(); // v2.3.0
   if (location.hash === '#logins' && currentUser.role === 'admin') { showTab('tabStaff'); showSub('staff', 'logins'); }
 }
 
@@ -4631,6 +4675,7 @@ function refreshTabData(id) {
     }
     if (id === 'tabTs') renderMyTimesheets();
     if (id === 'tabProfile') renderMyTraining();
+    if (id === 'tabDocs') loadDocs();
     if (id === 'tabWeek') { loadWeekView(); loadMyCalendarReview().then(renderMyCalendarReview); }
     if (id === 'tabWishlist') loadWishlist().then(renderWishlist);
     if (id === 'tabRoster') showSub('roster', currentSub.roster);
@@ -4901,6 +4946,238 @@ async function lgCreate() {
 }
 
 // ============================================================
+// MY DOCUMENTS (v2.3.0) — staff_documents + staff_document_reads, files in the private
+// 'staff-documents' storage folder (everyone/<doc>/… or person/<staff id>/<doc>/…).
+// Owners manage; everyone reads what is for them and taps "I've read this".
+// ============================================================
+let allDocs = [], allDocReads = [], docsLoaded = false;
+function isOwnerUser() { return !!(myStaffRecord && myStaffRecord.is_owner); }
+function docIsForMe(d) { const me = myStaffRecord && myStaffRecord.id; return !d.archived && (d.audience === 'everyone' || d.staff_id === me); }
+function docReadBy(d, sid) { return allDocReads.find(x => x.document_id === d.id && x.staff_id === sid && x.version === d.version); }
+function docsToReadMine() { const me = myStaffRecord && myStaffRecord.id; return me ? allDocs.filter(d => docIsForMe(d) && d.needs_ack && !docReadBy(d, me)) : []; }
+function docTargets(d) { return d.audience === 'person' ? allStaff.filter(x => x.id === d.staff_id) : allStaff.filter(x => x.active !== false); }
+function docsOutstanding() { return allDocs.filter(d => !d.archived && d.needs_ack).reduce((n, d) => n + docTargets(d).filter(x => !docReadBy(d, x.id)).length, 0); }
+function docWhen(iso) { return iso ? new Date(iso).toLocaleDateString('en-NZ', { timeZone: 'Pacific/Auckland', day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+function docFor(d) { return d.audience === 'person' ? 'Just for ' + ((allStaff.find(x => x.id === d.staff_id) || {}).name || 'one person') : 'For everyone'; }
+
+async function loadDocs() {
+  try {
+    const [r1, r2] = await Promise.all([
+      fetch(`${SB_URL}/rest/v1/staff_documents?order=created_at.desc`, { headers: H() }),
+      fetch(`${SB_URL}/rest/v1/staff_document_reads?select=*`, { headers: H() })
+    ]);
+    allDocs = r1.ok ? await r1.json() : []; allDocReads = r2.ok ? await r2.json() : [];
+    if (!Array.isArray(allDocs)) allDocs = []; if (!Array.isArray(allDocReads)) allDocReads = [];
+  } catch (e) { allDocs = []; allDocReads = []; }
+  docsLoaded = true;
+  renderDocs(); renderHomeTiles();
+}
+
+function docCard(d, mine) {
+  const me = myStaffRecord && myStaffRecord.id;
+  const read = me ? docReadBy(d, me) : null;
+  const todo = mine && d.needs_ack && !read;
+  return `<div class="doc-card ${todo ? 'todo' : ''}">
+    <div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap">
+      <div style="flex:1;min-width:180px"><div class="doc-title"><i class="ti ${d.kind === 'link' ? 'ti-link' : 'ti-file-text'}"></i> ${escapeHtml(d.title)}</div>
+        <div class="doc-meta">${escapeHtml(docFor(d))}${d.description ? ' · ' + escapeHtml(d.description) : ''}</div></div>
+      <button class="btn-secondary btn-sm" onclick="docOpen('${d.id}')"><i class="ti ti-external-link"></i> Open</button>
+    </div>
+    ${d.needs_ack ? (read ? `<div class="doc-read">✓ You read this on ${docWhen(read.read_at)}</div>`
+      : `<div class="btn-row" style="margin-top:8px"><button class="btn-primary btn-sm" onclick="docAck('${d.id}')"><i class="ti ti-check"></i> I've read and understood this</button></div>`) : ''}
+  </div>`;
+}
+
+function renderDocs() {
+  const me = myStaffRecord && myStaffRecord.id;
+  const mine = allDocs.filter(docIsForMe);
+  const todo = docsToReadMine();
+  const tr = document.getElementById('docsToRead');
+  if (tr) tr.innerHTML = todo.length ? `<div class="card" style="border-color:#fcd34d"><div class="card-title" style="color:#92400e"><i class="ti ti-alert-circle"></i> Please read (${todo.length})</div>${todo.map(d => docCard(d, true)).join('')}</div>` : '';
+  const list = document.getElementById('docsList');
+  const rest = mine.filter(d => !todo.includes(d));
+  if (list) list.innerHTML = rest.length ? rest.map(d => docCard(d, true)).join('') : (todo.length ? '<div class="doc-meta">Nothing else yet.</div>' : '<div class="empty-state" style="padding:12px 0"><i class="ti ti-files"></i>No documents yet.</div>');
+  const mg = document.getElementById('docsManage');
+  if (mg) mg.style.display = isOwnerUser() ? '' : 'none';
+  if (!isOwnerUser()) return;
+  const sel = document.getElementById('docPerson');
+  if (sel && !sel.options.length) sel.innerHTML = allStaff.filter(x => x.active !== false).map(x => `<option value="${x.id}">${escapeHtml(x.name)}</option>`).join('');
+  const ml = document.getElementById('docsManageList');
+  if (!ml) return;
+  ml.innerHTML = allDocs.length ? allDocs.map(d => {
+    let who = '';
+    if (d.needs_ack) {
+      const t = docTargets(d), done = t.filter(x => docReadBy(d, x.id));
+      who = `<div class="doc-meta"><b>Read by ${done.length} of ${t.length}</b>${d.version > 1 ? ' (asked to read again — version ' + d.version + ')' : ''}</div>
+        <div class="doc-who">${t.map(x => { const r = docReadBy(d, x.id); return r ? `<span style="color:#15803d">✓ ${escapeHtml(x.name)} ${docWhen(r.read_at)}</span>` : `<span style="color:#b91c1c">✗ ${escapeHtml(x.name)}</span>`; }).join('')}</div>`;
+    } else who = '<div class="doc-meta">Just to read — no "I\'ve read this" asked for</div>';
+    return `<div class="doc-card" style="${d.archived ? 'opacity:.6' : ''}">
+      <div class="doc-title">${escapeHtml(d.title)}${d.archived ? ' <span class="pill">archived</span>' : ''}</div>
+      <div class="doc-meta">${escapeHtml(docFor(d))} · ${d.kind === 'link' ? 'link' : escapeHtml(d.file_name || 'file')} · added ${docWhen(d.created_at)}</div>
+      ${who}
+      <div class="btn-row" style="margin-top:8px">
+        <button class="btn-secondary btn-sm" onclick="docOpen('${d.id}')">Open</button>
+        <button class="btn-secondary btn-sm" onclick="docEdit('${d.id}')">Edit</button>
+        ${d.needs_ack && !d.archived ? `<button class="btn-secondary btn-sm" onclick="docAskAgain('${d.id}')">Ask to read again</button>` : ''}
+        <button class="btn-secondary btn-sm" onclick="docArchive('${d.id}',${!d.archived})">${d.archived ? 'Bring back' : 'Archive'}</button>
+        <button class="btn-danger btn-sm" onclick="docDelete('${d.id}')">Delete for good</button>
+      </div></div>`;
+  }).join('') : '<div class="doc-meta">No documents yet — add the staff manual above.</div>';
+}
+
+function docStoragePath(p) { return String(p).split('/').map(encodeURIComponent).join('/'); }
+async function docOpen(id) {
+  const d = allDocs.find(x => x.id === id); if (!d) return;
+  if (d.kind === 'link') { window.open(d.link_url, '_blank', 'noopener'); return; }
+  const w = window.open('', '_blank'); // open straight away so phones don't block it
+  try {
+    const r = await fetch(`${SB_URL}/storage/v1/object/sign/staff-documents/${docStoragePath(d.file_path)}`, { method: 'POST', headers: H(), body: JSON.stringify({ expiresIn: 600 }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !(j.signedURL || j.signedUrl)) throw new Error(j.message || j.error || 'could not open the file');
+    const url = SB_URL + '/storage/v1' + (j.signedURL || j.signedUrl);
+    if (w) w.location = url; else location.href = url;
+  } catch (e) { if (w) w.close(); alert('Could not open it: ' + e.message); }
+}
+
+async function docAck(id) {
+  const d = allDocs.find(x => x.id === id); if (!d || !myStaffRecord) return;
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/staff_document_reads`, { method: 'POST', headers: { ...H(), 'Prefer': 'return=representation,resolution=ignore-duplicates' }, body: JSON.stringify({ document_id: d.id, staff_id: myStaffRecord.id, version: d.version }) });
+    if (!r.ok) throw new Error(await r.text());
+    await loadDocs();
+  } catch (e) { alert('Not saved: ' + e.message); }
+}
+
+function docKind() { return (document.querySelector('input[name="docKind"]:checked') || {}).value || 'file'; }
+function docFormSync() {
+  const k = docKind();
+  document.getElementById('docFileWrap').style.display = k === 'file' ? '' : 'none';
+  document.getElementById('docLinkWrap').style.display = k === 'link' ? '' : 'none';
+  document.getElementById('docPersonWrap').style.display = document.getElementById('docAudience').value === 'person' ? '' : 'none';
+}
+function docFormReset() {
+  ['docEditId', 'docTitle', 'docDesc', 'docLink'].forEach(i => { const el = document.getElementById(i); if (el) el.value = ''; });
+  const f = document.getElementById('docFile'); if (f) f.value = '';
+  document.getElementById('docAudience').value = 'everyone'; document.getElementById('docAudience').disabled = false; document.getElementById('docPerson').disabled = false;
+  document.querySelector('input[name="docKind"][value="file"]').checked = true;
+  document.querySelectorAll('input[name="docKind"]').forEach(x => x.disabled = false);
+  document.getElementById('docNeedsAck').checked = true;
+  document.getElementById('docFileNow').textContent = '';
+  document.getElementById('docFormTitle').innerHTML = '<i class="ti ti-file-plus"></i> Add a document';
+  document.getElementById('docSaveLabel').textContent = 'Add document';
+  document.getElementById('docCancelBtn').style.display = 'none';
+  docFormSync();
+}
+function docEdit(id) {
+  const d = allDocs.find(x => x.id === id); if (!d) return;
+  docFormReset();
+  document.getElementById('docEditId').value = d.id;
+  document.getElementById('docTitle').value = d.title || '';
+  document.getElementById('docDesc').value = d.description || '';
+  document.getElementById('docAudience').value = d.audience;
+  if (d.staff_id) document.getElementById('docPerson').value = d.staff_id;
+  document.querySelector(`input[name="docKind"][value="${d.kind}"]`).checked = true;
+  document.getElementById('docLink').value = d.link_url || '';
+  document.getElementById('docNeedsAck').checked = !!d.needs_ack;
+  // a file is kept in the right person's private folder, so who it's for (and file/link) can't change once added
+  document.getElementById('docAudience').disabled = true; document.getElementById('docPerson').disabled = true;
+  document.querySelectorAll('input[name="docKind"]').forEach(x => x.disabled = true);
+  document.getElementById('docFileNow').textContent = d.file_name ? `(now: ${d.file_name} — choose a new file only to replace it)` : '';
+  document.getElementById('docFormTitle').innerHTML = '<i class="ti ti-edit"></i> Edit document';
+  document.getElementById('docSaveLabel').textContent = 'Save changes';
+  document.getElementById('docCancelBtn').style.display = '';
+  docFormSync();
+  document.getElementById('docFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function docUpload(docId, audience, staffId, file) {
+  const safe = file.name.replace(/[^A-Za-z0-9._ -]/g, '_').slice(-80) || 'document';
+  const path = audience === 'person' ? `person/${staffId}/${docId}/${safe}` : `everyone/${docId}/${safe}`;
+  const r = await fetch(`${SB_URL}/storage/v1/object/staff-documents/${docStoragePath(path)}`, {
+    method: 'POST', headers: { 'Authorization': `Bearer ${currentUser.token}`, 'apikey': SB_ANON, 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'true' }, body: file });
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.message || j.error || 'upload failed'); }
+  return { file_path: path, file_name: file.name };
+}
+async function docRemoveFile(path) {
+  if (!path) return;
+  try { await fetch(`${SB_URL}/storage/v1/object/staff-documents/${docStoragePath(path)}`, { method: 'DELETE', headers: H() }); } catch (e) {}
+}
+function docNotify(d, title) {
+  const ids = docTargets(d).map(x => x.id).filter(x => x !== (myStaffRecord && myStaffRecord.id));
+  if (ids.length) fetch(`${SB_URL}/functions/v1/btb-notify`, { method: 'POST', headers: H(), body: JSON.stringify({ staffIds: ids, title, body: d.title, url: 'staff_portal.html' }) }).catch(() => {});
+}
+
+async function docSave() {
+  const msg = t => { const m = document.getElementById('docMsg'); m.className = 'msg ' + (t.startsWith('✓') ? 'ok' : t.endsWith('…') ? '' : 'err'); m.textContent = t; };
+  const editId = document.getElementById('docEditId').value;
+  const title = document.getElementById('docTitle').value.trim();
+  const description = document.getElementById('docDesc').value.trim() || null;
+  const audience = document.getElementById('docAudience').value;
+  const staffId = audience === 'person' ? document.getElementById('docPerson').value : null;
+  const kind = docKind();
+  const link = document.getElementById('docLink').value.trim();
+  const file = document.getElementById('docFile').files[0];
+  const needs_ack = document.getElementById('docNeedsAck').checked;
+  if (!title) return msg('Give it a title.');
+  if (audience === 'person' && !staffId) return msg('Choose who it is for.');
+  if (kind === 'link' && !/^https?:\/\//i.test(link)) return msg('Paste the full link, starting with https://');
+  if (file && file.size > 20 * 1024 * 1024) return msg('That file is over 20 MB.');
+  try {
+    if (editId) {
+      const d = allDocs.find(x => x.id === editId); if (!d) return;
+      const patch = { title, description, needs_ack, updated_at: new Date().toISOString() };
+      if (d.kind === 'link') patch.link_url = link;
+      let replaced = false;
+      if (d.kind === 'file' && file) {
+        msg('Uploading…');
+        Object.assign(patch, await docUpload(d.id, d.audience, d.staff_id, file));
+        if (patch.file_path !== d.file_path) await docRemoveFile(d.file_path);
+        replaced = true;
+      }
+      if ((replaced || (d.kind === 'link' && link !== d.link_url)) && needs_ack && confirm('It has changed. Ask everyone it is for to read it again?')) patch.version = (d.version || 1) + 1;
+      const r = await fetch(`${SB_URL}/rest/v1/staff_documents?id=eq.${d.id}`, { method: 'PATCH', headers: { ...H(), 'Prefer': 'return=representation' }, body: JSON.stringify(patch) });
+      if (!r.ok) throw new Error(await r.text());
+      if (patch.version) docNotify(d, '📄 Please read this again');
+      docFormReset(); msg('✓ Saved'); await loadDocs(); return;
+    }
+    if (kind === 'file' && !file) return msg('Choose the file to upload.');
+    const id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+    const row = { id, title, description, kind, audience, staff_id: staffId, needs_ack, created_by: myStaffRecord?.id || null };
+    if (kind === 'file') { msg('Uploading…'); Object.assign(row, await docUpload(id, audience, staffId, file)); }
+    else row.link_url = link;
+    const r = await fetch(`${SB_URL}/rest/v1/staff_documents`, { method: 'POST', headers: { ...H(), 'Prefer': 'return=representation' }, body: JSON.stringify(row) });
+    if (!r.ok) { if (row.file_path) await docRemoveFile(row.file_path); throw new Error(await r.text()); }
+    if (needs_ack) docNotify(row, '📄 New document to read');
+    docFormReset(); msg('✓ Added'); await loadDocs();
+  } catch (e) { msg('Not saved: ' + e.message); }
+}
+
+async function docAskAgain(id) {
+  const d = allDocs.find(x => x.id === id); if (!d) return;
+  if (!confirm(`Ask everyone it is for to read "${d.title}" again?\nTheir earlier "I've read this" stays on record.`)) return;
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/staff_documents?id=eq.${id}`, { method: 'PATCH', headers: { ...H(), 'Prefer': 'return=representation' }, body: JSON.stringify({ version: (d.version || 1) + 1, updated_at: new Date().toISOString() }) });
+    if (!r.ok) throw new Error(await r.text());
+    docNotify(d, '📄 Please read this again'); await loadDocs();
+  } catch (e) { alert('Not saved: ' + e.message); }
+}
+async function docArchive(id, archive) {
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/staff_documents?id=eq.${id}`, { method: 'PATCH', headers: { ...H(), 'Prefer': 'return=representation' }, body: JSON.stringify({ archived: archive, updated_at: new Date().toISOString() }) });
+    if (!r.ok) throw new Error(await r.text()); await loadDocs();
+  } catch (e) { alert('Not saved: ' + e.message); }
+}
+async function docDelete(id) {
+  const d = allDocs.find(x => x.id === id); if (!d) return;
+  if (!confirm(`Delete "${d.title}" for good?\n\nThe file and everyone's "I've read this" records go too. This can't be undone. (Archive hides it but keeps the records.)`)) return;
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/staff_documents?id=eq.${id}`, { method: 'DELETE', headers: { ...H(), 'Prefer': 'return=representation' } });
+    if (!r.ok) throw new Error(await r.text());
+    await docRemoveFile(d.file_path); await loadDocs();
+  } catch (e) { alert('Not deleted: ' + e.message); }
+}
+
+// ============================================================
 // HOME — 'what needs you' tiles (v2.0.0)
 // ============================================================
 let needsGmList = null;      // bookings in the next 7 days with no game master (admins)
@@ -4952,6 +5229,7 @@ function renderHomeTiles() {
     const msgs = (allHoursRequests || []).filter(r => r.status === 'pending').length;
     tiles.push(homeTile(msgs, 'Messages from staff', 'Not answered yet', "homeScrollTo('staffMsgsCard')"));
     if (swaps && canSee('tabRoster')) tiles.push(homeTile(swaps, 'Shift claims & swaps', 'Need your OK', "showTab('tabRoster');showSub('roster','list')"));
+    if (isOwnerUser()) { const out = docsOutstanding(); if (out) tiles.push(homeTile(out, 'Documents not read yet', 'Staff still to read them', "showTab('tabDocs')")); }
     const extraWaiting = (adminTs || []).filter(t => t.extra_status === 'waiting' && t.status !== 'void').length;
     if (extraWaiting && canSee('tabApprove')) tiles.push(homeTile(extraWaiting, 'Extra time', 'Stayed after their shift — pay it?', "showTab('tabApprove')"));
   } else {
@@ -4961,6 +5239,7 @@ function renderHomeTiles() {
     tiles.push(`<button class="tile tile-info" onclick="homeScrollTo('homeShiftsCard')"><div class="tile-n"><i class="ti ti-calendar-event"></i></div><div class="tile-l">Next shift</div><div class="tile-s">${escapeHtml(nextTxt)}</div></button>`);
     tiles.push(homeTile(open, 'Open shifts', 'You can take these', "homeScrollTo('openShiftsWrap')", 'info'));
   }
+  { const n = docsToReadMine().length; if (n) tiles.unshift(homeTile(n, 'Documents to read', 'Tap to open them', "showTab('tabDocs')", 'bad')); }
   el.innerHTML = tiles.join('');
   // badges in the menu
   const setBadge = (tab, n) => {
@@ -4971,10 +5250,12 @@ function renderHomeTiles() {
       bd.textContent = n;
     });
   };
+  setBadge('tabDocs', docsToReadMine().length);
+  if (!isAdminUser()) { const dot = document.getElementById('bbMoreDot'); if (dot) dot.style.display = docsToReadMine().length ? '' : 'none'; }
   if (isAdminUser()) {
     setBadge('tabRoster', (needsGmList ? needsGmList.length : 0) + swaps);
     setBadge('tabApprove', pendingTsCount || 0);
-    const dot = document.getElementById('bbMoreDot'); if (dot) dot.style.display = ((needsGmList ? needsGmList.length : 0) + swaps + (pendingTsCount || 0)) ? '' : 'none';
+    const dot = document.getElementById('bbMoreDot'); if (dot) dot.style.display = ((needsGmList ? needsGmList.length : 0) + swaps + (pendingTsCount || 0) + docsToReadMine().length) ? '' : 'none';
   }
   const ow = document.getElementById('openShiftsWrap'); if (ow) ow.style.display = open ? '' : 'none';
 }
