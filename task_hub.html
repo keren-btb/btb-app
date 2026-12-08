@@ -283,7 +283,9 @@ table.ans td{padding:7px 6px;border-top:1px solid var(--border);vertical-align:t
 })();
 </script>
 <script>
-const BUILD_VERSION = '2.8.0'; // v2.8.0: 'App & computer' to-dos have their own collapsible section.
+const BUILD_VERSION = '2.9.0'; // v2.9.0: new 'Room shut down' checklist type, due after each game unless another in that room is straight after.
+// Previous build: 2.8.1 — v2.8.1: ticking an item no longer jumps the checklist back to the top.
+// Previous build: 2.8.0 — v2.8.0: 'App & computer' to-dos have their own collapsible section.
 // Previous build: 2.7.0 — v2.7.0: 'Start a checklist' grouped: today's games first (each with its booking times and Set-up / Reset buttons), then every game, then Opening & closing, Health & safety, Maintenance, Other (owners' jobs only for owners), with a search box. Cash-up button only for owners and logins with the Cash-up tick (Staff Portal › Staff › Logins & access). | v2.6.0: Room board puts the most urgent room first — rooms that need a reset before a game today (soonest first), then rooms with no game today, then set-ups, then ready rooms. Rooms needing a reset show 'Game at 7:22pm — reset first' (or 'Game in 25 min — reset now', flashing, within the hour); rooms with no game today are shown in orange with 'No games today — not urgent'. | v2.5.1: 'Not reset' button on the room board now says 'Mark as not reset' (and 'Mark room as not reset' on a finished reset record). | v2.5.0: New 'Before every game in this room' timing for checklists (room set-ups): one job per game, the next game's set-up appears once the game before it has finished; unfinished set-ups for games that are over are closed as skipped. Job list says 'for 3:30pm game' for set-ups (was 'after'). Room board ignores skipped set-ups. | v2.4.0: To-dos have their own place (cl_todos table) instead of being one-tick checklists — To-dos tab (was Owners) with one-tap ✓ Done, Undo, repeating renewals, owners-only 👑, notes; due to-dos show on Today; Checklists tab shows only real checklists. | v2.3.0: v2.3.0: checklist editor — settings in their own bubble (folded away when editing an existing checklist), items as short one-line rows (tap ⌄ for more), quick Add box (Enter for the next one), Paste a list, Import from Excel (+ blank template). | v2.2.5: v2.2.5: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v2.2.4: Opening (and any other 'every open day' job) only shows for the current day — older unfinished ones are closed as skipped instead of piling up as Overdue. | v2.2.3: coming back to the tab renews the login BEFORE reloading Today (it used the old one and showed 'JWT expired'); any 'login expired' answer renews and retries once; no internet or Supabase down no longer signs you out (tries again in a minute). Previous build: 2.2.2 — v2.2.2: room board keeps a room on NEEDS RESET until it is actually reset — open reset jobs from earlier days (incl. 'Not reset' send-backs) now count, with 'Waiting since' shown; finishing a reset closes the room's other open reset jobs as skipped with a note. v2.2.1: green 'Fixed' button on issue cards (Issues list and Today) — asks for optional comments and cost, then marks the issue fixed. v2.2.0: Room board shows every in-house escape room (not just ones with a reset checklist), with 'Add reset checklist' for rooms that have none. 'Not reset' button on a ready room: say what's wrong and who should fix it (they get a notification) — the room goes back to NEEDS RESET. Finished checklists can be reopened to edit answers (Edit answers on the record).
 // Previous build: 2.1.0 — // v2.1.0: Phase 2. Issues show as maintenance jobs on Today and have their own steps (tick off, notes, reorder; first step = Being fixed, all done = offer Fixed). Owners tab (owners only): jobs/renewals with due dates, repeats and reminders N days before. Health & safety: incident/accident register (WorkSafe flag), hazard register with review dates, safety checks. Cash-up vs today's POS takings. Battery & readings history chart. Phone notifications via btb-notify (jobs given to you, problems, incidents, owners' reminders). Editor: show N days before due.
 // Previous build: 2.0.0 — // v2.0.0: Task Hub rebuilt (Phase 1). One kind of checklist for room reset / set-up / opening / closing / maintenance / owners / health & safety, with tick, OK/Not OK, dropdown, number (e.g. battery %), note and photo items, follow-up questions, a Quick reset (short list) for experienced GMs, and every completed checklist kept as a record. Today screen: room board (Needs reset / Ready), Today's jobs open to anyone, jobs assigned to you. History, Issues (raised from Not OK / maintenance needed / low battery answers, or reported directly), checklist editor and Areas settings. New tables cl_*; the old task tables are untouched.
@@ -325,8 +327,8 @@ function fmtDT(iso){if(!iso)return'';return new Date(iso).toLocaleString('en-NZ'
 function fmtTime(iso){if(!iso)return'';return new Date(iso).toLocaleTimeString('en-NZ',{timeZone:'Pacific/Auckland',hour:'numeric',minute:'2-digit'})}
 function mins(a,b){if(!a||!b)return null;return Math.max(0,Math.round((new Date(b)-new Date(a))/60000))}
 
-const KIND_LABELS={reset:'Room reset',setup:'Room set-up',opening:'Opening',closing:'Closing',maintenance:'Maintenance',owners:'Owners only',safety:'Health & safety',other:'Other'};
-const KIND_ICONS={reset:'ti-refresh',setup:'ti-layout-grid',opening:'ti-door-enter',closing:'ti-door-exit',maintenance:'ti-tool',owners:'ti-crown',safety:'ti-first-aid-kit',other:'ti-checklist'};
+const KIND_LABELS={reset:'Room reset',setup:'Room set-up',shutdown:'Room shut down',opening:'Opening',closing:'Closing',maintenance:'Maintenance',owners:'Owners only',safety:'Health & safety',other:'Other'};
+const KIND_ICONS={reset:'ti-refresh',setup:'ti-layout-grid',shutdown:'ti-power',opening:'ti-door-enter',closing:'ti-door-exit',maintenance:'ti-tool',owners:'ti-crown',safety:'ti-first-aid-kit',other:'ti-checklist'};
 const TRIGGER_LABELS={after_booking:'After every game in this room',before_booking:'Before every game in this room',before_first_booking:'Before the first game of the day in this room',open_days:'Every open day',schedule:'Repeats on a schedule',once:'Once',on_demand:'Only when someone starts it'};
 const ROLE_LABELS={gamemaster_own:'All gamemasters',manager:'Managers',admin:'Admins'};
 const TYPE_LABELS={tick:'Tick box',okno:'OK / Not OK',dropdown:'Dropdown',number:'Number (e.g. battery %)',text:'Note',photo:'Photo',heading:'Heading (just text)'};
@@ -402,10 +404,15 @@ function staffName(id){return staffList.find(s=>s.id===id)?.name||''}
 function areaName(id){return areas.find(a=>a.id===id)?.name||''}
 function areaForGame(gid){return areas.find(a=>a.game_id===gid)}
 function gameLen(gid){return games.find(g=>g.id===gid)?.duration||60}
+// v2.9.0: is the room's next game straight after this one? (starts within the game's reset time of it ending)
+function gameStraightAfter(b,list){
+  const end=hm(b.slot_time)+gameLen(b.game_id),gap=games.find(g=>g.id===b.game_id)?.buffer_minutes??30;
+  return list.some(n=>n.id!==b.id&&n.game_id===b.game_id&&hm(n.slot_time)>hm(b.slot_time)&&hm(n.slot_time)<=end+gap);
+}
 async function loadBase(){
   const [s,g,a,t,cfg]=await Promise.all([
     api('staff?active=eq.true&select=id,name&order=name').catch(()=>[]),
-    api('games?select=id,name,category,duration,active,bookable&order=sort_order').catch(()=>[]),
+    api('games?select=id,name,category,duration,buffer_minutes,active,bookable&order=sort_order').catch(()=>[]),
     api('cl_areas?select=*&order=sort_order,name'),
     api('cl_templates?select=*&order=sort_order,name'),
     api('settings?key=eq.btb_booking_config&select=value').catch(()=>[]),
@@ -437,7 +444,7 @@ async function ensureRuns(){
   if(!active.length)return;
   const ids=active.map(t=>t.id).join(',');
   const recent=await api(`cl_runs?template_id=in.(${ids})&select=id,template_id,booking_id,run_date,status,auto&order=run_date.desc&limit=2000`);
-  const todo=[],staleIds=[],setupStaleIds=[];
+  const todo=[],staleIds=[],setupStaleIds=[],shutStaleIds=[];
   const runBase=(t,extra={})=>({template_id:t.id,template_name:t.name,kind:t.kind,owners_only:t.kind==='owners',area_id:t.area_id,game_id:areas.find(a=>a.id===t.area_id)?.game_id||null,
     run_date:today,auto:true,assigned_staff_id:t.assign_mode==='staff'?t.assign_staff_id:null,assigned_role:t.assign_mode==='role'?t.assign_role:null,created_by:me(),...extra});
   for(const t of active){
@@ -468,6 +475,16 @@ async function ensureRuns(){
       if(next&&!mine.some(r=>r.booking_id===next.id))todo.push(runBase(t,{booking_id:next.id}));
       mine.filter(r=>r.booking_id&&(r.status==='todo'||r.status==='in_progress')&&(r.run_date<today||gb.some(b=>b.id===r.booking_id&&isDone(b))))
         .forEach(r=>setupStaleIds.push(r.id));
+    }else if(t.trigger==='after_booking'&&t.kind==='shutdown'&&gid){
+      // v2.9.0: shut down after each game, unless there is another game in the room straight after
+      const gb=bookingsToday.filter(b=>b.game_id===gid);
+      gb.forEach(b=>{
+        const finished=b.status==='completed'||hm(b.slot_time)+gameLen(gid)<=now;
+        if(finished&&!gameStraightAfter(b,gb)&&!mine.some(r=>r.booking_id===b.id))todo.push(runBase(t,{booking_id:b.id}));
+      });
+      // not needed any more: from an earlier day, or a game has since been booked straight after
+      mine.filter(r=>r.booking_id&&r.status==='todo'&&(r.run_date<today||gb.some(b=>b.id===r.booking_id&&gameStraightAfter(b,gb))))
+        .forEach(r=>shutStaleIds.push(r.id));
     }else if(t.trigger==='after_booking'&&gid){
       bookingsToday.filter(b=>b.game_id===gid).forEach(b=>{
         const finished=b.status==='completed'||hm(b.slot_time)+gameLen(gid)<=now;
@@ -482,6 +499,10 @@ async function ensureRuns(){
   if(setupStaleIds.length){
     try{await patch('cl_runs',`id=in.(${setupStaleIds.join(',')})&status=in.(todo,in_progress)`,{status:'skipped',note:'Not done — that game has finished'})}
     catch(e){console.error('Close old before-game jobs:',e)}
+  }
+  if(shutStaleIds.length){
+    try{await patch('cl_runs',`id=in.(${shutStaleIds.join(',')})&status=eq.todo`,{status:'skipped',note:'Not needed — another game straight after, or an earlier day'})}
+    catch(e){console.error('Close old shut-down jobs:',e)}
   }
   for(const body of todo){
     try{
@@ -668,6 +689,7 @@ function renderToday(){
 
 // v2.7.0: Start a checklist — grouped, game checklists first (today's games at the top)
 let pickQ='';
+const ROOM_KINDS=['setup','reset','shutdown'];
 function startChecklistPicker(){pickQ='';showOverlay('Start a checklist',`<input class="form-input" id="pickSearch" placeholder="Search checklists" oninput="pickQ=this.value.trim().toLowerCase();renderPicker()" style="margin-bottom:10px"><div id="pickList"></div>`);renderPicker()}
 function pickBtn(t,label){return t?`<button class="btn ${t.kind==='setup'?'btn-primary':'btn-secondary'} btn-sm" style="margin:4px 6px 0 0" onclick="startManualRun('${t.id}')"><i class="ti ${KIND_ICONS[t.kind]}"></i> ${escapeHtml(label||t.name)}</button>`:''}
 function pickRow(t){return`<div class="job" onclick="startManualRun('${t.id}')"><div class="job-icon"><i class="ti ${KIND_ICONS[t.kind]}"></i></div><div class="job-body"><div class="job-name">${escapeHtml(t.name)}</div><div class="job-meta">${KIND_LABELS[t.kind]}${t.area_id?' · '+escapeHtml(areaName(t.area_id)):''}</div></div></div>`}
@@ -676,15 +698,15 @@ function renderPicker(){
   const q=pickQ;
   const ok=t=>t.active&&itemsOf(t.id).length&&(t.kind!=='owners'||isOwner)&&(!q||t.name.toLowerCase().includes(q)||areaName(t.area_id).toLowerCase().includes(q));
   const list=templates.filter(ok);
-  const gameAreas=areas.filter(a=>a.game_id&&list.some(t=>t.area_id===a.id&&(t.kind==='setup'||t.kind==='reset')));
+  const gameAreas=areas.filter(a=>a.game_id&&list.some(t=>t.area_id===a.id&&ROOM_KINDS.includes(t.kind)));
   const timesFor=a=>bookingsToday.filter(b=>b.game_id===a.game_id).map(b=>fmt12(b.slot_time)).join(', ');
-  const gameCard=a=>{const ts=list.filter(t=>t.area_id===a.id&&(t.kind==='setup'||t.kind==='reset')).sort((x,y)=>(x.kind==='setup'?0:1)-(y.kind==='setup'?0:1)||x.name.localeCompare(y.name));const tm=timesFor(a);
-    return`<div class="card" style="padding:12px 14px;margin-bottom:8px"><div style="font-weight:700">${escapeHtml(a.name)}${tm?` <span style="font-weight:400;color:var(--muted,#6b7280);font-size:13px">· today ${escapeHtml(tm)}</span>`:''}</div><div>${ts.map(t=>pickBtn(t,t.kind==='setup'?'Set-up':t.kind==='reset'?'Reset':t.name)).join('')}</div></div>`};
+  const gameCard=a=>{const ts=list.filter(t=>t.area_id===a.id&&ROOM_KINDS.includes(t.kind)).sort((x,y)=>ROOM_KINDS.indexOf(x.kind)-ROOM_KINDS.indexOf(y.kind)||x.name.localeCompare(y.name));const tm=timesFor(a);
+    return`<div class="card" style="padding:12px 14px;margin-bottom:8px"><div style="font-weight:700">${escapeHtml(a.name)}${tm?` <span style="font-weight:400;color:var(--muted,#6b7280);font-size:13px">· today ${escapeHtml(tm)}</span>`:''}</div><div>${ts.map(t=>pickBtn(t,t.kind==='setup'?'Set-up':t.kind==='reset'?'Reset':t.kind==='shutdown'?'Shut down':t.name)).join('')}</div></div>`};
   const today=gameAreas.filter(a=>bookingsToday.some(b=>b.game_id===a.game_id)).sort((x,y)=>{const f=a=>(bookingsToday.filter(b=>b.game_id===a.game_id).map(b=>b.slot_time).sort()[0]||'');return f(x).localeCompare(f(y))});
   const other=gameAreas.filter(a=>!today.includes(a)).sort((x,y)=>x.name.localeCompare(y.name));
-  const used=new Set(list.filter(t=>gameAreas.some(a=>a.id===t.area_id)&&(t.kind==='setup'||t.kind==='reset')).map(t=>t.id));
+  const used=new Set(list.filter(t=>gameAreas.some(a=>a.id===t.area_id)&&ROOM_KINDS.includes(t.kind)).map(t=>t.id));
   const rest=list.filter(t=>!used.has(t.id));
-  const groups=[['Opening & closing',['opening','closing'],'ti-door'],['Health & safety',['safety'],'ti-first-aid-kit'],['Maintenance',['maintenance'],'ti-tool'],['Other',['other','reset','setup'],'ti-checklist'],["Owners' jobs",['owners'],'ti-crown']];
+  const groups=[['Opening & closing',['opening','closing'],'ti-door'],['Health & safety',['safety'],'ti-first-aid-kit'],['Maintenance',['maintenance'],'ti-tool'],['Other',['other','reset','setup','shutdown'],'ti-checklist'],["Owners' jobs",['owners'],'ti-crown']];
   let h='';
   if(today.length)h+=`<div class="section-title"><i class="ti ti-calendar-event"></i> Today's games</div>${today.map(gameCard).join('')}`;
   if(other.length)h+=`<div class="section-title"><i class="ti ti-puzzle"></i> ${today.length?'Other games':'Games'}</div>${other.map(gameCard).join('')}`;
@@ -719,6 +741,7 @@ function showOverlay(title,html,foot){
   document.getElementById('overlay').classList.add('show');document.body.style.overflow='hidden';
   const f=document.getElementById('runFoot');if(foot){document.getElementById('runFootInner').innerHTML=foot;f.classList.add('show')}else f.classList.remove('show');
   document.getElementById('overlay').scrollTop=0;
+  delete document.getElementById('overlay').dataset.run;
 }
 function closeOverlay(){document.getElementById('overlay').classList.remove('show');document.getElementById('runFoot').classList.remove('show');document.body.style.overflow='';cur=null;if(activeTab==='today')refreshToday()}
 async function openRun(runId,mode){
@@ -783,10 +806,14 @@ function itemHtml(i){
 }
 function renderRun(){
   const r=cur.run,b=bookingOf(r),vis=visibleItems();
+  // v2.8.1: answering an item redraws the checklist — stay where you were instead of jumping to the top
+  const ov=document.getElementById('overlay');
+  const keep=ov.classList.contains('show')&&ov.dataset.run===String(r.id)?ov.scrollTop:0;
   const head=`<div style="font-size:13px;color:var(--muted);margin-bottom:10px">${escapeHtml(areaName(r.area_id))}${b?` · after the ${fmt12(b.slot_time)} game`:''}${cur.mode==='quick'?' · <span class="badge b-green">QUICK RESET</span>':''}${cur.template?.description?`<div style="margin-top:4px;white-space:pre-wrap">${escapeHtml(cur.template.description)}</div>`:''}</div>`;
   const quickSwitch=cur.items.some(i=>i.in_quick)?`<div style="margin-bottom:10px">${cur.mode==='quick'?`<span class="btn btn-secondary btn-sm" onclick="openRun('${r.id}','full')">Show full checklist</span>`:`<span class="btn btn-secondary btn-sm" onclick="openRun('${r.id}','quick')">Switch to quick reset</span>`}</div>`:'';
   showOverlay(r.template_name,head+quickSwitch+vis.map(itemHtml).join('')+`<div class="card"><label class="form-label">Note (optional)</label><textarea class="form-textarea" id="runNote" onchange="saveRunNote(this.value)">${escapeHtml(r.note||'')}</textarea></div><div class="msg" id="runMsg"></div>`,
     `<button class="btn btn-secondary" onclick="handOver('${r.id}')"><i class="ti ti-user-share"></i></button><button class="btn btn-green btn-big" onclick="completeRun()"><i class="ti ti-circle-check"></i> Finished</button>`);
+  ov.dataset.run=String(r.id);ov.scrollTop=keep;
   loadPhotos();
 }
 async function loadPhotos(){
@@ -803,8 +830,18 @@ async function saveAnswer(itemId,fields){
   const rows=await api('cl_answers?on_conflict=run_id,item_id',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=representation'},body:JSON.stringify(body)});
   cur.answers[itemId]=rows[0];
 }
+// v2.8.1: a plain tick (no follow-up questions) just changes its own box, so nothing else on screen moves
+function updateTick(itemId){
+  const i=cur.items.find(x=>x.id===itemId);
+  if(!i||i.item_type!=='tick'||cur.items.some(c=>c.parent_item_id===itemId))return false;
+  const btn=document.querySelector(`#it-${itemId} .tick-btn`),box=btn&&btn.querySelector('.tick-box');if(!box)return false;
+  const on=answerValue(itemId)==='yes';
+  box.classList.toggle('on',on);box.textContent=on?'✓':'';
+  btn.setAttribute('onclick',`setAnswer('${itemId}','${on?'':'yes'}')`);
+  return true;
+}
 async function setAnswer(itemId,value){
-  try{await saveAnswer(itemId,{value:value===''?null:value});renderRun()}
+  try{await saveAnswer(itemId,{value:value===''?null:value});if(!updateTick(itemId))renderRun()}
   catch(e){alert('That answer was not saved: '+e.message)}
 }
 async function setNumber(itemId,raw){
@@ -1471,6 +1508,7 @@ function renderTemplates(){
 function triggerText(t){
   if(t.trigger==='schedule')return`Every ${t.schedule_every||1} ${t.schedule_unit||'month'}${(t.schedule_every||1)>1?'s':''}`;
   if(t.trigger==='once')return t.due_date?`Once, by ${fmtDate(t.due_date)}`:'Once';
+  if(t.kind==='shutdown'&&t.trigger==='after_booking')return'After each game, unless another is straight after';
   return TRIGGER_LABELS[t.trigger]||t.trigger;
 }
 let movedToTodos=new Set();

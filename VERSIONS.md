@@ -571,6 +571,8 @@ Newest entry per file goes at the top of that file's list.
 - v1.2.4 — 2026-07-28 — Single sign-on (shared localStorage session key 'btb_staff_session', also fixes a token-refresh bug where refreshAuthToken() was saving to the wrong key 'btb_user' instead of 'btb_inbox_user') + fixed login screen briefly flashing on load when already logged in
 
 ## task_hub.html
+- v2.9.0 — 2026-12-08 — New checklist type 'Room shut down' (database: sql/2026-12-08_shutdown_checklists.sql). Due after each game unless the room's next game starts within its reset time. Own 'Shut down' button in Start a checklist.
+- v2.8.1 — 2026-12-08 — Fix: ticking or answering an item no longer scrolls the checklist back to the top.
 - v2.8.0 — 2026-12-08 — To-dos in the 'App & computer' area are shown in their own collapsible section (closed until tapped).
 - v2.7.0 — 2026-12-07 — Start a checklist grouped: today's games first (booking times, Set-up / Reset buttons), then the other games, then Opening & closing, Health & safety, Maintenance, Other, Owners' jobs (owners only); search box. Cash-up button only for owners and logins with the Cash-up tick (Staff Portal › Staff › Logins & access).
 - v2.6.0 — 2026-12-07 — Room board sorted by urgency (needs reset before a game today, soonest first → needs reset, no game today → set-ups → ready). New tag on rooms needing a reset: 'Game at 7:22pm — reset first' / 'Game in N min — reset now' (flashes within the hour); no game today = orange card, 'No games today — not urgent'.
