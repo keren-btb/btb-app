@@ -571,6 +571,8 @@ Newest entry per file goes at the top of that file's list.
 - v1.2.4 — 2026-07-28 — Single sign-on (shared localStorage session key 'btb_staff_session', also fixes a token-refresh bug where refreshAuthToken() was saving to the wrong key 'btb_user' instead of 'btb_inbox_user') + fixed login screen briefly flashing on load when already logged in
 
 ## task_hub.html
+- v2.9.2 — 2026-12-08 — Checklist number questions (counts and %) have big − / + buttons (uses btb_stepper.js); typing still works. Other units stay as a plain box.
+- v2.9.1 — 2026-12-08 — Checklist editor: item text and instructions wrap and the box grows to fit. All typing boxes are white with a darker outline (teal when selected).
 - v2.9.0 — 2026-12-08 — New checklist type 'Room shut down' (database: sql/2026-12-08_shutdown_checklists.sql). Due after each game unless the room's next game starts within its reset time. Own 'Shut down' button in Start a checklist.
 - v2.8.1 — 2026-12-08 — Fix: ticking or answering an item no longer scrolls the checklist back to the top.
 - v2.8.0 — 2026-12-08 — To-dos in the 'App & computer' area are shown in their own collapsible section (closed until tapped).

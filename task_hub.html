@@ -66,6 +66,12 @@ body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI
 .form-label{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;display:block}
 .form-select,.form-input,.form-textarea{width:100%;font-size:14px;font-family:inherit;color:#374151;background:#f9fafb;border:1px solid var(--border);border-radius:8px;padding:8px 10px}
 .form-textarea{min-height:60px;resize:vertical}
+/* v2.9.1: typing boxes stand out — white with a darker outline, teal when you're in one */
+.form-input,.form-textarea,.form-select{background:#fff;border:1.5px solid #7b8794}
+.form-input:focus,.form-textarea:focus,.form-select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(7,180,197,.25)}
+/* v2.9.1: long item text wraps and the box grows to fit */
+.item .btb-step{border:1.5px solid #7b8794}
+textarea.form-textarea.ed-grow{min-height:38px;resize:none;overflow:hidden;line-height:1.35;display:block}
 .row2{display:flex;gap:8px;flex-wrap:wrap}.row2>*{flex:1;min-width:140px}
 .btn{font-size:13px;padding:8px 14px;border-radius:8px;border:none;cursor:pointer;font-family:inherit;font-weight:600;display:inline-flex;align-items:center;gap:6px;justify-content:center}
 .btn-primary{background:var(--teal);color:#fff}
@@ -283,7 +289,9 @@ table.ans td{padding:7px 6px;border-top:1px solid var(--border);vertical-align:t
 })();
 </script>
 <script>
-const BUILD_VERSION = '2.9.0'; // v2.9.0: new 'Room shut down' checklist type, due after each game unless another in that room is straight after.
+const BUILD_VERSION = '2.9.2'; // v2.9.2: big − / + buttons on checklist number questions.
+// Previous build: 2.9.1 — v2.9.1: checklist editor text wraps and grows; typing boxes have a clearer outline.
+// Previous build: 2.9.0 — v2.9.0: new 'Room shut down' checklist type.
 // Previous build: 2.8.1 — v2.8.1: ticking an item no longer jumps the checklist back to the top.
 // Previous build: 2.8.0 — v2.8.0: 'App & computer' to-dos have their own collapsible section.
 // Previous build: 2.7.0 — v2.7.0: 'Start a checklist' grouped: today's games first (each with its booking times and Set-up / Reset buttons), then every game, then Opening & closing, Health & safety, Maintenance, Other (owners' jobs only for owners), with a search box. Cash-up button only for owners and logins with the Cash-up tick (Staff Portal › Staff › Logins & access). | v2.6.0: Room board puts the most urgent room first — rooms that need a reset before a game today (soonest first), then rooms with no game today, then set-ups, then ready rooms. Rooms needing a reset show 'Game at 7:22pm — reset first' (or 'Game in 25 min — reset now', flashing, within the hour); rooms with no game today are shown in orange with 'No games today — not urgent'. | v2.5.1: 'Not reset' button on the room board now says 'Mark as not reset' (and 'Mark room as not reset' on a finished reset record). | v2.5.0: New 'Before every game in this room' timing for checklists (room set-ups): one job per game, the next game's set-up appears once the game before it has finished; unfinished set-ups for games that are over are closed as skipped. Job list says 'for 3:30pm game' for set-ups (was 'after'). Room board ignores skipped set-ups. | v2.4.0: To-dos have their own place (cl_todos table) instead of being one-tick checklists — To-dos tab (was Owners) with one-tap ✓ Done, Undo, repeating renewals, owners-only 👑, notes; due to-dos show on Today; Checklists tab shows only real checklists. | v2.3.0: v2.3.0: checklist editor — settings in their own bubble (folded away when editing an existing checklist), items as short one-line rows (tap ⌄ for more), quick Add box (Enter for the next one), Paste a list, Import from Excel (+ blank template). | v2.2.5: v2.2.5: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v2.2.4: Opening (and any other 'every open day' job) only shows for the current day — older unfinished ones are closed as skipped instead of piling up as Overdue. | v2.2.3: coming back to the tab renews the login BEFORE reloading Today (it used the old one and showed 'JWT expired'); any 'login expired' answer renews and retries once; no internet or Supabase down no longer signs you out (tries again in a minute). Previous build: 2.2.2 — v2.2.2: room board keeps a room on NEEDS RESET until it is actually reset — open reset jobs from earlier days (incl. 'Not reset' send-backs) now count, with 'Waiting since' shown; finishing a reset closes the room's other open reset jobs as skipped with a note. v2.2.1: green 'Fixed' button on issue cards (Issues list and Today) — asks for optional comments and cost, then marks the issue fixed. v2.2.0: Room board shows every in-house escape room (not just ones with a reset checklist), with 'Add reset checklist' for rooms that have none. 'Not reset' button on a ready room: say what's wrong and who should fix it (they get a notification) — the room goes back to NEEDS RESET. Finished checklists can be reopened to edit answers (Edit answers on the record).
@@ -798,7 +806,7 @@ function itemHtml(i){
       ctl+=opts.length<=4?`<div class="choice-row">${opts.map((o,k)=>`<button class="choice ${v===o?(String(i.raises_issue_when)===o?'on-bad':'on'):''}" onclick="setAnswer('${i.id}',decodeURIComponent('${encodeURIComponent(o)}'))">${escapeHtml(o)}</button>`).join('')}</div>`
         :`<select class="form-select" style="margin-top:8px" onchange="setAnswer('${i.id}',this.value)"><option value="">Choose…</option>${opts.map(o=>`<option ${v===o?'selected':''}>${escapeHtml(o)}</option>`).join('')}</select>`;
     }
-    else if(i.item_type==='number')ctl+=`<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><input class="form-input" style="max-width:140px;font-size:18px;font-weight:700" type="number" inputmode="decimal" value="${escapeHtml(a?.number_value??'')}" onchange="setNumber('${i.id}',this.value)"><span>${escapeHtml(i.unit||'')}</span></div>${isLow(i,a)?`<div class="warn-line">⚠ Below ${escapeHtml(i.low_below)}${escapeHtml(i.unit||'')} — replace/charge it. This will be reported as an issue.</div>`:i.low_below!=null?`<div class="item-help">Warns below ${escapeHtml(i.low_below)}${escapeHtml(i.unit||'')}</div>`:''}`;
+    else if(i.item_type==='number')ctl+=`<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><input class="form-input" style="max-width:140px;font-size:18px;font-weight:700" type="number" inputmode="decimal" ${!i.unit||i.unit==='%'?`data-stepper min="0" ${i.unit==='%'?'max="100"':''}`:''} placeholder="–" value="${escapeHtml(a?.number_value??'')}" onchange="setNumber('${i.id}',this.value)"><span>${escapeHtml(i.unit||'')}</span></div>${isLow(i,a)?`<div class="warn-line">⚠ Below ${escapeHtml(i.low_below)}${escapeHtml(i.unit||'')} — replace/charge it. This will be reported as an issue.</div>`:i.low_below!=null?`<div class="item-help">Warns below ${escapeHtml(i.low_below)}${escapeHtml(i.unit||'')}</div>`:''}`;
     else if(i.item_type==='text')ctl+=`<textarea class="form-textarea" style="margin-top:8px" onchange="setAnswer('${i.id}',this.value.trim())">${escapeHtml(v)}</textarea>`;
     else if(i.item_type==='photo')ctl+=`<div style="margin-top:8px"><label class="btn btn-secondary btn-sm"><i class="ti ti-camera"></i> ${a?.photo_path?'Retake photo':'Take photo'}<input type="file" accept="image/*" capture="environment" style="display:none" onchange="setPhoto('${i.id}',this)"></label><div id="ph-${i.id}"></div></div>`;
   }
@@ -824,11 +832,11 @@ async function loadPhotos(){
     if(box&&a?.photo_path){const u=await signedUrl(a.photo_path);if(u)box.innerHTML=`<img class="photo-thumb" src="${u}">`}
   }
 }
-async function saveAnswer(itemId,fields){
-  const i=cur.items.find(x=>x.id===itemId);
-  const body={run_id:cur.run.id,item_id:itemId,item_label:i.label,item_type:i.item_type,answered_by:me(),answered_at:new Date().toISOString(),...fields};
+async function saveAnswer(itemId,fields,c=cur){
+  const i=c.items.find(x=>x.id===itemId);
+  const body={run_id:c.run.id,item_id:itemId,item_label:i.label,item_type:i.item_type,answered_by:me(),answered_at:new Date().toISOString(),...fields};
   const rows=await api('cl_answers?on_conflict=run_id,item_id',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=representation'},body:JSON.stringify(body)});
-  cur.answers[itemId]=rows[0];
+  c.answers[itemId]=rows[0];
 }
 // v2.8.1: a plain tick (no follow-up questions) just changes its own box, so nothing else on screen moves
 function updateTick(itemId){
@@ -844,10 +852,16 @@ async function setAnswer(itemId,value){
   try{await saveAnswer(itemId,{value:value===''?null:value});if(!updateTick(itemId))renderRun()}
   catch(e){alert('That answer was not saved: '+e.message)}
 }
-async function setNumber(itemId,raw){
-  const n=raw===''?null:Number(raw);
-  try{await saveAnswer(itemId,{value:raw===''?null:String(n),number_value:n});renderRun()}
-  catch(e){alert('That reading was not saved: '+e.message)}
+// v2.9.2: quick taps on − / + are saved in order, and only the latest number redraws the list
+let numQueue=Promise.resolve();const numLatest={};
+function setNumber(itemId,raw){
+  const n=raw===''?null:Number(raw),c=cur,key=c.run.id+itemId,seq=numLatest[key]=(numLatest[key]||0)+1;
+  numQueue=numQueue.then(async()=>{
+    if(seq!==numLatest[key])return;
+    try{await saveAnswer(itemId,{value:raw===''?null:String(n),number_value:n},c);if(seq===numLatest[key]&&cur===c)renderRun()}
+    catch(e){alert('That reading was not saved: '+e.message)}
+  });
+  return numQueue;
 }
 async function setPhoto(itemId,input){
   const f=input.files[0];if(!f)return;
@@ -868,6 +882,7 @@ function flaggedItem(i){
   return isLow(i,a);
 }
 async function completeRun(){
+  await numQueue;
   const msg=document.getElementById('runMsg');
   const vis=visibleItems();
   const missing=vis.filter(i=>i.required&&!answered(i));
@@ -1544,7 +1559,7 @@ function edItemHtml(it,idx){
   const sel=(name,val,opts)=>`<select class="form-select" onchange="edSet('${it.key}','${name}',this.value)">${opts.map(([v,l])=>`<option value="${escapeHtml(v)}" ${String(val??'')===String(v)?'selected':''}>${escapeHtml(l)}</option>`).join('')}</select>`;
   return`<div class="ed-item ${parent?'child':''} ${open?'open':''}" id="edi-${it.key}">
     <div class="ed-row"><span class="ed-num">${num}</span>
-      <input class="form-input ed-label ${it.item_type==='heading'?'is-heading':''}" value="${escapeHtml(it.label)}" placeholder="${parent?'Follow-up question':'Type the item / question'}" onchange="edSet('${it.key}','label',this.value)">
+      <textarea rows="1" class="form-textarea ed-grow ed-label ${it.item_type==='heading'?'is-heading':''}" placeholder="${parent?'Follow-up question':'Type the item / question'}" oninput="edGrow(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" onchange="this.value=this.value.replace(/\s*\n+\s*/g,' ');edSet('${it.key}','label',this.value)">${escapeHtml(it.label)}</textarea>
       <button type="button" class="ed-more" title="${open?'Close':'More settings'}" onclick="edToggle('${it.key}')"><i class="ti ti-chevron-${open?'up':'down'}"></i></button></div>
     <div class="ed-sub" onclick="edToggle('${it.key}')">${escapeHtml(edItemSummary(it,parent))}</div>
     ${open?`<div class="ed-detail">
@@ -1554,7 +1569,7 @@ function edItemHtml(it,idx){
     ${it.item_type==='number'?`<div class="row2" style="margin-top:6px"><div><label class="form-label">Unit (e.g. %, V)</label><input class="form-input" value="${escapeHtml(it.unit||'')}" onchange="edSet('${it.key}','unit',this.value)"></div><div><label class="form-label">Warn + raise issue if below</label><input class="form-input" type="number" value="${escapeHtml(it.low_below??'')}" onchange="edSet('${it.key}','low_below',this.value)"></div></div>`:''}
     ${it.item_type==='okno'?`<label class="chk" style="margin-top:6px"><input type="checkbox" ${it.raises_issue_when==='not_ok'?'checked':''} onchange="edSet('${it.key}','raises_issue_when',this.checked?'not_ok':'')"> "Not OK" raises an issue</label>`:''}
     ${it.item_type==='dropdown'?`<div class="form-row" style="margin-top:6px"><label class="form-label">Raise an issue when the answer is</label>${sel('raises_issue_when',it.raises_issue_when||'',[['','Never'],...it.options.map(o=>[o,o])])}</div>`:''}
-    ${it.item_type!=='heading'?`<div class="form-row" style="margin-top:6px"><label class="form-label">Instructions (optional)</label><input class="form-input" value="${escapeHtml(it.help||'')}" onchange="edSet('${it.key}','help',this.value)"></div>`:''}
+    ${it.item_type!=='heading'?`<div class="form-row" style="margin-top:6px"><label class="form-label">Instructions (optional)</label><textarea rows="1" class="form-textarea ed-grow" oninput="edGrow(this)" onchange="edSet('${it.key}','help',this.value)">${escapeHtml(it.help||'')}</textarea></div>`:''}
     ${it.ref_photo_path?`<img class="ref-photo" data-ref="${escapeHtml(it.ref_photo_path)}" alt="How it should look">`:''}
     <div class="ed-tools">
       ${it.item_type!=='heading'?`<label class="chk"><input type="checkbox" ${it.required?'checked':''} onchange="edSet('${it.key}','required',this.checked)"> Must answer</label>`:''}
@@ -1609,11 +1624,13 @@ function renderEditor(){
   edRenderItems();edRenderPanel();
   if(keep!=null)ov.scrollTop=keep;
 }
+function edGrow(el){const ov=document.getElementById('overlay'),y=ov.scrollTop;el.style.height='auto';el.style.height=(el.scrollHeight+3)+'px';ov.scrollTop=y}
 // redraw just the item list (keeps the settings, the add box and the phone keyboard as they are)
 function edRenderItems(){
   const box=document.getElementById('edItems');if(!box)return;
   box.innerHTML=ed.items.map(edItemHtml).join('')||'<div class="empty-state">No items yet — type one below, paste a list or import from Excel.</div>';
   const c=document.getElementById('edCount');if(c)c.textContent=ed.items.length?`(${ed.items.length})`:'';
+  box.querySelectorAll('textarea.ed-grow').forEach(edGrow);
   loadPhotos();
 }
 function edToggle(key){edCaptureItems();ed.openKey=ed.openKey===key?null:key;edRenderItems();if(ed.openKey)document.getElementById('edi-'+key)?.scrollIntoView({block:'nearest'})}
@@ -1839,6 +1856,6 @@ window.addEventListener('DOMContentLoaded',async()=>{
 });
 setInterval(()=>{if(currentUser&&activeTab==='today'&&document.visibilityState==='visible'&&!document.getElementById('overlay').classList.contains('show'))refreshToday()},120000);
 </script>
-<script>window.BTB_ACCESS={tab:'task_hub'};</script><script src="btb_access.js?v=1.0.0"></script>
+<script>window.BTB_ACCESS={tab:'task_hub'};</script><script src="btb_access.js?v=1.0.0"></script><script src="btb_stepper.js?v=1.0.0"></script>
 </body>
 </html>
