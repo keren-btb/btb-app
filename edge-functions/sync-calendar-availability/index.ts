@@ -1,4 +1,9 @@
-// sync-calendar-availability (v4 - 2026-11-09)
+// sync-calendar-availability (v5 - 2026-12-08)
+//
+// v5: Skips BtB booking events (UID ending "@btb-bookings") that come in through a
+// person's own calendar feed, e.g. when 24me merges the BtB phone calendars from the
+// booking-calendar-feed function into Joolz's feed. Bookings are already counted by
+// the app, so they must never be saved as personal busy time.
 //
 // v4: Also saves the TITLE of each busy calendar item into the private table
 // staff_calendar_busy_details (only the person themselves and owners can read it).
@@ -324,9 +329,11 @@ Deno.serve(async () => {
         const rawEvents = parseICSRaw(icsText);
         console.log(`[sync-debug] ${staff.name}: ${rawEvents.length} VEVENTs found`);
 
+        let btbSkipped = 0; // v5
         const byUid = new Map<string, RawEvent[]>();
         for (const ev of rawEvents) {
           if (!ev.uid) continue;
+          if (ev.uid.toLowerCase().includes("@btb-bookings")) { btbSkipped++; continue; }
           if (!byUid.has(ev.uid)) byUid.set(ev.uid, []);
           byUid.get(ev.uid)!.push(ev);
         }
@@ -484,8 +491,8 @@ Deno.serve(async () => {
           console.log(`[sync-debug] ${staff.name}: titles not saved: ${detailsError}`);
         }
 
-        console.log(`[sync-debug] ${staff.name}: busy=${busyBlocks.length} (oneOff=${oneOffCount}, approvedRecurring=${approvedExpanded}), titlesSaved=${detailsSaved}, pendingLogged=${pendingLogged}, ignored=${ignoredCount}, expiredSkipped=${expiredSkipped}, noUpcomingSkipped=${noUpcomingSkipped}, parseErrors=${parseErrors}`);
-        results.push({ staff: staff.name, busy: busyBlocks.length, oneOffCount, approvedExpanded, detailsSaved, detailsError, pendingLogged, ignoredCount, expiredSkipped, noUpcomingSkipped, parseErrors });
+        console.log(`[sync-debug] ${staff.name}: busy=${busyBlocks.length} (oneOff=${oneOffCount}, approvedRecurring=${approvedExpanded}), titlesSaved=${detailsSaved}, pendingLogged=${pendingLogged}, ignored=${ignoredCount}, expiredSkipped=${expiredSkipped}, noUpcomingSkipped=${noUpcomingSkipped}, parseErrors=${parseErrors}, btbSkipped=${btbSkipped}`);
+        results.push({ staff: staff.name, busy: busyBlocks.length, oneOffCount, approvedExpanded, detailsSaved, detailsError, pendingLogged, ignoredCount, expiredSkipped, noUpcomingSkipped, parseErrors, btbSkipped });
       } catch (err) {
         console.log(`[sync-debug] ${staff.name}: threw ${String(err)}`);
         results.push({ staff: staff.name, error: String(err) });

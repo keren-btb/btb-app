@@ -676,6 +676,25 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="msg" id="profileMsg"></div>
     </div>
 
+    <div class="card" id="calFeedCard">
+      <div class="card-title"><i class="ti ti-calendar-share"></i> Phone calendar</div>
+      <p style="font-size:12px;color:#9ca3af;margin-bottom:12px">See BtB bookings in your phone's own Calendar app. They keep themselves up to date, but your phone decides how often to check, so a new or changed booking can take up to an hour to show. Keep these links private: anyone who has a link can see the bookings in it.</p>
+      <div id="calFeedLinks" style="font-size:13px;color:#6b7280">Loading…</div>
+      <details style="margin-top:12px;font-size:13px">
+        <summary style="cursor:pointer;font-weight:600">How to add it to your phone</summary>
+        <div style="margin-top:8px;line-height:1.5">
+          <strong>iPhone, easiest:</strong> open this page on the iPhone and tap <em>Add to iPhone</em> next to a calendar, then tap <em>Subscribe</em> and <em>Done</em>.<br>
+          <strong>iPhone, by hand:</strong> tap <em>Copy link</em>, then go to Settings → Calendar → Accounts → Add Account → Other → Add Subscribed Calendar, paste the link, tap Next, then Save.<br>
+          <strong>Android / Google Calendar:</strong> tap <em>Copy link</em>, then on a computer open Google Calendar → Other calendars → + → From URL, and paste the link.<br>
+          Cancelled bookings stay on the calendar marked CANCELLED and show as free time. Adding these calendars never changes any booking.
+        </div>
+      </details>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn-secondary" id="calFeedRenewBtn" onclick="renewCalFeed()" style="display:none"><i class="ti ti-refresh"></i> Make new links</button>
+      </div>
+      <div class="msg" id="calFeedMsg"></div>
+    </div>
+
     <div class="card" id="pushCard">
       <div class="card-title"><i class="ti ti-bell"></i> Help alert notifications</div>
       <p style="font-size:12px;color:#9ca3af;margin-bottom:12px">Get a phone notification when someone presses the 🚨 Help button, even if this app isn't open.</p>
@@ -1161,7 +1180,7 @@ const H = (k) => {
 
 // BUILD VERSION — bump this every time this file is shipped, so you can confirm
 // in the header (and browser console) which copy you're actually looking at.
-const BUILD_VERSION = '2.4.3'; // v2.4.3: My Week — everyone has their own colour (Keren purple and Joolz blue as before; everyone else gets their own from a fixed list, also on the Roster and in the legend); group requests and booking requests show in request orange on My Week, with an orange 'Request' key. New 'Resend availability email (updated)' button on My Week for owners — tick who gets it, preview, send; uses weekly-availability-email v1.2.0. | v2.4.2: Requests stand out in orange (like the calendar): days with a group request or booking request get an orange outline on the Roster, the folded line turns orange and leads with the request, a 'Waiting for you' box at the top of the Roster lists group requests with an 'Open in BtB App' button, and Home has a 'Group requests to confirm' tile for owners/admins. | v2.4.1: Group booking requests (not confirmed yet, rooms 'To be assigned') now show as '👥 Group request — not confirmed yet' on the Roster, My Week and Home instead of looking like a game with no GM, and no longer count as needing a game master. | v2.4.0: 'Add staff member' now also makes their login in one go (username from the first name, login email name@btbescaperooms.co.nz, temporary password to pass on) with job type, pay rate and hire date; an owners' to-do is added in Task Hub to set up the email forwarding; the separate 'Create a new login' card is gone. Job type 'Contractor' added. Example text that looked like real details removed. My profile: login email replaced by their username; staff can fill in their own birthday once. My hours: uses the pay rate set for them (no made-up $25), pay summary folded away by default, no automatic overtime, NZ public holidays (incl. Hawke's Bay Anniversary) paid at time-and-a-half with a day-in-lieu note; Mondayised days flagged to check. Export has a public holiday column. Cash-up is a page tick. | v2.3.0: New 'My documents' page for everyone — the staff manual, contracts and other documents (a file or a link such as a Google Doc), for everyone or for one person; 'I've read this' is recorded with the date; owners add, edit, replace, archive or delete documents, see who has and hasn't read each one, and can ask everyone to read one again; Home shows documents waiting to be read. Needs the staff documents SQL. | v2.2.0: Owners always see every page. New Staff › Logins & access (admins): 'Who sees what' grid — tick which Staff Portal pages each login sees (Home and My profile always on; Team pages only for Manager/Admin logins); each login's role and BtB page ticks; create a new login (moved here from BtB App › Settings › Logins & Roles). Page ticks are re-read every time the portal opens. | v2.1.0: Roster — each day's bookings fold into a one-line summary (tap a day, or Show all bookings). Timesheets — owners/managers can Void (with a reason, kept but not paid) or Delete for good; paid time worked out on the database from the rostered shift (paid from shift start or the later clock-in, to shift end or the earlier clock-out, to the minute); time after the shift end waits for an owner/manager to Pay or Don't pay, and staff are asked why they stayed; 'Manual Hours' is now an owners/managers-only 'Override paid hours'; CSV export has clocked and paid times. Needs SQL 2026-12-07_timesheets_void_and_paid_time.sql. | v2.0.0: Staff Portal overhaul — new look; menu grouped into Me / Shop / Team with a phone bottom bar; Home shows what needs you (tiles), your shifts and open shifts, and a 'Message the managers' box (replaces Request More Hours; owners get a phone alert; managers reply from Home); My Training moved into My profile; Roster now has Week plan + Shift list (old Shifts tab); Clock + Approve merged into Timesheets; Staff has People + Training; old hidden availability screens and their code removed. | v1.9.50: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.9.49: My Week for Gamemaster Own adds other bookings from the booking times list (they can only read their own bookings now); page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.9.48: 'Personal email' box on My Profile and in the admin staff details (Email renamed 'Login email'); no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out and a 'JWT expired' answer is renewed and retried once. | v1.9.47: Roster — each shift / free-time box grows to hold the games inside it, with start–finish times; a game outside all of the person's boxes shows in red ('⚠ … — outside free time/shift'). // v1.9.46: Roster 'Needs cover' treats a GM going out with a hire as away from drop-off to pick-up. // v1.9.45: GM ticks on booking requests (My Week, Roster) accept them properly; 'Accept for' lists people trained for the game first and asks before accepting for someone untrained; claiming a shift someone has just taken says so. // v1.9.44: Step 6 tidy-up (hidden, nothing deleted): Home 'My availability this week' card (old Morning/Midday/Evening routine), the Staff panel's old Availability grid, 'Fine-tune individual slots' and 'Recurring away blocks', and Roster's 'Old routine grid' button. Free times now live only in My Week. Previous build: 1.9.43 — v1.9.43: Booking requests — Home shows '🙋 Booking requests' for anyone asked to run a requested game (Accept / Decline; first to accept gets the shift and the customer gets their confirmation). Owners see every waiting request, who was asked and their answers, the answer-by time, and can accept for anyone. Roster: requested bookings show as 'Request' and Needs cover offers 'accept for' buttons. Previous build: 1.9.42 — v1.9.42: New Roster tab — whole week on a computer, one day on a phone: each person's free times (green, owners only) and shifts (blue), bookings and open shifts per day, 'Needs cover' list of bookings with no GM and who is free/on shift and trained; tap to give a shift (confirmed straight away, phone notification), tap a shift to change/unassign/delete; can also make someone the GM. Old Morning/Midday/Evening grid still available via 'Old routine grid'. Previous build: 1.9.41 — v1.9.41: Casual My Week shows only bookings they are running plus other bookings during their own shifts (grey); bookings outside their shifts are not shown. Previous build: 1.9.40 — v1.9.40: My Week for everyone — casual staff see their own week (own free times, own shifts, own calendar items) and can add/change free times and confirm their week; other bookings show as plain 'Booked' blocks (no customer details, no GM changes). Owners now see everyone (not just calendar-mode staff) and each person's shifts. Booking page unchanged — it does not use casual free times yet. Previous build: 1.9.39 — v1.9.39: Phone layout — menu opens from the ☰ button over the page and closes after choosing; compact header; Shifts admin stacks; timesheet and clock tables scroll sideways.
+const BUILD_VERSION = '2.5.0'; // v2.5.0: My profile has a new 'Phone calendar' box — private calendar links to see BtB bookings in your phone's own Calendar app: 'My games' for everyone, 'All bookings' for owners. Copy link, Add to iPhone (webcal) and simple steps; 'Make new links' if a link was shared by mistake. Uses the booking-calendar-feed edge function and the staff_calendar_feeds table (SQL 2026-12-08_calendar_feeds.sql). | v2.4.3: v2.4.3: My Week — everyone has their own colour (Keren purple and Joolz blue as before; everyone else gets their own from a fixed list, also on the Roster and in the legend); group requests and booking requests show in request orange on My Week, with an orange 'Request' key. New 'Resend availability email (updated)' button on My Week for owners — tick who gets it, preview, send; uses weekly-availability-email v1.2.0. | v2.4.2: Requests stand out in orange (like the calendar): days with a group request or booking request get an orange outline on the Roster, the folded line turns orange and leads with the request, a 'Waiting for you' box at the top of the Roster lists group requests with an 'Open in BtB App' button, and Home has a 'Group requests to confirm' tile for owners/admins. | v2.4.1: Group booking requests (not confirmed yet, rooms 'To be assigned') now show as '👥 Group request — not confirmed yet' on the Roster, My Week and Home instead of looking like a game with no GM, and no longer count as needing a game master. | v2.4.0: 'Add staff member' now also makes their login in one go (username from the first name, login email name@btbescaperooms.co.nz, temporary password to pass on) with job type, pay rate and hire date; an owners' to-do is added in Task Hub to set up the email forwarding; the separate 'Create a new login' card is gone. Job type 'Contractor' added. Example text that looked like real details removed. My profile: login email replaced by their username; staff can fill in their own birthday once. My hours: uses the pay rate set for them (no made-up $25), pay summary folded away by default, no automatic overtime, NZ public holidays (incl. Hawke's Bay Anniversary) paid at time-and-a-half with a day-in-lieu note; Mondayised days flagged to check. Export has a public holiday column. Cash-up is a page tick. | v2.3.0: New 'My documents' page for everyone — the staff manual, contracts and other documents (a file or a link such as a Google Doc), for everyone or for one person; 'I've read this' is recorded with the date; owners add, edit, replace, archive or delete documents, see who has and hasn't read each one, and can ask everyone to read one again; Home shows documents waiting to be read. Needs the staff documents SQL. | v2.2.0: Owners always see every page. New Staff › Logins & access (admins): 'Who sees what' grid — tick which Staff Portal pages each login sees (Home and My profile always on; Team pages only for Manager/Admin logins); each login's role and BtB page ticks; create a new login (moved here from BtB App › Settings › Logins & Roles). Page ticks are re-read every time the portal opens. | v2.1.0: Roster — each day's bookings fold into a one-line summary (tap a day, or Show all bookings). Timesheets — owners/managers can Void (with a reason, kept but not paid) or Delete for good; paid time worked out on the database from the rostered shift (paid from shift start or the later clock-in, to shift end or the earlier clock-out, to the minute); time after the shift end waits for an owner/manager to Pay or Don't pay, and staff are asked why they stayed; 'Manual Hours' is now an owners/managers-only 'Override paid hours'; CSV export has clocked and paid times. Needs SQL 2026-12-07_timesheets_void_and_paid_time.sql. | v2.0.0: Staff Portal overhaul — new look; menu grouped into Me / Shop / Team with a phone bottom bar; Home shows what needs you (tiles), your shifts and open shifts, and a 'Message the managers' box (replaces Request More Hours; owners get a phone alert; managers reply from Home); My Training moved into My profile; Roster now has Week plan + Shift list (old Shifts tab); Clock + Approve merged into Timesheets; Staff has People + Training; old hidden availability screens and their code removed. | v1.9.50: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.9.49: My Week for Gamemaster Own adds other bookings from the booking times list (they can only read their own bookings now); page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.9.48: 'Personal email' box on My Profile and in the admin staff details (Email renamed 'Login email'); no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out and a 'JWT expired' answer is renewed and retried once. | v1.9.47: Roster — each shift / free-time box grows to hold the games inside it, with start–finish times; a game outside all of the person's boxes shows in red ('⚠ … — outside free time/shift'). // v1.9.46: Roster 'Needs cover' treats a GM going out with a hire as away from drop-off to pick-up. // v1.9.45: GM ticks on booking requests (My Week, Roster) accept them properly; 'Accept for' lists people trained for the game first and asks before accepting for someone untrained; claiming a shift someone has just taken says so. // v1.9.44: Step 6 tidy-up (hidden, nothing deleted): Home 'My availability this week' card (old Morning/Midday/Evening routine), the Staff panel's old Availability grid, 'Fine-tune individual slots' and 'Recurring away blocks', and Roster's 'Old routine grid' button. Free times now live only in My Week. Previous build: 1.9.43 — v1.9.43: Booking requests — Home shows '🙋 Booking requests' for anyone asked to run a requested game (Accept / Decline; first to accept gets the shift and the customer gets their confirmation). Owners see every waiting request, who was asked and their answers, the answer-by time, and can accept for anyone. Roster: requested bookings show as 'Request' and Needs cover offers 'accept for' buttons. Previous build: 1.9.42 — v1.9.42: New Roster tab — whole week on a computer, one day on a phone: each person's free times (green, owners only) and shifts (blue), bookings and open shifts per day, 'Needs cover' list of bookings with no GM and who is free/on shift and trained; tap to give a shift (confirmed straight away, phone notification), tap a shift to change/unassign/delete; can also make someone the GM. Old Morning/Midday/Evening grid still available via 'Old routine grid'. Previous build: 1.9.41 — v1.9.41: Casual My Week shows only bookings they are running plus other bookings during their own shifts (grey); bookings outside their shifts are not shown. Previous build: 1.9.40 — v1.9.40: My Week for everyone — casual staff see their own week (own free times, own shifts, own calendar items) and can add/change free times and confirm their week; other bookings show as plain 'Booked' blocks (no customer details, no GM changes). Owners now see everyone (not just calendar-mode staff) and each person's shifts. Booking page unchanged — it does not use casual free times yet. Previous build: 1.9.39 — v1.9.39: Phone layout — menu opens from the ☰ button over the page and closes after choosing; compact header; Shifts admin stacks; timesheet and clock tables scroll sideways.
 
 // Previous build: 1.9.38 — // v1.9.38: My Week shows BtB meetings for the people going; new 'Jobs & problems' phone notification setting (My Profile).
 // Previous build: 1.9.37 — // v1.9.37: Timesheets — approvals, queries, admin time edits, "approve direct" and staff notes now check they really saved and show an error if not (before they could fail silently and still look approved). A session left clocked in from an earlier day now shows "Still clocked in from…" with a "Fix finish time" button (staff can put in the real finish time) instead of being invisible, and you can't clock in again on top of it. Clock-out before clock-in (negative hours) is refused. Timesheet CSV export shows clock times in NZ time (was UTC).
@@ -2975,6 +2994,91 @@ function loadProfile() {
   set('profileAddress', s.address);
   set('profileEmergencyName', s.emergency_contact);
   set('profileEmergencyPhone', s.emergency_phone);
+  loadCalFeed(); // v2.5.0
+}
+
+// ============================================================
+// PHONE CALENDAR (v2.5.0) — private calendar links for the booking-calendar-feed
+// edge function. 'My games' for everyone; 'All bookings' for owners only (the
+// function checks this too). Each person's secret code is in staff_calendar_feeds.
+// ============================================================
+const CAL_FEED_PATH = 'dcksohetvlonijtcbjwe.supabase.co/functions/v1/booking-calendar-feed';
+let calFeedToken = null;
+
+function calFeedUrl(which, scheme) { return `${scheme || 'https'}://${CAL_FEED_PATH}?t=${calFeedToken}&c=${which}`; }
+
+async function loadCalFeed() {
+  const box = document.getElementById('calFeedLinks');
+  if (!box || !myStaffRecord) return;
+  try {
+    let r = await fetch(`${SB_URL}/rest/v1/staff_calendar_feeds?staff_id=eq.${myStaffRecord.id}&select=token`, { headers: H() });
+    if (!r.ok) throw new Error(await r.text());
+    let rows = await r.json();
+    if (!rows.length) {
+      r = await fetch(`${SB_URL}/rest/v1/staff_calendar_feeds`, {
+        method: 'POST', headers: { ...H(), 'Prefer': 'return=representation' },
+        body: JSON.stringify({ staff_id: myStaffRecord.id })
+      });
+      if (!r.ok) throw new Error(await r.text());
+      rows = await r.json();
+    }
+    calFeedToken = rows[0] && rows[0].token;
+    if (!calFeedToken) throw new Error('no code');
+    renderCalFeed();
+  } catch (e) {
+    console.error('Phone calendar links could not load:', e);
+    box.innerHTML = '<span style="color:#b45309">Phone calendar links aren\'t ready yet. Ask Keren.</span>';
+    const b = document.getElementById('calFeedRenewBtn'); if (b) b.style.display = 'none';
+  }
+}
+
+function renderCalFeed() {
+  const box = document.getElementById('calFeedLinks');
+  if (!box || !calFeedToken) return;
+  const owner = !!(myStaffRecord && myStaffRecord.is_owner);
+  const feeds = [{ c: 'mine', label: 'My games', note: 'Bookings you are the game master for' }];
+  if (owner) feeds.push({ c: 'all', label: 'All bookings', note: 'Every booking (owners only)' });
+  box.innerHTML = feeds.map(f => `
+    <div style="padding:10px 0;border-top:1px solid #f3f4f6">
+      <div style="font-weight:600;color:#111827">${escapeHtml(f.label)}</div>
+      <div style="font-size:12px;color:#9ca3af;margin-bottom:6px">${escapeHtml(f.note)}</div>
+      <input class="field-input" type="text" readonly id="calFeedUrl_${f.c}" value="${escapeHtml(calFeedUrl(f.c))}" onclick="this.select()" style="font-size:12px">
+      <div class="btn-row" style="margin-top:6px">
+        <button class="btn-secondary" onclick="copyCalFeed('${f.c}')"><i class="ti ti-copy"></i> Copy link</button>
+        <a class="btn-secondary" href="${escapeHtml(calFeedUrl(f.c, 'webcal'))}" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px"><i class="ti ti-brand-apple"></i> Add to iPhone</a>
+      </div>
+    </div>`).join('');
+  const b = document.getElementById('calFeedRenewBtn'); if (b) b.style.display = '';
+}
+
+async function copyCalFeed(which) {
+  const msg = document.getElementById('calFeedMsg');
+  const url = calFeedUrl(which);
+  try { await navigator.clipboard.writeText(url); }
+  catch (e) { const el = document.getElementById('calFeedUrl_' + which); if (el) { el.select(); document.execCommand('copy'); } }
+  msg.className = 'msg ok'; msg.textContent = '✓ Link copied';
+  setTimeout(() => { if (msg.textContent === '✓ Link copied') msg.textContent = ''; }, 2500);
+}
+
+async function renewCalFeed() {
+  if (!myStaffRecord || !calFeedToken) return;
+  if (!confirm('Make new links?\n\nUse this only if a link was shared by mistake. The old links will stop working straight away, so any phone using them will need the calendars added again.')) return;
+  const msg = document.getElementById('calFeedMsg');
+  msg.className = 'msg'; msg.textContent = 'Making new links…';
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/staff_calendar_feeds?staff_id=eq.${myStaffRecord.id}`, {
+      method: 'PATCH', headers: { ...H(), 'Prefer': 'return=representation' },
+      body: JSON.stringify({ token: crypto.randomUUID(), updated_at: new Date().toISOString() })
+    });
+    if (!r.ok) throw new Error(await r.text());
+    const rows = await r.json();
+    if (!rows.length) throw new Error('not saved');
+    calFeedToken = rows[0].token;
+    renderCalFeed();
+    msg.className = 'msg ok'; msg.textContent = '✓ New links made. The old ones no longer work.';
+  } catch (e) {
+    msg.className = 'msg'; msg.style.color = '#dc2626'; msg.textContent = 'Error: ' + e.message;
+  }
 }
 
 // ============================================================
