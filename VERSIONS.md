@@ -535,6 +535,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.0.0 — (undated, pre-existing) — Initial build
 
 ## clients.html
+- v1.5.22 — 2026-12-10 — The ← Clients button on a client always returns to the list. It sometimes did nothing when the client had been opened from a link or after coming back from Book/Profile.
 - v1.5.18 — 2026-12-07 — New-booking Players box gets big − / + buttons (btb_stepper.js).
 - v1.5.17 — 2026-12-07 — Companies: clients with the same Company text are grouped (ignores capitals, spaces, full stops, 'C/-' and 'Ltd'; junk like 'n/a' or a phone number doesn't count). The client page shows the company under the contact details with everyone else at it (tap a name to open them), a pencil / '+ Add company' to set or change it right there, and '+ Add someone at this company' (New client form opens with the company filled in). The New client form has a Company / group box (an existing client matched by email/phone only gets it if they had no company). List search also finds companies. The Email box has a 'To' picker when others at the company have an email: send to this client or a colleague; a template's {{first_name}} uses the person it goes to, and the email is saved on that person's record (a note says so before sending). Reply on an email always goes back to the person who wrote. No database or edge function change.
 - v1.5.16 — 2026-12-07 — Abandoned bookings no longer create a to-do. The client is still matched/created, tagged "Incomplete booking", and the abandoned booking is still noted in their history.
@@ -556,6 +557,7 @@ Newest entry per file goes at the top of that file's list.
 - (earlier history not logged here before today — VERSIONS.md didn't have a section for this file until now)
 
 ## clients_mobile.html
+- v1.3.15 — 2026-12-10 — The Back to clients button always returns to the list (same fix as clients.html v1.5.22).
 - v1.3.11 — 2026-12-07 — Same tidy client view as clients.html v1.5.15: tappable email/phone, button grid, short to-do lines that jump to the message, one-line message rows (newest first) that open to the full email with paragraphs, quoted earlier emails tucked away, Reply on each email, Email/Log forms open from buttons, phone Back button returns to the list, inbox previews cleaned up.
 - v1.3.10 — 2026-11-28 — Page access check: added btb_access.js — opening this page by link now needs the right tick/role in Settings > Logins & Roles, otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). Gamemaster Own only see their own clients (database rule). Role fallback is now Gamemaster Own.
 - v1.3.9 — 2026-11-28 — No sign-out on network/server trouble (token refresh retries in a minute; session check only signs out on 401/403); login renewed before Supabase requests if it has run out; 401 'JWT expired' renewed and retried once.

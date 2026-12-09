@@ -325,7 +325,7 @@ async function callEdgeFunction(action,params={},token=null){
 // global cross-client To-Dos view here (kept to the desktop hub) and no new
 // client-creation change — this page stays view/reply/log-note only.
 const SOURCE_LABELS_M={online:'Booking',staff:'Staff',walkin:'Walk-in',phone:'Phone',text:'Text',enquiry:'Enquiry',voucher:'Voucher'};
-const BUILD_VERSION = '1.3.14'; // v1.3.14: the installed app's icon shows the number of customer messages still waiting. | v1.3.13: Vouchers box on the client lists the vouchers linked to them — tap one to open it in POS. | v1.3.12: new Voucher button on the client — opens Vouchers in POS with this client filled in as the purchaser. | v1.3.11: tidier client view (same as desktop Clients v1.5.15) — tappable email/phone, Book/Hire package/Profile buttons in a grid, short to-do lines that jump to their message, messages as one-line rows (newest first) that open to the full email with paragraphs, earlier quoted emails tucked away, Reply button on each email, Email/Log forms open from buttons, phone Back button returns to the list. | v1.3.10: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). Gamemaster Own only see their own clients (database rule). | v1.3.9: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.3.8: to-do ticks, assigning, note edits and quick-added notes now show an error if they don't save. // v1.3.7: Same as desktop — 'Clear to-dos' only shows when there are open to-dos; open to-dos not repeated in the thread; clear is checked.
+const BUILD_VERSION = '1.3.15'; // v1.3.15: the Back to clients button now always returns to the list (it sometimes did nothing). | v1.3.14: the installed app's icon shows the number of customer messages still waiting. | v1.3.13: Vouchers box on the client lists the vouchers linked to them — tap one to open it in POS. | v1.3.12: new Voucher button on the client — opens Vouchers in POS with this client filled in as the purchaser. | v1.3.11: tidier client view (same as desktop Clients v1.5.15) — tappable email/phone, Book/Hire package/Profile buttons in a grid, short to-do lines that jump to their message, messages as one-line rows (newest first) that open to the full email with paragraphs, earlier quoted emails tucked away, Reply button on each email, Email/Log forms open from buttons, phone Back button returns to the list. | v1.3.10: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). Gamemaster Own only see their own clients (database rule). | v1.3.9: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.3.8: to-do ticks, assigning, note edits and quick-added notes now show an error if they don't save. // v1.3.7: Same as desktop — 'Clear to-dos' only shows when there are open to-dos; open to-dos not repeated in the thread; clear is checked.
 
 // Previous build: 1.3.6 — // v1.3.6: The bottom-bar button back to the main app now says "BtB App" with a home icon (was "Calendar"), the same as every other page.
 // Previous build: 1.3.5 — // v1.3.5: New "Package" button next to Book — opens the hire package builder in btb_app.html for this client.
@@ -534,16 +534,17 @@ function openThread(clientId,fromHistory){
   // v1.3.11: the phone's Back button returns to the client list
   if(!fromHistory){
     if(history.state&&history.state.btbClient)history.replaceState({btbClient:clientId},'');
-    else history.pushState({btbClient:clientId},'');
+    else{history.pushState({btbClient:clientId},'');cmPushed=true}
   }
   document.getElementById('queueSection').classList.remove('active');
   document.getElementById('threadSection').classList.add('active');
   renderThread();
   if(switching)window.scrollTo(0,0);
 }
+let cmPushed=false; // v1.3.15: true only when this page added its own history entry for the open client
 window.addEventListener('popstate',e=>{
   const id=e.state&&e.state.btbClient;
-  if(id&&clientGroups.some(g=>g.clientId===id))openThread(id,true);
+  if(id&&clientGroups.some(g=>g.clientId===id)){cmPushed=true;openThread(id,true)}
   else if(activeClientId)hideThread();
 });
 // v1.3.3: opens the booking form in btb_app.html for the client currently shown in the thread
@@ -613,10 +614,13 @@ function cpTodoTitle(i){
 }
 
 function closeThread(){
-  if(history.state&&history.state.btbClient){history.back();return}
+  // v1.3.15: always close the client first, then step the history back only if this page added the entry
+  const stepBack=cmPushed&&history.state&&history.state.btbClient;
   hideThread();
+  if(stepBack)history.back();
 }
 function hideThread(){
+  cmPushed=false;
   activeClientId=null;composerMode=null;
   document.getElementById('threadSection').classList.remove('active');
   document.getElementById('queueSection').classList.add('active');
