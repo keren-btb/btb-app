@@ -783,7 +783,8 @@ async function callEdgeFunction(action,params={},token=null){
 
 // BUILD VERSION — bump this each time this file is shipped, so you can
 // confirm in the header (and browser console) which copy you're looking at.
-const BUILD_VERSION = '1.9.37'; // v1.9.37: Activate voucher has a 'Date paid' box (defaults to today), and the voucher card shows the date paid.
+const BUILD_VERSION = '1.9.38'; // v1.9.38: Activate voucher has an optional 'Statement ref / comment' box, saved to the voucher notes.
+// Previous build: 1.9.37 — v1.9.37: Activate voucher has a 'Date paid' box (defaults to today), and the voucher card shows the date paid.
 // Previous build: 1.9.36 — // v1.9.36: pos.html?voucher_code=<code> opens Vouchers with that voucher found (from the Vouchers box on a client). | v1.9.35: pos.html?voucher_client=<id> (the Voucher button on a client) opens Vouchers with that client's name, phone and email filled in, links the voucher to that client, and shows a Back to client link. | v1.9.34: Players boxes (voucher by players, add a room to a group) have big − / + buttons (btb_stepper.js). | v1.9.33: every voucher email (quick send on issue, Activate, Attach/Resend design) now also logs to the linked client's Emails/Calls/Notes timeline, the same way enquiry emails do — it wasn't doing this before, so sent vouchers never showed up there.
 // Previous build: 1.9.32 — // v1.9.32: hover tooltip now shows above the cursor by default (falling back below only if there's no room above) instead of below-right, so a larger mouse pointer doesn't sit over/hide the text.
 // Previous build: 1.9.31 — // v1.9.31: 'View design' link — on both the voucher card (once a design has been emailed) and the Resend design panel — opens the design image that was actually uploaded, in a new tab, via a short-lived link from btb-admin (the storage it's kept in is private).
@@ -3635,6 +3636,7 @@ function activatePanelHtml(v){
       </div>
     </div>
     <div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Date paid</div><input style="width:100%;font-size:13px;font-family:inherit;color:#374151;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:7px 10px" type="date" id="ap-date-${v.id}" value="${nzToday()}" max="${nzToday()}"></div>
+    <div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Statement ref / comment (optional)</div><input style="width:100%;font-size:13px;font-family:inherit;color:#374151;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:7px 10px" type="text" maxlength="200" id="ap-ref-${v.id}" placeholder="e.g. name on bank statement"></div>
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;padding:8px 10px;background:#fff;border-radius:8px;border:1px solid #e5e7eb;cursor:pointer" onclick="toggleApEmail('${v.id}')">
       <div id="ap-email-toggle-${v.id}" style="width:36px;height:20px;border-radius:99px;background:#07b4c5;position:relative;transition:background .2s;flex-shrink:0"><div id="ap-email-dot-${v.id}" style="width:16px;height:16px;border-radius:50%;background:#fff;position:absolute;top:2px;left:18px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)"></div></div>
       <div><div style="font-size:13px;font-weight:600;color:#374151">Email voucher to customer</div><div style="font-size:11px;color:#9ca3af">Sends the code + a personal message now</div></div>
@@ -3687,9 +3689,11 @@ async function submitActivateVoucher(id){
   try{
     // v1.9.13: also record when it was paid (paid_at) so reports count the sale in the right period; check the save worked
     const paidAt=new Date(paidDate+'T12:00:00').toISOString();
-    const pr=await fetch(`${SB_URL}/rest/v1/vouchers?id=eq.${id}`,{method:'PATCH',headers:H(),body:JSON.stringify({status:'active',paid_amount:paid,how_paid:howPaid,paid_at:paidAt})});
+    const payRef=document.getElementById('ap-ref-'+id)?.value.trim();
+    const notes=payRef?[v.notes,'Paid ref: '+payRef].filter(Boolean).join(' · '):v.notes??null; // v1.9.38
+    const pr=await fetch(`${SB_URL}/rest/v1/vouchers?id=eq.${id}`,{method:'PATCH',headers:H(),body:JSON.stringify({status:'active',paid_amount:paid,how_paid:howPaid,paid_at:paidAt,...(payRef?{notes}:{})})});
     if(!pr.ok)throw new Error(await pr.text());
-    Object.assign(v,{status:'active',paid_amount:paid,how_paid:howPaid,paid_at:paidAt});
+    Object.assign(v,{status:'active',paid_amount:paid,how_paid:howPaid,paid_at:paidAt,notes});
     if(msgEl){msgEl.style.color='#15803d';msgEl.textContent='✓ Marked as paid'}
     if(wantEmail&&emailTo){
       await sendVoucherEmail({id:v.id,code:v.code,type:v.type,value:v.value,players:v.players,gameName:v.game_name,recipient:v.recipient,fromName:v.from_name,client_id:v.client_id},emailTo,personalMsg||buildDefaultVoucherMessage(v.purchased_by||v.clients?.first_name,v.recipient),msgEl);
