@@ -33,6 +33,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.2.0 — 2026-12-07 — Can be resent from the staff portal by an owner/manager with the latest info, marked 'Updated' (not logged, Sunday email still goes). Group requests show as one orange 'Group request — not confirmed yet' line; booking requests in orange; abandoned bookings left out.
 
 ## pos.html
+- v1.9.37 — 2026-12-10 — Activate voucher has a 'Date paid' box (defaults to today, can't be in the future); the voucher card shows the date paid.
 - v1.9.34 — 2026-12-07 — Voucher-by-players and add-a-room Players boxes get big − / + buttons (btb_stepper.js).
 - v1.9.33 — 2026-12-07 — Every voucher email (quick send on issue, Activate, Attach/Resend design) now also logs to the linked client's Emails/Calls/Notes timeline, the same way enquiry emails already do — it wasn't doing this before, so a sent voucher never showed up on the client's profile. Paired with btb-admin edge function v32.
 - v1.9.32 — 2026-12-07 — Hover tooltip now shows above the cursor by default (dropping below only if there's no room above the button), so a larger-than-default mouse pointer doesn't sit over the text and hide it.
