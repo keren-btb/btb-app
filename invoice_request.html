@@ -36,9 +36,10 @@ button:disabled{opacity:.6}
   <div id="app"><div class="card">Loading your booking…</div></div>
 </div>
 <script>
+// invoice_request.html v1.1.0 — 2026-12-11: no longer asks for payment terms; says payment is due on the day or within 4 days after playing.
 // invoice_request.html v1.0.0 — 2026-11-23: customer fills in who to invoice (opened from the booking confirmation
 // email or the booking page). Needs the booking id + its private token from the link; talks only to btb-public.
-const BUILD_VERSION='1.0.0';
+const BUILD_VERSION='1.1.0';
 const SB_URL='https://dcksohetvlonijtcbjwe.supabase.co';
 const qp=new URLSearchParams(location.search),bookingId=qp.get('b'),token=qp.get('t');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -72,8 +73,8 @@ async function init(){
       <label><input type="radio" name="what" value="full_after"> The full amount after the event</label>
     </div>
     <label>Billing address <small>(if your accounts team needs it)</small></label><textarea id="addr" autocomplete="street-address"></textarea>
-    <label>Payment terms you need <small>(optional — ours are 14 days)</small></label><input id="terms" placeholder="e.g. 20th of the following month">
     <label>Anything else?</label><textarea id="notes"></textarea>
+    <div class="msg"><b>Payment is due on the day, or within 4 days after you play.</b></div>
     <button id="send" onclick="send()">Send invoice details</button><div class="msg" id="msg"></div>
   </div>`;
 }
@@ -84,7 +85,7 @@ async function send(){
   btn.disabled=true;msg.className='msg';msg.textContent='Sending…';
   try{
     await call({action:'invoice_request',bookingId,token,fields:{org_name:v('org'),contact_name:v('contact'),email:v('email'),phone:v('phone'),po_number:v('po'),narration:v('narr'),
-      invoice_what:document.querySelector('input[name=what]:checked')?.value||'full_now',billing_address:v('addr'),terms_note:v('terms'),notes:v('notes')}});
+      invoice_what:document.querySelector('input[name=what]:checked')?.value||'full_now',billing_address:v('addr'),notes:v('notes')}});
     document.getElementById('app').innerHTML=`<div class="card done"><h2>Thank you!</h2><p>We've got your invoice details and will email the invoice to <b>${esc(v('email'))}</b>.</p><p style="font-size:13px;color:#6b7280">Questions? Call or text 0220 537 365.</p></div>`;
   }catch(e){btn.disabled=false;msg.className='msg err';msg.textContent=e.message}
 }

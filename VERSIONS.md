@@ -614,6 +614,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.0.0 — (undated, pre-existing) — Initial build
 
 ## invoices.html
+- v1.8.0 — 2026-12-11 — Invoices for bookings are now due 4 days after playing (was 14 days after the invoice date). Deposit-only and other-charge invoices are unchanged.
 - v1.7.1 — 2026-12-10 — Record a payment: 'Bank ref' renamed 'Statement ref / comment' to match the voucher screen. Left blank it still saves the invoice number.
 - v1.7.0 — 2026-12-07 — New 'Note on the invoice (the customer sees this)' box under the private note; it prints on the invoice, in the email and on the view/PDF link. 'Pay for who comes' button fills in: booked for N people, charged only for who comes down to a minimum (default 3 for one room, 4 per room for two or more; change it in the box) as each room needs a game master; updated invoice after the visit. Needs new column invoices.customer_note.
 - v1.6.5 — 2026-12-07 — Deposit invoices (and "Deposit due now") use the deposit set on the booking in BtB App ("Deposit to ask for") instead of always $35 per game; deposits already paid aren't asked for again.
@@ -630,6 +631,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.0.0 — 2026-11-23 — New. Tax invoices made in the app instead of Xero (numbers carry on from Xero: next INV-1175). To do tab: customer invoice requests + drafts; Unpaid (with overdue), Paid, All. Make an invoice from a booking/package (deposit $35 per game, or full amount — games, food/drink/extras, hire fees, less any deposit already invoiced; deposits paid another way show as payments) or a blank one; edit lines (GST-inclusive), dates (14-day terms), PO, 'what it's for', billing address; save draft / save & email (from invoices@mail.btbescaperooms.co.nz, with a view / print / PDF link). Record payments (amount, date, method, bank ref) — also marks the booking deposits paid (deposit invoice) or adds payments to the bookings (full invoice). Void keeps the number. Print / PDF on the BtB letterhead. Admin / manager only.
 
 ## invoice_request.html
+- v1.1.0 — 2026-12-11 — Removed the 'Payment terms you need' box; the form now says payment is due on the day or within 4 days after playing.
 - v1.0.0 — 2026-11-23 — New public page (private link from the confirmation email / booking page): customer gives company name, contact, invoice email, phone, PO / reference, what the invoice should say, deposit / full now / full after, billing address, payment terms, notes. Saved as an invoice request + a to-do on the client.
 
 ## invoice_view.html
