@@ -614,6 +614,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.0.0 — (undated, pre-existing) — Initial build
 
 ## invoices.html
+- v1.7.1 — 2026-12-10 — Record a payment: 'Bank ref' renamed 'Statement ref / comment' to match the voucher screen. Left blank it still saves the invoice number.
 - v1.7.0 — 2026-12-07 — New 'Note on the invoice (the customer sees this)' box under the private note; it prints on the invoice, in the email and on the view/PDF link. 'Pay for who comes' button fills in: booked for N people, charged only for who comes down to a minimum (default 3 for one room, 4 per room for two or more; change it in the box) as each room needs a game master; updated invoice after the visit. Needs new column invoices.customer_note.
 - v1.6.5 — 2026-12-07 — Deposit invoices (and "Deposit due now") use the deposit set on the booking in BtB App ("Deposit to ask for") instead of always $35 per game; deposits already paid aren't asked for again.
 - v1.6.4 — 2026-12-07 — Emailing or resending an invoice now also adds it to the customer's Emails, calls and notes on the Clients page (invoice number, who it went to, total, deposit, due date, PO and the view link; not a to-do). If that note can't be saved the invoice is still sent. INV-1176 (Olivia Sila, sent before this) was added to her history by hand.
