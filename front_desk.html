@@ -363,7 +363,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 // (phone, email, notes, money, message text) only shows in the pop-up after a tap,
 // and the pop-up closes itself after 30 seconds without a touch.
 // ==========================================
-const BUILD_VERSION = '1.2.0'; // v1.2.0: Privacy code — an owner sets a tap code (owner banner › Privacy code): the screen is 2 rows (A top, B bottom) by 3 columns (1–3), and staff leave the privacy screen by tapping those parts in order. No code set = tap anywhere. The privacy screen stays up after a reload. | v1.1.0: v1.1.0: Game masters now show (staff names read the same way as the BtB App's first load). A game is Done once its time is over (no more 'Finishing' for games that never used Control Room). Paid badge on each game: ✓ Paid / Deposit paid / Not paid. The booking's calendar tags (Birthday, Corporate…) and occasion show on the card and in the pop-up. Take payment only shows when money is owing and opens POS on just that booking, then comes back here. Sell shortcuts (VR casual, Voucher, Board game, General sale, Open full POS) that come back here after the sale; Game lookup has a Sell button. Buttons for pages this login can't use are hidden; the front desk login has no BtB App link. | v1.0.0: New page. Game lookup: search the shop's games and show price, RRP, in stock, players, age, description and condition (no cost prices), with a link to the game's reviews online. Its own login: when an owner is signed in, a banner offers 'Set up front desk login' (a Gamemaster login with no staff record, so no owners' jobs, Settings, Reports or Cash-up). Today's games board (on now with timer, next, done), room reset / set-up tags, help alerts, counts for customer messages, booking requests, deposits not paid and open issues, staff jobs (today's checklists and due to-dos, tick a to-do with who did it), Quick book (open times for today or tomorrow, opens the New booking form in the BtB App and comes back here), and a Privacy screen.
+const BUILD_VERSION = '1.2.1'; // v1.2.1: The front desk login has no 'Open in calendar' button (Quick book shows only the booking form). | v1.2.0: v1.2.0: Privacy code — an owner sets a tap code (owner banner › Privacy code): the screen is 2 rows (A top, B bottom) by 3 columns (1–3), and staff leave the privacy screen by tapping those parts in order. No code set = tap anywhere. The privacy screen stays up after a reload. | v1.1.0: v1.1.0: Game masters now show (staff names read the same way as the BtB App's first load). A game is Done once its time is over (no more 'Finishing' for games that never used Control Room). Paid badge on each game: ✓ Paid / Deposit paid / Not paid. The booking's calendar tags (Birthday, Corporate…) and occasion show on the card and in the pop-up. Take payment only shows when money is owing and opens POS on just that booking, then comes back here. Sell shortcuts (VR casual, Voucher, Board game, General sale, Open full POS) that come back here after the sale; Game lookup has a Sell button. Buttons for pages this login can't use are hidden; the front desk login has no BtB App link. | v1.0.0: New page. Game lookup: search the shop's games and show price, RRP, in stock, players, age, description and condition (no cost prices), with a link to the game's reviews online. Its own login: when an owner is signed in, a banner offers 'Set up front desk login' (a Gamemaster login with no staff record, so no owners' jobs, Settings, Reports or Cash-up). Today's games board (on now with timer, next, done), room reset / set-up tags, help alerts, counts for customer messages, booking requests, deposits not paid and open issues, staff jobs (today's checklists and due to-dos, tick a to-do with who did it), Quick book (open times for today or tomorrow, opens the New booking form in the BtB App and comes back here), and a Privacy screen.
 console.log(`%cFront Desk — build v${BUILD_VERSION}`,'color:#07b4c5;font-weight:bold;font-size:13px');
 
 const SB_URL='https://dcksohetvlonijtcbjwe.supabase.co';
@@ -509,8 +509,7 @@ async function startApp(){
   document.getElementById('app').classList.remove('hidden');
   document.getElementById('authName').textContent=currentUser.name||currentUser.email||'';
   document.getElementById('buildVersionTag').textContent='v'+BUILD_VERSION;
-  const isFrontDeskLogin=currentUser.role!=='admin'&&!currentUser.isOwner&&(currentUser.allowedTabs||[]).includes('front_desk');
-  document.getElementById('appLink').classList.toggle('hidden',isFrontDeskLogin);
+  document.getElementById('appLink').classList.toggle('hidden',isFrontDeskLogin());
   document.getElementById('posFullBtn').classList.toggle('hidden',!canOpen('pos'));
   const strong=currentUser.role==='admin'||currentUser.isOwner;
   document.getElementById('ownerBanner').classList.toggle('hidden',!strong);
@@ -804,12 +803,13 @@ function bumpSheet(){
 function closeSheet(){clearTimeout(sheetTimer);document.getElementById('sheetVeil').classList.add('hidden');document.getElementById('sheetBody').innerHTML=''}
 
 function canOpen(tab){return currentUser&&(currentUser.role==='admin'||!currentUser.allowedTabs||currentUser.allowedTabs.includes(tab))}
+function isFrontDeskLogin(){return !!(currentUser&&currentUser.role!=='admin'&&!currentUser.isOwner&&(currentUser.allowedTabs||[]).includes('front_desk'))}
 function linkBtns(b){
   const d=b.booking_date||todayStr();
   return`<div class="actions">
     ${owing(b)>0&&canOpen('pos')?`<a class="abtn primary" href="pos.html?booking=${encodeURIComponent(b.id)}&date=${d}&pay=1&from=front_desk" style="text-decoration:none"><i class="ti ti-cash"></i>Take payment</a>`:''}
     ${b.play_location!=='hire'&&canOpen('control_room')?`<a class="abtn" href="control_room.html?date=${d}&booking=${encodeURIComponent(b.id)}" style="text-decoration:none"><i class="ti ti-device-gamepad-2"></i>Control Room</a>`:''}
-    ${canOpen('calendar')?`<a class="abtn" href="btb_app.html?date=${d}&booking=${encodeURIComponent(b.id)}" style="text-decoration:none"><i class="ti ti-calendar"></i>Open in calendar</a>`:''}
+    ${canOpen('calendar')&&!isFrontDeskLogin()?`<a class="abtn" href="btb_app.html?date=${d}&booking=${encodeURIComponent(b.id)}" style="text-decoration:none"><i class="ti ti-calendar"></i>Open in calendar</a>`:''}
     ${b.client_id&&canOpen('leads')?`<a class="abtn" href="clients.html?client=${encodeURIComponent(b.client_id)}" style="text-decoration:none"><i class="ti ti-user"></i>Client</a>`:''}
   </div>`;
 }
