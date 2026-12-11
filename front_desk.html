@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BtB Front Desk</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1a1035">
+<script src="btb_icon.js?v=1.0.0"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+/* ── Front desk screen — made for a 14" touch screen, landscape. Dark BtB purple with the teal accent. ── */
+:root{
+  --bg:#140c2b;--bg2:#1a1035;--card:#231647;--card2:#2b1c57;--line:rgba(167,139,250,.18);
+  --text:#f5f3ff;--muted:#a79fc9;--teal:#07b4c5;--teal2:#22d3ee;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--pink:#ec4899;
+  --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:radial-gradient(1200px 600px at 10% -10%,rgba(7,180,197,.16),transparent 60%),radial-gradient(900px 500px at 110% 110%,rgba(236,72,153,.12),transparent 60%),var(--bg);overflow:hidden;user-select:none}
+button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:none}
+.hidden{display:none!important}
+
+/* login */
+#loginScreen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-box{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:36px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.login-box h1{margin:8px 0 2px;font-size:22px;letter-spacing:.12em}
+.login-box p{margin:0 0 22px;color:var(--muted);font-size:14px}
+.login-box input{width:100%;background:#110a24;border:1px solid var(--line);border-radius:12px;padding:14px;color:#fff;font-size:16px;margin-bottom:12px;text-align:center;outline:none}
+.login-box input:focus{border-color:var(--teal)}
+.btn-main{width:100%;padding:14px;border-radius:12px;background:var(--teal);color:#05232a;font-weight:800;font-size:16px}
+#loginError{color:#fca5a5;font-size:13px;min-height:18px;margin-top:10px}
+
+/* layout */
+#app{height:100vh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:18px;padding:14px 22px;background:rgba(17,10,36,.75);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{width:44px;height:44px}
+.brand .t1{font-weight:900;letter-spacing:.14em;font-size:17px}
+.brand .t2{color:var(--teal2);font-size:13px;letter-spacing:.2em;font-weight:600}
+.clock{margin-left:auto;margin-right:auto;text-align:center;line-height:1}
+.clock .time{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.clock .date{font-size:14px;color:var(--muted);margin-top:4px;letter-spacing:.06em}
+.top-actions{display:flex;align-items:center;gap:10px}
+.tbtn{height:56px;padding:0 20px;border-radius:16px;font-weight:800;font-size:17px;display:flex;align-items:center;gap:8px;transition:transform .08s}
+.tbtn:active{transform:scale(.96)}
+.tbtn i{font-size:24px}
+.tbtn.book{background:linear-gradient(135deg,var(--teal),#0891b2);color:#04222a;box-shadow:0 6px 20px rgba(7,180,197,.35)}
+.tbtn.look{background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;box-shadow:0 6px 20px rgba(124,58,237,.35)}
+.lk-search{display:flex;gap:10px;margin-bottom:12px}
+.lk-search input{flex:1;background:#110a24;border:2px solid var(--line);border-radius:14px;color:#fff;font-size:20px;padding:14px 16px;outline:none}
+.lk-search input:focus{border-color:#a855f7}
+.lk-card{display:flex;gap:14px;background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.lk-img{width:84px;height:84px;border-radius:12px;background:rgba(255,255,255,.06);flex:none;display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden}
+.lk-img img{width:100%;height:100%;object-fit:cover}
+.lk-name{font-size:19px;font-weight:800}
+.lk-sub{font-size:14px;color:var(--muted)}
+.lk-price{font-size:24px;font-weight:900;color:#86efac}
+.lk-rrp{font-size:14px;color:var(--muted);text-decoration:line-through;margin-left:6px}
+.lk-facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lk-desc{font-size:14.5px;color:#ddd6fe;margin-top:8px;line-height:1.45}
+.tbtn.priv{background:#3b2a73;color:#fff}
+.tbtn.icon{width:56px;padding:0;justify-content:center;background:rgba(255,255,255,.07)}
+.whoami{font-size:12px;color:var(--muted);text-align:right;line-height:1.4}
+.whoami button{color:var(--muted);text-decoration:underline;font-size:12px;padding:0}
+
+#helpBanner{margin:12px 22px 0;padding:16px 20px;border-radius:16px;background:linear-gradient(90deg,#b91c1c,#ef4444);display:flex;align-items:center;gap:14px;font-size:22px;font-weight:900;animation:pulse 1.2s infinite}
+#ownerBanner{margin:12px 22px 0;padding:12px 18px;border-radius:16px;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.55);color:#fde68a;display:flex;align-items:center;gap:14px}
+#ownerBanner button{margin-left:auto;flex:none;background:#f59e0b;color:#3b2500;font-weight:900;font-size:16px;border-radius:12px;padding:12px 18px}
+.fd-field{display:block;margin:12px 0}
+.fd-field span{display:block;font-size:14px;color:var(--muted);font-weight:700;margin-bottom:6px}
+.fd-field input{width:100%;background:#110a24;border:1px solid var(--line);border-radius:12px;color:#fff;font-size:18px;padding:13px;outline:none}
+.fd-field input:focus{border-color:var(--teal)}
+#helpBanner .sub{font-size:14px;font-weight:600;opacity:.9}
+#helpBanner button{margin-left:auto;background:#fff;color:#b91c1c;font-weight:900;font-size:17px;border-radius:12px;padding:12px 20px}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.7)}50%{box-shadow:0 0 0 14px rgba(239,68,68,0)}}
+
+.main{flex:1;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);gap:18px;padding:16px 22px 18px;min-height:0}
+.panel{background:rgba(35,22,71,.72);border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.panel-h{display:flex;align-items:baseline;gap:10px;padding:16px 20px 10px}
+.panel-h h2{margin:0;font-size:21px;font-weight:800}
+.panel-h .sub{color:var(--muted);font-size:14px}
+.panel-h .right{margin-left:auto}
+.scroll{overflow-y:auto;padding:4px 14px 16px;flex:1;min-height:0;scrollbar-width:thin}
+.side{display:flex;flex-direction:column;gap:18px;min-height:0}
+
+/* game cards */
+.game{display:flex;align-items:stretch;gap:0;background:var(--card2);border-radius:16px;margin:8px 4px;overflow:hidden;border:1px solid transparent;transition:transform .08s}
+.game:active{transform:scale(.99)}
+.game .when{width:118px;flex:none;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:14px 8px;background:rgba(0,0,0,.18)}
+.game .when .tm{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
+.game .when .ap{font-size:13px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.game .when .rel{font-size:12px;color:var(--teal2);margin-top:4px;font-weight:700;text-align:center}
+.game .bar{width:6px;flex:none}
+.game .body{flex:1;min-width:0;padding:14px 16px}
+.game .name{font-size:21px;font-weight:800;display:flex;align-items:center;gap:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.game .meta{color:#d6d0f5;font-size:15px;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 16px}
+.game .meta span{display:inline-flex;align-items:center;gap:5px}
+.game .meta i{color:var(--muted);font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.chip{font-size:12.5px;font-weight:800;padding:5px 10px;border-radius:999px;letter-spacing:.02em}
+.chip.red{background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.4)}
+.chip.amber{background:rgba(245,158,11,.16);color:#fcd34d;border:1px solid rgba(245,158,11,.4)}
+.chip.green{background:rgba(34,197,94,.15);color:#86efac;border:1px solid rgba(34,197,94,.35)}
+.chip.pink{background:rgba(236,72,153,.15);color:#f9a8d4;border:1px solid rgba(236,72,153,.35)}
+.chip.grey{background:rgba(255,255,255,.07);color:var(--muted)}
+.game .state{flex:none;width:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;gap:4px}
+.pill{font-size:13px;font-weight:900;letter-spacing:.1em;padding:6px 12px;border-radius:999px}
+.pill.live{background:var(--green);color:#052e14;animation:glow 2s infinite}
+.pill.next{background:var(--teal);color:#04222a}
+.pill.soon{background:rgba(255,255,255,.1);color:#fff}
+.pill.done{background:rgba(255,255,255,.06);color:var(--muted)}
+.pill.over{background:var(--amber);color:#3b2500}
+.timer{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums}
+.timer.warn{color:#fcd34d}.timer.late{color:#fca5a5}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}50%{box-shadow:0 0 0 8px rgba(34,197,94,0)}}
+.game.live{border-color:rgba(34,197,94,.55);background:linear-gradient(90deg,rgba(34,197,94,.12),var(--card2) 45%)}
+.game.next{border-color:rgba(7,180,197,.5)}
+.game.done{opacity:.5}
+.group-label{margin:16px 10px 4px;font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+.empty{padding:40px 20px;text-align:center;color:var(--muted);font-size:17px}
+.empty .big{font-size:46px;margin-bottom:10px}
+
+/* stat tiles */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:rgba(35,22,71,.72);border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left;display:flex;align-items:center;gap:12px;min-height:84px;transition:transform .08s}
+.tile:active{transform:scale(.97)}
+.tile .ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:25px;flex:none}
+.tile .n{font-size:30px;font-weight:900;line-height:1}
+.tile .l{font-size:13px;color:var(--muted);font-weight:700;margin-top:3px}
+.tile.hot{border-color:rgba(245,158,11,.55)}
+.tile.zero .n{color:var(--muted)}
+
+/* jobs */
+.job{display:flex;align-items:center;gap:12px;padding:12px 12px;margin:6px 2px;border-radius:14px;background:var(--card2);min-height:64px}
+.job:active{background:#34226a}
+.job .jic{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.job .tick{width:44px;height:44px;border-radius:50%;border:3px solid var(--teal);flex:none;display:flex;align-items:center;justify-content:center;font-size:22px;color:transparent}
+.job .tick:active{background:var(--teal);color:#04222a}
+.job .jt{font-weight:800;font-size:16px;line-height:1.25}
+.job .js{font-size:13px;color:var(--muted);margin-top:3px}
+.job .go{margin-left:auto;color:var(--muted);font-size:22px}
+.job.urgent{box-shadow:inset 4px 0 0 var(--red)}
+.job.due{box-shadow:inset 4px 0 0 var(--amber)}
+.sec-label{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;margin:10px 8px 2px}
+.more-link{display:block;width:100%;text-align:center;color:var(--teal2);font-weight:700;font-size:14px;padding:10px}
+
+/* sheets (pop-ups) */
+.veil{position:fixed;inset:0;background:rgba(8,4,20,.72);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:50;padding:24px}
+.sheet{background:var(--bg2);border:1px solid var(--line);border-radius:22px;width:100%;max-width:760px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.sheet-h{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.sheet-h h3{margin:0;font-size:22px}
+.sheet-h .x{margin-left:auto;width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.08);font-size:26px;display:flex;align-items:center;justify-content:center}
+.sheet-b{padding:16px 22px 22px;overflow-y:auto}
+.autoclose{height:4px;background:var(--teal);transform-origin:left;transition:transform linear}
+.privnote{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:10px 16px;font-size:17px;margin:8px 0 14px}
+.kv .k{color:var(--muted);font-size:14px;font-weight:700;padding-top:2px}
+.kv a{color:var(--teal2)}
+.note{background:#fef9c3;color:#713f12;border-radius:12px;padding:10px 14px;font-size:15px;margin:6px 0}
+.note.staff{background:rgba(255,255,255,.07);color:var(--text)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.abtn{padding:14px 18px;border-radius:14px;font-weight:800;font-size:16px;background:rgba(255,255,255,.08);display:inline-flex;align-items:center;gap:8px}
+.abtn.primary{background:var(--teal);color:#04222a}
+.abtn i{font-size:20px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none}
+.row .rt{font-weight:800;font-size:16px}
+.row .rs{font-size:13.5px;color:var(--muted);margin-top:2px}
+.row .rb{margin-left:auto;flex:none}
+.msgtext{font-size:14px;color:#ddd6fe;margin-top:6px;white-space:pre-wrap;max-height:120px;overflow:hidden}
+
+/* quick book */
+.qb-day{display:flex;gap:10px;margin-bottom:14px}
+.qb-day button{flex:1;padding:14px;border-radius:14px;background:rgba(255,255,255,.07);font-weight:800;font-size:16px}
+.qb-day button.on{background:var(--teal);color:#04222a}
+.qb-game{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.qb-game .gn{font-size:19px;font-weight:800;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.slots{display:flex;flex-wrap:wrap;gap:10px}
+.slot{min-width:104px;padding:14px 12px;border-radius:14px;background:rgba(7,180,197,.15);border:2px solid rgba(7,180,197,.55);color:#cffafe;font-weight:800;font-size:18px}
+.slot:active{background:var(--teal);color:#04222a}
+.slot.taken{background:rgba(255,255,255,.04);border-color:transparent;color:#6b6290;text-decoration:line-through;pointer-events:none}
+.qb-other{display:flex;align-items:center;gap:10px;margin-top:10px}
+.qb-other input{background:#110a24;border:1px solid var(--line);border-radius:12px;color:#fff;font-size:17px;padding:11px}
+
+/* who did it */
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.person{padding:18px 10px;border-radius:14px;background:var(--card2);font-weight:800;font-size:17px}
+.person:active{background:var(--teal);color:#04222a}
+
+/* privacy screen */
+#privacy{position:fixed;inset:0;z-index:80;background:radial-gradient(900px 600px at 50% 30%,#2b1c57,#0d0720 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#privacy img{width:130px;height:130px;filter:drop-shadow(0 10px 30px rgba(7,180,197,.45));animation:float 6s ease-in-out infinite}
+#privacy .pt{font-size:22px;letter-spacing:.35em;font-weight:900;margin-top:22px}
+#privacy .pc{font-size:110px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:10px;line-height:1}
+#privacy .pd{color:var(--muted);font-size:20px;letter-spacing:.1em;margin-top:8px}
+#privacy .ph{position:absolute;bottom:26px;color:rgba(167,159,201,.55);font-size:14px}
+#privacyHelp{margin-top:30px;padding:14px 22px;border-radius:14px;background:#dc2626;font-weight:900;font-size:22px;animation:pulse 1.2s infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#0f766e;color:#fff;padding:14px 18px;border-radius:14px;font-weight:700;font-size:16px;display:flex;align-items:center;gap:16px;z-index:90;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#toast button{background:rgba(255,255,255,.2);padding:10px 14px;border-radius:10px;font-weight:800}
+.offline{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#92400e;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;z-index:95}
+
+@media (max-width:1100px){.main{grid-template-columns:1fr}.side{min-height:auto}body{overflow:auto}#app{height:auto;min-height:100vh}.panel{max-height:none}.clock .time{font-size:30px}.tbtn span{display:none}}
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-box">
+    <img src="escape_room_icon.svg" alt="" style="width:64px;height:64px">
+    <h1>BEYOND THE BOX</h1>
+    <p>Front desk — staff sign in</p>
+    <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="username" onkeydown="if(event.key==='Enter')document.getElementById('loginPass').focus()">
+    <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn-main" onclick="doLogin()">Sign in</button>
+    <div id="loginError"></div>
+  </div>
+</div>
+<script>if(localStorage.getItem('btb_staff_session'))document.getElementById('loginScreen').classList.add('hidden');</script>
+
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="brand">
+      <img src="escape_room_icon.svg" alt="">
+      <div><div class="t1">BEYOND THE BOX</div><div class="t2">FRONT DESK</div></div>
+    </div>
+    <div class="clock"><div class="time" id="clockTime">--:--</div><div class="date" id="clockDate"></div></div>
+    <div class="top-actions">
+      <button class="tbtn book" onclick="openQuickBook()"><i class="ti ti-calendar-plus"></i><span>Quick book</span></button>
+      <button class="tbtn look" onclick="openLookup()"><i class="ti ti-search"></i><span>Game lookup</span></button>
+      <button class="tbtn priv" onclick="showPrivacy()" title="Hide everything"><i class="ti ti-eye-off"></i><span>Privacy</span></button>
+      <button class="tbtn icon" onclick="loadAll(true)" title="Refresh"><i class="ti ti-refresh" id="refreshIcon"></i></button>
+      <div class="whoami"><div id="authName"></div><div><a href="btb_app.html" style="color:var(--muted);font-size:12px">BtB App</a> · <button onclick="doLogout()">Sign out</button></div><div id="buildVersionTag" style="opacity:.6"></div></div>
+    </div>
+  </header>
+
+  <div id="helpBanner" class="hidden">
+    <i class="ti ti-urgent" style="font-size:34px"></i>
+    <div><div id="helpText">Help needed</div><div class="sub" id="helpSub"></div></div>
+    <button onclick="dismissHelp()">Got it</button>
+  </div>
+
+  <div id="ownerBanner" class="hidden">
+    <i class="ti ti-lock-open" style="font-size:30px"></i>
+    <div style="min-width:0"><div style="font-weight:900;font-size:17px" id="ownerBannerText">You're signed in with an owner's login</div>
+      <div style="font-size:14px;opacity:.9">From this screen anyone could open owners' pages. Sign in with the front desk login instead.</div></div>
+    <button onclick="openFrontDeskLogin()">Set up front desk login</button>
+  </div>
+
+  <div class="main">
+    <section class="panel">
+      <div class="panel-h"><h2>Today's games</h2><span class="sub" id="gamesSub"></span>
+        <span class="right privnote"><i class="ti ti-hand-finger"></i> Tap a game for details</span></div>
+      <div class="scroll" id="gamesList"><div class="empty">Loading…</div></div>
+    </section>
+
+    <aside class="side">
+      <div class="tiles" id="tiles"></div>
+      <section class="panel" style="flex:1">
+        <div class="panel-h"><h2>Staff jobs</h2><span class="sub" id="jobsSub"></span>
+          <a class="right" href="task_hub.html" style="color:var(--teal2);font-weight:700;font-size:14px;text-decoration:none">Task Hub <i class="ti ti-chevron-right"></i></a></div>
+        <div class="scroll" id="jobsList"><div class="empty">Loading…</div></div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<!-- Detail pop-up (private details live only here; it closes itself) -->
+<div id="sheetVeil" class="veil hidden" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet" onclick="bumpSheet()" oninput="bumpSheet()">
+    <div class="autoclose" id="sheetTimer"></div>
+    <div class="sheet-h"><h3 id="sheetTitle"></h3><button class="x" onclick="closeSheet()"><i class="ti ti-x"></i></button></div>
+    <div class="sheet-b" id="sheetBody"></div>
+  </div>
+</div>
+
+<!-- Privacy screen -->
+<div id="privacy" class="hidden" onclick="hidePrivacy()">
+  <img src="escape_room_icon.svg" alt="">
+  <div class="pt">BEYOND THE BOX</div>
+  <div class="pc" id="privClock">--:--</div>
+  <div class="pd" id="privDate"></div>
+  <div id="privacyHelp" class="hidden"></div>
+  <div class="ph">Staff: tap anywhere to show the front desk</div>
+</div>
+
+<div id="toast" class="hidden"><span id="toastText"></span><button id="toastBtn" class="hidden">Undo</button></div>
+<div id="offline" class="offline hidden">Can't reach the app right now — showing the last info, trying again…</div>
+
+<script>
+// BtB error logger v1.0.0 — sends uncaught errors to the Supabase error_logs table (see Settings > Errors).
+// Never throws, ignores browser-extension noise, de-duplicates, and sends at most 20 per page load.
+(function(){
+  var PAGE='front_desk.html', EP='https://dcksohetvlonijtcbjwe.supabase.co/rest/v1/error_logs', KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRja3NvaGV0dmxvbmlqdGNiandlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NTQ1NzgsImV4cCI6MjA5NjQzMDU3OH0.M_oDB2e0upZUYZijNmigsmXtcKaAFx8iF-nn5FZUkzk';
+  var sent=0, seen={};
+  function clip(v,n){v=(v==null?'':String(v));return v.length>n?v.slice(0,n):v;}
+  function send(level,source,msg,stack,ctx){
+    try{
+      msg=clip(msg||'(no message)',2000);
+      if(/ResizeObserver loop|^Script error\.?$/i.test(msg))return;
+      var key=source+'|'+msg; if(seen[key]||sent>=20)return; seen[key]=1; sent++;
+      var token=KEY;
+      try{ if(typeof currentUser!=='undefined'&&currentUser&&currentUser.token)token=currentUser.token; }catch(e){}
+      var ver=null; try{ if(typeof BUILD_VERSION!=='undefined')ver=clip(BUILD_VERSION,40); }catch(e){}
+      var c={}; try{ c=ctx||{}; if(JSON.stringify(c).length>6000)c={note:'context too large'}; }catch(e){c={};}
+      var body=JSON.stringify({level:level,source:clip(source,50),message:msg,stack:stack?clip(stack,8000):null,
+        page:PAGE,url:clip(location.origin+location.pathname,500),context:c,user_agent:clip(navigator.userAgent,400),app_version:ver});
+      var post=function(tok){
+        return fetch(EP,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+tok,'Prefer':'return=minimal'},body:body,keepalive:true})
+          .then(function(r){ if(!r.ok&&tok!==KEY)return post(KEY); });
+      };
+      post(token).catch(function(){});
+    }catch(e){}
+  }
+  window.addEventListener('error',function(e){
+    try{
+      var fn=e.filename||''; if(/^(chrome|moz|safari|webkit)-extension:/.test(fn))return;
+      send('error','window.onerror',e.message,e.error&&e.error.stack,{file:fn.split('/').pop(),line:e.lineno,col:e.colno});
+    }catch(x){}
+  });
+  window.addEventListener('unhandledrejection',function(e){
+    try{ var r=e.reason; send('error','promise',(r&&r.message)||String(r),r&&r.stack); }catch(x){}
+  });
+  window.btbLogError=function(source,err,ctx,level){ send(level||'error',source,(err&&err.message)||String(err),err&&err.stack,ctx); };
+  try{ var ce=console.error; console.error=function(){ try{ce.apply(console,arguments)}catch(x){} try{ var a=[].slice.call(arguments), er=null, parts=[]; a.forEach(function(x){ if(x&&x.message){er=er||x;parts.push(x.message)} else if(typeof x==='string')parts.push(x) }); if(parts.length)send('error','console.error',parts.join(' '),er&&er.stack); }catch(x){} }; }catch(x){}
+  try{ var al=window.alert; window.alert=function(m){ try{ if(/could not|couldn.t|not saved|error|failed/i.test(String(m)))send('warn','alert',String(m)); }catch(x){} return al.apply(window,arguments); }; }catch(x){}
+})();
+</script>
+<script>
+// ==========================================
+// BtB FRONT DESK — one screen behind the counter.
+// What anyone walking past can see: game times, rooms, game masters, player numbers,
+// first name + initial, room tags, counts and staff job names. Everything private
+// (phone, email, notes, money, message text) only shows in the pop-up after a tap,
+// and the pop-up closes itself after 30 seconds without a touch.
+// ==========================================
+const BUILD_VERSION = '1.0.0'; // v1.0.0: New page. Game lookup: search the shop's games and show price, RRP, in stock, players, age, description and condition (no cost prices), with a link to the game's reviews online. Its own login: when an owner is signed in, a banner offers 'Set up front desk login' (a Gamemaster login with no staff record, so no owners' jobs, Settings, Reports or Cash-up). Today's games board (on now with timer, next, done), room reset / set-up tags, help alerts, counts for customer messages, booking requests, deposits not paid and open issues, staff jobs (today's checklists and due to-dos, tick a to-do with who did it), Quick book (open times for today or tomorrow, opens the New booking form in the BtB App and comes back here), and a Privacy screen.
+console.log(`%cFront Desk — build v${BUILD_VERSION}`,'color:#07b4c5;font-weight:bold;font-size:13px');
+
+const SB_URL='https://dcksohetvlonijtcbjwe.supabase.co';
+const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRja3NvaGV0dmxvbmlqdGNiandlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NTQ1NzgsImV4cCI6MjA5NjQzMDU3OH0.M_oDB2e0upZUYZijNmigsmXtcKaAFx8iF-nn5FZUkzk';
+const SB_AUTH=`${SB_URL}/auth/v1`;
+const EDGE_FN=`${SB_URL}/functions/v1/btb-admin`;
+let currentUser=null;
+const H=(k)=>({'Content-Type':'application/json','Authorization':`Bearer ${k||(currentUser&&currentUser.token)||SB_ANON}`,'apikey':SB_ANON});
+
+const SHEET_SECONDS=30;          // private pop-ups close themselves after this long without a touch
+const REFRESH_SECONDS=30;        // board reload
+const HELP_CHECK_SECONDS=5;      // help alerts
+const DEPOSIT_DAYS_AHEAD=30;     // 'deposits not paid' looks this far ahead
+
+// ── small helpers ─────────────────────────────
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function nzParts(d){const o={};new Intl.DateTimeFormat('en-CA',{timeZone:'Pacific/Auckland',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(d||new Date()).forEach(p=>o[p.type]=p.value);if(o.hour==='24')o.hour='00';return o}
+function todayStr(){const o=nzParts();return`${o.year}-${o.month}-${o.day}`}
+function addDays(ds,n){const[y,m,d]=ds.split('-').map(Number);const dt=new Date(Date.UTC(y,m-1,d+n));return dt.toISOString().slice(0,10)}
+function addToDate(ds,n,unit){const[y,m,d]=ds.split('-').map(Number);const dt=new Date(Date.UTC(y,m-1,d));if(unit==='day')dt.setUTCDate(dt.getUTCDate()+n);else if(unit==='week')dt.setUTCDate(dt.getUTCDate()+7*n);else dt.setUTCMonth(dt.getUTCMonth()+n);return dt.toISOString().slice(0,10)}
+function nowMins(){const o=nzParts();return(+o.hour)*60+(+o.minute)+(+o.second)/60}
+function hm(t){const[a,b]=String(t||'0:0').slice(0,5).split(':').map(Number);return(a||0)*60+(b||0)}
+function fmt12(t){if(!t)return'';const[h,m]=String(t).slice(0,5).split(':').map(Number);return`${h%12||12}:${String(m).padStart(2,'0')}${h>=12?'pm':'am'}`}
+function fmtDate(ds){if(!ds)return'';return new Date(ds+'T12:00:00Z').toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})}
+function fmtDT(iso){if(!iso)return'';return new Date(iso).toLocaleString('en-NZ',{timeZone:'Pacific/Auckland',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}
+function money(n){return'$'+(Math.round((+n||0)*100)/100).toFixed(2).replace(/\.00$/,'')}
+function parseJSON(v,def){if(v==null)return def;if(typeof v!=='string')return v;try{return JSON.parse(v)}catch(e){return def}}
+function gameHue(name){let h=0;for(let i=0;i<(name||'').length;i++)h=name.charCodeAt(i)+((h<<5)-h);return Math.abs(h)%360}
+function gameColour(name){return`hsl(${gameHue(name)},75%,62%)`}
+function relMins(m){m=Math.round(m);if(m<60)return`in ${m} min`;const h=Math.floor(m/60),r=m%60;return`in ${h}h${r?' '+r+'m':''}`}
+
+async function api(path){const r=await fetch(`${SB_URL}/rest/v1/${path}`,{headers:H()});if(!r.ok){const t=await r.text();const e=new Error(t||('Error '+r.status));e.status=r.status;throw e}return r.json()}
+async function patch(table,filter,body){const r=await fetch(`${SB_URL}/rest/v1/${table}?${filter}`,{method:'PATCH',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify(body)});if(!r.ok)throw new Error(await r.text());return r.json()}
+async function post(table,body){const r=await fetch(`${SB_URL}/rest/v1/${table}`,{method:'POST',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify(body)});if(!r.ok)throw new Error(await r.text());return r.json()}
+async function callEdgeFunction(action,params={},token=null){
+  const r=await fetch(EDGE_FN,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token||SB_ANON}`,'apikey':SB_ANON},body:JSON.stringify({action,...params})});
+  if(!r.ok){const e=await r.json().catch(()=>({}));const err=new Error(e.error||`Edge function error ${r.status}`);err.status=r.status;throw err}
+  return r.json();
+}
+
+// ── login (same shared login as the other pages: btb_staff_session) ──
+let tokenRefreshTimer=null;
+function scheduleTokenRefresh(){clearTimeout(tokenRefreshTimer);if(!currentUser||!currentUser.expiresAt)return;tokenRefreshTimer=setTimeout(refreshAuthToken,Math.max(5000,currentUser.expiresAt-Date.now()-120000))}
+async function refreshAuthToken(){
+  if(!currentUser||!currentUser.refreshToken)return false;
+  try{
+    const r=await fetch(`${SB_AUTH}/token?grant_type=refresh_token`,{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_ANON},body:JSON.stringify({refresh_token:currentUser.refreshToken})});
+    const data=await r.json();
+    if(!r.ok||!data.access_token){const err=new Error(data.error_description||'Refresh failed');err.status=r.status;throw err}
+    currentUser.token=data.access_token;currentUser.refreshToken=data.refresh_token||currentUser.refreshToken;currentUser.expiresAt=Date.now()+((data.expires_in||3600)*1000);
+    localStorage.setItem('btb_staff_session',JSON.stringify(currentUser));scheduleTokenRefresh();return true;
+  }catch(e){
+    // No internet or Supabase down: stay signed in, try again in a minute. Only a bad refresh token (400/401) signs out.
+    if(e instanceof TypeError||(e.status&&e.status!==400&&e.status!==401)){clearTimeout(tokenRefreshTimer);tokenRefreshTimer=setTimeout(refreshAuthToken,60000);return false}
+    console.error('Token refresh failed — signing out:',e);doLogout();return false;
+  }
+}
+// Renew the login before a request if it has run out, and once more on a 'JWT expired' answer.
+let _renewing=null;
+function renewLoginOnce(){if(!_renewing)_renewing=Promise.resolve(refreshAuthToken()).finally(()=>{_renewing=null});return _renewing}
+const _btbFetch=window.fetch.bind(window);
+window.fetch=async function(input,init){
+  const url=typeof input==='string'?input:(input&&input.url)||'';
+  const hd=init&&init.headers&&typeof init.headers==='object'&&!(init.headers instanceof Headers)?init.headers:null;
+  const auth=hd&&(hd.Authorization||hd.authorization);
+  const mine=!!(currentUser&&currentUser.token&&url.startsWith(SB_URL)&&!url.includes('/auth/v1/')&&auth===`Bearer ${currentUser.token}`);
+  if(!mine)return _btbFetch(input,init);
+  const withToken=()=>({...init,headers:{...hd,Authorization:`Bearer ${currentUser.token}`}});
+  if(currentUser.refreshToken&&(currentUser.expiresAt||0)-Date.now()<60000){try{await renewLoginOnce()}catch(e){}}
+  if(!currentUser)return _btbFetch(input,init);
+  let r=await _btbFetch(input,withToken());
+  if(r.status===401&&currentUser&&currentUser.refreshToken){
+    let again=true;try{const t=await r.clone().text();again=/JWT|expired|PGRST30/i.test(t)||!t}catch(e){}
+    if(again&&await renewLoginOnce().catch(()=>false)&&currentUser)r=await _btbFetch(input,withToken());
+  }
+  return r;
+};
+async function findStaffId(){
+  try{const rows=await api(`staff?user_role_id=eq.${currentUser.id}&active=eq.true&select=id,is_owner`);
+    currentUser.staffId=rows[0]?rows[0].id:null;currentUser.isOwner=!!(rows[0]&&rows[0].is_owner);
+    if(!currentUser.role){const rr=await callEdgeFunction('get_my_role',{},currentUser.token).catch(()=>null);if(rr)currentUser.role=rr.role}
+    localStorage.setItem('btb_staff_session',JSON.stringify(currentUser))}catch(e){}
+}
+async function doLogin(){
+  let email=document.getElementById('loginEmail').value.trim().toLowerCase();if(email&&!email.includes('@'))email+='@btbescaperooms.co.nz';
+  const pass=document.getElementById('loginPass').value;const errEl=document.getElementById('loginError');errEl.textContent='';
+  if(!email||!pass){errEl.textContent='Please enter email and password.';return}
+  try{
+    const r=await fetch(`${SB_AUTH}/token?grant_type=password`,{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_ANON},body:JSON.stringify({email,password:pass})});
+    const data=await r.json();if(!r.ok){errEl.textContent=data.error_description||'Login failed.';return}
+    const userRole=await callEdgeFunction('get_my_role',{},data.access_token).catch(()=>null)||{name:email.split('@')[0]};
+    currentUser={id:data.user.id,email,token:data.access_token,refreshToken:data.refresh_token,expiresAt:Date.now()+((data.expires_in||3600)*1000),name:userRole.name,role:userRole.role};
+    localStorage.setItem('btb_staff_session',JSON.stringify(currentUser));
+    scheduleTokenRefresh();await startApp();
+  }catch(e){errEl.textContent='Connection error.';console.error(e)}
+}
+// ── the front desk's own login ─────────────────────────────
+// A Gamemaster login with no staff record and only the front-desk pages ticked. It isn't an owner,
+// so the database hides owners-only checklists and to-dos, and Settings, Reports and Cash-up stay locked.
+const FD_TABS='["calendar","leads","pos","task_hub","control_room","front_desk"]';
+async function openFrontDeskLogin(){
+  let existing=null;
+  try{const roles=await callEdgeFunction('list_roles',{},currentUser.token);existing=(roles||[]).find(r=>/^frontdesk@/i.test(r.email||''))||null}catch(e){}
+  if(existing){
+    openSheet('🔐 Front desk login',`<div style="font-size:17px;line-height:1.5">The front desk login already exists. Sign out here, then sign in with <b>frontdesk</b> and its password.</div>
+      <div class="actions"><button class="abtn primary" onclick="switchToFrontDesk()"><i class="ti ti-logout"></i>Sign out and sign in as front desk</button></div>
+      <div style="font-size:13px;color:var(--muted);margin-top:14px">Forgot its password? Change it in Staff Portal › Staff › Logins &amp; access.</div>`);
+    return;
+  }
+  openSheet('🔐 Make the front desk login',`<div style="font-size:16px;line-height:1.5;color:#ddd6fe">This makes a login just for this screen. It can use the calendar, Quick book, POS, Clients, Control Room and Task Hub, but not owners' checklists, Settings, Reports or Cash-up.</div>
+    <label class="fd-field"><span>Username</span><input id="fdUser" value="frontdesk" autocomplete="off" autocapitalize="off"></label>
+    <label class="fd-field"><span>Password (at least 6 characters, pick one you'll remember)</span><input id="fdPass" type="password" autocomplete="new-password"></label>
+    <div id="fdMsg" style="min-height:20px;font-size:15px;margin-top:6px"></div>
+    <div class="actions"><button class="abtn primary" onclick="makeFrontDeskLogin()"><i class="ti ti-user-plus"></i>Make the login</button></div>`);
+}
+async function makeFrontDeskLogin(){
+  const user=(document.getElementById('fdUser').value||'').trim().toLowerCase().replace(/[^a-z0-9.-]/g,'');
+  const pass=document.getElementById('fdPass').value;const msg=document.getElementById('fdMsg');
+  if(!user){msg.style.color='#fca5a5';msg.textContent='Type a username.';return}
+  if(pass.length<6){msg.style.color='#fca5a5';msg.textContent='The password needs at least 6 characters.';return}
+  msg.style.color='var(--muted)';msg.textContent='Making the login…';
+  try{
+    await callEdgeFunction('create_staff_login',{email:user+'@btbescaperooms.co.nz',password:pass,name:'Front desk',role:'gamemaster',allowed_tabs:FD_TABS},currentUser.token);
+    document.getElementById('fdPass').value='';
+    openSheet('✓ Front desk login made',`<div style="font-size:17px;line-height:1.5">Now sign out here and sign in with <b>${esc(user)}</b> and the password you just picked.</div>
+      <div class="actions"><button class="abtn primary" onclick="switchToFrontDesk('${esc(user)}')"><i class="ti ti-logout"></i>Sign out and sign in as front desk</button></div>`);
+  }catch(e){msg.style.color='#fca5a5';msg.textContent='Not made: '+e.message}
+}
+function switchToFrontDesk(user){
+  closeSheet();doLogout();
+  document.getElementById('loginEmail').value=user||'frontdesk';
+  setTimeout(()=>document.getElementById('loginPass').focus(),50);
+}
+function doLogout(){
+  clearTimeout(tokenRefreshTimer);currentUser=null;localStorage.removeItem('btb_staff_session');
+  document.getElementById('app').classList.add('hidden');document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('loginPass').value='';
+}
+async function startApp(){
+  await findStaffId();
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('authName').textContent=currentUser.name||currentUser.email||'';
+  document.getElementById('buildVersionTag').textContent='v'+BUILD_VERSION;
+  const strong=currentUser.role==='admin'||currentUser.isOwner;
+  document.getElementById('ownerBanner').classList.toggle('hidden',!strong);
+  if(strong)document.getElementById('ownerBannerText').textContent=`You're signed in as ${currentUser.name||'an owner'}, an owner's login`;
+  await loadAll();
+  checkHelp();
+  if(new URLSearchParams(location.search).get('booked')==='1'){history.replaceState(null,'',location.pathname);showToast('✓ Booking saved')}
+}
+document.addEventListener('DOMContentLoaded',async()=>{
+  tickClock();setInterval(tickClock,1000);
+  const saved=localStorage.getItem('btb_staff_session');if(!saved)return;
+  try{
+    currentUser=JSON.parse(saved);
+    if(!currentUser.refreshToken){doLogout();return}
+    if((currentUser.expiresAt||0)-Date.now()<5*60000){await refreshAuthToken();if(!currentUser)return}
+    scheduleTokenRefresh();
+    await startApp();
+  }catch(e){console.error('Session restore failed — signing out:',e);doLogout()}
+});
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&currentUser){if((currentUser.expiresAt||0)-Date.now()<5*60000)await refreshAuthToken();if(currentUser){loadAll();checkHelp()}}});
+
+// ── clock ─────────────────────────────
+function tickClock(){
+  const d=new Date();
+  const t=d.toLocaleTimeString('en-NZ',{timeZone:'Pacific/Auckland',hour:'numeric',minute:'2-digit'});
+  const ds=d.toLocaleDateString('en-NZ',{timeZone:'Pacific/Auckland',weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('clockTime').textContent=t;document.getElementById('clockDate').textContent=ds.toUpperCase();
+  document.getElementById('privClock').textContent=t;document.getElementById('privDate').textContent=ds;
+  updateTimers();
+}
+
+// ── data ─────────────────────────────
+let games=[],staff=[],areas=[],bookingConfig={},todays=[],requests=[],depositsOwed=[],messages=[],issues=[],runs=[],todos=[],tomorrowCount=0;
+let lastTodayStr=null,loading=false;
+const BOOKING_FIELDS='id,client_id,game_id,game_name,booking_date,slot_time,time_tbc,players_booked,players_actual,status,done,timer_running,timer_sec,timer_started_at,assigned_staff_ids,total_amount,deposit_amount,deposit_paid,payments,play_location,venue_address,notes_when_booked,staff_notes,occasion,name_of_special_person,age_of_special_person,group_booking_id,source,clients(first_name,last_name,phone,email)';
+async function loadAll(manual){
+  if(!currentUser||loading)return;loading=true;
+  const icon=document.getElementById('refreshIcon');if(manual&&icon)icon.style.animation='spin .7s linear infinite';
+  const today=todayStr();lastTodayStr=today;
+  const results=await Promise.allSettled([
+    api('games?select=id,name,icon,category,duration,show_on_quick_book,active,bookable&order=sort_order'),
+    api('settings?key=eq.btb_booking_config&select=value'),
+    api('staff?active=eq.true&select=id,name&order=name'),
+    api('cl_areas?select=id,name,game_id'),
+    api(`game_bookings?booking_date=eq.${today}&status=not.in.(cancelled,abandoned,group_request,enquiry,waitlist,requested,time_request)&order=slot_time&select=${BOOKING_FIELDS}`),
+    api(`game_bookings?booking_date=gte.${today}&status=in.(requested,time_request,group_request,waitlist)&order=booking_date,slot_time&select=id,game_name,booking_date,slot_time,status,players_booked,group_booking_id,client_id,notes_when_booked,created_at,request_deadline,clients(first_name,last_name,phone,email)`),
+    api(`game_bookings?booking_date=gte.${today}&booking_date=lte.${addDays(today,DEPOSIT_DAYS_AHEAD)}&status=eq.confirmed&deposit_paid=eq.false&order=booking_date,slot_time&select=${BOOKING_FIELDS}`),
+    api('client_interactions?direction=eq.inbound&to_do=eq.true&to_do_done=eq.false&order=created_at.desc&limit=50&select=id,client_id,type,subject,content,from_email,created_at,clients(first_name,last_name)'),
+    api('cl_issues?status=eq.open&order=reported_at.desc&select=id,title,description,game_id,area_id,reported_at'),
+    api(`cl_runs?status=in.(todo,in_progress)&owners_only=eq.false&run_date=lte.${today}&order=due_by.asc.nullslast,run_date&select=id,template_name,kind,game_id,area_id,booking_id,run_date,due_by,assigned_staff_id,assigned_role,status`),
+    api('cl_todos?status=eq.open&owners_only=eq.false&order=due_date.asc.nullslast,created_at&select=*'),
+    api(`game_bookings?booking_date=eq.${addDays(today,1)}&status=eq.confirmed&select=id`),
+  ]);
+  const val=(i,def)=>results[i].status==='fulfilled'?results[i].value:(console.warn('Front desk load',i,results[i].reason&&results[i].reason.message),def);
+  const anyFail=results.some(r=>r.status==='rejected'&&(r.reason instanceof TypeError||(r.reason&&r.reason.status>=500)));
+  document.getElementById('offline').classList.toggle('hidden',!anyFail);
+  if(results[0].status==='fulfilled')games=val(0,[]);
+  const cfg=val(1,null);if(cfg&&cfg[0]){bookingConfig=parseJSON(cfg[0].value,{})||{}}
+  if(results[2].status==='fulfilled')staff=val(2,[]);
+  if(results[3].status==='fulfilled')areas=val(3,[]);
+  if(results[4].status==='fulfilled')todays=val(4,[]);
+  if(results[5].status==='fulfilled')requests=val(5,[]);
+  if(results[6].status==='fulfilled')depositsOwed=val(6,[]).filter(depositIsOwed);
+  if(results[7].status==='fulfilled')messages=val(7,[]);
+  if(results[8].status==='fulfilled')issues=val(8,[]);
+  if(results[9].status==='fulfilled')runs=val(9,[]);
+  if(results[10].status==='fulfilled')todos=val(10,[]);
+  if(results[11].status==='fulfilled')tomorrowCount=val(11,[]).length;
+  loading=false;if(icon)icon.style.animation='';
+  renderAll();
+}
+setInterval(()=>{if(currentUser&&!document.hidden)loadAll()},REFRESH_SECONDS*1000);
+
+// Money owing — the same sum the calendar's '$… owing' badge uses (payments, not counting pending invoices, plus a paid deposit).
+function paidSoFar(b){
+  const list=parseJSON(b.payments,[]);const arr=Array.isArray(list)?list:[];
+  const pay=arr.filter(p=>!(p.method==='invoice'&&p.status==='pending')).reduce((s,p)=>s+(parseFloat(p.amount)||0),0);
+  const total=parseFloat(b.total_amount)||0;
+  const dep=b.deposit_amount!=null?parseFloat(b.deposit_amount):Math.min(bookingConfig.depositAmount??35,total);
+  return pay+(b.deposit_paid?dep:0);
+}
+function owing(b){const total=parseFloat(b.total_amount)||0;if(total<=0)return 0;return Math.max(0,total-paidSoFar(b))}
+function depositIsOwed(b){
+  if(b.deposit_amount!=null&&parseFloat(b.deposit_amount)<=0)return false; // no deposit asked for
+  const list=parseJSON(b.payments,[]);if(Array.isArray(list)&&list.some(p=>(parseFloat(p.amount)||0)>0))return false; // something paid already
+  if(b.booking_date===todayStr()&&b.source==='walkin')return false; // walk-ins today pay on the day
+  return(parseFloat(b.total_amount)||0)>0;
+}
+
+function gameOf(b){return games.find(g=>g.id===b.game_id)||{name:b.game_name,duration:60,icon:''}}
+function staffName(id){const p=staff.find(x=>x.id===id);return p?p.name:''}
+function gmNames(b){const ids=parseJSON(b.assigned_staff_ids,[]);if(!Array.isArray(ids)||!ids.length)return'';return ids.map(staffName).filter(Boolean).join(', ')}
+function shortName(b){ // first name + initial only — safe for the board
+  const c=b.clients;let f='',l='';
+  if(c){f=(c.first_name||'').trim();l=(c.last_name||'').trim()}
+  if(!f){const n=String(b.notes_when_booked||'').split('·')[0].trim();const p=n.split(/\s+/);f=p[0]||'';l=p.length>1?p[p.length-1]:''}
+  if(!f)return'';return f.charAt(0).toUpperCase()+f.slice(1)+(l?' '+l.charAt(0).toUpperCase()+'.':'');
+}
+function fullName(b){const c=b.clients;if(c&&(c.first_name||c.last_name))return`${c.first_name||''} ${c.last_name||''}`.trim();return String(b.notes_when_booked||'').split('·')[0].trim()}
+function customerNote(b){return((b.notes_when_booked||'').match(/Customer notes:\s*(.+)$/)||[])[1]||''}
+function areaName(id){const a=areas.find(x=>x.id===id);return a?a.name:''}
+
+// Game state on the board
+function elapsedSec(b){if(b.timer_running&&b.timer_started_at)return(b.timer_sec||0)+Math.floor((Date.now()-new Date(b.timer_started_at).getTime())/1000);return b.timer_sec||0}
+function gameState(b){
+  const g=gameOf(b),start=hm(b.slot_time),end=start+(g.duration||60),now=nowMins();
+  if(b.status==='completed'||b.done)return'done';
+  if(b.play_location==='hire')return now>=start&&now<end?'out':(now<start?'soon':'done');
+  if(b.timer_running)return'live';
+  if(now>=start&&now<end)return'live';
+  if(now<start)return'soon';
+  return'over';
+}
+
+// ── render ─────────────────────────────
+function renderAll(){renderGames();renderTiles();renderJobs()}
+
+function roomTags(b,isNextForRoom){
+  const out=[];if(b.play_location==='hire')return out;
+  const setup=runs.find(r=>r.kind==='setup'&&r.booking_id===b.id);
+  if(setup)out.push(`<span class="chip red" onclick="event.stopPropagation();openRun('${setup.id}')">Not set up</span>`);
+  if(isNextForRoom){
+    const reset=runs.find(r=>r.kind==='reset'&&r.game_id===b.game_id);
+    if(reset)out.push(`<span class="chip red" onclick="event.stopPropagation();openRun('${reset.id}')">Not reset</span>`);
+    else out.push('<span class="chip green">✓ Room ready</span>');
+  }
+  return out;
+}
+function renderGames(){
+  const el=document.getElementById('gamesList');
+  const list=[...todays].sort((a,b)=>hm(a.slot_time)-hm(b.slot_time));
+  const states=list.map(gameState);
+  const nextIdx=states.findIndex(s=>s==='soon');
+  const seenRoom=new Set();
+  const nextForRoom=list.map((b,i)=>{if(states[i]==='done'||b.play_location==='hire')return false;if(seenRoom.has(b.game_id))return false;seenRoom.add(b.game_id);return true});
+  const live=states.filter(s=>s==='live'||s==='out').length,left=states.filter(s=>s==='soon').length;
+  document.getElementById('gamesSub').textContent=list.length?`${list.length} game${list.length!==1?'s':''} · ${live?live+' on now · ':''}${left} still to come`:'';
+  if(!list.length){
+    el.innerHTML=`<div class="empty"><div class="big">🗝️</div>No games booked today.${tomorrowCount?`<br><span style="font-size:15px">Tomorrow: ${tomorrowCount} game${tomorrowCount!==1?'s':''}</span>`:''}<br><button class="abtn primary" style="margin-top:18px" onclick="openQuickBook()"><i class="ti ti-calendar-plus"></i> Quick book</button></div>`;
+    return;
+  }
+  const card=(b,i)=>{
+    const g=gameOf(b),st=states[i],t=String(b.slot_time||'').slice(0,5);
+    const [hh,mm]=t.split(':').map(Number);const tm=b.time_tbc?'TBC':`${hh%12||12}:${String(mm).padStart(2,'0')}`;const ap=b.time_tbc?'':(hh>=12?'pm':'am');
+    const startIn=hm(b.slot_time)-nowMins();
+    const rel=st==='soon'&&startIn<=180&&!b.time_tbc?relMins(startIn):'';
+    const isNext=i===nextIdx;
+    const hire=b.play_location==='hire';
+    const players=b.players_actual||b.players_booked;
+    const who=shortName(b),gm=gmNames(b);
+    const chips=[...roomTags(b,nextForRoom[i]&&st!=='done')];
+    if(owing(b)>0&&st!=='done')chips.push('<span class="chip amber">Balance to pay</span>');
+    if(b.occasion==='Birthday')chips.push('<span class="chip pink">🎂 Birthday</span>');
+    if(customerNote(b))chips.push('<span class="chip grey">📝 Note</span>');
+    let stateHtml='';
+    if(st==='live'){stateHtml=`<span class="pill live">ON NOW</span>${b.timer_running||b.timer_sec?`<div class="timer" data-timer="${b.id}"></div>`:''}`}
+    else if(st==='out')stateHtml='<span class="pill live">OUT NOW</span>';
+    else if(st==='soon')stateHtml=isNext?'<span class="pill next">NEXT UP</span>':'<span class="pill soon">LATER</span>';
+    else if(st==='over')stateHtml='<span class="pill over">FINISHING</span>';
+    else stateHtml='<span class="pill done">DONE ✓</span>';
+    const cls=st==='live'||st==='out'?'live':isNext?'next':st==='done'?'done':'';
+    return`<div class="game ${cls}" onclick="openBooking('${b.id}')">
+      <div class="when"><div class="tm">${tm}</div><div class="ap">${ap}</div>${rel?`<div class="rel">${rel}</div>`:''}</div>
+      <div class="bar" style="background:${gameColour(g.name||b.game_name)}"></div>
+      <div class="body">
+        <div class="name"><span>${gameIconHtml(g.icon,'🚪')}</span>${esc(g.name||b.game_name)}</div>
+        <div class="meta">
+          ${hire?`<span><i class="ti ti-truck"></i>Hired out</span>`:''}
+          ${who?`<span><i class="ti ti-user"></i>${esc(who)}</span>`:''}
+          ${players&&!hire?`<span><i class="ti ti-users"></i>${players} player${players!==1?'s':''}</span>`:''}
+          <span><i class="ti ti-user-star"></i>${gm?esc(gm):'<span style="color:#fca5a5">No game master yet</span>'}</span>
+        </div>
+        ${chips.length?`<div class="chips">${chips.join('')}</div>`:''}
+      </div>
+      <div class="state">${stateHtml}</div>
+    </div>`;
+  };
+  const active=[],done=[];list.forEach((b,i)=>(states[i]==='done'?done:active).push([b,i]));
+  let html=active.map(([b,i])=>card(b,i)).join('');
+  if(!active.length)html+=`<div class="empty" style="padding:24px"><div class="big">🎉</div>That's all the games for today.${tomorrowCount?`<br><span style="font-size:15px">Tomorrow: ${tomorrowCount} game${tomorrowCount!==1?'s':''}</span>`:''}</div>`;
+  if(done.length)html+=`<div class="group-label">Finished</div>`+done.map(([b,i])=>card(b,i)).join('');
+  el.innerHTML=html;
+  updateTimers();
+}
+function updateTimers(){
+  document.querySelectorAll('[data-timer]').forEach(el=>{
+    const b=todays.find(x=>x.id===el.dataset.timer);if(!b)return;
+    const left=(gameOf(b).duration||60)*60-elapsedSec(b);const a=Math.abs(left);
+    el.textContent=(left<0?'+':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0');
+    el.className='timer'+(left<0?' late':left<300?' warn':'');
+  });
+  // keep 'in 25 min' / ON NOW fresh each minute
+  const m=Math.floor(Date.now()/60000);if(updateTimers._m!==m){updateTimers._m=m;if(updateTimers._m0!==undefined&&currentUser)renderGames();updateTimers._m0=m}
+  if(currentUser&&lastTodayStr&&todayStr()!==lastTodayStr)loadAll(); // past midnight
+}
+
+function groupedRequests(){ // a group request is one row per room — count it once
+  const seen=new Set(),out=[];
+  requests.forEach(r=>{if(r.status==='group_request'&&r.group_booking_id){if(seen.has(r.group_booking_id))return;seen.add(r.group_booking_id);out.push({...r,rooms:requests.filter(x=>x.group_booking_id===r.group_booking_id).length})}else out.push(r)});
+  return out;
+}
+function renderTiles(){
+  const req=groupedRequests();
+  const tiles=[
+    {k:'messages',n:messages.length,l:'Customer messages',ic:'ti-mail',bg:'rgba(7,180,197,.18)',c:'#67e8f9'},
+    {k:'requests',n:req.length,l:'Booking requests',ic:'ti-calendar-question',bg:'rgba(168,85,247,.2)',c:'#d8b4fe'},
+    {k:'deposits',n:depositsOwed.length,l:'Deposits not paid',ic:'ti-coin',bg:'rgba(245,158,11,.18)',c:'#fcd34d'},
+    {k:'issues',n:issues.length,l:'Things to fix',ic:'ti-tool',bg:'rgba(239,68,68,.18)',c:'#fca5a5'},
+  ];
+  document.getElementById('tiles').innerHTML=tiles.map(t=>`<button class="tile ${t.n?'hot':'zero'}" onclick="openList('${t.k}')">
+    <div class="ic" style="background:${t.bg};color:${t.c}"><i class="ti ${t.ic}"></i></div>
+    <div><div class="n">${t.n||'✓'}</div><div class="l">${t.l}</div></div></button>`).join('');
+}
+
+const KIND_ICON={reset:'🔄',setup:'🛠️',shutdown:'🌙',opening:'☀️',closing:'🔒',safety:'🦺',maintenance:'🔧',owners:'👑'};
+function todoShowFrom(t){return t.due_date?addToDate(t.due_date,-(t.remind_days||0),'day'):null}
+function todoIsDue(t){const f=todoShowFrom(t);return!!f&&f<=todayStr()}
+function runSub(r){
+  const bits=[];const today=todayStr();
+  const gname=r.game_id?(games.find(g=>g.id===r.game_id)||{}).name:'';
+  const where=gname||areaName(r.area_id);
+  if(where&&!String(r.template_name||'').toLowerCase().includes(String(where).toLowerCase()))bits.push(where);
+  if(r.booking_id){const b=todays.find(x=>x.id===r.booking_id);if(b)bits.push('for the '+fmt12(b.slot_time)+' game')}
+  if(r.run_date<today)bits.push('waiting since '+fmtDate(r.run_date));
+  else if(r.due_by)bits.push('by '+new Date(r.due_by).toLocaleTimeString('en-NZ',{timeZone:'Pacific/Auckland',hour:'numeric',minute:'2-digit'}));
+  bits.push(r.assigned_staff_id?staffName(r.assigned_staff_id)||'Someone':'Anyone');
+  if(r.status==='in_progress')bits.push('started');
+  return bits.join(' · ');
+}
+function renderJobs(){
+  const el=document.getElementById('jobsList');const today=todayStr();
+  const dueTodos=todos.filter(todoIsDue),laterTodos=todos.length-dueTodos.length;
+  const runList=[...runs].sort((a,b)=>{const ab=a.booking_id?hm((todays.find(x=>x.id===a.booking_id)||{}).slot_time):9999,bb=b.booking_id?hm((todays.find(x=>x.id===b.booking_id)||{}).slot_time):9999;return(a.run_date<today?-1:0)-(b.run_date<today?-1:0)||ab-bb});
+  document.getElementById('jobsSub').textContent=(runList.length+dueTodos.length)?`${runList.length+dueTodos.length} to do`:'';
+  let html='';
+  if(runList.length){
+    html+='<div class="sec-label">Checklists</div>'+runList.map(r=>{
+      const urgent=r.run_date<today||(r.kind==='reset')||(r.due_by&&new Date(r.due_by)<new Date());
+      return`<div class="job ${urgent?'urgent':''}" onclick="openRun('${r.id}')"><div class="jic">${KIND_ICON[r.kind]||'📋'}</div>
+        <div style="min-width:0"><div class="jt">${esc(r.template_name||'Checklist')}</div><div class="js">${esc(runSub(r))}</div></div><i class="ti ti-chevron-right go"></i></div>`}).join('');
+  }
+  if(dueTodos.length){
+    html+='<div class="sec-label">To-dos</div>'+dueTodos.map(t=>{
+      const over=t.due_date&&t.due_date<today;
+      const sub=[t.due_date?(over?'overdue — was due '+fmtDate(t.due_date):t.due_date===today?'due today':'due '+fmtDate(t.due_date)):'',t.assigned_staff_id?staffName(t.assigned_staff_id):'Anyone',areaName(t.area_id)].filter(Boolean).join(' · ');
+      return`<div class="job ${over?'urgent':'due'}"><button class="tick" onclick="askWhoDid('${t.id}')" title="Done"><i class="ti ti-check"></i></button>
+        <div style="min-width:0" onclick="openTodo('${t.id}')"><div class="jt">${esc(t.title)}</div><div class="js">${esc(sub)}</div></div></div>`}).join('');
+  }
+  if(!html)html='<div class="empty"><div class="big">✅</div>No staff jobs waiting.</div>';
+  if(laterTodos>0)html+=`<a class="more-link" href="task_hub.html?tab=todos">${laterTodos} more to-do${laterTodos!==1?'s':''} not due yet — open Task Hub</a>`;
+  el.innerHTML=html;
+}
+function openRun(id){location.href='task_hub.html?run='+encodeURIComponent(id)}
+
+// ── private pop-up (closes itself) ─────────────────────────────
+let sheetTimer=null;
+function openSheet(title,html){
+  document.getElementById('sheetTitle').innerHTML=title;document.getElementById('sheetBody').innerHTML=html;
+  document.getElementById('sheetVeil').classList.remove('hidden');bumpSheet();
+}
+function bumpSheet(){
+  clearTimeout(sheetTimer);const bar=document.getElementById('sheetTimer');
+  bar.style.transition='none';bar.style.transform='scaleX(1)';void bar.offsetWidth;
+  bar.style.transition=`transform ${SHEET_SECONDS}s linear`;bar.style.transform='scaleX(0)';
+  sheetTimer=setTimeout(closeSheet,SHEET_SECONDS*1000);
+}
+function closeSheet(){clearTimeout(sheetTimer);document.getElementById('sheetVeil').classList.add('hidden');document.getElementById('sheetBody').innerHTML=''}
+
+function linkBtns(b){
+  const d=b.booking_date||todayStr();
+  return`<div class="actions">
+    <a class="abtn primary" href="pos.html?booking=${encodeURIComponent(b.id)}&pay=1" style="text-decoration:none"><i class="ti ti-cash"></i>Take payment</a>
+    ${b.play_location!=='hire'?`<a class="abtn" href="control_room.html?date=${d}&booking=${encodeURIComponent(b.id)}" style="text-decoration:none"><i class="ti ti-device-gamepad-2"></i>Control Room</a>`:''}
+    <a class="abtn" href="btb_app.html?date=${d}&booking=${encodeURIComponent(b.id)}" style="text-decoration:none"><i class="ti ti-calendar"></i>Open in calendar</a>
+    ${b.client_id?`<a class="abtn" href="clients.html?client=${encodeURIComponent(b.client_id)}" style="text-decoration:none"><i class="ti ti-user"></i>Client</a>`:''}
+  </div>`;
+}
+function openBooking(id){
+  const b=todays.find(x=>x.id===id)||depositsOwed.find(x=>x.id===id);if(!b)return;
+  const g=gameOf(b),c=b.clients||{};
+  const total=parseFloat(b.total_amount)||0,paid=paidSoFar(b),ow=owing(b);
+  const notes=parseJSON(b.staff_notes,[]);const cn=customerNote(b);
+  const dep=b.deposit_amount!=null?parseFloat(b.deposit_amount):Math.min(bookingConfig.depositAmount??35,total);
+  let html=`<div class="kv">
+    <div class="k">Customer</div><div><b>${esc(fullName(b)||'—')}</b></div>
+    ${c.phone?`<div class="k">Phone</div><div><a href="tel:${esc(c.phone)}">${esc(c.phone)}</a></div>`:''}
+    ${c.email?`<div class="k">Email</div><div>${esc(c.email)}</div>`:''}
+    <div class="k">When</div><div>${b.booking_date&&b.booking_date!==todayStr()?esc(fmtDate(b.booking_date))+' · ':''}${b.time_tbc?'Time to be confirmed':fmt12(b.slot_time)} · ${esc(g.name||b.game_name)}</div>
+    ${b.play_location==='hire'?`<div class="k">Hired out to</div><div>${esc(b.venue_address||'')}</div>`:`<div class="k">Players</div><div>${b.players_booked||'?'} booked${b.players_actual&&b.players_actual!==b.players_booked?` · ${b.players_actual} played`:''}</div>`}
+    <div class="k">Game master</div><div>${esc(gmNames(b)||'Not assigned yet')}</div>
+    ${b.occasion?`<div class="k">Occasion</div><div>${esc(b.occasion)}${b.name_of_special_person?' · '+esc(b.name_of_special_person):''}${b.age_of_special_person?' (turning '+esc(b.age_of_special_person)+')':''}</div>`:''}
+    ${total>0?`<div class="k">Money</div><div>${money(total)} total · ${money(paid)} paid · ${ow>0?`<b style="color:#fcd34d">${money(ow)} to pay</b>`:'<b style="color:#86efac">fully paid</b>'}<br><span style="font-size:14px;color:var(--muted)">Deposit ${dep>0?money(dep)+(b.deposit_paid?' paid':' not paid'):'none asked'}</span></div>`:''}
+  </div>`;
+  if(cn)html+=`<div class="note"><b>📝 Customer says:</b> ${esc(cn)}</div>`;
+  if(Array.isArray(notes)&&notes.length)html+=notes.map(n=>`<div class="note staff">🗒️ ${esc(n&&typeof n==='object'?n.text:n)}</div>`).join('');
+  html+=linkBtns(b);
+  openSheet(`${gameIconHtml(g.icon,'🚪')} ${esc(g.name||b.game_name)} · ${b.time_tbc?'TBC':fmt12(b.slot_time)}`,html);
+}
+function openList(kind){
+  let title='',html='';
+  if(kind==='messages'){
+    title='📨 Customer messages waiting';
+    html=messages.length?messages.map(m=>{const c=m.clients||{};const who=(c.first_name||c.last_name)?`${c.first_name||''} ${c.last_name||''}`.trim():(m.from_email||'Customer');
+      return`<div class="row" style="align-items:flex-start"><div style="min-width:0;flex:1"><div class="rt">${esc(who)}</div><div class="rs">${esc(fmtDT(m.created_at))}${m.subject?' · '+esc(m.subject):''}</div>${m.content?`<div class="msgtext">${esc(String(m.content).slice(0,400))}</div>`:''}</div>
+        ${m.client_id?`<a class="abtn rb" href="clients.html?client=${encodeURIComponent(m.client_id)}" style="text-decoration:none">Open</a>`:''}</div>`}).join(''):'<div class="empty">No customer messages waiting.</div>';
+  }else if(kind==='requests'){
+    title='🗓️ Booking requests and waitlist';
+    const label={requested:'Booking request',time_request:'Asked for another time',group_request:'Group request',waitlist:'Waitlist'};
+    html=groupedRequests().map(r=>{const c=r.clients||{};const who=(c.first_name||c.last_name)?`${c.first_name||''} ${c.last_name||''}`.trim():String(r.notes_when_booked||'').split('·')[0].trim();
+      return`<div class="row"><div style="min-width:0;flex:1"><div class="rt">${esc(who||'Customer')} — ${label[r.status]||r.status}</div><div class="rs">${esc(fmtDate(r.booking_date))} ${r.slot_time?fmt12(r.slot_time):''} · ${r.status==='group_request'?r.rooms+' rooms':esc(r.game_name||'')}${r.players_booked?' · '+r.players_booked+' players':''}${c.phone?' · '+esc(c.phone):''}</div></div>
+        <a class="abtn rb" href="btb_app.html?date=${r.booking_date}${r.status==='group_request'?'':'&booking='+encodeURIComponent(r.id)}" style="text-decoration:none">Open</a></div>`}).join('')||'<div class="empty">No booking requests waiting.</div>';
+  }else if(kind==='deposits'){
+    title=`🪙 Deposits not paid (next ${DEPOSIT_DAYS_AHEAD} days)`;
+    html=depositsOwed.map(b=>{const dep=b.deposit_amount!=null?parseFloat(b.deposit_amount):Math.min(bookingConfig.depositAmount??35,parseFloat(b.total_amount)||0);
+      return`<div class="row" onclick="openBooking('${b.id}')"><div style="min-width:0;flex:1"><div class="rt">${esc(fullName(b)||'Customer')}</div><div class="rs">${esc(fmtDate(b.booking_date))} ${fmt12(b.slot_time)} · ${esc(b.game_name||'')}${b.clients&&b.clients.phone?' · '+esc(b.clients.phone):''}</div></div>
+        <div class="rb" style="font-weight:900;color:#fcd34d;font-size:18px">${money(dep)}</div></div>`}).join('')||'<div class="empty">Every deposit is paid.</div>';
+  }else if(kind==='issues'){
+    title='🔧 Things to fix';
+    html=issues.map(i=>{const where=i.game_id?(games.find(g=>g.id===i.game_id)||{}).name:areaName(i.area_id);
+      return`<div class="row"><div style="min-width:0;flex:1"><div class="rt">${esc(i.title||'Issue')}</div><div class="rs">${esc([where,fmtDT(i.reported_at)].filter(Boolean).join(' · '))}</div>${i.description?`<div class="msgtext">${esc(i.description)}</div>`:''}</div></div>`}).join('')||'<div class="empty">Nothing waiting to be fixed.</div>';
+    html+='<div class="actions"><a class="abtn" href="task_hub.html" style="text-decoration:none"><i class="ti ti-list-check"></i>Open Task Hub</a></div>';
+  }
+  openSheet(title,html);
+}
+function openTodo(id){
+  const t=todos.find(x=>x.id===id);if(!t)return;
+  openSheet('✅ '+esc(t.title),`<div class="kv">
+    ${t.due_date?`<div class="k">Due</div><div>${esc(fmtDate(t.due_date))}</div>`:''}
+    <div class="k">Who</div><div>${esc(t.assigned_staff_id?staffName(t.assigned_staff_id):'Anyone')}</div>
+    ${t.area_id?`<div class="k">Where</div><div>${esc(areaName(t.area_id))}</div>`:''}
+  </div>${t.notes?`<div class="note staff">${esc(t.notes)}</div>`:''}
+  <div class="actions"><button class="abtn primary" onclick="askWhoDid('${t.id}')"><i class="ti ti-check"></i>Mark done</button><a class="abtn" href="task_hub.html?tab=todos" style="text-decoration:none"><i class="ti ti-list-check"></i>Task Hub</a></div>`);
+}
+
+// ── tick a to-do: pick who did it (the screen may be signed in as someone else) ──
+function askWhoDid(id){
+  const t=todos.find(x=>x.id===id);if(!t)return;
+  openSheet('Who did it?',`<div style="font-size:17px;margin-bottom:6px">✅ ${esc(t.title)}</div>
+    <div class="people">${staff.filter(p=>p.name!=='Front desk').map(p=>`<button class="person" onclick="tickTodo('${t.id}','${p.id}')">${esc(p.name)}</button>`).join('')}</div>`);
+}
+let undoInfo=null;
+async function tickTodo(id,byId){
+  const t=todos.find(x=>x.id===id);if(!t)return;closeSheet();
+  const nowIso=new Date().toISOString();
+  try{
+    await patch('cl_todos',`id=eq.${id}`,{status:'done',done_at:nowIso,done_by:byId||currentUser.staffId||null,done_note:'Ticked on the front desk',updated_at:nowIso});
+    let newId=null,next=null;
+    if(t.repeat_every){ // a repeating to-do gets its next one straight away (same as Task Hub)
+      next=addToDate(t.due_date||todayStr(),t.repeat_every,t.repeat_unit||'month');
+      const {id:_i,status:_s,done_at:_d,done_by:_b,done_note:_n,reminded_for:_r,created_at:_c,updated_at:_u,...copy}=t;
+      newId=((await post('cl_todos',{...copy,due_date:next,created_by:currentUser.staffId||byId||null}))[0]||{}).id||null;
+    }
+    undoInfo={id,newId};
+    showToast(`✓ Done: ${t.title}${next?' — next one due '+fmtDate(next):''}`,true);
+    await loadAll();
+  }catch(e){alert('Not saved: '+e.message)}
+}
+async function undoTick(){
+  const u=undoInfo;undoInfo=null;hideToast();if(!u)return;
+  try{
+    if(u.newId)await patch('cl_todos',`id=eq.${u.newId}`,{status:'cancelled',done_note:'Undone',updated_at:new Date().toISOString()});
+    await patch('cl_todos',`id=eq.${u.id}`,{status:'open',done_at:null,done_by:null,done_note:null,updated_at:new Date().toISOString()});
+    await loadAll();
+  }catch(e){alert('Undo not saved: '+e.message)}
+}
+let toastTimer=null;
+function showToast(text,withUndo){
+  document.getElementById('toastText').textContent=text;
+  const b=document.getElementById('toastBtn');b.classList.toggle('hidden',!withUndo);b.onclick=undoTick;
+  document.getElementById('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,withUndo?10000:4000);
+}
+function hideToast(){document.getElementById('toast').classList.add('hidden')}
+
+// ── quick book ─────────────────────────────
+let qbDay=0;
+function slotsFor(gameId,ds){
+  const dow=new Date(ds+'T12:00:00Z').getUTCDay();
+  const dc=(bookingConfig.slotTimes||{})[dow]||{};
+  const list=Array.isArray(dc)?dc:(dc[gameId]||dc['default']||[]);
+  return[...list].sort();
+}
+async function openQuickBook(day){
+  if(day!==undefined)qbDay=day;
+  const ds=addDays(todayStr(),qbDay);
+  let dayBookings=todays;
+  if(qbDay!==0){try{dayBookings=await api(`game_bookings?booking_date=eq.${ds}&status=not.in.(cancelled,abandoned,enquiry,waitlist)&select=id,game_id,slot_time,status`)}catch(e){dayBookings=[]}}
+  const qbGames=games.filter(g=>g.show_on_quick_book===true&&g.active!==false);
+  const now=nowMins();
+  const body=`<div class="qb-day">
+      <button class="${qbDay===0?'on':''}" onclick="openQuickBook(0)">Today · ${esc(fmtDate(ds===todayStr()?ds:todayStr()))}</button>
+      <button class="${qbDay===1?'on':''}" onclick="openQuickBook(1)">Tomorrow · ${esc(fmtDate(addDays(todayStr(),1)))}</button>
+    </div>`+
+    (qbGames.length?qbGames.map(g=>{
+      const slots=slotsFor(g.id,ds);const taken=new Set(dayBookings.filter(b=>b.game_id===g.id&&b.status!=='cancelled').map(b=>String(b.slot_time).slice(0,5)));
+      const btns=slots.map(t=>{const past=qbDay===0&&hm(t)<now-10;const isTaken=taken.has(t);if(past)return'';
+        return`<button class="slot ${isTaken?'taken':''}" onclick="quickBook('${g.id}','${t}')">${fmt12(t)}</button>`}).join('');
+      return`<div class="qb-game"><div class="gn">${gameIconHtml(g.icon,'🚪')} ${esc(g.name)}</div>
+        <div class="slots">${btns||'<span style="color:var(--muted)">No set times left'+(qbDay===0?' today':'')+'.</span>'}</div>
+        <div class="qb-other"><span style="color:var(--muted);font-size:14px">Other time</span><input type="time" id="qbt_${esc(g.id)}"><button class="abtn" onclick="quickBookOther('${g.id}')">Book</button></div></div>`}).join('')
+    :'<div class="empty">No games are ticked for Quick book (BtB App › Settings › Games & activities).</div>')+
+    `<div class="actions"><a class="abtn" href="btb_app.html?date=${ds}" style="text-decoration:none"><i class="ti ti-calendar"></i>Open the full calendar</a></div>`;
+  openSheet('⚡ Quick book',body);
+}
+function quickBookOther(gameId){const v=document.getElementById('qbt_'+gameId)?.value;if(!v){alert('Pick a time first.');return}quickBook(gameId,v)}
+// Opens the BtB App's New booking form with the game, day and time filled in; after saving it comes back here.
+function quickBook(gameId,time){
+  const ds=addDays(todayStr(),qbDay);
+  location.href=`btb_app.html?date=${ds}&quick=${encodeURIComponent(gameId)}&time=${encodeURIComponent(time)}&from=front_desk`;
+}
+
+// ── game lookup (the shop's stock — only what a customer would see: no cost prices) ──
+let lookupTimer=null,lookupSeq=0;
+function openLookup(){
+  openSheet('🔎 Game lookup',`<div class="lk-search"><input id="lkInput" placeholder="Type a game name…" autocomplete="off" oninput="lookupSoon()"></div>
+    <div id="lkResults"><div class="empty" style="padding:24px">Search the games we have in the shop.</div></div>`);
+  setTimeout(()=>{const i=document.getElementById('lkInput');if(i)i.focus()},60);
+}
+function lookupSoon(){clearTimeout(lookupTimer);lookupTimer=setTimeout(runLookup,300)}
+async function runLookup(){
+  const box=document.getElementById('lkResults');const inp=document.getElementById('lkInput');if(!box||!inp)return;
+  const q=inp.value.trim().replace(/[(),*%\\]/g,' ').replace(/\s+/g,' ').trim();
+  if(q.length<2){box.innerHTML='<div class="empty" style="padding:24px">Search the games we have in the shop.</div>';return}
+  const seq=++lookupSeq;box.innerHTML='<div class="empty" style="padding:24px">Searching…</div>';
+  const like=encodeURIComponent('*'+q.split(' ').join('*')+'*');
+  try{
+    const rows=await api(`products?active=eq.true&needs_check=not.is.true&category=not.in.(%22Escape%20Room%22,VR,%22Food%2FDrink%22)&or=(name.ilike.${like},sub_name.ilike.${like})&order=stock_qty.desc.nullslast,name&limit=25&select=id,name,sub_name,category,sell_price,rrp,stock_qty,description,players_min,players_max,age_recommendation,image_url,condition_notes,variable_price`);
+    if(seq!==lookupSeq)return;
+    if(!rows.length){box.innerHTML=`<div class="empty" style="padding:24px">No games in our stock match “${esc(q)}”.</div>`;return}
+    box.innerHTML=rows.map(lookupCard).join('');
+  }catch(e){if(seq===lookupSeq)box.innerHTML='<div class="empty" style="padding:24px">Couldn\'t search just now. Try again in a moment.</div>'}
+}
+function lookupCard(p){
+  const qty=p.stock_qty||0;
+  const price=p.variable_price||p.sell_price==null?'<span class="lk-price" style="color:#fcd34d;font-size:18px">Ask staff for the price</span>'
+    :`<span class="lk-price">${money(p.sell_price)}</span>${p.rrp&&+p.rrp>+p.sell_price?`<span class="lk-rrp">RRP ${money(p.rrp)}</span>`:''}`;
+  const players=p.players_min||p.players_max?(p.players_min&&p.players_max&&p.players_min!==p.players_max?`${p.players_min}–${p.players_max} players`:`${p.players_max||p.players_min} player${(p.players_max||p.players_min)!==1?'s':''}`):'';
+  const facts=[qty>0?`<span class="chip green">✓ In stock${qty>1?' ('+qty+')':''}</span>`:'<span class="chip red">Sold out</span>',
+    players?`<span class="chip grey">👥 ${esc(players)}</span>`:'',p.age_recommendation?`<span class="chip grey">🎂 Ages ${esc(p.age_recommendation)}</span>`:''].filter(Boolean).join('');
+  const more=`https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=${encodeURIComponent(p.name)}`;
+  return`<div class="lk-card"><div class="lk-img">${p.image_url&&/^https:\/\//.test(p.image_url)?`<img src="${esc(p.image_url)}" alt="">`:'🎲'}</div>
+    <div style="min-width:0;flex:1">
+      <div style="display:flex;align-items:flex-start;gap:12px"><div style="min-width:0;flex:1"><div class="lk-name">${esc(p.name)}</div>${p.sub_name?`<div class="lk-sub">${esc(p.sub_name)}</div>`:''}</div><div style="text-align:right;flex:none">${price}</div></div>
+      <div class="lk-facts">${facts}</div>
+      ${p.description?`<div class="lk-desc">${esc(p.description)}</div>`:''}
+      ${p.condition_notes?`<div class="lk-desc" style="color:var(--muted)">Condition: ${esc(p.condition_notes)}</div>`:''}
+      <div style="margin-top:8px"><a href="${more}" target="_blank" rel="noopener" style="color:#c4b5fd;font-weight:700;font-size:14px;text-decoration:none"><i class="ti ti-external-link"></i> How to play, reviews and photos</a></div>
+    </div></div>`;
+}
+
+// ── help alerts ─────────────────────────────
+let helpRows=[];
+async function checkHelp(){
+  if(!currentUser)return;
+  try{helpRows=await api('help_alerts?dismissed=eq.false&order=created_at.desc&limit=5&select=id,room,created_at')}catch(e){return}
+  const b=document.getElementById('helpBanner'),p=document.getElementById('privacyHelp');
+  if(helpRows.length){
+    const rooms=[...new Set(helpRows.map(r=>r.room).filter(Boolean))];
+    document.getElementById('helpText').textContent=`🚨 Help needed in ${rooms.join(', ')||'a room'}`;
+    document.getElementById('helpSub').textContent='Asked at '+new Date(helpRows[helpRows.length-1].created_at).toLocaleTimeString('en-NZ',{timeZone:'Pacific/Auckland',hour:'numeric',minute:'2-digit'});
+    b.classList.remove('hidden');p.textContent=`🚨 Help needed in ${rooms.join(', ')||'a room'} — tap to see`;p.classList.remove('hidden');
+  }else{b.classList.add('hidden');p.classList.add('hidden')}
+}
+setInterval(()=>{if(!document.hidden)checkHelp()},HELP_CHECK_SECONDS*1000);
+async function dismissHelp(){
+  const ids=helpRows.map(r=>r.id);if(!ids.length)return;
+  try{await patch('help_alerts',`id=in.(${ids.join(',')})`,{dismissed:true});await checkHelp()}catch(e){alert('Could not clear the help alert: '+e.message)}
+}
+
+// ── privacy screen ─────────────────────────────
+function showPrivacy(){closeSheet();document.getElementById('privacy').classList.remove('hidden')}
+function hidePrivacy(){document.getElementById('privacy').classList.add('hidden')}
+</script>
+<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+<script>window.BTB_ACCESS={roles:['admin','manager','gamemaster'],owners:true};</script><script src="btb_access.js?v=1.0.0"></script>
+</body>
+</html>

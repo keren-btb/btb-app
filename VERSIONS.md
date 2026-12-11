@@ -6,6 +6,9 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## front_desk.html
+- v1.0.0 — 2026-12-11 — New page for the 14" front desk touch screen. Big clock; today's games (on now with timer, next up, later, done) showing time, game, first name and last initial, players and game master, with Not reset / Not set up / Balance to pay / Birthday / Note tags. Help alerts banner with Got it (also shows over the privacy screen). Count tiles for customer messages, booking requests, deposits not paid (next 30 days) and things to fix. Staff jobs: today's checklists (opens Task Hub) and due to-dos (tick with who did it, repeat makes the next one, Undo). Quick book: open times for today or tomorrow, opens the BtB App's New booking form and comes back. Game lookup: search the shop's games (price, RRP, in stock, players, age, description, condition; no cost prices) with a link to reviews online. Private details (phone, email, money, notes, message text) only in pop-ups that close after 30 seconds. Privacy button shows just the logo and clock. Its own login: when an owner is signed in, a banner offers 'Set up front desk login' (a Gamemaster login with no staff record and only Calendar, Clients, POS, Task Hub, Control Room ticked). Refreshes every 30 seconds. Error logger included. (admin/manager/gamemaster/owner)
+
 ## btb_icon.js
 - v1.0.0 — 2026-12-07 — New shared helper: a game icon is an emoji or a picture link; gameIconHtml() shows either at emoji size, gameIconText() for text-only places.
 
@@ -172,6 +175,7 @@ Newest entry per file goes at the top of that file's list.
 - v16.4.6 — 2026-08-03 — Added .time-group-wrapper / .time-group-label styles for the new same-time booking grouping, then thickened the connecting line (4px→8px) and enlarged the shared time label (13px→17px, bold) for better readability
 
 ## btb_app.html
+- v16.6.10 — 2026-12-11 — Front desk Quick book: ?quick=<game>&time=HH:MM&from=front_desk opens the New booking form with the game, day (?date=) and time filled in, shows a 'Back to the front desk' button, and goes back to the front desk after saving.
 - v16.6.9 — 2026-12-07 — Settings › Logins & Roles card now opens Staff Portal › Staff › Logins & access (moved there in staff_portal v2.2.0). Old panel code left in place, unused.
 - v16.6.8 — 2026-12-07 — Package form (and New booking form): "Deposit to ask for ($)" + "Deposit paid?" — set how much deposit the customer is asked for (blank = standard $35 per game, 0 = none); it only counts as paid when you pick how it was paid. A package keeps its whole deposit on its first game (others $0). Package form: start time now sits under the date; the list of games with start times only shows for "One after the other".
 - v16.6.5 — 2026-12-07 — Game icon can be an uploaded picture (Settings > Games & activities > tap icon > Upload a picture instead): shrunk to 128px PNG in game-photos storage; shown emoji-sized everywhere via btb_icon.js.
