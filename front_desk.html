@@ -83,7 +83,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .panel-h .sub{color:var(--muted);font-size:14px}
 .panel-h .right{margin-left:auto}
 .scroll{overflow-y:auto;padding:4px 14px 16px;flex:1;min-height:0;scrollbar-width:thin}
-.side{display:flex;flex-direction:column;gap:18px;min-height:0}
+.side{display:flex;flex-direction:column;gap:14px;min-height:0}
 
 /* game cards */
 .game{display:flex;align-items:stretch;gap:0;background:var(--card2);border-radius:16px;margin:8px 4px;overflow:hidden;border:1px solid transparent;transition:transform .08s}
@@ -104,6 +104,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .chip.amber{background:rgba(245,158,11,.16);color:#fcd34d;border:1px solid rgba(245,158,11,.4)}
 .chip.green{background:rgba(34,197,94,.15);color:#86efac;border:1px solid rgba(34,197,94,.35)}
 .chip.pink{background:rgba(236,72,153,.15);color:#f9a8d4;border:1px solid rgba(236,72,153,.35)}
+.chip.teal{background:rgba(7,180,197,.18);color:#67e8f9;border:1px solid rgba(7,180,197,.45)}
 .chip.grey{background:rgba(255,255,255,.07);color:var(--muted)}
 .game .state{flex:none;width:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;gap:4px}
 .pill{font-size:13px;font-weight:900;letter-spacing:.1em;padding:6px 12px;border-radius:999px}
@@ -122,6 +123,15 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .empty{padding:40px 20px;text-align:center;color:var(--muted);font-size:17px}
 .empty .big{font-size:46px;margin-bottom:10px}
 
+/* sell shortcuts */
+.sell{background:rgba(35,22,71,.72);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.sell-h{display:flex;align-items:center;margin-bottom:10px}
+.sell-h span{font-size:19px;font-weight:800}
+.sell-h a{margin-left:auto;color:var(--teal2);font-weight:700;font-size:14px;text-decoration:none}
+.sell-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:78px;border-radius:14px;text-decoration:none;color:#fff;font-weight:800;font-size:14.5px;text-align:center;background:color-mix(in srgb,var(--c) 26%,transparent);border:2px solid color-mix(in srgb,var(--c) 70%,transparent);transition:transform .08s}
+.sbtn:active{transform:scale(.96);background:var(--c)}
+.sbtn i{font-size:28px}
 /* stat tiles */
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tile{background:rgba(35,22,71,.72);border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left;display:flex;align-items:center;gap:12px;min-height:84px;transition:transform .08s}
@@ -233,7 +243,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
       <button class="tbtn look" onclick="openLookup()"><i class="ti ti-search"></i><span>Game lookup</span></button>
       <button class="tbtn priv" onclick="showPrivacy()" title="Hide everything"><i class="ti ti-eye-off"></i><span>Privacy</span></button>
       <button class="tbtn icon" onclick="loadAll(true)" title="Refresh"><i class="ti ti-refresh" id="refreshIcon"></i></button>
-      <div class="whoami"><div id="authName"></div><div><a href="btb_app.html" style="color:var(--muted);font-size:12px">BtB App</a> · <button onclick="doLogout()">Sign out</button></div><div id="buildVersionTag" style="opacity:.6"></div></div>
+      <div class="whoami"><div id="authName"></div><div><a href="btb_app.html" id="appLink" style="color:var(--muted);font-size:12px">BtB App · </a><button onclick="doLogout()">Sign out</button></div><div id="buildVersionTag" style="opacity:.6"></div></div>
     </div>
   </header>
 
@@ -258,6 +268,15 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
     </section>
 
     <aside class="side">
+      <div class="sell" id="sellRow">
+        <div class="sell-h"><span>Sell</span><a id="posFullBtn" href="pos.html?from=front_desk">Open full POS <i class="ti ti-chevron-right"></i></a></div>
+        <div class="sell-grid">
+          <a class="sbtn" href="pos.html?cat=vr_casual&from=front_desk" style="--c:#8b5cf6"><i class="ti ti-device-vision-pro"></i>VR casual</a>
+          <a class="sbtn" href="pos.html?cat=vouchers&from=front_desk" style="--c:#ec4899"><i class="ti ti-gift"></i>Voucher</a>
+          <a class="sbtn" href="pos.html?cat=boardgame&from=front_desk" style="--c:#22c55e"><i class="ti ti-puzzle"></i>Board game</a>
+          <a class="sbtn" href="pos.html?cat=food&from=front_desk" style="--c:#f97316"><i class="ti ti-coffee"></i>General sale</a>
+        </div>
+      </div>
       <div class="tiles" id="tiles"></div>
       <section class="panel" style="flex:1">
         <div class="panel-h"><h2>Staff jobs</h2><span class="sub" id="jobsSub"></span>
@@ -337,7 +356,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 // (phone, email, notes, money, message text) only shows in the pop-up after a tap,
 // and the pop-up closes itself after 30 seconds without a touch.
 // ==========================================
-const BUILD_VERSION = '1.0.0'; // v1.0.0: New page. Game lookup: search the shop's games and show price, RRP, in stock, players, age, description and condition (no cost prices), with a link to the game's reviews online. Its own login: when an owner is signed in, a banner offers 'Set up front desk login' (a Gamemaster login with no staff record, so no owners' jobs, Settings, Reports or Cash-up). Today's games board (on now with timer, next, done), room reset / set-up tags, help alerts, counts for customer messages, booking requests, deposits not paid and open issues, staff jobs (today's checklists and due to-dos, tick a to-do with who did it), Quick book (open times for today or tomorrow, opens the New booking form in the BtB App and comes back here), and a Privacy screen.
+const BUILD_VERSION = '1.1.0'; // v1.1.0: Game masters now show (staff names read the same way as the BtB App's first load). A game is Done once its time is over (no more 'Finishing' for games that never used Control Room). Paid badge on each game: ✓ Paid / Deposit paid / Not paid. The booking's calendar tags (Birthday, Corporate…) and occasion show on the card and in the pop-up. Take payment only shows when money is owing and opens POS on just that booking, then comes back here. Sell shortcuts (VR casual, Voucher, Board game, General sale, Open full POS) that come back here after the sale; Game lookup has a Sell button. Buttons for pages this login can't use are hidden; the front desk login has no BtB App link. | v1.0.0: New page. Game lookup: search the shop's games and show price, RRP, in stock, players, age, description and condition (no cost prices), with a link to the game's reviews online. Its own login: when an owner is signed in, a banner offers 'Set up front desk login' (a Gamemaster login with no staff record, so no owners' jobs, Settings, Reports or Cash-up). Today's games board (on now with timer, next, done), room reset / set-up tags, help alerts, counts for customer messages, booking requests, deposits not paid and open issues, staff jobs (today's checklists and due to-dos, tick a to-do with who did it), Quick book (open times for today or tomorrow, opens the New booking form in the BtB App and comes back here), and a Privacy screen.
 console.log(`%cFront Desk — build v${BUILD_VERSION}`,'color:#07b4c5;font-weight:bold;font-size:13px');
 
 const SB_URL='https://dcksohetvlonijtcbjwe.supabase.co';
@@ -418,7 +437,8 @@ window.fetch=async function(input,init){
 async function findStaffId(){
   try{const rows=await api(`staff?user_role_id=eq.${currentUser.id}&active=eq.true&select=id,is_owner`);
     currentUser.staffId=rows[0]?rows[0].id:null;currentUser.isOwner=!!(rows[0]&&rows[0].is_owner);
-    if(!currentUser.role){const rr=await callEdgeFunction('get_my_role',{},currentUser.token).catch(()=>null);if(rr)currentUser.role=rr.role}
+    const rr=await callEdgeFunction('get_my_role',{},currentUser.token).catch(()=>null);
+    if(rr){currentUser.role=rr.role;let t=rr.allowed_tabs;try{t=Array.isArray(t)?t:JSON.parse(t||'[]')}catch(e){t=[]}currentUser.allowedTabs=Array.isArray(t)?t:[]}
     localStorage.setItem('btb_staff_session',JSON.stringify(currentUser))}catch(e){}
 }
 async function doLogin(){
@@ -437,7 +457,7 @@ async function doLogin(){
 // ── the front desk's own login ─────────────────────────────
 // A Gamemaster login with no staff record and only the front-desk pages ticked. It isn't an owner,
 // so the database hides owners-only checklists and to-dos, and Settings, Reports and Cash-up stay locked.
-const FD_TABS='["calendar","leads","pos","task_hub","control_room","front_desk"]';
+const FD_TABS='["calendar","leads","pos","task_hub","front_desk"]';
 async function openFrontDeskLogin(){
   let existing=null;
   try{const roles=await callEdgeFunction('list_roles',{},currentUser.token);existing=(roles||[]).find(r=>/^frontdesk@/i.test(r.email||''))||null}catch(e){}
@@ -447,7 +467,7 @@ async function openFrontDeskLogin(){
       <div style="font-size:13px;color:var(--muted);margin-top:14px">Forgot its password? Change it in Staff Portal › Staff › Logins &amp; access.</div>`);
     return;
   }
-  openSheet('🔐 Make the front desk login',`<div style="font-size:16px;line-height:1.5;color:#ddd6fe">This makes a login just for this screen. It can use the calendar, Quick book, POS, Clients, Control Room and Task Hub, but not owners' checklists, Settings, Reports or Cash-up.</div>
+  openSheet('🔐 Make the front desk login',`<div style="font-size:16px;line-height:1.5;color:#ddd6fe">This makes a login just for this screen. It can use Quick book, POS, Clients and Task Hub, but not owners' checklists, Settings, Reports or Cash-up.</div>
     <label class="fd-field"><span>Username</span><input id="fdUser" value="frontdesk" autocomplete="off" autocapitalize="off"></label>
     <label class="fd-field"><span>Password (at least 6 characters, pick one you'll remember)</span><input id="fdPass" type="password" autocomplete="new-password"></label>
     <div id="fdMsg" style="min-height:20px;font-size:15px;margin-top:6px"></div>
@@ -482,12 +502,17 @@ async function startApp(){
   document.getElementById('app').classList.remove('hidden');
   document.getElementById('authName').textContent=currentUser.name||currentUser.email||'';
   document.getElementById('buildVersionTag').textContent='v'+BUILD_VERSION;
+  const isFrontDeskLogin=currentUser.role!=='admin'&&!currentUser.isOwner&&(currentUser.allowedTabs||[]).includes('front_desk');
+  document.getElementById('appLink').classList.toggle('hidden',isFrontDeskLogin);
+  document.getElementById('posFullBtn').classList.toggle('hidden',!canOpen('pos'));
   const strong=currentUser.role==='admin'||currentUser.isOwner;
   document.getElementById('ownerBanner').classList.toggle('hidden',!strong);
   if(strong)document.getElementById('ownerBannerText').textContent=`You're signed in as ${currentUser.name||'an owner'}, an owner's login`;
   await loadAll();
   checkHelp();
-  if(new URLSearchParams(location.search).get('booked')==='1'){history.replaceState(null,'',location.pathname);showToast('✓ Booking saved')}
+  const back=new URLSearchParams(location.search);
+  if(back.get('booked')==='1'){history.replaceState(null,'',location.pathname);showToast('✓ Booking saved')}
+  else if(back.get('sold')==='1'){history.replaceState(null,'',location.pathname);showToast('✓ Sale saved')}
 }
 document.addEventListener('DOMContentLoaded',async()=>{
   tickClock();setInterval(tickClock,1000);
@@ -513,17 +538,18 @@ function tickClock(){
 }
 
 // ── data ─────────────────────────────
+let tagDefs=[];
 let games=[],staff=[],areas=[],bookingConfig={},todays=[],requests=[],depositsOwed=[],messages=[],issues=[],runs=[],todos=[],tomorrowCount=0;
 let lastTodayStr=null,loading=false;
-const BOOKING_FIELDS='id,client_id,game_id,game_name,booking_date,slot_time,time_tbc,players_booked,players_actual,status,done,timer_running,timer_sec,timer_started_at,assigned_staff_ids,total_amount,deposit_amount,deposit_paid,payments,play_location,venue_address,notes_when_booked,staff_notes,occasion,name_of_special_person,age_of_special_person,group_booking_id,source,clients(first_name,last_name,phone,email)';
+const BOOKING_FIELDS='id,client_id,game_id,game_name,booking_date,slot_time,time_tbc,players_booked,players_actual,status,done,timer_running,timer_sec,timer_started_at,assigned_staff_ids,total_amount,deposit_amount,deposit_paid,payments,play_location,venue_address,notes_when_booked,staff_notes,occasion,name_of_special_person,age_of_special_person,group_booking_id,source,tags,clients(first_name,last_name,phone,email)';
 async function loadAll(manual){
   if(!currentUser||loading)return;loading=true;
   const icon=document.getElementById('refreshIcon');if(manual&&icon)icon.style.animation='spin .7s linear infinite';
   const today=todayStr();lastTodayStr=today;
   const results=await Promise.allSettled([
     api('games?select=id,name,icon,category,duration,show_on_quick_book,active,bookable&order=sort_order'),
-    api('settings?key=eq.btb_booking_config&select=value'),
-    api('staff?active=eq.true&select=id,name&order=name'),
+    api('settings?key=in.(btb_booking_config,btb_tags)&select=key,value'),
+    fetch(`${SB_URL}/rest/v1/staff?active=eq.true&select=id,name&order=name`,{headers:H(SB_ANON)}).then(r=>{if(!r.ok)throw new Error('staff '+r.status);return r.json()}),
     api('cl_areas?select=id,name,game_id'),
     api(`game_bookings?booking_date=eq.${today}&status=not.in.(cancelled,abandoned,group_request,enquiry,waitlist,requested,time_request)&order=slot_time&select=${BOOKING_FIELDS}`),
     api(`game_bookings?booking_date=gte.${today}&status=in.(requested,time_request,group_request,waitlist)&order=booking_date,slot_time&select=id,game_name,booking_date,slot_time,status,players_booked,group_booking_id,client_id,notes_when_booked,created_at,request_deadline,clients(first_name,last_name,phone,email)`),
@@ -538,7 +564,7 @@ async function loadAll(manual){
   const anyFail=results.some(r=>r.status==='rejected'&&(r.reason instanceof TypeError||(r.reason&&r.reason.status>=500)));
   document.getElementById('offline').classList.toggle('hidden',!anyFail);
   if(results[0].status==='fulfilled')games=val(0,[]);
-  const cfg=val(1,null);if(cfg&&cfg[0]){bookingConfig=parseJSON(cfg[0].value,{})||{}}
+  const cfg=val(1,null);if(Array.isArray(cfg)){const c=cfg.find(x=>x.key==='btb_booking_config');if(c)bookingConfig=parseJSON(c.value,{})||{};const t=cfg.find(x=>x.key==='btb_tags');if(t)tagDefs=parseJSON(t.value,[])||[]}
   if(results[2].status==='fulfilled')staff=val(2,[]);
   if(results[3].status==='fulfilled')areas=val(3,[]);
   if(results[4].status==='fulfilled')todays=val(4,[]);
@@ -570,6 +596,26 @@ function depositIsOwed(b){
   return(parseFloat(b.total_amount)||0)>0;
 }
 
+// Paid badge: fully paid / deposit paid / not paid (no amounts on the board — those are in the pop-up)
+function paidBadge(b){
+  if(b.play_location==='hire'&&!(parseFloat(b.total_amount)>0))return'';
+  const total=parseFloat(b.total_amount)||0;if(total<=0)return'';
+  const paid=paidSoFar(b);
+  if(paid>=total-0.005)return'<span class="chip green">✓ Paid</span>';
+  if(paid>0)return'<span class="chip teal">Deposit paid</span>';
+  return'<span class="chip amber">Not paid</span>';
+}
+// The booking's tags as the calendar shows them (Birthday, Corporate…), plus the occasion
+const TAG_COLOURS=['#22c55e','#3b82f6','#f59e0b','#ec4899','#8b5cf6','#06b6d4','#64748b','#a3a3a3','#ef4444','#14b8a6'];
+function tagChips(b){
+  const ids=parseJSON(b.tags,[]);const out=[];const seen=new Set();
+  (Array.isArray(ids)?ids:[]).forEach(id=>{const t=tagDefs.find(x=>x.id===id);if(!t||seen.has(t.label.toLowerCase()))return;seen.add(t.label.toLowerCase());
+    const c=TAG_COLOURS[(t.colorIdx||0)%TAG_COLOURS.length];
+    out.push(`<span class="chip" style="background:${c}26;color:#fff;border:1px solid ${c}">${/birthday/i.test(t.label)?'🎂 ':''}${esc(t.label)}</span>`)});
+  const occ=(b.occasion||'').trim();
+  if(occ&&!/just for fun|^no occasion$/i.test(occ)&&!seen.has(occ.toLowerCase()))out.push(`<span class="chip pink">${/birthday/i.test(occ)?'🎂 ':''}${esc(occ)}</span>`);
+  return out;
+}
 function gameOf(b){return games.find(g=>g.id===b.game_id)||{name:b.game_name,duration:60,icon:''}}
 function staffName(id){const p=staff.find(x=>x.id===id);return p?p.name:''}
 function gmNames(b){const ids=parseJSON(b.assigned_staff_ids,[]);if(!Array.isArray(ids)||!ids.length)return'';return ids.map(staffName).filter(Boolean).join(', ')}
@@ -592,7 +638,7 @@ function gameState(b){
   if(b.timer_running)return'live';
   if(now>=start&&now<end)return'live';
   if(now<start)return'soon';
-  return'over';
+  return'done';
 }
 
 // ── render ─────────────────────────────
@@ -632,8 +678,8 @@ function renderGames(){
     const players=b.players_actual||b.players_booked;
     const who=shortName(b),gm=gmNames(b);
     const chips=[...roomTags(b,nextForRoom[i]&&st!=='done')];
-    if(owing(b)>0&&st!=='done')chips.push('<span class="chip amber">Balance to pay</span>');
-    if(b.occasion==='Birthday')chips.push('<span class="chip pink">🎂 Birthday</span>');
+    const pb=paidBadge(b);if(pb)chips.unshift(pb);
+    chips.push(...tagChips(b));
     if(customerNote(b))chips.push('<span class="chip grey">📝 Note</span>');
     let stateHtml='';
     if(st==='live'){stateHtml=`<span class="pill live">ON NOW</span>${b.timer_running||b.timer_sec?`<div class="timer" data-timer="${b.id}"></div>`:''}`}
@@ -749,13 +795,14 @@ function bumpSheet(){
 }
 function closeSheet(){clearTimeout(sheetTimer);document.getElementById('sheetVeil').classList.add('hidden');document.getElementById('sheetBody').innerHTML=''}
 
+function canOpen(tab){return currentUser&&(currentUser.role==='admin'||!currentUser.allowedTabs||currentUser.allowedTabs.includes(tab))}
 function linkBtns(b){
   const d=b.booking_date||todayStr();
   return`<div class="actions">
-    <a class="abtn primary" href="pos.html?booking=${encodeURIComponent(b.id)}&pay=1" style="text-decoration:none"><i class="ti ti-cash"></i>Take payment</a>
-    ${b.play_location!=='hire'?`<a class="abtn" href="control_room.html?date=${d}&booking=${encodeURIComponent(b.id)}" style="text-decoration:none"><i class="ti ti-device-gamepad-2"></i>Control Room</a>`:''}
-    <a class="abtn" href="btb_app.html?date=${d}&booking=${encodeURIComponent(b.id)}" style="text-decoration:none"><i class="ti ti-calendar"></i>Open in calendar</a>
-    ${b.client_id?`<a class="abtn" href="clients.html?client=${encodeURIComponent(b.client_id)}" style="text-decoration:none"><i class="ti ti-user"></i>Client</a>`:''}
+    ${owing(b)>0&&canOpen('pos')?`<a class="abtn primary" href="pos.html?booking=${encodeURIComponent(b.id)}&date=${d}&pay=1&from=front_desk" style="text-decoration:none"><i class="ti ti-cash"></i>Take payment</a>`:''}
+    ${b.play_location!=='hire'&&canOpen('control_room')?`<a class="abtn" href="control_room.html?date=${d}&booking=${encodeURIComponent(b.id)}" style="text-decoration:none"><i class="ti ti-device-gamepad-2"></i>Control Room</a>`:''}
+    ${canOpen('calendar')?`<a class="abtn" href="btb_app.html?date=${d}&booking=${encodeURIComponent(b.id)}" style="text-decoration:none"><i class="ti ti-calendar"></i>Open in calendar</a>`:''}
+    ${b.client_id&&canOpen('leads')?`<a class="abtn" href="clients.html?client=${encodeURIComponent(b.client_id)}" style="text-decoration:none"><i class="ti ti-user"></i>Client</a>`:''}
   </div>`;
 }
 function openBooking(id){
@@ -771,6 +818,7 @@ function openBooking(id){
     <div class="k">When</div><div>${b.booking_date&&b.booking_date!==todayStr()?esc(fmtDate(b.booking_date))+' · ':''}${b.time_tbc?'Time to be confirmed':fmt12(b.slot_time)} · ${esc(g.name||b.game_name)}</div>
     ${b.play_location==='hire'?`<div class="k">Hired out to</div><div>${esc(b.venue_address||'')}</div>`:`<div class="k">Players</div><div>${b.players_booked||'?'} booked${b.players_actual&&b.players_actual!==b.players_booked?` · ${b.players_actual} played`:''}</div>`}
     <div class="k">Game master</div><div>${esc(gmNames(b)||'Not assigned yet')}</div>
+    ${tagChips(b).length?`<div class="k">Tags</div><div class="chips" style="margin-top:0">${tagChips(b).join('')}</div>`:''}
     ${b.occasion?`<div class="k">Occasion</div><div>${esc(b.occasion)}${b.name_of_special_person?' · '+esc(b.name_of_special_person):''}${b.age_of_special_person?' (turning '+esc(b.age_of_special_person)+')':''}</div>`:''}
     ${total>0?`<div class="k">Money</div><div>${money(total)} total · ${money(paid)} paid · ${ow>0?`<b style="color:#fcd34d">${money(ow)} to pay</b>`:'<b style="color:#86efac">fully paid</b>'}<br><span style="font-size:14px;color:var(--muted)">Deposit ${dep>0?money(dep)+(b.deposit_paid?' paid':' not paid'):'none asked'}</span></div>`:''}
   </div>`;
@@ -926,7 +974,9 @@ function lookupCard(p){
       <div class="lk-facts">${facts}</div>
       ${p.description?`<div class="lk-desc">${esc(p.description)}</div>`:''}
       ${p.condition_notes?`<div class="lk-desc" style="color:var(--muted)">Condition: ${esc(p.condition_notes)}</div>`:''}
-      <div style="margin-top:8px"><a href="${more}" target="_blank" rel="noopener" style="color:#c4b5fd;font-weight:700;font-size:14px;text-decoration:none"><i class="ti ti-external-link"></i> How to play, reviews and photos</a></div>
+      <div style="margin-top:10px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        ${qty>0&&canOpen('pos')?`<a class="abtn primary" href="pos.html?product=${encodeURIComponent(p.id)}&from=front_desk" style="text-decoration:none;padding:10px 16px"><i class="ti ti-shopping-cart"></i>Sell</a>`:''}
+        <a href="${more}" target="_blank" rel="noopener" style="color:#c4b5fd;font-weight:700;font-size:14px;text-decoration:none"><i class="ti ti-external-link"></i> How to play, reviews and photos</a></div>
     </div></div>`;
 }
 
@@ -954,6 +1004,6 @@ function showPrivacy(){closeSheet();document.getElementById('privacy').classList
 function hidePrivacy(){document.getElementById('privacy').classList.add('hidden')}
 </script>
 <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
-<script>window.BTB_ACCESS={roles:['admin','manager','gamemaster'],owners:true};</script><script src="btb_access.js?v=1.0.0"></script>
+<script>window.BTB_ACCESS={roles:['admin','manager','gamemaster'],owners:true};</script><script src="btb_access.js?v=1.0.1"></script>
 </body>
 </html>

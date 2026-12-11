@@ -1,4 +1,6 @@
-// btb_access.js v1.0.0 (2026-11-28) — page access check shared by the staff pages.
+// btb_access.js v1.0.1 (2026-12-11) — page access check shared by the staff pages.
+// v1.0.1: the 'no access' screen only offers Staff Portal to logins that have it ticked, and the
+// front desk login (front desk ticked) gets 'Go to the front desk' instead of 'Go to the BtB App'.
 // Each page sets window.BTB_ACCESS before loading this file:
 //   { tab: 'pos' }                              → needs that tick in Settings > Logins & Roles
 //   { roles: ['admin','manager'], owners: true } → needs one of those roles (or be an owner)
@@ -33,6 +35,8 @@
   function show(role) {
     if (shown) return; shown = true;
     const what = cfg.tab ? (LABELS[cfg.tab] || cfg.tab) : 'this page';
+    const tabs = parseTabs(role && role.allowed_tabs);
+    const frontDesk = tabs.includes('front_desk');
     const box = document.createElement('div');
     box.id = 'btbNoAccess';
     box.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;background:#1a1035;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,Segoe UI,sans-serif');
@@ -41,8 +45,12 @@
       + '<div style="font-size:20px;font-weight:700;margin-bottom:8px">No access to ' + what + '</div>'
       + '<div style="font-size:14px;opacity:.8;margin-bottom:20px">Your login' + (role && role.name ? ' (' + String(role.name).replace(/[<>&"]/g, '') + ')' : '')
       + ' isn\'t set up to use ' + what + '. Ask Keren or Joolz if you need it.</div>'
-      + '<a href="btb_app.html" style="display:block;background:#07b4c5;color:#fff;text-decoration:none;padding:12px;border-radius:10px;font-weight:600;margin-bottom:10px">Go to the BtB App</a>'
-      + '<a href="staff_portal.html" style="display:block;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;padding:12px;border-radius:10px;font-weight:600;margin-bottom:10px">Staff Portal</a>'
+      + (frontDesk
+        ? '<a href="front_desk.html" style="display:block;background:#07b4c5;color:#fff;text-decoration:none;padding:12px;border-radius:10px;font-weight:600;margin-bottom:10px">Go to the front desk</a>'
+        : '<a href="btb_app.html" style="display:block;background:#07b4c5;color:#fff;text-decoration:none;padding:12px;border-radius:10px;font-weight:600;margin-bottom:10px">Go to the BtB App</a>')
+      + (tabs.includes('staff_portal')
+        ? '<a href="staff_portal.html" style="display:block;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;padding:12px;border-radius:10px;font-weight:600;margin-bottom:10px">Staff Portal</a>'
+        : '')
       + '<button id="btbNoAccessOut" style="background:none;border:none;color:#fff;opacity:.7;text-decoration:underline;cursor:pointer;font-size:13px">Log out</button>'
       + '</div>';
     (document.body || document.documentElement).appendChild(box);

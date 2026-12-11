@@ -783,7 +783,7 @@ async function callEdgeFunction(action,params={},token=null){
 
 // BUILD VERSION — bump this each time this file is shipped, so you can
 // confirm in the header (and browser console) which copy you're looking at.
-const BUILD_VERSION = '1.9.39'; // v1.9.39: group bookings have an 'Add a product' button (drinks, VR casual, games).
+const BUILD_VERSION = '1.9.40'; // v1.9.40: works with the front desk screen (?from=front_desk): a '← Front desk' button in the corner; ?cat= opens VR, Vouchers, Board games or General sale; ?product= puts that game in the cart; Take payment shows only that booking (or its package); after a booking is fully paid, a product sale or a voucher it goes back to the front desk. Nothing changes when POS is opened any other way. | v1.9.39: group bookings have an 'Add a product' button (drinks, VR casual, games).
 // Previous build: 1.9.37 — v1.9.37: Activate voucher has a 'Date paid' box (defaults to today), and the voucher card shows the date paid.
 // Previous build: 1.9.36 — // v1.9.36: pos.html?voucher_code=<code> opens Vouchers with that voucher found (from the Vouchers box on a client). | v1.9.35: pos.html?voucher_client=<id> (the Voucher button on a client) opens Vouchers with that client's name, phone and email filled in, links the voucher to that client, and shows a Back to client link. | v1.9.34: Players boxes (voucher by players, add a room to a group) have big − / + buttons (btb_stepper.js). | v1.9.33: every voucher email (quick send on issue, Activate, Attach/Resend design) now also logs to the linked client's Emails/Calls/Notes timeline, the same way enquiry emails do — it wasn't doing this before, so sent vouchers never showed up there.
 // Previous build: 1.9.32 — // v1.9.32: hover tooltip now shows above the cursor by default (falling back below only if there's no room above) instead of below-right, so a larger mouse pointer doesn't sit over/hide the text.
@@ -1131,14 +1131,46 @@ function parseAllowedTabs(raw){
   try{const p=JSON.parse(raw);return Array.isArray(p)?p:['calendar']}catch(e){return['calendar']}
 }
 function doLogout(){clearTimeout(tokenRefreshTimer);currentUser=null;localStorage.removeItem('btb_staff_session');document.getElementById('mainApp').style.display='none';document.getElementById('loginScreen').classList.add('active');document.getElementById('loginPass').value=''}
+// v1.9.40: arriving from the front desk screen (front_desk.html) as ?from=front_desk.
+// A '← Front desk' button stays in the corner; ?cat=<POS category id or 'vouchers'> opens that
+// section, ?product=<id> opens its category with the product in the cart, and ?booking=<id>
+// shows only that booking (or its package). After a fully-paid booking, a product sale or a
+// voucher, it goes back to the front desk.
+const fromFrontDesk=new URLSearchParams(location.search).get('from')==='front_desk';
+let fdOnlyBooking=null; // the booking id the front desk asked for; the list shows only it (or its group)
+function backToFrontDesk(delay){setTimeout(()=>{location.href='front_desk.html?sold=1'},delay||0)}
+function addFrontDeskButton(){
+  if(!fromFrontDesk||document.getElementById('fdBack'))return;
+  const a=document.createElement('a');a.id='fdBack';a.href='front_desk.html';a.textContent='← Front desk';
+  a.style.cssText='position:fixed;left:14px;bottom:14px;z-index:9999;background:#140c2b;color:#fff;font-weight:800;font-size:16px;padding:12px 18px;border-radius:999px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.35);border:2px solid #07b4c5;font-family:inherit';
+  document.body.appendChild(a);
+}
+function openFromFrontDeskParams(){
+  const q=new URLSearchParams(location.search);
+  const cat=q.get('cat'),pid=q.get('product');
+  if(pid){
+    const p=products.find(x=>x.id===pid);
+    if(!p){showPOSHome();return}
+    const c=posCategories.find(x=>x.type==='products'&&x.filter===p.category);
+    showProductCat(c?c.id:(posCategories.find(x=>x.type==='products')||{}).id);
+    if(!c)setProdSaleCat(p.category);
+    addToProdSaleCart(pid);
+    return;
+  }
+  if(cat==='vouchers'){showVouchers();return}
+  if(cat&&posCategories.some(x=>x.id===cat)){showProductCat(cat);return}
+  showPOSHome();
+}
 function showApp(){
+  addFrontDeskButton();
   document.getElementById('loginScreen').classList.remove('active');
   document.getElementById('mainApp').style.display='flex';
   document.getElementById('authName').textContent=currentUser.name;
   const vTag=document.getElementById('buildVersionTag');if(vTag)vTag.textContent='v'+BUILD_VERSION;
   const urlBookingId=new URLSearchParams(location.search).get('booking');
   const urlVoucherClient=new URLSearchParams(location.search).get('voucher_client');
-  if(urlBookingId)jumpToBookingFromURL(urlBookingId);
+  if(urlBookingId){if(fromFrontDesk)fdOnlyBooking=urlBookingId;jumpToBookingFromURL(urlBookingId)}
+  else if(fromFrontDesk&&(new URLSearchParams(location.search).get('cat')||new URLSearchParams(location.search).get('product')))openFromFrontDeskParams();
   else if(urlVoucherClient)openVoucherForClient(urlVoucherClient);
   else if(new URLSearchParams(location.search).get('voucher_code'))openVoucherByCode(new URLSearchParams(location.search).get('voucher_code'));
   else showPOSHome();
@@ -1440,7 +1472,9 @@ async function renderPOS(){
   const rangeEnd=(posRangeEndOverride&&posRangeEndOverride>futureEnd)?posRangeEndOverride:futureEnd;
   const toStr=toDateStr(rangeEnd);
   await loadBookingsForRange(fromStr,toStr);
-  const visible=bookings.filter(b=>!b.isEnquiry&&b.status!=='cancelled');
+  let visible=bookings.filter(b=>!b.isEnquiry&&b.status!=='cancelled');
+  // v1.9.40: from the front desk's Take payment, show only that booking (or its package)
+  if(fdOnlyBooking){const ob=bookings.find(x=>x.id===fdOnlyBooking);if(ob)visible=visible.filter(x=>ob.group_booking_id?x.group_booking_id===ob.group_booking_id:x.id===ob.id)}
   renderBookingRows(visible);
   updatePOSTotals(visible);
   if(selectedBookingId){
@@ -2496,6 +2530,7 @@ async function paidSendReceipt(id,isGroup){
   if(ok)setTimeout(()=>paidDone(id,isGroup),1200);
 }
 function paidDone(id,isGroup){
+  if(fromFrontDesk){backToFrontDesk();return} // v1.9.40
   if(isGroup)delete openGroupPanelSection[id];else delete openPanelSection[id];
   try{if(isGroup)refreshGroupPanel(id);else refreshPanel()}catch(e){console.error(e)}
   if(window.innerWidth<=680)closeDrawer();
@@ -3454,6 +3489,7 @@ async function completeProdSale(){
     prodSaleCart=[];prodSaleMethod='';prodSaleCustomerVal='';prodSaleInvoiceEmailVal='';
     renderProdSaleCart();
     setTimeout(()=>{closeProdSalePay()},2200);
+    if(fromFrontDesk)backToFrontDesk(2400); // v1.9.40
   }catch(e){msgEl.style.color='#dc2626';msgEl.textContent='Error: '+e.message;console.error(e)}
 }
 
@@ -3622,7 +3658,9 @@ async function issueVoucher(){
     if(voucherPersonalised)toggleVoucherPersonalised();
     voucherPresetClient=null;
     renderVoucherList();
-    setTimeout(()=>{msgEl.innerHTML=''},7000);
+    // v1.9.40: from the front desk, keep the code on screen with a button back (the email may still be sending)
+    if(fromFrontDesk){const bk=document.createElement('div');bk.innerHTML='<button onclick="location.href=\'front_desk.html?sold=1\'" style="margin-top:10px;width:100%;padding:13px;font-size:16px;font-weight:800;border-radius:10px;border:none;background:#07b4c5;color:#fff;cursor:pointer;font-family:inherit">Done — back to the front desk</button>';msgEl.appendChild(bk)}
+    else setTimeout(()=>{msgEl.innerHTML=''},7000);
   }catch(e){
     msgEl.style.color='#dc2626';msgEl.textContent='Error: '+e.message;console.error(e);
   }

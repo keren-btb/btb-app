@@ -7,6 +7,7 @@ Newest entry per file goes at the top of that file's list.
 ---
 
 ## front_desk.html
+- v1.1.0 — 2026-12-11 — Game masters now show (staff names read the same way as the BtB App's first load). A game counts as Done once its time is over, so games that never used Control Room no longer say Finishing. Paid badge on each game (✓ Paid / Deposit paid / Not paid). The booking's calendar tags (Birthday, Corporate…) and occasion show on the card and in the pop-up. Take payment only shows when money is owing, opens POS on just that booking and comes back. Sell shortcuts (VR casual, Voucher, Board game, General sale, Open full POS) that come back after the sale; Game lookup has a Sell button for games in stock. Buttons for pages this login can't use are hidden, and the front desk login has no BtB App link. New front desk logins no longer get Control Room ticked.
 - v1.0.0 — 2026-12-11 — New page for the 14" front desk touch screen. Big clock; today's games (on now with timer, next up, later, done) showing time, game, first name and last initial, players and game master, with Not reset / Not set up / Balance to pay / Birthday / Note tags. Help alerts banner with Got it (also shows over the privacy screen). Count tiles for customer messages, booking requests, deposits not paid (next 30 days) and things to fix. Staff jobs: today's checklists (opens Task Hub) and due to-dos (tick with who did it, repeat makes the next one, Undo). Quick book: open times for today or tomorrow, opens the BtB App's New booking form and comes back. Game lookup: search the shop's games (price, RRP, in stock, players, age, description, condition; no cost prices) with a link to reviews online. Private details (phone, email, money, notes, message text) only in pop-ups that close after 30 seconds. Privacy button shows just the logo and clock. Its own login: when an owner is signed in, a banner offers 'Set up front desk login' (a Gamemaster login with no staff record and only Calendar, Clients, POS, Task Hub, Control Room ticked). Refreshes every 30 seconds. Error logger included. (admin/manager/gamemaster/owner)
 
 ## btb_icon.js
@@ -16,6 +17,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.0.0 — 2026-12-07 — New shared script: big − / + buttons beside any number box marked data-stepper (players), including boxes added to the page later.
 
 ## btb_access.js
+- v1.0.1 — 2026-12-11 — The 'No access' screen only offers Staff Portal to logins that have it ticked; the front desk login gets 'Go to the front desk' instead of 'Go to the BtB App'.
 - v1.0.0 — 2026-11-28 — New shared page access check used by the staff pages (tick or role from Settings > Logins & Roles; admins always allowed; covers the page with a 'No access' screen; never locks out when offline).
 
 ## receipt_capture.html
@@ -36,6 +38,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.2.0 — 2026-12-07 — Can be resent from the staff portal by an owner/manager with the latest info, marked 'Updated' (not logged, Sunday email still goes). Group requests show as one orange 'Group request — not confirmed yet' line; booking requests in orange; abandoned bookings left out.
 
 ## pos.html
+- v1.9.40 — 2026-12-11 — Works with the front desk screen (?from=front_desk): a '← Front desk' button in the corner; ?cat= opens VR, Vouchers, Board games or General sale; ?product= puts that game in the cart; Take payment shows only that booking (or its package); after a booking is fully paid, a product sale, or a voucher (with a 'Done — back to the front desk' button) it goes back to the front desk. Nothing changes when POS is opened any other way.
 - v1.9.39 — 2026-12-11 — Group bookings have an 'Add a product' button (drinks, VR casual, games to buy), also linked from the Add item screen.
 - v1.9.38 — 2026-12-10 — Activate voucher has an optional 'Statement ref / comment' box, saved to the voucher notes and shown on the card.
 - v1.9.37 — 2026-12-10 — Activate voucher has a 'Date paid' box (defaults to today, can't be in the future); the voucher card shows the date paid.
@@ -175,6 +178,7 @@ Newest entry per file goes at the top of that file's list.
 - v16.4.6 — 2026-08-03 — Added .time-group-wrapper / .time-group-label styles for the new same-time booking grouping, then thickened the connecting line (4px→8px) and enlarged the shared time label (13px→17px, bold) for better readability
 
 ## btb_app.html
+- v16.6.11 — 2026-12-11 — 'Front desk' in the profile menu (owners, managers and logins with the front desk ticked). The front desk login goes straight to the front desk screen when it opens the app. Staff Portal (profile menu and Settings card) only shows for logins with Staff Portal ticked.
 - v16.6.10 — 2026-12-11 — Front desk Quick book: ?quick=<game>&time=HH:MM&from=front_desk opens the New booking form with the game, day (?date=) and time filled in, shows a 'Back to the front desk' button, and goes back to the front desk after saving.
 - v16.6.9 — 2026-12-07 — Settings › Logins & Roles card now opens Staff Portal › Staff › Logins & access (moved there in staff_portal v2.2.0). Old panel code left in place, unused.
 - v16.6.8 — 2026-12-07 — Package form (and New booking form): "Deposit to ask for ($)" + "Deposit paid?" — set how much deposit the customer is asked for (blank = standard $35 per game, 0 = none); it only counts as paid when you pick how it was paid. A package keeps its whole deposit on its first game (others $0). Package form: start time now sits under the date; the list of games with start times only shows for "One after the other".
