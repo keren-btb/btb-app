@@ -783,7 +783,7 @@ async function callEdgeFunction(action,params={},token=null){
 
 // BUILD VERSION — bump this each time this file is shipped, so you can
 // confirm in the header (and browser console) which copy you're looking at.
-const BUILD_VERSION = '1.9.38'; // v1.9.38: Activate voucher has an optional 'Statement ref / comment' box, saved to the voucher notes.
+const BUILD_VERSION = '1.9.39'; // v1.9.39: group bookings have an 'Add a product' button (drinks, VR casual, games).
 // Previous build: 1.9.37 — v1.9.37: Activate voucher has a 'Date paid' box (defaults to today), and the voucher card shows the date paid.
 // Previous build: 1.9.36 — // v1.9.36: pos.html?voucher_code=<code> opens Vouchers with that voucher found (from the Vouchers box on a client). | v1.9.35: pos.html?voucher_client=<id> (the Voucher button on a client) opens Vouchers with that client's name, phone and email filled in, links the voucher to that client, and shows a Back to client link. | v1.9.34: Players boxes (voucher by players, add a room to a group) have big − / + buttons (btb_stepper.js). | v1.9.33: every voucher email (quick send on issue, Activate, Attach/Resend design) now also logs to the linked client's Emails/Calls/Notes timeline, the same way enquiry emails do — it wasn't doing this before, so sent vouchers never showed up there.
 // Previous build: 1.9.32 — // v1.9.32: hover tooltip now shows above the cursor by default (falling back below only if there's no room above) instead of below-right, so a larger mouse pointer doesn't sit over/hide the text.
@@ -2056,6 +2056,15 @@ function buildGroupCartSummaryHTML(members){
   </div>`;
 }
 
+// v1.9.39: products go on the group's first item, so they count in the combined total.
+function addGroupProduct(gid){
+  const first=bookings.filter(m=>m.group_booking_id===gid).sort((a,b)=>(a.time||'').localeCompare(b.time||''))[0];
+  if(!first)return;
+  delete openGroupPanelSection[gid];
+  openPanelSection[first.id]='products';
+  selectBooking(first.id);
+}
+
 function buildGroupActionTilesHTML(gid){
   return`<div class="pos-action-tiles">
     <button class="pos-action-tile" style="background:#1d9e75;box-shadow:0 2px 8px rgba(29,158,117,.3);grid-column:1/-1" onclick="openGroupPanelSect('${gid}','pay')">
@@ -2064,8 +2073,11 @@ function buildGroupActionTilesHTML(gid){
     <button class="pos-action-tile" style="background:#07b4c5;box-shadow:0 2px 8px rgba(7,180,197,.3);grid-column:1/-1" onclick="openGroupPanelSect('${gid}','additem')">
       <span class="tile-icon">➕</span><span>Add item (room / VR / cafe)</span>
     </button>
+    <button class="pos-action-tile" style="background:#7c3aed;box-shadow:0 2px 8px rgba(124,58,237,.3);grid-column:1/-1" onclick="addGroupProduct('${gid}')">
+      <span class="tile-icon">🛒</span><span>Add a product (drink / VR casual / game)</span>
+    </button>
   </div>
-  <div style="padding:10px 16px 4px;font-size:11px;color:#9ca3af">Need a waiver, voucher, product, or a discount on one specific item? Tap that item above to open it individually.</div>`;
+  <div style="padding:10px 16px 4px;font-size:11px;color:#9ca3af">Need a waiver, voucher, or a discount on one specific item? Tap that item above to open it individually.</div>`;
 }
 
 function buildGroupSectionHTML(members,sect){
@@ -2080,6 +2092,7 @@ function buildGroupSectionHTML(members,sect){
     return backBar('Add item to group')+`
     <div class="action-panel-scroll" style="padding:14px 16px">
       <div style="font-size:12px;color:#6b7280;margin-bottom:12px">Adds another room, VR, or cafe session to this same group — same date/time, one combined total.</div>
+      <button onclick="addGroupProduct('${gid}')" style="width:100%;padding:9px;margin-bottom:12px;font-size:13px;background:#f5f3ff;color:#6d28d9;border:1px solid #c4b5fd;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit">🛒 Drink, VR casual or game to buy? Add a product →</button>
       <div style="margin-bottom:10px">
         <label style="font-size:10px;font-weight:700;color:#07b4c5;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px">Item</label>
         <select id="gadd-game-${gid}" style="width:100%;font-size:13px;font-family:inherit;border:1px solid #e5e7eb;border-radius:8px;padding:8px 10px;background:#f9fafb">

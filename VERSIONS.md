@@ -33,6 +33,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.2.0 — 2026-12-07 — Can be resent from the staff portal by an owner/manager with the latest info, marked 'Updated' (not logged, Sunday email still goes). Group requests show as one orange 'Group request — not confirmed yet' line; booking requests in orange; abandoned bookings left out.
 
 ## pos.html
+- v1.9.39 — 2026-12-11 — Group bookings have an 'Add a product' button (drinks, VR casual, games to buy), also linked from the Add item screen.
 - v1.9.38 — 2026-12-10 — Activate voucher has an optional 'Statement ref / comment' box, saved to the voucher notes and shown on the card.
 - v1.9.37 — 2026-12-10 — Activate voucher has a 'Date paid' box (defaults to today, can't be in the future); the voucher card shows the date paid.
 - v1.9.34 — 2026-12-07 — Voucher-by-players and add-a-room Players boxes get big − / + buttons (btb_stepper.js).
