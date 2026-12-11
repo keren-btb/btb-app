@@ -7,6 +7,7 @@ Newest entry per file goes at the top of that file's list.
 ---
 
 ## front_desk.html
+- v1.3.1 — 2026-12-12 — Deposits not paid counts today's games only. Shifts list moved under Today's games. Count tiles in one slim row and smaller Sell buttons, so Staff jobs has room for several checklists.
 - v1.3.0 — 2026-12-11 — 'SHIFTS TODAY (Sat 12 Dec)' list above Staff jobs, from the Staff Portal roster (assigned_shifts): time and first name, back-to-back shifts for the same person joined up, a green dot for who's on now, finished shifts faded, standby marked. Open (unfilled) shifts aren't listed.
 - v1.2.1 — 2026-12-11 — The front desk login has no 'Open in calendar' button in game pop-ups.
 - v1.2.0 — 2026-12-11 — Privacy code: an owner sets a tap code (owner banner › Privacy code). The screen is 2 rows (A top, B bottom) by 3 columns (1–3); staff leave the privacy screen by tapping those parts in order, with nothing shown while tapping. No code = tap anywhere. Saved in settings (front_desk_privacy_code). The privacy screen stays up after a reload.
