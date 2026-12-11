@@ -67,6 +67,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 
 #helpBanner{margin:12px 22px 0;padding:16px 20px;border-radius:16px;background:linear-gradient(90deg,#b91c1c,#ef4444);display:flex;align-items:center;gap:14px;font-size:22px;font-weight:900;animation:pulse 1.2s infinite}
 #ownerBanner{margin:12px 22px 0;padding:12px 18px;border-radius:16px;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.55);color:#fde68a;display:flex;align-items:center;gap:14px}
+#ownerBanner button+button{margin-left:10px}
 #ownerBanner button{margin-left:auto;flex:none;background:#f59e0b;color:#3b2500;font-weight:900;font-size:16px;border-radius:12px;padding:12px 18px}
 .fd-field{display:block;margin:12px 0}
 .fd-field span{display:block;font-size:14px;color:var(--muted);font-weight:700;margin-bottom:6px}
@@ -199,6 +200,11 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .person{padding:18px 10px;border-radius:14px;background:var(--card2);font-weight:800;font-size:17px}
 .person:active{background:var(--teal);color:#04222a}
 
+/* privacy code picker */
+.pcgrid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,96px);gap:8px;margin:12px 0}
+.pcgrid button{border-radius:14px;background:rgba(7,180,197,.14);border:2px solid rgba(7,180,197,.55);color:#fff;font-size:26px;font-weight:900;font-family:inherit}
+.pcgrid button:active{background:var(--teal)}
+.pcseq{min-height:44px;font-size:24px;font-weight:900;letter-spacing:.12em;color:#67e8f9}
 /* privacy screen */
 #privacy{position:fixed;inset:0;z-index:80;background:radial-gradient(900px 600px at 50% 30%,#2b1c57,#0d0720 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #privacy img{width:130px;height:130px;filter:drop-shadow(0 10px 30px rgba(7,180,197,.45));animation:float 6s ease-in-out infinite}
@@ -257,7 +263,8 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
     <i class="ti ti-lock-open" style="font-size:30px"></i>
     <div style="min-width:0"><div style="font-weight:900;font-size:17px" id="ownerBannerText">You're signed in with an owner's login</div>
       <div style="font-size:14px;opacity:.9">From this screen anyone could open owners' pages. Sign in with the front desk login instead.</div></div>
-    <button onclick="openFrontDeskLogin()">Set up front desk login</button>
+    <button onclick="openPrivacyCode()" style="background:rgba(255,255,255,.14);color:#fde68a;border:1px solid rgba(253,230,138,.5)"><i class="ti ti-grid-dots"></i> Privacy code</button>
+    <button onclick="openFrontDeskLogin()" style="margin-left:0">Set up front desk login</button>
   </div>
 
   <div class="main">
@@ -297,13 +304,13 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 </div>
 
 <!-- Privacy screen -->
-<div id="privacy" class="hidden" onclick="hidePrivacy()">
+<div id="privacy" class="hidden" onpointerdown="privacyTap(event)">
   <img src="escape_room_icon.svg" alt="">
   <div class="pt">BEYOND THE BOX</div>
   <div class="pc" id="privClock">--:--</div>
   <div class="pd" id="privDate"></div>
   <div id="privacyHelp" class="hidden"></div>
-  <div class="ph">Staff: tap anywhere to show the front desk</div>
+  <div class="ph" id="privacyHint">Staff: tap anywhere to show the front desk</div>
 </div>
 
 <div id="toast" class="hidden"><span id="toastText"></span><button id="toastBtn" class="hidden">Undo</button></div>
@@ -356,7 +363,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 // (phone, email, notes, money, message text) only shows in the pop-up after a tap,
 // and the pop-up closes itself after 30 seconds without a touch.
 // ==========================================
-const BUILD_VERSION = '1.1.0'; // v1.1.0: Game masters now show (staff names read the same way as the BtB App's first load). A game is Done once its time is over (no more 'Finishing' for games that never used Control Room). Paid badge on each game: ✓ Paid / Deposit paid / Not paid. The booking's calendar tags (Birthday, Corporate…) and occasion show on the card and in the pop-up. Take payment only shows when money is owing and opens POS on just that booking, then comes back here. Sell shortcuts (VR casual, Voucher, Board game, General sale, Open full POS) that come back here after the sale; Game lookup has a Sell button. Buttons for pages this login can't use are hidden; the front desk login has no BtB App link. | v1.0.0: New page. Game lookup: search the shop's games and show price, RRP, in stock, players, age, description and condition (no cost prices), with a link to the game's reviews online. Its own login: when an owner is signed in, a banner offers 'Set up front desk login' (a Gamemaster login with no staff record, so no owners' jobs, Settings, Reports or Cash-up). Today's games board (on now with timer, next, done), room reset / set-up tags, help alerts, counts for customer messages, booking requests, deposits not paid and open issues, staff jobs (today's checklists and due to-dos, tick a to-do with who did it), Quick book (open times for today or tomorrow, opens the New booking form in the BtB App and comes back here), and a Privacy screen.
+const BUILD_VERSION = '1.2.0'; // v1.2.0: Privacy code — an owner sets a tap code (owner banner › Privacy code): the screen is 2 rows (A top, B bottom) by 3 columns (1–3), and staff leave the privacy screen by tapping those parts in order. No code set = tap anywhere. The privacy screen stays up after a reload. | v1.1.0: v1.1.0: Game masters now show (staff names read the same way as the BtB App's first load). A game is Done once its time is over (no more 'Finishing' for games that never used Control Room). Paid badge on each game: ✓ Paid / Deposit paid / Not paid. The booking's calendar tags (Birthday, Corporate…) and occasion show on the card and in the pop-up. Take payment only shows when money is owing and opens POS on just that booking, then comes back here. Sell shortcuts (VR casual, Voucher, Board game, General sale, Open full POS) that come back here after the sale; Game lookup has a Sell button. Buttons for pages this login can't use are hidden; the front desk login has no BtB App link. | v1.0.0: New page. Game lookup: search the shop's games and show price, RRP, in stock, players, age, description and condition (no cost prices), with a link to the game's reviews online. Its own login: when an owner is signed in, a banner offers 'Set up front desk login' (a Gamemaster login with no staff record, so no owners' jobs, Settings, Reports or Cash-up). Today's games board (on now with timer, next, done), room reset / set-up tags, help alerts, counts for customer messages, booking requests, deposits not paid and open issues, staff jobs (today's checklists and due to-dos, tick a to-do with who did it), Quick book (open times for today or tomorrow, opens the New booking form in the BtB App and comes back here), and a Privacy screen.
 console.log(`%cFront Desk — build v${BUILD_VERSION}`,'color:#07b4c5;font-weight:bold;font-size:13px');
 
 const SB_URL='https://dcksohetvlonijtcbjwe.supabase.co';
@@ -548,7 +555,7 @@ async function loadAll(manual){
   const today=todayStr();lastTodayStr=today;
   const results=await Promise.allSettled([
     api('games?select=id,name,icon,category,duration,show_on_quick_book,active,bookable&order=sort_order'),
-    api('settings?key=in.(btb_booking_config,btb_tags)&select=key,value'),
+    api('settings?key=in.(btb_booking_config,btb_tags,front_desk_privacy_code)&select=key,value'),
     fetch(`${SB_URL}/rest/v1/staff?active=eq.true&select=id,name&order=name`,{headers:H(SB_ANON)}).then(r=>{if(!r.ok)throw new Error('staff '+r.status);return r.json()}),
     api('cl_areas?select=id,name,game_id'),
     api(`game_bookings?booking_date=eq.${today}&status=not.in.(cancelled,abandoned,group_request,enquiry,waitlist,requested,time_request)&order=slot_time&select=${BOOKING_FIELDS}`),
@@ -564,7 +571,8 @@ async function loadAll(manual){
   const anyFail=results.some(r=>r.status==='rejected'&&(r.reason instanceof TypeError||(r.reason&&r.reason.status>=500)));
   document.getElementById('offline').classList.toggle('hidden',!anyFail);
   if(results[0].status==='fulfilled')games=val(0,[]);
-  const cfg=val(1,null);if(Array.isArray(cfg)){const c=cfg.find(x=>x.key==='btb_booking_config');if(c)bookingConfig=parseJSON(c.value,{})||{};const t=cfg.find(x=>x.key==='btb_tags');if(t)tagDefs=parseJSON(t.value,[])||[]}
+  const cfg=val(1,null);if(Array.isArray(cfg)){const c=cfg.find(x=>x.key==='btb_booking_config');if(c)bookingConfig=parseJSON(c.value,{})||{};const t=cfg.find(x=>x.key==='btb_tags');if(t)tagDefs=parseJSON(t.value,[])||[];
+    const pc=cfg.find(x=>x.key==='front_desk_privacy_code');setPrivacyCode(pc?parseJSON(pc.value,[]):[])}
   if(results[2].status==='fulfilled')staff=val(2,[]);
   if(results[3].status==='fulfilled')areas=val(3,[]);
   if(results[4].status==='fulfilled')todays=val(4,[]);
@@ -990,7 +998,7 @@ async function checkHelp(){
     const rooms=[...new Set(helpRows.map(r=>r.room).filter(Boolean))];
     document.getElementById('helpText').textContent=`🚨 Help needed in ${rooms.join(', ')||'a room'}`;
     document.getElementById('helpSub').textContent='Asked at '+new Date(helpRows[helpRows.length-1].created_at).toLocaleTimeString('en-NZ',{timeZone:'Pacific/Auckland',hour:'numeric',minute:'2-digit'});
-    b.classList.remove('hidden');p.textContent=`🚨 Help needed in ${rooms.join(', ')||'a room'} — tap to see`;p.classList.remove('hidden');
+    b.classList.remove('hidden');p.textContent=`🚨 Help needed in ${rooms.join(', ')||'a room'} — ${privacyCode.length?'tap the code':'tap'} to see`;p.classList.remove('hidden');
   }else{b.classList.add('hidden');p.classList.add('hidden')}
 }
 setInterval(()=>{if(!document.hidden)checkHelp()},HELP_CHECK_SECONDS*1000);
@@ -1000,8 +1008,57 @@ async function dismissHelp(){
 }
 
 // ── privacy screen ─────────────────────────────
-function showPrivacy(){closeSheet();document.getElementById('privacy').classList.remove('hidden')}
-function hidePrivacy(){document.getElementById('privacy').classList.add('hidden')}
+// v1.2.0: an owner can set a tap code. Think of the screen as 2 rows (A top, B bottom) of 3 columns
+// (1 left, 2 middle, 3 right); staff leave the privacy screen by tapping those parts of the screen in
+// order (e.g. A2, B2, A1). Nothing shows on screen while tapping. No code = tap anywhere.
+// The privacy screen stays up after a reload, so reloading the page doesn't get past it.
+let privacyCode=parseJSON(localStorage.getItem('btb_fd_privacy_code'),[])||[];
+let privacyTaps=[],privacyLastTap=0;
+function setPrivacyCode(code){
+  privacyCode=Array.isArray(code)?code.filter(z=>/^[AB][123]$/.test(z)):[];
+  localStorage.setItem('btb_fd_privacy_code',JSON.stringify(privacyCode));
+  document.getElementById('privacyHint').textContent=privacyCode.length?'Staff: tap your code to show the front desk':'Staff: tap anywhere to show the front desk';
+}
+function showPrivacy(){closeSheet();privacyTaps=[];document.getElementById('privacy').classList.remove('hidden');localStorage.setItem('btb_fd_privacy_on','1')}
+function hidePrivacy(){document.getElementById('privacy').classList.add('hidden');localStorage.removeItem('btb_fd_privacy_on');privacyTaps=[]}
+function privacyTap(e){
+  if(!privacyCode.length){hidePrivacy();return}
+  const w=window.innerWidth,h=window.innerHeight;
+  const zone=(e.clientY<h/2?'A':'B')+(Math.min(3,Math.floor(e.clientX/(w/3))+1));
+  const now=Date.now();if(now-privacyLastTap>5000)privacyTaps=[];privacyLastTap=now; // start again after 5 seconds without a tap
+  privacyTaps.push(zone);if(privacyTaps.length>privacyCode.length)privacyTaps.shift();
+  if(privacyTaps.join(',')===privacyCode.join(','))hidePrivacy();
+}
+setPrivacyCode(privacyCode);
+if(localStorage.getItem('btb_fd_privacy_on')==='1')document.getElementById('privacy').classList.remove('hidden');
+
+// Owner: set or change the code
+let newCode=[];
+function openPrivacyCode(){
+  newCode=[];
+  openSheet('🔢 Privacy screen code',`<div style="font-size:16px;line-height:1.5;color:#ddd6fe">The screen is split into 2 rows and 3 columns, laid out like the buttons below. Tap 3 to 6 squares in the order staff should tap them to leave the privacy screen.</div>
+    <div class="pcgrid">${['A1','A2','A3','B1','B2','B3'].map(z=>`<button onclick="addCodeZone('${z}')">${z}</button>`).join('')}</div>
+    <div class="pcseq" id="pcSeq"></div>
+    <div style="font-size:14px;color:var(--muted)" id="pcNow">${privacyCode.length?'The code now is '+privacyCode.join(', ')+'.':'No code is set now, so a tap anywhere shows the front desk.'}</div>
+    <div class="actions">
+      <button class="abtn primary" onclick="savePrivacyCode()"><i class="ti ti-device-floppy"></i>Save code</button>
+      <button class="abtn" onclick="newCode=[];showCodeSeq()"><i class="ti ti-eraser"></i>Start again</button>
+      ${privacyCode.length?`<button class="abtn" onclick="newCode=[];savePrivacyCode(true)"><i class="ti ti-hand-finger"></i>No code (tap anywhere)</button>`:''}
+    </div><div id="pcMsg" style="font-weight:700;margin-top:10px"></div>`);
+  showCodeSeq();
+}
+function addCodeZone(z){if(newCode.length<6)newCode.push(z);showCodeSeq()}
+function showCodeSeq(){const el=document.getElementById('pcSeq');if(el)el.textContent=newCode.length?newCode.join('  →  '):'Tap the squares…'}
+async function savePrivacyCode(off){
+  const msg=document.getElementById('pcMsg');
+  if(!off&&newCode.length<3){msg.style.color='#fca5a5';msg.textContent='Tap at least 3 squares.';return}
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/settings?on_conflict=key`,{method:'POST',headers:{...H(),'Prefer':'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({key:'front_desk_privacy_code',value:JSON.stringify(off?[]:newCode),updated_at:new Date().toISOString()})});
+    if(!r.ok)throw new Error(await r.text());
+    setPrivacyCode(off?[]:newCode);
+    msg.style.color='#86efac';msg.textContent=off?'✓ Code turned off. A tap anywhere shows the front desk.':'✓ Saved. The code is '+newCode.join(', ')+'. The front desk screen picks it up within 30 seconds.';
+  }catch(e){msg.style.color='#fca5a5';msg.textContent='Could not save: '+e.message}
+}
 </script>
 <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
 <script>window.BTB_ACCESS={roles:['admin','manager','gamemaster'],owners:true};</script><script src="btb_access.js?v=1.0.1"></script>
