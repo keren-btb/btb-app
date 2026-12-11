@@ -121,6 +121,12 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .game.next{border-color:rgba(7,180,197,.5)}
 .game.done{opacity:.5}
 .group-label{margin:16px 10px 4px;font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+#shiftsBox{margin:0 14px 8px;padding:10px 14px;border-radius:14px;background:rgba(7,180,197,.09);border:1px solid rgba(7,180,197,.3)}
+#shiftsBox .sh-h{font-size:13px;font-weight:900;letter-spacing:.08em;color:var(--teal2);margin-bottom:4px}
+#shiftsBox .sh{display:flex;gap:12px;font-size:16px;line-height:1.55}
+#shiftsBox .sh .t{min-width:96px;font-variant-numeric:tabular-nums;color:#ddd6fe}
+#shiftsBox .sh.now .t::before{content:'● ';color:#22c55e}
+#shiftsBox .sh.past{opacity:.45}
 .empty{padding:40px 20px;text-align:center;color:var(--muted);font-size:17px}
 .empty .big{font-size:46px;margin-bottom:10px}
 
@@ -288,6 +294,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
       <section class="panel" style="flex:1">
         <div class="panel-h"><h2>Staff jobs</h2><span class="sub" id="jobsSub"></span>
           <a class="right" href="task_hub.html" style="color:var(--teal2);font-weight:700;font-size:14px;text-decoration:none">Task Hub <i class="ti ti-chevron-right"></i></a></div>
+        <div id="shiftsBox" class="hidden"></div>
         <div class="scroll" id="jobsList"><div class="empty">Loading…</div></div>
       </section>
     </aside>
@@ -363,7 +370,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 // (phone, email, notes, money, message text) only shows in the pop-up after a tap,
 // and the pop-up closes itself after 30 seconds without a touch.
 // ==========================================
-const BUILD_VERSION = '1.2.1'; // v1.2.1: The front desk login has no 'Open in calendar' button (Quick book shows only the booking form). | v1.2.0: v1.2.0: Privacy code — an owner sets a tap code (owner banner › Privacy code): the screen is 2 rows (A top, B bottom) by 3 columns (1–3), and staff leave the privacy screen by tapping those parts in order. No code set = tap anywhere. The privacy screen stays up after a reload. | v1.1.0: v1.1.0: Game masters now show (staff names read the same way as the BtB App's first load). A game is Done once its time is over (no more 'Finishing' for games that never used Control Room). Paid badge on each game: ✓ Paid / Deposit paid / Not paid. The booking's calendar tags (Birthday, Corporate…) and occasion show on the card and in the pop-up. Take payment only shows when money is owing and opens POS on just that booking, then comes back here. Sell shortcuts (VR casual, Voucher, Board game, General sale, Open full POS) that come back here after the sale; Game lookup has a Sell button. Buttons for pages this login can't use are hidden; the front desk login has no BtB App link. | v1.0.0: New page. Game lookup: search the shop's games and show price, RRP, in stock, players, age, description and condition (no cost prices), with a link to the game's reviews online. Its own login: when an owner is signed in, a banner offers 'Set up front desk login' (a Gamemaster login with no staff record, so no owners' jobs, Settings, Reports or Cash-up). Today's games board (on now with timer, next, done), room reset / set-up tags, help alerts, counts for customer messages, booking requests, deposits not paid and open issues, staff jobs (today's checklists and due to-dos, tick a to-do with who did it), Quick book (open times for today or tomorrow, opens the New booking form in the BtB App and comes back here), and a Privacy screen.
+const BUILD_VERSION = '1.3.0'; // v1.3.0: 'SHIFTS TODAY' list above Staff jobs, from the Staff Portal roster: time and first name, back-to-back shifts joined up, a green dot for who's on now, finished shifts faded. Open shifts aren't listed. | v1.2.1: v1.2.1: The front desk login has no 'Open in calendar' button (Quick book shows only the booking form). | v1.2.0: v1.2.0: Privacy code — an owner sets a tap code (owner banner › Privacy code): the screen is 2 rows (A top, B bottom) by 3 columns (1–3), and staff leave the privacy screen by tapping those parts in order. No code set = tap anywhere. The privacy screen stays up after a reload. | v1.1.0: v1.1.0: Game masters now show (staff names read the same way as the BtB App's first load). A game is Done once its time is over (no more 'Finishing' for games that never used Control Room). Paid badge on each game: ✓ Paid / Deposit paid / Not paid. The booking's calendar tags (Birthday, Corporate…) and occasion show on the card and in the pop-up. Take payment only shows when money is owing and opens POS on just that booking, then comes back here. Sell shortcuts (VR casual, Voucher, Board game, General sale, Open full POS) that come back here after the sale; Game lookup has a Sell button. Buttons for pages this login can't use are hidden; the front desk login has no BtB App link. | v1.0.0: New page. Game lookup: search the shop's games and show price, RRP, in stock, players, age, description and condition (no cost prices), with a link to the game's reviews online. Its own login: when an owner is signed in, a banner offers 'Set up front desk login' (a Gamemaster login with no staff record, so no owners' jobs, Settings, Reports or Cash-up). Today's games board (on now with timer, next, done), room reset / set-up tags, help alerts, counts for customer messages, booking requests, deposits not paid and open issues, staff jobs (today's checklists and due to-dos, tick a to-do with who did it), Quick book (open times for today or tomorrow, opens the New booking form in the BtB App and comes back here), and a Privacy screen.
 console.log(`%cFront Desk — build v${BUILD_VERSION}`,'color:#07b4c5;font-weight:bold;font-size:13px');
 
 const SB_URL='https://dcksohetvlonijtcbjwe.supabase.co';
@@ -544,7 +551,7 @@ function tickClock(){
 }
 
 // ── data ─────────────────────────────
-let tagDefs=[];
+let tagDefs=[],shifts=[];
 let games=[],staff=[],areas=[],bookingConfig={},todays=[],requests=[],depositsOwed=[],messages=[],issues=[],runs=[],todos=[],tomorrowCount=0;
 let lastTodayStr=null,loading=false;
 const BOOKING_FIELDS='id,client_id,game_id,game_name,booking_date,slot_time,time_tbc,players_booked,players_actual,status,done,timer_running,timer_sec,timer_started_at,assigned_staff_ids,total_amount,deposit_amount,deposit_paid,payments,play_location,venue_address,notes_when_booked,staff_notes,occasion,name_of_special_person,age_of_special_person,group_booking_id,source,tags,clients(first_name,last_name,phone,email)';
@@ -565,6 +572,7 @@ async function loadAll(manual){
     api(`cl_runs?status=in.(todo,in_progress)&owners_only=eq.false&run_date=lte.${today}&order=due_by.asc.nullslast,run_date&select=id,template_name,kind,game_id,area_id,booking_id,run_date,due_by,assigned_staff_id,assigned_role,status`),
     api('cl_todos?status=eq.open&owners_only=eq.false&order=due_date.asc.nullslast,created_at&select=*'),
     api(`game_bookings?booking_date=eq.${addDays(today,1)}&status=eq.confirmed&select=id`),
+    api(`assigned_shifts?shift_date=eq.${today}&status=neq.open&staff_id=not.is.null&order=custom_start_time&select=staff_id,custom_start_time,custom_end_time,is_standby`),
   ]);
   const val=(i,def)=>results[i].status==='fulfilled'?results[i].value:(console.warn('Front desk load',i,results[i].reason&&results[i].reason.message),def);
   const anyFail=results.some(r=>r.status==='rejected'&&(r.reason instanceof TypeError||(r.reason&&r.reason.status>=500)));
@@ -582,6 +590,7 @@ async function loadAll(manual){
   if(results[9].status==='fulfilled')runs=val(9,[]);
   if(results[10].status==='fulfilled')todos=val(10,[]);
   if(results[11].status==='fulfilled')tomorrowCount=val(11,[]).length;
+  if(results[12].status==='fulfilled')shifts=val(12,[]);
   loading=false;if(icon)icon.style.animation='';
   renderAll();
 }
@@ -649,7 +658,31 @@ function gameState(b){
 }
 
 // ── render ─────────────────────────────
-function renderAll(){renderGames();renderTiles();renderJobs()}
+function renderAll(){renderGames();renderTiles();renderShifts();renderJobs()}
+// v1.3.0: today's shifts from the Staff Portal roster. One line per person; back-to-back shifts join up
+// (10:00-2:00 then 2:00-4:30 shows as 10:00-4:30). Open (unfilled) shifts aren't listed.
+function shiftTime(t){if(!t)return'?';const[h,m]=t.split(':').map(Number);return`${h%12||12}:${String(m).padStart(2,'0')}`}
+function renderShifts(){
+  const box=document.getElementById('shiftsBox');
+  const rows=[...shifts].filter(x=>x.custom_start_time).sort((a,b)=>a.custom_start_time.localeCompare(b.custom_start_time));
+  const merged=[];
+  rows.forEach(r=>{
+    const prev=merged.find(m=>m.staff_id===r.staff_id&&m.is_standby===r.is_standby&&m.end&&m.end.slice(0,5)===r.custom_start_time.slice(0,5));
+    if(prev)prev.end=r.custom_end_time;
+    else merged.push({staff_id:r.staff_id,is_standby:!!r.is_standby,start:r.custom_start_time,end:r.custom_end_time});
+  });
+  if(!merged.length){box.classList.add('hidden');return}
+  const first=n=>(n||'').trim().split(/\s+/)[0];
+  const nameOf=id=>{const p=staff.find(x=>x.id===id);if(!p)return'Someone';const f=first(p.name);return staff.filter(x=>first(x.name)===f).length>1?p.name:f};
+  const now=nowMins();
+  const day=new Date().toLocaleDateString('en-NZ',{timeZone:'Pacific/Auckland',weekday:'short',day:'numeric',month:'short'});
+  box.innerHTML=`<div class="sh-h">SHIFTS TODAY (${esc(day)})</div>`+merged.map(m=>{
+    const st=hm(m.start),en=m.end?hm(m.end):null;
+    const cls=en!=null&&now>=en?'past':(now>=st&&(en==null||now<en)?'now':'');
+    return`<div class="sh ${cls}"><span class="t">${shiftTime(m.start)}-${shiftTime(m.end)}</span><span>${esc(nameOf(m.staff_id))}${m.is_standby?' <span style="color:var(--muted)">(standby)</span>':''}</span></div>`;
+  }).join('');
+  box.classList.remove('hidden');
+}
 
 function roomTags(b,isNextForRoom){
   const out=[];if(b.play_location==='hire')return out;
