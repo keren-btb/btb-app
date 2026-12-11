@@ -289,7 +289,8 @@ table.ans td{padding:7px 6px;border-top:1px solid var(--border);vertical-align:t
 })();
 </script>
 <script>
-const BUILD_VERSION = '2.9.2'; // v2.9.2: big − / + buttons on checklist number questions.
+const BUILD_VERSION = '2.10.0'; // v2.10.0: Each checklist shows once. 'Start a checklist' carries on with the open copy (furthest along) instead of making another. Only one shut down per room is open at a time: no new one after a game while an earlier one is still waiting. Job lists show one row per checklist, with 'N copies open' when there are extras.
+// Previous build: 2.9.2 — v2.9.2: big − / + buttons on checklist number questions.
 // Previous build: 2.9.1 — v2.9.1: checklist editor text wraps and grows; typing boxes have a clearer outline.
 // Previous build: 2.9.0 — v2.9.0: new 'Room shut down' checklist type.
 // Previous build: 2.8.1 — v2.8.1: ticking an item no longer jumps the checklist back to the top.
@@ -486,13 +487,15 @@ async function ensureRuns(){
     }else if(t.trigger==='after_booking'&&t.kind==='shutdown'&&gid){
       // v2.9.0: shut down after each game, unless there is another game in the room straight after
       const gb=bookingsToday.filter(b=>b.game_id===gid);
-      gb.forEach(b=>{
-        const finished=b.status==='completed'||hm(b.slot_time)+gameLen(gid)<=now;
-        if(finished&&!gameStraightAfter(b,gb)&&!mine.some(r=>r.booking_id===b.id))todo.push(runBase(t,{booking_id:b.id}));
-      });
       // not needed any more: from an earlier day, or a game has since been booked straight after
       mine.filter(r=>r.booking_id&&r.status==='todo'&&(r.run_date<today||gb.some(b=>b.id===r.booking_id&&gameStraightAfter(b,gb))))
         .forEach(r=>shutStaleIds.push(r.id));
+      gb.forEach(b=>{
+        const finished=b.status==='completed'||hm(b.slot_time)+gameLen(gid)<=now;
+        // v2.10.0: only one shut down open at a time — no new one while an earlier one is still waiting
+        const openShut=mine.some(r=>(r.status==='todo'||r.status==='in_progress')&&r.run_date<=today&&!shutStaleIds.includes(r.id))||todo.some(x=>x.template_id===t.id);
+        if(finished&&!gameStraightAfter(b,gb)&&!openShut&&!mine.some(r=>r.booking_id===b.id))todo.push(runBase(t,{booking_id:b.id}));
+      });
     }else if(t.trigger==='after_booking'&&gid){
       bookingsToday.filter(b=>b.game_id===gid).forEach(b=>{
         const finished=b.status==='completed'||hm(b.slot_time)+gameLen(gid)<=now;
@@ -566,11 +569,27 @@ function runIsForMe(r){
   return true;
 }
 function bookingOf(r){return bookingsToday.find(b=>b.id===r.booking_id)}
+// v2.10.0: one row per checklist — open copies of the same checklist are counted, and the row opens the copy
+// that's furthest along (started first, then the newest). Nothing is closed or deleted.
+function onePerChecklist(list){
+  const pick=new Map();
+  const rank=r=>[r.status==='in_progress'?1:0,String(r.started_at||r.created_at||'')];
+  for(const r of list){
+    const k=r.template_id||('name:'+(r.template_name||''));
+    const cur=pick.get(k);
+    if(!cur){pick.set(k,{...r,_copies:1,_oldest:r.run_date});continue}
+    const a=rank(r),b=rank(cur);const better=a[0]>b[0]||(a[0]===b[0]&&a[1]>b[1]);
+    const merged=better?{...r}:cur;merged._copies=cur._copies+1;merged._oldest=r.run_date<cur._oldest?r.run_date:cur._oldest;
+    pick.set(k,merged);
+  }
+  return[...pick.values()];
+}
 function jobHtml(r){
-  const overdue=r.run_date<todayStr()&&r.status!=='done';
+  const since=r._oldest||r.run_date;
+  const overdue=since<todayStr()&&r.status!=='done';
   const b=bookingOf(r);
   const who=r.assigned_staff_id?staffName(r.assigned_staff_id):r.assigned_role?(ROLE_LABELS[r.assigned_role]||r.assigned_role):'Anyone';
-  const bits=[areaName(r.area_id),b?`${r.kind==='setup'?'for':'after'} ${fmt12(b.slot_time)} game`:'',who,overdue?`<span style="color:var(--red);font-weight:700">Overdue since ${fmtDate(r.run_date)}</span>`:'',r.status==='in_progress'?'<span class="badge b-amber">Started</span>':''].filter(Boolean);
+  const bits=[areaName(r.area_id),b?`${r.kind==='setup'?'for':'after'} ${fmt12(b.slot_time)} game`:'',who,overdue?`<span style="color:var(--red);font-weight:700">Overdue since ${fmtDate(since)}</span>`:'',r.status==='in_progress'?'<span class="badge b-amber">Started</span>':'',r._copies>1?`<span class="badge b-amber">${r._copies} copies open</span>`:''].filter(Boolean);
   return`<div class="job ${overdue?'overdue':''}" onclick="openRun('${r.id}')">
     <div class="job-icon"><i class="ti ${KIND_ICONS[r.kind]||'ti-checklist'}"></i></div>
     <div class="job-body"><div class="job-name">${escapeHtml(r.template_name)}</div><div class="job-meta">${bits.join(' · ')}</div></div>
@@ -663,16 +682,17 @@ function renderToday(){
   const today=todayStr();
   const allOpen=runs.filter(r=>r.status!=='done'&&r.status!=='skipped'&&r.run_date<=today&&r.kind!=='reset');
   const maintRuns=allOpen.filter(r=>r.kind==='maintenance'&&!r.assigned_staff_id);
-  const open=allOpen.filter(r=>!maintRuns.includes(r));
+  const maintRows=onePerChecklist(maintRuns);
+  const open=onePerChecklist(allOpen.filter(r=>!maintRuns.includes(r)));
   const anyone=open.filter(r=>!r.assigned_staff_id&&(!r.assigned_role||r.assigned_role===currentUser.role));
   const unassignedIssues=openIssues.filter(i=>!i.assigned_staff_id);
   const myHazards=hazards.filter(h=>h.owner_staff_id===me()&&h.next_review&&h.next_review<=today);
   const mineList=open.filter(r=>r.assigned_staff_id===me()||(r.kind==='reset'&&false));
-  const myResets=runs.filter(r=>r.kind==='reset'&&r.status!=='done'&&r.assigned_staff_id===me());
+  const myResets=onePerChecklist(runs.filter(r=>r.kind==='reset'&&r.status!=='done'&&r.status!=='skipped'&&r.assigned_staff_id===me()));
   const others=isAdmin()?open.filter(r=>r.assigned_staff_id&&r.assigned_staff_id!==me()):[];
   const roleOnly=open.filter(r=>r.assigned_role&&r.assigned_role!==currentUser.role&&isAdmin());
   const doneToday=runs.filter(r=>r.status==='done'&&r.run_date===today);
-  const upcoming=runs.filter(r=>r.status!=='done'&&r.run_date>today&&runIsForMe(r));
+  const upcoming=onePerChecklist(runs.filter(r=>r.status!=='done'&&r.status!=='skipped'&&r.run_date>today&&runIsForMe(r)));
   const myIssues=openIssues.filter(i=>i.assigned_staff_id===me());
   document.getElementById('content').innerHTML=`
     <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -687,7 +707,7 @@ function renderToday(){
     ${anyone.length?anyone.map(jobHtml).join(''):'<div class="card empty-state">Nothing waiting 🎉</div>'}
     ${todayTodosHtml()}
     <div class="section-title"><i class="ti ti-tool"></i> Maintenance <span style="font-weight:400;text-transform:none;letter-spacing:0">— problems to fix and planned jobs</span></div>
-    ${(unassignedIssues.length||maintRuns.length)?maintRuns.map(jobHtml).join('')+unassignedIssues.map(issueJobHtml).join(''):'<div class="card empty-state">Nothing needs fixing 🎉</div>'}
+    ${(unassignedIssues.length||maintRuns.length)?maintRows.map(jobHtml).join('')+unassignedIssues.map(issueJobHtml).join(''):'<div class="card empty-state">Nothing needs fixing 🎉</div>'}
     <div class="section-title"><i class="ti ti-user"></i> Given to you</div>
     ${(mineList.length||myResets.length||myIssues.length||myHazards.length)?[...myResets,...mineList].map(jobHtml).join('')+myIssues.map(issueJobHtml).join('')+myHazards.map(h=>`<div class="job overdue" onclick="switchTab('safety');safetyTab='hazards';renderSafety()"><div class="job-icon" style="background:#fef3c7;color:#92400e"><i class="ti ti-alert-triangle"></i></div><div class="job-body"><div class="job-name">Review hazard: ${escapeHtml(h.hazard)}</div><div class="job-meta">Review due ${fmtDate(h.next_review)}</div></div></div>`).join(''):'<div class="card empty-state">Nothing given to you right now</div>'}
     ${(others.length||roleOnly.length)?`<div class="section-title"><i class="ti ti-users"></i> Given to others</div>${[...others,...roleOnly].map(jobHtml).join('')}`:''}
@@ -724,6 +744,11 @@ function renderPicker(){
 async function startManualRun(tid){
   const t=templates.find(x=>x.id===tid);if(!t)return;
   try{
+    // v2.10.0: if this checklist is already open (not finished), carry on with that one instead of making another copy.
+    // Picks the copy that's furthest along: started first, then the newest.
+    const open=await api(`cl_runs?template_id=eq.${t.id}&status=in.(todo,in_progress)&run_date=lte.${todayStr()}&select=*&order=started_at.desc.nullslast,created_at.desc`).catch(()=>[])||[];
+    const best=open.find(r=>r.status==='in_progress')||open[0];
+    if(best){if(!runs.some(r=>r.id===best.id))runs.push(best);openRun(best.id);return}
     const rows=await post('cl_runs',{template_id:t.id,template_name:t.name,kind:t.kind,owners_only:t.kind==='owners',area_id:t.area_id,game_id:areas.find(a=>a.id===t.area_id)?.game_id||null,run_date:todayStr(),auto:false,assigned_staff_id:me(),created_by:me()});
     runs.push(rows[0]);openRun(rows[0].id);
   }catch(e){alert('Could not start it: '+e.message)}

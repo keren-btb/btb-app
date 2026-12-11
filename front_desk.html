@@ -370,7 +370,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 // (phone, email, notes, money, message text) only shows in the pop-up after a tap,
 // and the pop-up closes itself after 30 seconds without a touch.
 // ==========================================
-const BUILD_VERSION = '1.3.1'; // v1.3.1: Deposits not paid counts today's games only. Shifts list moved under Today's games. Count tiles in one slim row and smaller Sell buttons, so Staff jobs has room for several checklists. | v1.3.0: v1.3.0: 'SHIFTS TODAY' list above Staff jobs, from the Staff Portal roster: time and first name, back-to-back shifts joined up, a green dot for who's on now, finished shifts faded. Open shifts aren't listed. | v1.2.1: v1.2.1: The front desk login has no 'Open in calendar' button (Quick book shows only the booking form). | v1.2.0: v1.2.0: Privacy code — an owner sets a tap code (owner banner › Privacy code): the screen is 2 rows (A top, B bottom) by 3 columns (1–3), and staff leave the privacy screen by tapping those parts in order. No code set = tap anywhere. The privacy screen stays up after a reload. | v1.1.0: v1.1.0: Game masters now show (staff names read the same way as the BtB App's first load). A game is Done once its time is over (no more 'Finishing' for games that never used Control Room). Paid badge on each game: ✓ Paid / Deposit paid / Not paid. The booking's calendar tags (Birthday, Corporate…) and occasion show on the card and in the pop-up. Take payment only shows when money is owing and opens POS on just that booking, then comes back here. Sell shortcuts (VR casual, Voucher, Board game, General sale, Open full POS) that come back here after the sale; Game lookup has a Sell button. Buttons for pages this login can't use are hidden; the front desk login has no BtB App link. | v1.0.0: New page. Game lookup: search the shop's games and show price, RRP, in stock, players, age, description and condition (no cost prices), with a link to the game's reviews online. Its own login: when an owner is signed in, a banner offers 'Set up front desk login' (a Gamemaster login with no staff record, so no owners' jobs, Settings, Reports or Cash-up). Today's games board (on now with timer, next, done), room reset / set-up tags, help alerts, counts for customer messages, booking requests, deposits not paid and open issues, staff jobs (today's checklists and due to-dos, tick a to-do with who did it), Quick book (open times for today or tomorrow, opens the New booking form in the BtB App and comes back here), and a Privacy screen.
+const BUILD_VERSION = '1.4.0'; // v1.4.0: Staff jobs show each checklist once. Open copies of the same checklist (e.g. four 'Shut down Christmas') are one row that opens the copy furthest along, with 'N copies open' so owners can see there are extras. | v1.3.1: v1.3.1: Deposits not paid counts today's games only. Shifts list moved under Today's games. Count tiles in one slim row and smaller Sell buttons, so Staff jobs has room for several checklists. | v1.3.0: v1.3.0: 'SHIFTS TODAY' list above Staff jobs, from the Staff Portal roster: time and first name, back-to-back shifts joined up, a green dot for who's on now, finished shifts faded. Open shifts aren't listed. | v1.2.1: v1.2.1: The front desk login has no 'Open in calendar' button (Quick book shows only the booking form). | v1.2.0: v1.2.0: Privacy code — an owner sets a tap code (owner banner › Privacy code): the screen is 2 rows (A top, B bottom) by 3 columns (1–3), and staff leave the privacy screen by tapping those parts in order. No code set = tap anywhere. The privacy screen stays up after a reload. | v1.1.0: v1.1.0: Game masters now show (staff names read the same way as the BtB App's first load). A game is Done once its time is over (no more 'Finishing' for games that never used Control Room). Paid badge on each game: ✓ Paid / Deposit paid / Not paid. The booking's calendar tags (Birthday, Corporate…) and occasion show on the card and in the pop-up. Take payment only shows when money is owing and opens POS on just that booking, then comes back here. Sell shortcuts (VR casual, Voucher, Board game, General sale, Open full POS) that come back here after the sale; Game lookup has a Sell button. Buttons for pages this login can't use are hidden; the front desk login has no BtB App link. | v1.0.0: New page. Game lookup: search the shop's games and show price, RRP, in stock, players, age, description and condition (no cost prices), with a link to the game's reviews online. Its own login: when an owner is signed in, a banner offers 'Set up front desk login' (a Gamemaster login with no staff record, so no owners' jobs, Settings, Reports or Cash-up). Today's games board (on now with timer, next, done), room reset / set-up tags, help alerts, counts for customer messages, booking requests, deposits not paid and open issues, staff jobs (today's checklists and due to-dos, tick a to-do with who did it), Quick book (open times for today or tomorrow, opens the New booking form in the BtB App and comes back here), and a Privacy screen.
 console.log(`%cFront Desk — build v${BUILD_VERSION}`,'color:#07b4c5;font-weight:bold;font-size:13px');
 
 const SB_URL='https://dcksohetvlonijtcbjwe.supabase.co';
@@ -569,7 +569,7 @@ async function loadAll(manual){
     api(`game_bookings?booking_date=gte.${today}&booking_date=lte.${addDays(today,DEPOSIT_DAYS_AHEAD)}&status=eq.confirmed&deposit_paid=eq.false&order=booking_date,slot_time&select=${BOOKING_FIELDS}`),
     api('client_interactions?direction=eq.inbound&to_do=eq.true&to_do_done=eq.false&order=created_at.desc&limit=50&select=id,client_id,type,subject,content,from_email,created_at,clients(first_name,last_name)'),
     api('cl_issues?status=eq.open&order=reported_at.desc&select=id,title,description,game_id,area_id,reported_at'),
-    api(`cl_runs?status=in.(todo,in_progress)&owners_only=eq.false&run_date=lte.${today}&order=due_by.asc.nullslast,run_date&select=id,template_name,kind,game_id,area_id,booking_id,run_date,due_by,assigned_staff_id,assigned_role,status`),
+    api(`cl_runs?status=in.(todo,in_progress)&owners_only=eq.false&run_date=lte.${today}&order=due_by.asc.nullslast,run_date&select=id,template_id,template_name,kind,game_id,area_id,booking_id,run_date,due_by,assigned_staff_id,assigned_role,status,started_at,created_at`),
     api('cl_todos?status=eq.open&owners_only=eq.false&order=due_date.asc.nullslast,created_at&select=*'),
     api(`game_bookings?booking_date=eq.${addDays(today,1)}&status=eq.confirmed&select=id`),
     api(`assigned_shifts?shift_date=eq.${today}&status=neq.open&staff_id=not.is.null&order=custom_start_time&select=staff_id,custom_start_time,custom_end_time,is_standby`),
@@ -797,16 +797,33 @@ function runSub(r){
   const where=gname||areaName(r.area_id);
   if(where&&!String(r.template_name||'').toLowerCase().includes(String(where).toLowerCase()))bits.push(where);
   if(r.booking_id){const b=todays.find(x=>x.id===r.booking_id);if(b)bits.push('for the '+fmt12(b.slot_time)+' game')}
-  if(r.run_date<today)bits.push('waiting since '+fmtDate(r.run_date));
+  const since=r._oldest||r.run_date;
+  if(since<today)bits.push('waiting since '+fmtDate(since));
   else if(r.due_by)bits.push('by '+new Date(r.due_by).toLocaleTimeString('en-NZ',{timeZone:'Pacific/Auckland',hour:'numeric',minute:'2-digit'}));
   bits.push(r.assigned_staff_id?staffName(r.assigned_staff_id)||'Someone':'Anyone');
   if(r.status==='in_progress')bits.push('started');
+  if(r._copies>1)bits.push(r._copies+' copies open');
   return bits.join(' · ');
+}
+// v1.4.0: each checklist shows once — open copies of the same checklist become one row. The row opens the copy
+// that's furthest along (started first, then the newest); the others are counted, not hidden for good.
+function onePerChecklist(list){
+  const pick=new Map();
+  const rank=r=>[r.status==='in_progress'?1:0,String(r.started_at||r.created_at||'')];
+  for(const r of list){
+    const k=r.template_id||('name:'+(r.template_name||''));
+    const cur=pick.get(k);
+    if(!cur){pick.set(k,{...r,_copies:1,_oldest:r.run_date});continue}
+    const a=rank(r),b=rank(cur);const better=a[0]>b[0]||(a[0]===b[0]&&a[1]>b[1]);
+    const merged=better?{...r}:cur;merged._copies=cur._copies+1;merged._oldest=r.run_date<cur._oldest?r.run_date:cur._oldest;
+    pick.set(k,merged);
+  }
+  return[...pick.values()];
 }
 function renderJobs(){
   const el=document.getElementById('jobsList');const today=todayStr();
   const dueTodos=todos.filter(todoIsDue),laterTodos=todos.length-dueTodos.length;
-  const runList=[...runs].sort((a,b)=>{const ab=a.booking_id?hm((todays.find(x=>x.id===a.booking_id)||{}).slot_time):9999,bb=b.booking_id?hm((todays.find(x=>x.id===b.booking_id)||{}).slot_time):9999;return(a.run_date<today?-1:0)-(b.run_date<today?-1:0)||ab-bb});
+  const runList=onePerChecklist(runs).sort((a,b)=>{const ab=a.booking_id?hm((todays.find(x=>x.id===a.booking_id)||{}).slot_time):9999,bb=b.booking_id?hm((todays.find(x=>x.id===b.booking_id)||{}).slot_time):9999;return(a.run_date<today?-1:0)-(b.run_date<today?-1:0)||ab-bb});
   document.getElementById('jobsSub').textContent=(runList.length+dueTodos.length)?`${runList.length+dueTodos.length} to do`:'';
   let html='';
   if(runList.length){
