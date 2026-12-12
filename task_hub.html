@@ -289,7 +289,7 @@ table.ans td{padding:7px 6px;border-top:1px solid var(--border);vertical-align:t
 })();
 </script>
 <script>
-const BUILD_VERSION = '2.11.0'; // v2.11.0: Finishing a checklist closes the other open copies of that same checklist (marked skipped with a note, kept in History). A copy for a game later today that hasn't been played yet stays open.
+const BUILD_VERSION = '2.11.1'; // v2.11.1: Checklist editor: changing an item's text no longer hits a script error (the line under it now updates, and pasted line breaks are joined up). | v2.11.0: Finishing a checklist closes the other open copies of that same checklist (marked skipped with a note, kept in History). A copy for a game later today that hasn't been played yet stays open.
 // Previous build: 2.10.0 — v2.10.0: Each checklist shows once. 'Start a checklist' carries on with the open copy (furthest along) instead of making another. Only one shut down per room is open at a time: no new one after a game while an earlier one is still waiting. Job lists show one row per checklist, with 'N copies open' when there are extras.
 // Previous build: 2.9.2 — v2.9.2: big − / + buttons on checklist number questions.
 // Previous build: 2.9.1 — v2.9.1: checklist editor text wraps and grows; typing boxes have a clearer outline.
@@ -1598,7 +1598,7 @@ function edItemHtml(it,idx){
   const sel=(name,val,opts)=>`<select class="form-select" onchange="edSet('${it.key}','${name}',this.value)">${opts.map(([v,l])=>`<option value="${escapeHtml(v)}" ${String(val??'')===String(v)?'selected':''}>${escapeHtml(l)}</option>`).join('')}</select>`;
   return`<div class="ed-item ${parent?'child':''} ${open?'open':''}" id="edi-${it.key}">
     <div class="ed-row"><span class="ed-num">${num}</span>
-      <textarea rows="1" class="form-textarea ed-grow ed-label ${it.item_type==='heading'?'is-heading':''}" placeholder="${parent?'Follow-up question':'Type the item / question'}" oninput="edGrow(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" onchange="this.value=this.value.replace(/\s*\n+\s*/g,' ');edSet('${it.key}','label',this.value)">${escapeHtml(it.label)}</textarea>
+      <textarea rows="1" class="form-textarea ed-grow ed-label ${it.item_type==='heading'?'is-heading':''}" placeholder="${parent?'Follow-up question':'Type the item / question'}" oninput="edGrow(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" onchange="this.value=this.value.replace(/\\s*\\n+\\s*/g,' ');edSet('${it.key}','label',this.value)">${escapeHtml(it.label)}</textarea>
       <button type="button" class="ed-more" title="${open?'Close':'More settings'}" onclick="edToggle('${it.key}')"><i class="ti ti-chevron-${open?'up':'down'}"></i></button></div>
     <div class="ed-sub" onclick="edToggle('${it.key}')">${escapeHtml(edItemSummary(it,parent))}</div>
     ${open?`<div class="ed-detail">

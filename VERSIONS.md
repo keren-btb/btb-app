@@ -451,6 +451,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.0.0 — 2026-11-27 — NEW page: Google reviews for the website (copy-and-paste version). Paste a review from Google and it fills in name, stars, rough date (from "3 weeks ago"), room and words (your own reply is left out) for you to check and Save. Each review has a Show / Hide switch, a pin (first on the website), Change and Delete (asks first). The website shows only reviews switched to Show. Admin / manager / owner only (enforced by the database). Needs sql/2026-11-27_site_reviews.sql run first (new table site_reviews + public_site_reviews() for the website; starts with the 3 reviews already on the new site). Later: automatic import once Google approves Business Profile API access.
 
 ## booking_widget.html
+- v1.7.77 — 2026-12-12 — Switching 'By game' / 'By date' and back no longer leaves the last game's dates on screen with no game picked (tapping next week there did nothing).
 - v1.7.76 — 2026-12-07 — 'I've read and agree to the booking policy' tick box, with a 'Read the booking policy' drop-down (cancellation/deposit rules; fewer people: 3 minimum for one room, 4 per room for two or more), on the booking review screen and the group request form. Must be ticked to send.
 - v1.7.73 — 2026-12-07 — Game icons can be pictures (btb_icon.js).
 - v1.7.72 — 2026-12-07 — Error logger skips search-engine bots (Googlebot, Bingbot, GoogleOther, etc.), which were filling Settings > Errors with 'Failed to fetch' from crawling the page. Real visitors are still logged as before.
@@ -532,6 +533,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.1.1 — 2026-07-28 — Seeded from repo (no changelog note found in code at this version)
 
 ## waiver.html
+- v1.0.9 — 2026-12-12 — 'Done Adding Players' with a teammate's details typed but not saved now offers to save them first, instead of dropping them.
 - v1.0.8 — 2026-12-07 — Game icons can be pictures (btb_icon.js); game dropdown shows the name only for picture icons.
 - v1.0.7 — 2026-11-23 — Pre-fill works when staff open it from BtB App (their login); public visitors fill in by hand.
 - v1.0.6 — 2026-11-16 — Error logging. Uncaught errors and failed background tasks on this page are now saved to the Supabase error_logs table so they show up in the app under Settings > Errors (page name, build version, time, device; at most 20 per page load, duplicates skipped). Nothing visible changes for customers and no customer details are sent. Nothing existing was changed or removed.
@@ -595,6 +597,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.2.4 — 2026-07-28 — Single sign-on (shared localStorage session key 'btb_staff_session', also fixes a token-refresh bug where refreshAuthToken() was saving to the wrong key 'btb_user' instead of 'btb_inbox_user') + fixed login screen briefly flashing on load when already logged in
 
 ## task_hub.html
+- v2.11.1 — 2026-12-12 — Checklist editor: changing an item's text no longer hits a script error (the summary line under it updates, pasted line breaks are joined).
 - v2.11.0 — 2026-12-12 — Finishing a checklist closes the other open copies of that same checklist (skipped with a note, kept in History). A copy for a game later today that hasn't been played yet stays open.
 - v2.10.0 — 2026-12-12 — Each checklist shows once. 'Start a checklist' carries on with the open copy instead of making another. Only one shut down per room open at a time. Job lists show one row per checklist with 'N copies open'.
 - v2.9.2 — 2026-12-08 — Checklist number questions (counts and %) have big − / + buttons (uses btb_stepper.js); typing still works. Other units stay as a plain box.

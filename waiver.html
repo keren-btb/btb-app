@@ -414,7 +414,7 @@ const H = {'Content-Type':'application/json','Authorization':`Bearer ${SB_ANON}`
 // BUILD VERSION — bump this each time this file is shipped, so you can confirm
 // in the browser console which copy you're looking at. (No header UI tag for
 // this one yet — this file didn't have build version tracking before.)
-const BUILD_VERSION = '1.0.8'; // v1.0.8: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.0.7: Pre-fill works when staff open it from BtB App (uses their login); public visitors fill it in by hand.
+const BUILD_VERSION = '1.0.9'; // v1.0.9: 'Done Adding Players' with a teammate's details typed but not saved now offers to save them, instead of dropping them. | v1.0.8: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.0.7: Pre-fill works when staff open it from BtB App (uses their login); public visitors fill it in by hand.
 
 // Previous build: 1.0.6 — // v1.0.6: Error logging. Uncaught errors and failed background tasks on this page are now saved to the Supabase error_logs table so they show up in the app under Settings > Errors (page name, build version, time, device; at most 20 per page load, duplicates skipped). Nothing visible changes for customers and no customer details are sent. Nothing existing was changed or removed. | v1.0.5: Suite-wide mobile viewport fix — body now uses 100dvh instead of 100vh, and its bottom padding now adds env(safe-area-inset-bottom) so the signature/submit area isn't hidden under the iPhone home-indicator area.
 // v1.0.1: Security fix — escaped roster names and role before inserting into innerHTML on the review screen, closing a same-session reflected-XSS risk on shared front-desk devices
@@ -640,6 +640,14 @@ function saveActivePlayer() {
 }
 
 function closePlayerLoop() {
+  // v1.0.9: details typed for a teammate but not saved with 'Save & Next' were dropped without a word — offer to save them first
+  const typed = ['fFirst','fLast','fEmail'].some(id => (document.getElementById(id)?.value || '').trim());
+  if (typed) {
+    if (!confirm("You've typed a teammate's details but haven't saved them yet.\n\nOK = save them and carry on\nCancel = go back")) return;
+    const before = globalTeamArray.length;
+    saveActivePlayer();
+    if (globalTeamArray.length === before) return; // something missing — saveActivePlayer has said what
+  }
   document.getElementById('playerSection').style.display = 'none';
   renderRosterSummary();
   document.getElementById('finalSignOffSection').style.display = 'block';
