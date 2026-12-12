@@ -43,6 +43,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.2.0 — 2026-12-07 — Can be resent from the staff portal by an owner/manager with the latest info, marked 'Updated' (not logged, Sunday email still goes). Group requests show as one orange 'Group request — not confirmed yet' line; booking requests in orange; abandoned bookings left out.
 
 ## pos.html
+- v1.9.41 — 2026-12-12 — A booking whose total is $0 (e.g. fully paid by a voucher) shows as Fully paid. Before, a saved $0 total was read as 'no price', so the normal game price showed as owing.
 - v1.9.40 — 2026-12-11 — Works with the front desk screen (?from=front_desk): a '← Front desk' button in the corner; ?cat= opens VR, Vouchers, Board games or General sale; ?product= puts that game in the cart; Take payment shows only that booking (or its package); after a booking is fully paid, a product sale, or a voucher (with a 'Done — back to the front desk' button) it goes back to the front desk. Nothing changes when POS is opened any other way.
 - v1.9.39 — 2026-12-11 — Group bookings have an 'Add a product' button (drinks, VR casual, games to buy), also linked from the Add item screen.
 - v1.9.38 — 2026-12-10 — Activate voucher has an optional 'Statement ref / comment' box, saved to the voucher notes and shown on the card.
@@ -183,6 +184,7 @@ Newest entry per file goes at the top of that file's list.
 - v16.4.6 — 2026-08-03 — Added .time-group-wrapper / .time-group-label styles for the new same-time booking grouping, then thickened the connecting line (4px→8px) and enlarged the shared time label (13px→17px, bold) for better readability
 
 ## btb_app.html
+- v16.6.13 — 2026-12-12 — A booking whose total is $0 (e.g. fully paid by a voucher) shows as Paid on the calendar instead of the normal game price as owing.
 - v16.6.12 — 2026-12-11 — The front desk login only sees the New booking form: Quick book from the front desk shows the form on its own (calendar covered), Cancel goes back to the front desk, and opening the app any other way goes to the front desk.
 - v16.6.11 — 2026-12-11 — 'Front desk' in the profile menu (owners, managers and logins with the front desk ticked). The front desk login goes straight to the front desk screen when it opens the app. Staff Portal (profile menu and Settings card) only shows for logins with Staff Portal ticked.
 - v16.6.10 — 2026-12-11 — Front desk Quick book: ?quick=<game>&time=HH:MM&from=front_desk opens the New booking form with the game, day (?date=) and time filled in, shows a 'Back to the front desk' button, and goes back to the front desk after saving.
