@@ -73,6 +73,153 @@ body{background:#e5e7eb;min-height:100vh;min-height:100dvh;font-family:-apple-sy
 .ps-pay-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .ps-method-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
 
+/* ── v1.9.42: SELL SCREEN — split till (option A, picked 12 Dec) ─────────
+   Dark front-desk colours. Left: category pills, search, big product tiles.
+   Right: this sale with big − / + buttons, big total, Eftpos and Cash.
+   Phones: tiles fill the screen, a teal bar at the bottom opens the sale. */
+#posProdSection.psa{background:#140c2b;color:#f5f3ff;flex-direction:row;gap:18px;padding:16px 18px calc(16px + env(safe-area-inset-bottom))}
+body.psa-on #fdBack{display:none}
+.psa button,.psa-sheet button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.psa button:disabled,.psa-sheet button:disabled{opacity:.35;cursor:not-allowed}
+.psa-left{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.psa-pills{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;flex-shrink:0}
+.psa-pill{--c:#22d3ee;display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 20px;border-radius:999px;border:2px solid var(--c);background:rgba(255,255,255,.03);color:#f5f3ff;font-size:18px;font-weight:800;cursor:pointer;text-decoration:none;white-space:nowrap;font-family:inherit}
+.psa-pill.on{background:var(--c);color:#140c2b}
+.psa-pill.psa-dash{border-style:dashed;color:var(--c);background:transparent}
+.psa-pill.psa-fd{border-color:#07b4c5;background:#07b4c5;color:#fff}
+.psa-tools{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-shrink:0}
+.psa-search{position:relative;flex:1;min-width:0}
+.psa-search i{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#a79fc9;font-size:20px;pointer-events:none}
+.psa-search input{width:100%;height:56px;border-radius:16px;border:2px solid rgba(167,139,250,.25);background:#1a1035;color:#f5f3ff;font-size:18px;font-family:inherit;padding:0 16px 0 46px;outline:none;-webkit-appearance:none;appearance:none}
+.psa-search input:focus{border-color:#22d3ee}
+.psa-search input::placeholder{color:#a79fc9}
+.psa-soldout{display:flex;align-items:center;gap:8px;height:56px;padding:0 16px;border-radius:16px;background:#1a1035;border:2px solid rgba(167,139,250,.18);color:#c4bde6;font-size:16px;font-weight:700;cursor:pointer;white-space:nowrap;user-select:none}
+.psa-soldout input{width:22px;height:22px;accent-color:#22d3ee}
+.psa-grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;align-content:start;padding-bottom:12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.psa-tile{--c:#22d3ee;position:relative;background:#231647;border:2px solid transparent;border-radius:20px;padding:14px 16px;min-height:128px;cursor:pointer;display:flex;flex-direction:column;gap:4px;user-select:none;-webkit-user-select:none;transition:transform .08s}
+.psa-tile:active{transform:scale(.97)}
+.psa-tile.in{border-color:#22d3ee}
+.psa-tile.out{opacity:.45}
+.psa-tname{display:flex;gap:8px;align-items:flex-start;font-size:19px;font-weight:800;line-height:1.2;padding-right:30px}
+.psa-tname span:last-child{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.psa-dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex-shrink:0;margin-top:5px}
+.psa-tsub{font-size:14px;color:#a79fc9;padding-left:20px}
+.psa-tprice{font-size:28px;font-weight:900;color:var(--c);margin-top:auto;padding-top:4px}
+.psa-tmeta{font-size:14px;color:#c4bde6;font-weight:600;padding-right:70px}
+.psa-tnote{font-size:12px;color:#8b82b3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-right:70px}
+.psa-info{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.1);color:#f5f3ff;font-size:19px;cursor:pointer}
+.psa-badge{position:absolute;right:12px;bottom:12px;background:#07b4c5;color:#fff;font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px}
+.psa-none,.psa-empty{grid-column:1/-1;color:#a79fc9;font-size:17px;text-align:center;padding:30px 10px}
+.psa-cart{flex:0 0 clamp(360px,36vw,560px);display:flex;flex-direction:column;background:#1a1035;border-radius:24px;overflow:hidden;border:1px solid rgba(167,139,250,.18)}
+.psa-cart-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid rgba(167,139,250,.18);flex-shrink:0}
+.psa-cart-title{flex:1;font-size:22px;font-weight:900;white-space:nowrap}
+.psa-cart-title span{font-size:16px;color:#a79fc9;font-weight:700;margin-left:6px}
+.psa-clear,.psa-cart-close{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid rgba(167,139,250,.3);background:transparent;color:#c4bde6;font-size:16px;font-weight:700;cursor:pointer}
+.psa-cart-close{display:none;background:#231647;color:#f5f3ff}
+.psa-lines{flex:1;overflow-y:auto;padding:4px 18px;-webkit-overflow-scrolling:touch}
+.psa-line{display:flex;align-items:center;gap:12px;min-height:76px;border-bottom:1px solid rgba(167,139,250,.12);padding:6px 0}
+.psa-lname{flex:1;min-width:0;font-size:18px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.psa-lunit{font-size:13px;color:#a79fc9;font-weight:600}
+.psa-step{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.psa-step button{width:54px;height:54px;border-radius:50%;border:2px solid rgba(167,139,250,.35);background:#231647;color:#f5f3ff;font-size:26px;font-weight:800;cursor:pointer;line-height:1;padding:0}
+.psa-step span{min-width:28px;text-align:center;font-size:20px;font-weight:900}
+.psa-lamt{min-width:84px;text-align:right;font-size:19px;font-weight:900;flex-shrink:0}
+.psa-adjline .psa-lname{font-size:16px;color:#c4b5fd}
+.psa-adjline .psa-lamt{color:#86efac}
+.psa-adjline.minus .psa-lamt{color:#fca5a5}
+.psa-x{width:48px;height:48px;border-radius:50%;border:none;background:rgba(239,68,68,.18);color:#fca5a5;font-size:26px;cursor:pointer;flex-shrink:0;padding:0}
+.psa-note{font-size:15px;color:#fcd34d;padding:10px 0}
+.psa-foot{padding:12px 18px 16px;border-top:1px solid rgba(167,139,250,.18);flex-shrink:0}
+.psa-adj{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.psa-adj button{min-height:52px;border-radius:14px;border:2px solid rgba(167,139,250,.3);background:#231647;color:#f5f3ff;font-size:16px;font-weight:800;cursor:pointer;padding:0 6px}
+.psa-total-row{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;gap:10px}
+.psa-total-row>span:first-child{font-size:20px;color:#a79fc9;font-weight:800}
+#prodSaleTotal{font-size:64px;font-weight:900;letter-spacing:-1px;line-height:1;white-space:nowrap}
+.psa-pay{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.psa-pay button{min-height:96px;border:none;border-radius:20px;color:#fff;font-size:28px;font-weight:900;cursor:pointer}
+.psa-eftpos{background:#07b4c5}
+.psa-cash{background:#22c55e}
+.psa-other{width:100%;margin-top:6px;min-height:48px;border-radius:14px;border:none;background:transparent;color:#c4bde6;font-size:16px;font-weight:700;text-decoration:underline;cursor:pointer}
+.psa-bar{display:none}
+@media(max-height:760px) and (min-width:821px){.psa-pay button{min-height:76px}#prodSaleTotal{font-size:52px}.psa-line{min-height:66px}}
+/* sheets (pay, keypad, voucher, done) */
+.psa-sheet-wrap{display:none;position:fixed;inset:0;z-index:980;background:rgba(10,6,24,.72);align-items:center;justify-content:center;padding:20px}
+.psa-sheet-wrap.open{display:flex}
+.psa-sheet{width:100%;max-width:620px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;background:#1a1035;color:#f5f3ff;border:1px solid rgba(167,139,250,.25);border-radius:28px;padding:20px 24px 22px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
+.psa-sh-head{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.psa-sh-title{flex:1;font-size:26px;font-weight:900;overflow-wrap:anywhere}
+.psa-sh-x{width:52px;height:52px;border-radius:50%;border:none;background:#231647;color:#f5f3ff;font-size:28px;cursor:pointer;flex-shrink:0;padding:0}
+.psa-sh-sub{font-size:17px;color:#c4bde6;margin:4px 0 12px}
+.psa-big{font-size:64px;font-weight:900;text-align:center;margin:8px 0 16px;letter-spacing:-1px}
+.psa-go{width:100%;min-height:80px;border:none;border-radius:20px;color:#fff;font-size:24px;font-weight:900;cursor:pointer;margin-top:6px}
+.psa-go.teal{background:#07b4c5}
+.psa-go.green{background:#22c55e}
+.psa-go.red{background:#ef4444}
+.psa-back{width:100%;min-height:56px;border:none;background:transparent;color:#c4bde6;font-size:18px;font-weight:700;cursor:pointer;margin-top:4px}
+.psa-msg{min-height:22px;text-align:center;font-size:16px;font-weight:700;margin-top:6px}
+.psa-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+.psa-opt{min-height:64px;border-radius:16px;border:2px solid rgba(167,139,250,.3);background:#231647;color:#f5f3ff;font-size:20px;font-weight:800;cursor:pointer;padding:0 8px}
+.psa-opt.on{border-color:#22d3ee;background:rgba(34,211,238,.18)}
+.psa-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.psa-chips .psa-opt{min-height:52px;font-size:17px;padding:0 16px}
+.psa-change{display:flex;justify-content:space-between;align-items:baseline;background:#231647;border-radius:16px;padding:12px 18px;margin-bottom:10px}
+.psa-change span{font-size:18px;color:#c4bde6;font-weight:700}
+.psa-change b{font-size:40px;font-weight:900;color:#86efac}
+.psa-keyshow{font-size:52px;font-weight:900;text-align:center;background:#140c2b;border-radius:16px;padding:8px;margin-bottom:12px}
+.psa-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.psa-keys button{min-height:68px;border-radius:16px;border:none;background:#231647;color:#f5f3ff;font-size:28px;font-weight:800;cursor:pointer}
+.psa-field{width:100%;height:56px;border-radius:14px;border:2px solid rgba(167,139,250,.3);background:#140c2b;color:#f5f3ff;font-size:18px;font-family:inherit;padding:0 14px;outline:none;margin-bottom:12px}
+.psa-field:focus{border-color:#22d3ee}
+.psa-label{font-size:14px;font-weight:800;color:#c4bde6;text-transform:uppercase;letter-spacing:.5px;margin:4px 0 8px}
+.psa-done-tick{width:84px;height:84px;border-radius:50%;background:#22c55e;color:#fff;font-size:48px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:6px auto 12px}
+.psa-warn{background:rgba(245,158,11,.15);color:#fcd34d;border-radius:12px;padding:10px 14px;font-size:15px;margin-bottom:10px}
+.psa-sheet .voucher-row{display:flex;gap:10px;margin-bottom:8px}
+.psa-sheet .voucher-input{flex:1;height:56px;font-size:18px;border-radius:14px;border:2px solid rgba(167,139,250,.3);background:#140c2b;color:#f5f3ff;padding:0 14px}
+.psa-sheet .voucher-input:focus{border-color:#22d3ee}
+.psa-sheet .voucher-apply-btn{min-height:56px;padding:0 22px;border-radius:14px;font-size:18px;font-weight:800}
+.psa-sheet #posProdPayVoucherResults{max-height:300px!important}
+.psa-sheet #posProdPayVoucherResults>div{background:#231647!important;border-color:rgba(167,139,250,.3)!important;padding:12px 14px!important;border-radius:14px!important}
+.psa-sheet #posProdPayVoucherResults>div>div{font-size:16px!important}
+.psa-sheet #posProdPayVoucherResults>div>div:not(:first-child){color:#d6d0f0!important}
+.psa-sheet #posProdPayVoucherMsg{font-size:16px!important;margin-top:8px}
+@media(max-width:820px){
+  #posProdSection.psa{flex-direction:column;gap:0;padding:10px 10px 0}
+  .psa-pills{flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:0 -10px 10px;padding:0 10px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .psa-pills::-webkit-scrollbar{display:none}
+  .psa-pill{min-height:48px;font-size:16px;padding:0 16px;flex-shrink:0}
+  .psa-tools{gap:8px;margin-bottom:10px}
+  .psa-search input{height:48px;font-size:16px}
+  .psa-soldout{height:48px;font-size:14px;padding:0 12px}
+  .psa-soldout input{width:20px;height:20px}
+  .psa-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .psa-tile{min-height:108px;padding:12px;border-radius:16px}
+  .psa-tname{font-size:16px;padding-right:34px}
+  .psa-tprice{font-size:22px}
+  .psa-tmeta,.psa-tnote{padding-right:0}
+  .psa-badge{position:static;align-self:flex-start;margin-top:4px}
+  .psa-cart{display:none;position:fixed;inset:0;z-index:960;border-radius:0;border:none}
+  .psa.cart-open .psa-cart{display:flex}
+  .psa-cart-head{padding:max(12px,env(safe-area-inset-top)) 12px 12px}
+  .psa-cart-close{display:inline-flex;align-items:center}
+  .psa-cart-title{font-size:20px}
+  .psa-lines{padding:4px 12px}
+  .psa-step button{width:46px;height:46px;font-size:22px}
+  .psa-lname{font-size:16px}
+  .psa-lamt{min-width:70px;font-size:17px}
+  .psa-foot{padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+  .psa-adj button{font-size:14px;min-height:48px}
+  #prodSaleTotal{font-size:48px}
+  .psa-pay button{min-height:80px;font-size:24px}
+  .psa-bar{display:flex;align-items:center;gap:12px;margin:0 -10px;padding:0 18px env(safe-area-inset-bottom);min-height:76px;background:#07b4c5;color:#fff;border:none;font-size:17px;font-weight:800;flex-shrink:0;cursor:pointer;width:calc(100% + 20px)}
+  .psa-bar:disabled{background:#2b1c57;opacity:1!important;color:#a79fc9}
+  .psa-bar #psaBarTotal{flex:1;text-align:center;font-size:24px;font-weight:900}
+  .psa-sheet-wrap{align-items:flex-end;padding:0}
+  .psa-sheet{max-width:none;border-radius:24px 24px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));max-height:94vh;max-height:94dvh}
+  .psa-big{font-size:52px}
+  .psa-keys button{min-height:60px}
+  .psa-keyshow{font-size:44px}
+}
+
 /* ── BOOKINGS VIEW — split layout ───────────────── */
 #posSection{display:none;flex:1;overflow:hidden}
 
@@ -445,32 +592,74 @@ body{background:#e5e7eb;min-height:100vh;min-height:100dvh;font-family:-apple-sy
     </div>
   </div>
 
-  <!-- ── PRODUCT SALE VIEW ──────────────────────── -->
-  <div id="posProdSection" style="display:none;flex:1;overflow:hidden;flex-direction:column">
+  <!-- ── PRODUCT SALE VIEW (v1.9.42: split till) ── -->
+  <div id="posProdSection" class="psa" style="display:none;flex:1;overflow:hidden">
+    <div class="psa-left">
+      <div class="psa-pills" id="posProdCatTabs"></div>
+      <div class="psa-tools">
+        <div class="psa-search">
+          <i class="ti ti-search"></i>
+          <input type="search" id="prodSaleSearch" placeholder="Search products…" oninput="renderProdSaleGrid()" autocomplete="off" autocorrect="off" spellcheck="false">
+        </div>
+        <label class="psa-soldout"><input type="checkbox" id="prodSaleHideSoldOut" onchange="renderProdSaleGrid()"> Hide sold out</label>
+      </div>
+      <div class="psa-grid" id="prodSaleGrid"></div>
+    </div>
+    <div class="psa-cart" id="psaCart">
+      <div class="psa-cart-head">
+        <button class="psa-cart-close" onclick="psaShowCart(false)">← Add more</button>
+        <div class="psa-cart-title">This sale<span id="prodSaleCartCount"></span></div>
+        <button class="psa-clear" onclick="psaClear()">Clear</button>
+      </div>
+      <div class="psa-lines" id="prodSaleCart"></div>
+      <div class="psa-foot">
+        <div class="psa-adj">
+          <button onclick="psaOpen('voucher')">Use voucher</button>
+          <button onclick="psaOpen('off')">Money off</button>
+          <button onclick="psaOpen('add')">Add money</button>
+        </div>
+        <div class="psa-total-row"><span>Total</span><span id="prodSaleTotal">$0.00</span></div>
+        <div class="psa-pay">
+          <button class="psa-eftpos" id="psaEftposBtn" disabled onclick="psaOpen('eftpos')">Eftpos</button>
+          <button class="psa-cash" id="psaCashBtn" disabled onclick="psaOpen('cash')">Cash</button>
+        </div>
+        <button class="psa-other" id="psaOtherBtn" disabled onclick="psaOpen('other')">Other ways: Stripe, bank, invoice</button>
+        <!-- the old 'Ready to pay' button, kept hidden so older code still finds it -->
+        <button id="posProdReadyBtn" style="display:none" disabled onclick="openProdSalePay()"></button>
+      </div>
+    </div>
+    <button class="psa-bar" id="psaBar" disabled onclick="psaShowCart(true)"><span id="psaBarCount">Nothing yet</span><span id="psaBarTotal">$0.00</span><span>Pay →</span></button>
+  </div>
+  <div class="psa-sheet-wrap" id="psaSheetWrap" onclick="if(event.target===this)psaClose()"><div class="psa-sheet" id="psaSheet" role="dialog" aria-modal="true"></div></div>
+  <!-- The sell screen before v1.9.42, kept for reference (a template is never shown). -->
+  <template id="psaOldSellScreen">
+  <div data-old-id="posProdSection" style="display:none;flex:1;overflow:hidden;flex-direction:column">
     <div class="prod-sale-scroll">
-      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px" id="posProdCatTabs"></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px" data-old-id="posProdCatTabs"></div>
       <div style="position:relative;margin-bottom:6px">
-        <input type="text" id="prodSaleSearch" placeholder="Search products…" oninput="renderProdSaleGrid()" style="width:100%;font-size:13px;font-family:inherit;border:1px solid #e5e7eb;border-radius:8px;padding:8px 10px 8px 32px;background:#f9fafb">
+        <input type="text" data-old-id="prodSaleSearch" placeholder="Search products…" oninput="renderProdSaleGrid()" style="width:100%;font-size:13px;font-family:inherit;border:1px solid #e5e7eb;border-radius:8px;padding:8px 10px 8px 32px;background:#f9fafb">
         <i class="ti ti-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#9ca3af;font-size:14px"></i>
       </div>
-      <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:#6b7280;cursor:pointer;margin-bottom:10px;width:fit-content"><input type="checkbox" id="prodSaleHideSoldOut" onchange="renderProdSaleGrid()" style="accent-color:#07b4c5;width:14px;height:14px"> Hide sold out</label>
-      <div class="prod-sale-grid" id="prodSaleGrid"></div>
+      <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:#6b7280;cursor:pointer;margin-bottom:10px;width:fit-content"><input type="checkbox" data-old-id="prodSaleHideSoldOut" onchange="renderProdSaleGrid()" style="accent-color:#07b4c5;width:14px;height:14px"> Hide sold out</label>
+      <div class="prod-sale-grid" data-old-id="prodSaleGrid"></div>
     </div>
     <div class="prod-sale-footer">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <div style="font-size:13px;font-weight:700;color:#374151">Cart <span id="prodSaleCartCount" style="color:#9ca3af"></span></div>
+        <div style="font-size:13px;font-weight:700;color:#374151">Cart <span data-old-id="prodSaleCartCount" style="color:#9ca3af"></span></div>
         <button onclick="clearProdSaleCart()" style="font-size:12px;color:#9ca3af;background:none;border:none;cursor:pointer">Clear</button>
       </div>
-      <div id="prodSaleCart" style="margin-bottom:10px;max-height:120px;overflow-y:auto"></div>
+      <div data-old-id="prodSaleCart" style="margin-bottom:10px;max-height:120px;overflow-y:auto"></div>
       <div class="ps-ready-bar">
         <div class="ps-ready-info">
           <div class="ps-ready-count">Total</div>
-          <div class="ps-ready-total" id="prodSaleTotal">$0.00</div>
+          <div class="ps-ready-total" data-old-id="prodSaleTotal">$0.00</div>
         </div>
-        <button class="ps-ready-btn" id="posProdReadyBtn" disabled onclick="openProdSalePay()">💳 Ready to pay →</button>
+        <button class="ps-ready-btn" data-old-id="posProdReadyBtn" disabled onclick="openProdSalePay()">💳 Ready to pay →</button>
       </div>
     </div>
   </div>
+
+  </template>
 
   <!-- ── PRODUCT SALE — PAYMENT OVERLAY ──────────── -->
   <div class="ps-pay-overlay" id="posProdPayOverlay">
@@ -783,7 +972,7 @@ async function callEdgeFunction(action,params={},token=null){
 
 // BUILD VERSION — bump this each time this file is shipped, so you can
 // confirm in the header (and browser console) which copy you're looking at.
-const BUILD_VERSION = '1.9.41'; // v1.9.41: a booking whose total is $0 (e.g. fully paid by a voucher) now shows as Fully paid — before, a saved $0 total was read as 'no price' and the normal game price showed as owing. | v1.9.40: works with the front desk screen (?from=front_desk): a '← Front desk' button in the corner; ?cat= opens VR, Vouchers, Board games or General sale; ?product= puts that game in the cart; Take payment shows only that booking (or its package); after a booking is fully paid, a product sale or a voucher it goes back to the front desk. Nothing changes when POS is opened any other way. | v1.9.39: group bookings have an 'Add a product' button (drinks, VR casual, games).
+const BUILD_VERSION = '1.9.42'; // v1.9.42: new sell screen for the 14" touch screen and phones (the 'split till' Keren picked): big category pills, big product tiles with the price and stock, this sale on the right with big − / + buttons and a big total, Eftpos and Cash buttons (Cash works out the change), Other ways for Stripe, bank transfer or invoice, big number pad for money off, add money and type-the-price items, a 'Sale saved' screen, and taps can't save a sale twice. Phones: two columns of tiles and a teal bar at the bottom that opens the sale. Sales save exactly as before. | v1.9.41: a booking whose total is $0 (e.g. fully paid by a voucher) now shows as Fully paid — before, a saved $0 total was read as 'no price' and the normal game price showed as owing. | v1.9.40: works with the front desk screen (?from=front_desk): a '← Front desk' button in the corner; ?cat= opens VR, Vouchers, Board games or General sale; ?product= puts that game in the cart; Take payment shows only that booking (or its package); after a booking is fully paid, a product sale or a voucher it goes back to the front desk. Nothing changes when POS is opened any other way. | v1.9.39: group bookings have an 'Add a product' button (drinks, VR casual, games).
 // Previous build: 1.9.37 — v1.9.37: Activate voucher has a 'Date paid' box (defaults to today), and the voucher card shows the date paid.
 // Previous build: 1.9.36 — // v1.9.36: pos.html?voucher_code=<code> opens Vouchers with that voucher found (from the Vouchers box on a client). | v1.9.35: pos.html?voucher_client=<id> (the Voucher button on a client) opens Vouchers with that client's name, phone and email filled in, links the voucher to that client, and shows a Back to client link. | v1.9.34: Players boxes (voucher by players, add a room to a group) have big − / + buttons (btb_stepper.js). | v1.9.33: every voucher email (quick send on issue, Activate, Attach/Resend design) now also logs to the linked client's Emails/Calls/Notes timeline, the same way enquiry emails do — it wasn't doing this before, so sent vouchers never showed up there.
 // Previous build: 1.9.32 — // v1.9.32: hover tooltip now shows above the cursor by default (falling back below only if there's no room above) instead of below-right, so a larger mouse pointer doesn't sit over/hide the text.
@@ -1220,7 +1409,7 @@ function jumpToBookingFromURL(bookingId){
   selectedBookingId=bookingId;
   document.getElementById('posHome').style.display='none';
   document.getElementById('posSection').style.display='flex';
-  document.getElementById('posProdSection').style.display='none';
+  document.getElementById('posProdSection').style.display='none';document.body.classList.remove('psa-on');if(typeof psaClose==='function')psaClose(true);
   document.getElementById('posVoucherSection').style.display='none';
   document.getElementById('headerSub').innerHTML='<span onclick="showPOSHome()" style="cursor:pointer;color:#07b4c5">← Home</span> · Bookings';
   const totals=document.getElementById('posTotals');
@@ -1391,7 +1580,7 @@ function openWaiver(bookingId){const url=bookingId?`waiver.html?booking_id=${boo
 function showPOSHome(){
   document.getElementById('posHome').style.display='';
   document.getElementById('posSection').style.display='none';
-  document.getElementById('posProdSection').style.display='none';
+  document.getElementById('posProdSection').style.display='none';document.body.classList.remove('psa-on');if(typeof psaClose==='function')psaClose(true);
   document.getElementById('posVoucherSection').style.display='none';
   document.getElementById('headerSub').innerHTML='POS';
   renderPOSHome();
@@ -1399,7 +1588,7 @@ function showPOSHome(){
 function showVouchers(){
   document.getElementById('posHome').style.display='none';
   document.getElementById('posSection').style.display='none';
-  document.getElementById('posProdSection').style.display='none';
+  document.getElementById('posProdSection').style.display='none';document.body.classList.remove('psa-on');if(typeof psaClose==='function')psaClose(true);
   document.getElementById('posVoucherSection').style.display='flex';
   document.getElementById('headerSub').innerHTML='<span onclick="showPOSHome()" style="cursor:pointer;color:#07b4c5">← Home</span> · Vouchers';
   // Reset form state
@@ -1427,7 +1616,7 @@ function showVouchers(){
 function showBookings(){
   document.getElementById('posHome').style.display='none';
   document.getElementById('posSection').style.display='flex';
-  document.getElementById('posProdSection').style.display='none';
+  document.getElementById('posProdSection').style.display='none';document.body.classList.remove('psa-on');if(typeof psaClose==='function')psaClose(true);
   document.getElementById('posVoucherSection').style.display='none';
   document.getElementById('headerSub').innerHTML='<span onclick="showPOSHome()" style="cursor:pointer;color:#07b4c5">← Home</span> · Bookings';
   const totals=document.getElementById('posTotals');
@@ -3136,8 +3325,10 @@ function showProductCat(catId){
   document.getElementById('posVoucherSection').style.display='none';
   document.getElementById('headerSub').innerHTML=`<span onclick="showPOSHome()" style="cursor:pointer;color:#07b4c5">← Home</span> · ${cat.label}`;
   const tabs=document.getElementById('posProdCatTabs');
-  const allCats=[['__trade_show__','🎪 Trade Show'],['All','All'],['Food/Drink','Food/Drink'],['Escape Room','Escape Room'],['Boardgame','Boardgame'],['Book','Book'],['VR','VR'],['Other','Other']];
-  tabs.innerHTML=allCats.map(([c,label])=>`<button class="avail-slot${c===prodSaleCat?' on':''}" style="font-size:11px;padding:3px 9px" onclick="setProdSaleCat('${c}',this)">${label}</button>`).join('');
+  // v1.9.42: big category pills (split till); Trade Show and All kept, plus Sell a voucher and Booking payment
+  tabs.innerHTML=psaPillsHTML();
+  psaClose(true);psaShowCart(false);document.body.classList.add('psa-on');
+  const searchEl=document.getElementById('prodSaleSearch');if(searchEl)searchEl.value='';
   renderProdSaleGrid();renderProdSaleCart();
 }
 function setProdSaleCat(cat,btn){prodSaleCat=cat;document.querySelectorAll('#posProdCatTabs button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');renderProdSaleGrid()}
@@ -3146,15 +3337,16 @@ function renderProdSaleGrid(){
   const hideSoldOut=document.getElementById('prodSaleHideSoldOut')?.checked;
   const grid=document.getElementById('prodSaleGrid');if(!grid)return;
   const filtered=products.filter(p=>p.active&&(prodSaleCat==='All'||(prodSaleCat==='__trade_show__'?p.trade_show:p.category===prodSaleCat))&&(!q||p.name.toLowerCase().includes(q))&&(!hideSoldOut||!isSoldOut(p)));
-  if(!filtered.length){grid.innerHTML='<div style="font-size:12px;color:#9ca3af;grid-column:1/-1;padding:12px;text-align:center">No products found.</div>';return}
-  const btnColor=currentPOSCat?.color||'#07b4c5';const rgb=hexToRgb(btnColor);
-grid.innerHTML=filtered.map(p=>{
-  const isBoardgame=p.category==='Boardgame';
-  const color=isBoardgame?productCardColour(p.id):(prodSaleCat==='__trade_show__'?(CATEGORY_COLORS[p.category]||btnColor):btnColor);
-  const soldOut=isSoldOut(p);
-  const leftBits=[];if(p.cost_new_range)leftBits.push('New: '+p.cost_new_range);if(p.notes)leftBits.push(p.notes);
-  const leftHtml=leftBits.length?`<div style="font-size:10px;color:#9ca3af;line-height:1.35">${leftBits.join('<br>')}</div>`:'<div></div>';
-  return`<div onclick="addToProdSaleCart('${p.id}')" style="border:3px solid ${color};border-radius:12px;overflow:hidden;cursor:pointer;background:#fff;display:flex;flex-direction:column;min-height:90px;position:relative;${soldOut?'filter:grayscale(.8);opacity:.6':''}">${isBoardgame?`<button onclick="event.stopPropagation();openGameInfo('${p.id}')" style="position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.25);border:none;color:#fff;font-size:13px;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center">ⓘ</button>`:''}<div style="background:${color};padding:10px 30px 8px 12px"><div style="font-size:14px;font-weight:700;color:#fff;line-height:1.25">${p.favourite?'⭐ ':''}${p.name}</div>${p.sub_name?`<div style="font-size:11px;color:#fff;opacity:.85;margin-top:1px">${p.sub_name}</div>`:''}</div>${soldOut?`<div style="background:#dc2626;color:#fff;font-size:10px;font-weight:700;letter-spacing:.4px;padding:3px 12px;text-align:center">SOLD OUT</div>`:''}<div style="padding:8px 12px 10px;display:flex;justify-content:space-between;align-items:flex-end;gap:6px;flex:1">${leftHtml}<div style="font-size:16px;font-weight:700;color:#111827;white-space:nowrap">$${parseFloat(p.sell_price||0).toFixed(2)}</div></div></div>`}).join('');}
+  if(!filtered.length){grid.innerHTML='<div class="psa-none">No products found.</div>';return}
+  // v1.9.42: split-till tiles — name, big price in the category colour, stock, 'N in sale'
+  grid.innerHTML=filtered.map(p=>{
+    const col=PSA_CAT_COLOURS[p.category]||'#22d3ee';
+    const soldOut=isSoldOut(p);const n=psaInSale(p.id);
+    const meta=[];if(p.stock_qty!=null)meta.push(soldOut?'Sold out':p.stock_qty+' in stock');if(p.variable_price)meta.push('You type the price');
+    const notes=[];if(p.cost_new_range)notes.push('New: '+p.cost_new_range);if(p.notes){const t=psaPlain(p.notes);if(t)notes.push(t)}
+    return `<div class="psa-tile${soldOut?' out':''}${n?' in':''}" data-pid="${p.id}" style="--c:${col}" onclick="addToProdSaleCart('${p.id}')">${p.category==='Boardgame'?`<button class="psa-info" onclick="event.stopPropagation();openGameInfo('${p.id}')" aria-label="About this game">ⓘ</button>`:''}<div class="psa-tname"><span class="psa-dot"></span><span>${p.favourite?'⭐ ':''}${escapeHtml(p.name)}</span></div>${p.sub_name?`<div class="psa-tsub">${escapeHtml(p.sub_name)}</div>`:''}<div class="psa-tprice">$${parseFloat(p.sell_price||0).toFixed(2)}</div>${meta.length?`<div class="psa-tmeta">${meta.join(' · ')}</div>`:''}${notes.length?`<div class="psa-tnote">${escapeHtml(notes.join(' · '))}</div>`:''}<span class="psa-badge" style="${n?'':'display:none'}">${n?n+' in sale':''}</span></div>`;
+  }).join('');
+}
 function addToProdSaleCart(productId){
   const p=products.find(x=>x.id===productId);if(!p)return;if(!stockGuardOK(p))return;
   clearProdSaleSearch();
@@ -3179,9 +3371,9 @@ let vpProductId=null;
 function openVariablePricePrompt(productId){
   const p=products.find(x=>x.id===productId);if(!p)return;
   vpProductId=productId;
-  document.getElementById('vpProductName').textContent=p.name;
-  document.getElementById('vpAmountInput').value=parseFloat(p.sell_price||0).toFixed(2);
-  document.getElementById('vpOverlay').classList.add('open');
+  // v1.9.42: the big keypad sheet, filled in with the usual price (the first key typed replaces it)
+  psaKey=parseFloat(p.sell_price||0).toFixed(2);psaKeyFresh=true;
+  psaOpen('price');
 }
 function closeVariablePricePrompt(){document.getElementById('vpOverlay').classList.remove('open');vpProductId=null}
 function renderVpAmount(){/* input is native, nothing extra to sync */}
@@ -3202,21 +3394,193 @@ function confirmVariablePrice(){
 function removeFromProdSaleCart(productId){const idx=prodSaleCart.findIndex(x=>x.id===productId);if(idx===-1)return;if(prodSaleCart[idx].qty>1)prodSaleCart[idx].qty--;else prodSaleCart.splice(idx,1);renderProdSaleCart()}
 function clearProdSaleCart(){prodSaleCart=[];renderProdSaleCart()}
 function renderProdSaleCart(){
-  const total=prodSaleCart.reduce((s,i)=>s+(i.price*i.qty),0);
+  // v1.9.42: split till — every line with big − / + (or × for a voucher, money off or money added)
+  const total=psaTotal();
   const realItems=prodSaleCart.filter(i=>!i.extra);
+  const count=realItems.reduce((s,i)=>s+i.qty,0);const has=prodSaleCart.length>0;
   const el=document.getElementById('prodSaleCart');const totalEl=document.getElementById('prodSaleTotal');const countEl=document.getElementById('prodSaleCartCount');
-  if(totalEl)totalEl.textContent='$'+total.toFixed(2);if(countEl)countEl.textContent=realItems.length?`(${realItems.reduce((s,i)=>s+i.qty,0)} items)`:'';
-  const readyBtn=document.getElementById('posProdReadyBtn');if(readyBtn)readyBtn.disabled=!prodSaleCart.length;
+  if(totalEl)totalEl.textContent=psaMoney(Math.max(0,total));
+  if(countEl)countEl.textContent=count?`${count} item${count===1?'':'s'}`:'';
+  ['posProdReadyBtn','psaEftposBtn','psaCashBtn','psaOtherBtn','psaBar'].forEach(id=>{const b=document.getElementById(id);if(b)b.disabled=!has});
+  const bc=document.getElementById('psaBarCount'),bt=document.getElementById('psaBarTotal');
+  if(bc)bc.textContent=count?`${count} item${count===1?'':'s'}`:(has?'This sale':'Nothing yet');if(bt)bt.textContent=psaMoney(Math.max(0,total));
   if(el){
-    if(!realItems.length){el.innerHTML='<div style="font-size:12px;color:#9ca3af;padding:4px 0">Empty</div>';}
-    else{el.innerHTML=realItems.map(item=>`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f3f4f6;font-size:13px"><span style="flex:1;color:#374151">${item.name}</span><button onclick="removeFromProdSaleCart('${item.id}')" style="width:22px;height:22px;border-radius:50%;border:1px solid #e5e7eb;background:#fff;cursor:pointer;font-size:14px;color:#6b7280">−</button><span style="font-size:13px;font-weight:600;color:#374151;min-width:16px;text-align:center">${item.qty}</span><button onclick="addToProdSaleCart('${item.id}')" style="width:22px;height:22px;border-radius:50%;border:1px solid #e5e7eb;background:#fff;cursor:pointer;font-size:14px;color:#07b4c5">+</button><span style="font-size:13px;font-weight:700;color:#07b4c5;min-width:48px;text-align:right">$${(item.price*item.qty).toFixed(2)}</span></div>`).join('');}
+    if(!has){el.innerHTML='<div class="psa-empty">Tap a product to add it to this sale.</div>';}
+    else{el.innerHTML=prodSaleCart.map((item,idx)=>item.extra
+      ?`<div class="psa-line psa-adjline${item.price<0?' minus':''}"><div class="psa-lname">${escapeHtml(item.name)}</div><div class="psa-lamt">${item.price<0?'−':'+'}${psaMoney(Math.abs(item.price*item.qty))}</div><button class="psa-x" onclick="removeProdSaleExtra(${idx})" aria-label="Remove">×</button></div>`
+      :`<div class="psa-line"><div class="psa-lname">${escapeHtml(item.name)}${item.qty>1?`<div class="psa-lunit">${psaMoney(item.price)} each</div>`:''}</div><div class="psa-step"><button onclick="psaDec(${idx})" aria-label="One less">−</button><span>${item.qty}</span><button onclick="psaInc(${idx})" aria-label="One more">+</button></div><div class="psa-lamt">${psaMoney(item.price*item.qty)}</div></div>`).join('')
+      +(total<0?'<div class="psa-note">The voucher is worth more than this sale, so there is nothing to pay.</div>':'');}
   }
-  // Keep the payment overlay's cart card in sync if it's open on the main (non-subsection) view
+  psaUpdateBadges();
+  // Keep the old payment overlay's cart card in sync if it's open on the main (non-subsection) view
   if(document.getElementById('posProdPayOverlay')?.classList.contains('open')&&!prodSalePaySect){
     renderProdSalePayBody();
   }
 }
 function removeProdSaleExtra(idx){prodSaleCart.splice(idx,1);renderProdSaleCart()}
+
+// ── v1.9.42: SELL SCREEN — split till (option A) ──────────────
+// The sale lines use the same shapes as before (products, variable price,
+// voucher_, discount_, addmoney_), and saving still goes through
+// completeProdSale(), so reports, stock and vouchers work as they did.
+const PSA_CAT_COLOURS={'VR':'#a78bfa','Food/Drink':'#fb923c','Other':'#cbd5e1','Book':'#fbbf24','Boardgame':'#4ade80','Escape Room':'#f87171','All':'#22d3ee','__trade_show__':'#e879f9'};
+const PSA_CATS=[['VR','VR'],['Food/Drink','Food/Drink'],['Other','Other'],['Book','Book'],['Boardgame','Board games'],['Escape Room','Escape Room'],['All','All'],['__trade_show__','🎪 Trade Show']];
+const PSA_METHOD_LABEL={cash:'Cash',eftpos:'Eftpos',stripe:'Stripe',bank_transfer:'Bank transfer',invoice:'Invoice'};
+const PSA_REASONS={off:['Price match','Goodwill','Trade show deal'],add:['Delivery fee','Top-up']};
+let psaMode=null,psaKey='',psaKeyFresh=false,psaReason='',psaCashGiven=null,psaOtherMethod='',psaBusy=false,psaDone=null,psaMsg='';
+function psaPlain(html){try{return (new DOMParser().parseFromString(String(html||''),'text/html').body.textContent||'').replace(/\s+/g,' ').trim()}catch(e){return String(html||'')}} // product notes are saved as HTML (<p>…</p>)
+function psaMoney(n){return '$'+(Math.round((Number(n)||0)*100)/100).toFixed(2)}
+function psaTotal(){return prodSaleCart.reduce((s,i)=>s+(i.price*i.qty),0)}
+function psaPayTotal(){return Math.max(0,Math.round(psaTotal()*100)/100)}
+function psaInSale(pid){return prodSaleCart.filter(i=>!i.extra&&(i.variablePriceProductId||i.id)===pid).reduce((s,i)=>s+i.qty,0)}
+function psaLeaveOK(){return !prodSaleCart.length||confirm('This sale has items in it and has not been paid. Leave without saving it?')}
+function psaGo(where){
+  if(!psaLeaveOK())return;
+  psaClose(true);
+  if(where==='voucher')showVouchers();
+  else if(where==='booking')showBookings();
+}
+function psaShowCart(on){document.getElementById('posProdSection')?.classList.toggle('cart-open',!!on)}
+function psaClear(){if(!prodSaleCart.length)return;if(!confirm('Clear everything from this sale?'))return;clearProdSaleCart()}
+function psaInc(idx){
+  const it=prodSaleCart[idx];if(!it)return;
+  if(it.variablePriceProductId){
+    const p=products.find(x=>x.id===it.variablePriceProductId);
+    if(p&&!stockGuardOK(p))return;
+    it.qty++;renderProdSaleCart();return;
+  }
+  addToProdSaleCart(it.id);
+}
+function psaDec(idx){const it=prodSaleCart[idx];if(it)removeFromProdSaleCart(it.id)}
+function psaUpdateBadges(){
+  document.querySelectorAll('#prodSaleGrid [data-pid]').forEach(t=>{
+    const n=psaInSale(t.dataset.pid);const b=t.querySelector('.psa-badge');
+    if(b){b.textContent=n?n+' in sale':'';b.style.display=n?'':'none'}
+    t.classList.toggle('in',n>0);
+  });
+}
+function psaPillsHTML(){
+  const fd=fromFrontDesk?`<a class="psa-pill psa-fd" href="front_desk.html" onclick="return psaLeaveOK()">← Front desk</a>`:'';
+  return fd+PSA_CATS.map(([c,label])=>`<button class="psa-pill${c===prodSaleCat?' on':''}" style="--c:${PSA_CAT_COLOURS[c]||'#22d3ee'}" onclick="setProdSaleCat('${c}',this)">${label}</button>`).join('')
+    +`<button class="psa-pill psa-dash" style="--c:#f472b6" onclick="psaGo('voucher')">Sell a voucher</button>`
+    +`<button class="psa-pill psa-dash" style="--c:#22d3ee" onclick="psaGo('booking')">Booking payment</button>`;
+}
+
+// ── Sheets ──
+function psaOpen(mode){
+  if(psaBusy)return;
+  if(['eftpos','cash','other','voucher','off','add'].includes(mode)&&!prodSaleCart.length)return;
+  psaMode=mode;psaMsg='';
+  if(mode==='off'||mode==='add'||mode==='cashgiven'){psaReason='';psaKey='';psaKeyFresh=false}
+  if(mode==='cash')psaCashGiven=psaPayTotal();
+  if(mode==='other')psaOtherMethod='';
+  const body=document.getElementById('posProdPayBody');if(body)body.innerHTML=''; // only one set of pay boxes on the page
+  document.getElementById('psaSheetWrap').classList.add('open');
+  psaRender();
+  if(mode==='voucher')setTimeout(()=>document.getElementById('posProdPayVoucherInput')?.focus(),60);
+}
+function psaClose(force){
+  if(psaBusy&&!force)return;
+  psaMode=null;psaMsg='';vpProductId=null;
+  document.getElementById('psaSheetWrap')?.classList.remove('open');
+  const s=document.getElementById('psaSheet');if(s)s.innerHTML='';
+}
+function psaKeyVal(){const v=parseFloat(psaKey);return isNaN(v)?0:Math.round(v*100)/100}
+function psaKeyPress(k){
+  if(psaKeyFresh){psaKey='';psaKeyFresh=false}
+  if(k==='⌫')psaKey=psaKey.slice(0,-1);
+  else if(k==='.'){if(!psaKey.includes('.'))psaKey=(psaKey||'0')+'.'}
+  else{
+    const dot=psaKey.indexOf('.');
+    if(dot>=0&&psaKey.length-dot>2)return;
+    if(dot<0&&psaKey.length>=5)return; // up to $99,999
+    psaKey=psaKey==='0'?k:psaKey+k;
+  }
+  psaMsg='';psaRender();
+}
+function psaKeysHTML(){return `<div class="psa-keyshow">$${psaKey===''?'0':escapeHtml(psaKey)}</div><div class="psa-keys">${['1','2','3','4','5','6','7','8','9','.','0','⌫'].map(k=>`<button onclick="psaKeyPress('${k}')" aria-label="${k==='⌫'?'Delete':k}">${k}</button>`).join('')}</div>`}
+function psaCashOptions(t){
+  const out=[{l:'Exact',v:t}];const seen=new Set([t.toFixed(2)]);
+  [Math.ceil(t/10)*10,Math.ceil(t/20)*20,50,100].filter(v=>v>t+0.004).sort((a,b)=>a-b).forEach(v=>{if(!seen.has(v.toFixed(2))&&out.length<4){seen.add(v.toFixed(2));out.push({l:'$'+v,v})}});
+  return out;
+}
+function psaMsgHTML(){return `<div id="psaMsg" class="psa-msg" style="color:#fca5a5">${escapeHtml(psaMsg)}</div>`}
+function psaRender(){
+  const s=document.getElementById('psaSheet');if(!s||!psaMode)return;
+  const t=psaPayTotal();
+  const head=title=>`<div class="psa-sh-head"><div class="psa-sh-title">${title}</div><button class="psa-sh-x" onclick="psaClose()" aria-label="Close">×</button></div>`;
+  const back=`<button class="psa-back" onclick="psaClose()">Back to the sale</button>`;
+  let h='';
+  if(psaMode==='eftpos'){
+    h=head('Eftpos')+`<div class="psa-sh-sub">Put this through the Eftpos machine, then tap It's paid.</div><div class="psa-big">${psaMoney(t)}</div><button class="psa-go teal" onclick="psaPay('eftpos')">It's paid</button>${back}<div id="prodSaleMsg" class="psa-msg"></div>`;
+  }else if(psaMode==='cash'){
+    const opts=psaCashOptions(t);const given=psaCashGiven==null?t:psaCashGiven;
+    const isOpt=opts.some(o=>Math.abs(o.v-given)<0.005);
+    h=head('Cash')+`<div class="psa-sh-sub">To pay <b style="color:#f5f3ff">${psaMoney(t)}</b>. The customer gave:</div><div class="psa-opts">${opts.map(o=>`<button class="psa-opt${Math.abs(o.v-given)<0.005?' on':''}" onclick="psaCashGiven=${o.v};psaRender()">${o.l}</button>`).join('')}<button class="psa-opt${isOpt?'':' on'}" onclick="psaOpen('cashgiven')">${isOpt?'Other amount':psaMoney(given)}</button></div><div class="psa-change"><span>Change to give</span><b>${psaMoney(Math.max(0,given-t))}</b></div><button class="psa-go green" onclick="psaPay('cash')">Cash taken</button>${back}<div id="prodSaleMsg" class="psa-msg"></div>`;
+  }else if(psaMode==='cashgiven'){
+    h=head('Cash given')+`<div class="psa-sh-sub">How much did the customer hand you? To pay ${psaMoney(t)}.</div>${psaKeysHTML()}<button class="psa-go green" onclick="psaCashGivenOK()">Use ${psaMoney(psaKeyVal())}</button><button class="psa-back" onclick="psaMode='cash';psaMsg='';psaRender()">Back</button>${psaMsgHTML()}`;
+  }else if(psaMode==='other'){
+    const ms=[['stripe','Stripe'],['bank_transfer','Bank transfer'],['invoice','Invoice']];
+    h=head('Other ways to pay')+`<div class="psa-big" style="font-size:44px;margin:4px 0 12px">${psaMoney(t)}</div><div class="psa-opts">${ms.map(([m,l])=>`<button class="psa-opt${psaOtherMethod===m?' on':''}" onclick="psaOtherMethod='${m}';psaRender()">${l}</button>`).join('')}</div>`
+      +(psaOtherMethod==='invoice'?`<div class="psa-label">Email for the invoice</div><input class="psa-field" type="email" id="psaInvoiceEmail" value="${escapeHtml(prodSaleInvoiceEmailVal)}" oninput="prodSaleInvoiceEmailVal=this.value" autocomplete="off" autocapitalize="off">`:'')
+      +`<div class="psa-label">Customer name (optional)</div><input class="psa-field" type="text" id="psaCustomer" value="${escapeHtml(prodSaleCustomerVal)}" oninput="prodSaleCustomerVal=this.value" autocomplete="off">`
+      +`<button class="psa-go teal" ${psaOtherMethod?'':'disabled'} onclick="psaPay(psaOtherMethod)">${psaOtherMethod==='invoice'?'Save as an invoice':psaOtherMethod?'Paid by '+PSA_METHOD_LABEL[psaOtherMethod]+', save':'Pick how they paid'}</button>${back}<div id="prodSaleMsg" class="psa-msg"></div>`;
+  }else if(psaMode==='voucher'){
+    h=head('Use voucher')+`<div class="psa-sh-sub">Type the code, or the buyer's or the recipient's name.</div>`+buildProdSaleVoucherSectHTML()+back;
+  }else if(psaMode==='off'||psaMode==='add'){
+    const off=psaMode==='off';
+    h=head(off?'Money off':'Add money')+`<div class="psa-label">Reason</div><div class="psa-chips">${PSA_REASONS[psaMode].map(r=>`<button class="psa-opt${psaReason===r?' on':''}" onclick="psaReason=${escapeHtml(JSON.stringify(r))};psaMsg='';psaRender()">${escapeHtml(r)}</button>`).join('')}</div><input class="psa-field" type="text" id="psaReasonInput" placeholder="Or type a reason" value="${escapeHtml(psaReason)}" oninput="psaReason=this.value" autocomplete="off"><div class="psa-label">${off?'Amount to take off':'Amount to add'}</div>${psaKeysHTML()}<button class="psa-go ${off?'red':'green'}" onclick="psaAdjOK()">${off?'Take '+psaMoney(psaKeyVal())+' off':'Add '+psaMoney(psaKeyVal())}</button>${back}${psaMsgHTML()}`;
+  }else if(psaMode==='price'){
+    const p=products.find(x=>x.id===vpProductId);
+    if(!p){psaClose();return}
+    h=head(escapeHtml(p.name))+`<div class="psa-sh-sub">Type the price for this one.</div>${psaKeysHTML()}<button class="psa-go teal" onclick="psaPriceOK()">Add for ${psaMoney(psaKeyVal())}</button><button class="psa-back" onclick="psaClose()">Cancel</button>${psaMsgHTML()}`;
+  }else if(psaMode==='done'&&psaDone){
+    h=`<div class="psa-done-tick">✓</div><div class="psa-sh-title" style="text-align:center">${psaDone.invoice?'Invoice saved':'Sale saved'}</div><div class="psa-big" style="margin:6px 0 4px">${psaMoney(psaDone.total)}</div><div class="psa-sh-sub" style="text-align:center">${escapeHtml(psaDone.method)}${psaDone.invoice?' · waiting for payment':''}${psaDone.change>0?' · change '+psaMoney(psaDone.change):''}</div>${psaDone.warn?`<div class="psa-warn">${escapeHtml(psaDone.warn)}</div>`:''}`
+      +(fromFrontDesk?`<div class="psa-sh-sub" style="text-align:center">Going back to the front desk…</div><button class="psa-go teal" onclick="location.href='front_desk.html?sold=1'">Front desk now</button>`:`<button class="psa-go teal" onclick="psaClose()">New sale</button>`);
+  }
+  s.innerHTML=h;
+}
+function psaCashGivenOK(){
+  const v=psaKeyVal(),t=psaPayTotal();
+  if(psaKey===''||v<t-0.004){psaMsg=psaKey===''?'Type the amount the customer gave.':`That's less than ${psaMoney(t)}.`;psaRender();return}
+  psaCashGiven=v;psaMode='cash';psaMsg='';psaRender();
+}
+function psaAdjOK(){
+  const off=psaMode==='off';const reason=(psaReason||'').trim();const amt=psaKeyVal();
+  if(!reason){psaMsg='Pick or type a reason.';psaRender();return}
+  if(!(amt>0)){psaMsg='Type an amount more than $0.';psaRender();return}
+  if(off)prodSaleCart.push({id:'discount_'+Date.now(),name:`Discount: ${reason}`,price:-Math.abs(amt),qty:1,extra:true,discountReason:reason});
+  else prodSaleCart.push({id:'addmoney_'+Date.now(),name:`Added: ${reason}`,price:Math.abs(amt),qty:1,extra:true,addMoneyReason:reason});
+  renderProdSaleCart();psaClose();
+}
+function psaPriceOK(){
+  const p=products.find(x=>x.id===vpProductId);if(!p){psaClose();return}
+  if(psaKey===''||isNaN(parseFloat(psaKey))){psaMsg='Type a price.';psaRender();return}
+  prodSaleCart.push({id:vpProductId+'_'+Date.now(),name:p.name,price:psaKeyVal(),qty:1,category:p.category,variablePriceProductId:vpProductId});
+  renderProdSaleCart();psaClose();
+}
+async function psaPay(method){
+  if(psaBusy||!prodSaleCart.length||!method)return;
+  const msg=document.getElementById('prodSaleMsg');
+  if(method==='invoice'&&!(prodSaleInvoiceEmailVal||'').trim()){if(msg){msg.style.color='#fca5a5';msg.textContent='Type the email for the invoice.'}return}
+  const total=psaPayTotal();
+  const change=method==='cash'&&psaCashGiven!=null?Math.max(0,Math.round((psaCashGiven-total)*100)/100):0;
+  prodSaleMethod=method;
+  psaBusy=true;document.querySelectorAll('#psaSheet button').forEach(b=>b.disabled=true);
+  let ok=false;
+  try{ok=await completeProdSale()}catch(e){console.error(e);if(msg){msg.style.color='#fca5a5';msg.textContent='Error: '+e.message}}
+  psaBusy=false;
+  if(ok){
+    const txt=document.getElementById('prodSaleMsg')?.textContent||'';
+    const warn=(txt.match(/\((stock|voucher)[^)]*\)/g)||[]).map(x=>x.slice(1,-1)).join('. ');
+    psaDone={total,method:PSA_METHOD_LABEL[method]||method,invoice:method==='invoice',warn,change};
+    psaMode='done';psaShowCart(false);psaRender();
+  }else{
+    // completeProdSale wrote what went wrong in the sheet; let them try again
+    document.querySelectorAll('#psaSheet button').forEach(b=>b.disabled=false);
+  }
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&psaMode&&psaMode!=='done')psaClose()});
 // ── PRODUCT SALE — payment overlay (Ready to pay / Use voucher / Take money off) ──
 let prodSalePaySect=null; // null | 'voucher' | 'discount'
 let prodSaleCustomerVal='',prodSaleInvoiceEmailVal='';
@@ -3408,7 +3772,7 @@ async function applyProdSaleVoucher(){
     if(input)input.value='';
     if(msgEl){msgEl.style.color='#15803d';msgEl.textContent=`✓ ${label} applied`}
     renderProdSaleCart();
-    setTimeout(()=>closeProdSalePaySect(),500);
+    setTimeout(()=>{closeProdSalePaySect();if(psaMode==='voucher')psaClose()},500); // v1.9.42: also closes the sell screen's voucher sheet
   }catch(e){if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent='Error: '+e.message}console.error(e)}
 }
 
@@ -3451,17 +3815,19 @@ function applyProdSaleAddMoney(){
   setTimeout(()=>closeProdSalePaySect(),600);
 }
 
+// v1.9.42: returns true once the sale is saved (false if not), and uses the name/email typed
+// in the sell screen's Other ways sheet when the old pay screen's boxes aren't on the page.
 async function completeProdSale(){
-  const msgEl=document.getElementById('prodSaleMsg');if(!msgEl)return;
-  if(!prodSaleCart.length){msgEl.style.color='#dc2626';msgEl.textContent='Cart is empty.';return}
-  if(!prodSaleMethod){msgEl.style.color='#dc2626';msgEl.textContent='Select a payment method.';return}
+  const msgEl=document.getElementById('prodSaleMsg');if(!msgEl)return false;
+  if(!prodSaleCart.length){msgEl.style.color='#dc2626';msgEl.textContent='Cart is empty.';return false}
+  if(!prodSaleMethod){msgEl.style.color='#dc2626';msgEl.textContent='Select a payment method.';return false}
   let invoiceEmail=null;
   if(prodSaleMethod==='invoice'){
-    invoiceEmail=(document.getElementById('posProdPayInvoiceEmail')?.value||'').trim();
-    if(!invoiceEmail){msgEl.style.color='#dc2626';msgEl.textContent='Enter an email address.';return}
+    invoiceEmail=(document.getElementById('posProdPayInvoiceEmail')?.value??prodSaleInvoiceEmailVal??'').trim();
+    if(!invoiceEmail){msgEl.style.color='#dc2626';msgEl.textContent='Enter an email address.';return false}
   }
-  const total=Math.max(0,prodSaleCart.reduce((s,i)=>s+(i.price*i.qty),0));
-  const customer=(document.getElementById('posProdPayCustomer')?.value||'').trim()||null;
+  const total=Math.max(0,Math.round(prodSaleCart.reduce((s,i)=>s+(i.price*i.qty),0)*100)/100);
+  const customer=(document.getElementById('posProdPayCustomer')?.value??prodSaleCustomerVal??'').trim()||null;
   const voucherLines=prodSaleCart.filter(i=>i.voucherId);
   const discountLines=prodSaleCart.filter(i=>i.discountReason);
   const addMoneyLines=prodSaleCart.filter(i=>i.addMoneyReason);
@@ -3490,7 +3856,8 @@ async function completeProdSale(){
     renderProdSaleCart();
     setTimeout(()=>{closeProdSalePay()},2200);
     if(fromFrontDesk)backToFrontDesk(2400); // v1.9.40
-  }catch(e){msgEl.style.color='#dc2626';msgEl.textContent='Error: '+e.message;console.error(e)}
+    return true;
+  }catch(e){msgEl.style.color='#dc2626';msgEl.textContent='Error: '+e.message;console.error(e);return false}
 }
 
 // ── QUICK SALE ─────────────────────────────────────
