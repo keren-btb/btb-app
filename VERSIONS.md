@@ -592,6 +592,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.2.4 — 2026-07-28 — Single sign-on (shared localStorage session key 'btb_staff_session', also fixes a token-refresh bug where refreshAuthToken() was saving to the wrong key 'btb_user' instead of 'btb_inbox_user') + fixed login screen briefly flashing on load when already logged in
 
 ## task_hub.html
+- v2.11.0 — 2026-12-12 — Finishing a checklist closes the other open copies of that same checklist (skipped with a note, kept in History). A copy for a game later today that hasn't been played yet stays open.
 - v2.10.0 — 2026-12-12 — Each checklist shows once. 'Start a checklist' carries on with the open copy instead of making another. Only one shut down per room open at a time. Job lists show one row per checklist with 'N copies open'.
 - v2.9.2 — 2026-12-08 — Checklist number questions (counts and %) have big − / + buttons (uses btb_stepper.js); typing still works. Other units stay as a plain box.
 - v2.9.1 — 2026-12-08 — Checklist editor: item text and instructions wrap and the box grows to fit. All typing boxes are white with a darker outline (teal when selected).

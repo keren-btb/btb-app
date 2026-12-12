@@ -289,7 +289,8 @@ table.ans td{padding:7px 6px;border-top:1px solid var(--border);vertical-align:t
 })();
 </script>
 <script>
-const BUILD_VERSION = '2.10.0'; // v2.10.0: Each checklist shows once. 'Start a checklist' carries on with the open copy (furthest along) instead of making another. Only one shut down per room is open at a time: no new one after a game while an earlier one is still waiting. Job lists show one row per checklist, with 'N copies open' when there are extras.
+const BUILD_VERSION = '2.11.0'; // v2.11.0: Finishing a checklist closes the other open copies of that same checklist (marked skipped with a note, kept in History). A copy for a game later today that hasn't been played yet stays open.
+// Previous build: 2.10.0 — v2.10.0: Each checklist shows once. 'Start a checklist' carries on with the open copy (furthest along) instead of making another. Only one shut down per room is open at a time: no new one after a game while an earlier one is still waiting. Job lists show one row per checklist, with 'N copies open' when there are extras.
 // Previous build: 2.9.2 — v2.9.2: big − / + buttons on checklist number questions.
 // Previous build: 2.9.1 — v2.9.1: checklist editor text wraps and grows; typing boxes have a clearer outline.
 // Previous build: 2.9.0 — v2.9.0: new 'Room shut down' checklist type.
@@ -936,6 +937,19 @@ async function completeRun(){
         try{await patch('cl_runs',`id=eq.${o.id}`,{status:'skipped',note:`${o.note?o.note+' — ':''}Covered by reset done by ${staffName(me())||'staff'} at ${fmtTime(doneAt)} ${fmtDate(todayStr())}`})}
         catch(e){console.error('Close older reset:',e);btbLogError('closeOlderReset',e)}
       }
+    }
+    // v2.11.0: finishing a checklist closes the other open copies of that same checklist (marked skipped with a note,
+    // kept in History; nothing is deleted). A copy for a game later today that hasn't been played yet stays open.
+    if(cur.run.template_id){
+      try{
+        const open=await api(`cl_runs?template_id=eq.${cur.run.template_id}&id=neq.${cur.run.id}&status=in.(todo,in_progress)&run_date=lte.${todayStr()}&select=id,note,booking_id`)||[];
+        const now=nowMins();
+        const stillToCome=o=>{const b=o.booking_id&&bookingsToday.find(x=>x.id===o.booking_id);return!!b&&b.status!=='completed'&&hm(b.slot_time)+gameLen(b.game_id)>now};
+        for(const o of open.filter(o=>!stillToCome(o))){
+          try{await patch('cl_runs',`id=eq.${o.id}&status=in.(todo,in_progress)`,{status:'skipped',note:`${o.note?o.note+' — ':''}Copy closed: this checklist was finished by ${staffName(me())||'staff'} at ${fmtTime(doneAt)} ${fmtDate(todayStr())}`})}
+          catch(e){console.error('Close other copies:',e);btbLogError('closeOtherCopies',e)}
+        }
+      }catch(e){console.error('Find other copies:',e)}
     }
     closeOverlay();
   }catch(e){msg.className='msg err';msg.textContent='Not saved: '+e.message}
