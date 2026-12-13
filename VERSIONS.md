@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## clients.html v1.5.29 / clients_mobile.html v1.3.22 (14 Dec 2026)
+- Emails sent from the app now show in the client's history line by line, exactly as typed. A list of short lines (like "4 - Gregg in the Box ...") was being joined into one line on screen. The email the customer received was fine.
+- Extra spaces typed in an email are kept when it sends (they used to shrink to one space).
+
 ## btb_email_blocks.js
 - v1.0.5 — 2026-12-14 — Ticking a paragraph puts it where your cursor is in the message, as its own paragraph (at the end if you haven't clicked in the message since it was filled). The rest of the message, a template or your own typing, stays as it is. Unticking takes that paragraph out if it's unchanged; if you've changed it, it stays and a note says so. Changing the booking swaps the details in ticked paragraphs where they sit. Ready-made sets still build the whole message.
 
