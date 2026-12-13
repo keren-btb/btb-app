@@ -23,6 +23,8 @@ textarea{width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius
 .send:disabled{opacity:.5}
 .msg{margin-top:12px;font-size:14px}
 .err{color:#b91c1c}
+.mine{background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:14px;color:#374151}
+.mine ul{margin:4px 0 0;padding-left:18px}
 .done{font-size:16px;font-weight:700;margin:14px 0 4px}
 </style>
 </head>
@@ -32,7 +34,8 @@ textarea{width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius
 // shift_offer.html — the page a staff member opens from the "Would you like this shift?" email.
 // The private token in the link says which offer it is. Nothing is answered until they press Send
 // (so email link checkers that open links can't answer for them).
-const BUILD_VERSION = '1.0.0'; // v1.0.0 — 2026-12-14: new. YES / NO / question for a shift offered to one person (shift-offer edge function).
+const BUILD_VERSION = '1.1.0'; // v1.1.0 — 2026-12-14: lists their shifts from today up to the offered one.
+// v1.0.0 — 2026-12-14: new. YES / NO / question for a shift offered to one person (shift-offer edge function).
 const SB_URL = 'https://dcksohetvlonijtcbjwe.supabase.co';
 const qp = new URLSearchParams(location.search);
 const token = qp.get('t') || '';
@@ -52,7 +55,10 @@ function head() {
     + `<p class="when">📅 ${esc(O.when || '')}</p>`
     + (O.standby ? `<p class="muted">📞 On-call / standby: stay reachable; paid only if called in.</p>` : '')
     + (O.notes ? `<p class="muted">📝 ${esc(O.notes)}</p>` : '')
-    + (O.message ? `<div class="note">${esc(O.message)}</div>` : '');
+    + (O.message ? `<div class="note"><b>A note for you:</b>\n${esc(O.message)}</div>` : '')
+    + (O.state === 'live' && Array.isArray(O.their_shifts)
+        ? `<div class="mine"><b>Your shifts from today until then</b>${O.their_shifts.length ? '<ul>' + O.their_shifts.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : '<p class="muted" style="margin:4px 0 0">No other shifts between today and then.</p>'}</div>`
+        : '');
 }
 function render(info) {
   if (!O) return;

@@ -7,9 +7,11 @@ Newest entry per file goes at the top of that file's list.
 ---
 
 ## shift_offer.html
+- v1.1.0 — 2026-12-14 — Shows their shifts from today up to the offered one, and labels your note 'A note for you'.
 - v1.0.0 — 2026-12-14 — New page: the answer page for a shift offer email. Shows the shift and Yes / No / Question buttons; No takes an optional reason and Question needs a question typed. Nothing is answered until the person presses Send, so email link checkers can't answer for them. Talks to the shift-offer edge function with the private link code.
 
 ## shift-offer (edge function)
+- v1.1.0 — 2026-12-14 — Offer email lists the person's shifts from today up to the offered one, and labels the note 'A note for you'. New preview action (owners/managers): builds the email for a person and a made-up or real shift without offering anything; can email the sample to an owner only, marked SAMPLE. Supabase version 3.
 - v1.0.0 — 2026-12-14 — New. Ask one staff member whether they want a shift. offer (owners/managers: email with YES / NO / QUESTION buttons plus a phone notification; refuses if they already have an overlapping shift), withdraw (take the offer back, optionally post as open), look and answer (from the email link or the Staff Portal). YES makes it their shift; NO and QUESTION keep it held and alert the owners by phone notification and email. verify_jwt off: checks the login or the private link code itself.
 
 ## btb_email_blocks.js
@@ -332,6 +334,7 @@ Newest entry per file goes at the top of that file's list.
 - v16.4.1 — 2026-07-28 — Seeded from repo (no changelog note found in code at this version)
 
 ## staff_portal.html
+- v2.6.1 — 2026-12-14 — Ask them first in Create shift shows that person's shifts from today up to the shift's day (the same list they see in the email). Note boxes say they're for the person to read before they answer.
 - v2.6.0 — 2026-12-14 — Shift offers: when creating a shift (or in the Roster editor), pick a person and tick 'Ask them first' (optional note). The shift shows as '❓ Offered to …' with their answer, not as their shift, until they say YES (they answer from the email or on their Home page under 'Shifts offered to you'). Owners get a 'Shift offers answered' tile and box, and tapping an offered shift gives Ask again with a note, Offer to someone else, Post as open shift or Delete. New 'Offered' filter. Needs SQL 2026-12-14_shift_offers.sql and 2026-12-14_shift_offers_trigger.sql (both applied) and the shift-offer edge function.
 - v2.5.2 — 2026-12-10 — Roster shift cards with a single spot get the same phone tidy-up as v2.5.1: Unassign on the same line as the person's name, no green 'Assigned' tag, and an amber 'Not yet assigned' warning when the spot is empty. No database change.
 - v2.5.1 — 2026-12-10 — Roster shifts with several spots on a phone: Unassign sits on the same line as the person's name, the green 'Assigned' tag is gone, an empty spot shows an amber 'Not yet assigned' warning, and the 'x of y filled' badge turns amber when a spot is empty. No database change.

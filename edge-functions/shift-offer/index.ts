@@ -1,5 +1,7 @@
 // shift-offer
-// BUILD VERSION: v1.0.0 — 2026-12-14
+// BUILD VERSION: v1.1.0 — 2026-12-14
+// v1.1.0: the offer email and answer page list the person's shifts from today up to the offered one;
+//         new 'preview' action (owners/managers) to see, or email an owner, a sample offer without offering.
 // Ask one staff member whether they want a shift (instead of giving it to them outright, or posting it
 // as an open shift anyone can claim). They answer YES, NO or QUERY:
 //   - from the buttons in the email (they open shift_offer.html, which calls this function with the
@@ -16,6 +18,9 @@
 //   withdraw { shift_id, make_open?: boolean }           — owners/managers/admins. Takes the offer back;
 //            make_open posts the shift as open for anyone to claim.
 //   look     { token }                                   — public (the email link page).
+//   preview  { staff_id, shift_id? | shift_date+start+end (+notes, standby), message?, email_owner_id? }
+//            — owners/managers. Builds the email the person would get, records nothing, offers nothing.
+//            email_owner_id (an owner's staff id) emails that owner the sample, marked SAMPLE; nobody else.
 //   answer   { token | offer_id, answer: 'yes'|'no'|'query', text? } — public with token, or the
 //            logged-in staff member the offer is for (offer_id).
 // The service role key counts as a manager (for tests); with it, quiet: true skips the owners' alerts.
@@ -25,7 +30,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 
-const BUILD_VERSION = 'v1.0.0'
+const BUILD_VERSION = 'v1.1.0'
 const FROM = 'Beyond the Box <enquiries@mail.btbescaperooms.co.nz>'
 // Same folder as the other staff pages (see .cpanel.yml: public_html/test/). Change when the app moves.
 const SITE = 'https://www.btbescaperooms.co.nz/test/'
@@ -69,7 +74,27 @@ const shortWhen = (sh: any) => {
   return `${day} ${fmtTime(sh.custom_start_time)}–${fmtTime(sh.custom_end_time)}`
 }
 
-function offerEmail(name: string, sh: any, message: string, token: string, again: boolean) {
+// the person's own shifts from today (NZ) up to and including the offered day, so they can see their week
+async function theirShifts(admin: any, staffId: string, sh: any) {
+  const from = nzToday()
+  if (!sh?.shift_date || sh.shift_date < from) return []
+  const { data } = await admin.from('assigned_shifts').select('id, shift_date, custom_start_time, custom_end_time, is_standby')
+    .eq('staff_id', staffId).gte('shift_date', from).lte('shift_date', sh.shift_date).neq('status', 'open')
+    .order('shift_date').order('custom_start_time').limit(40)
+  return (data || []).filter((x: any) => x.id !== sh.id).map((x: any) => shortWhen(x) + (x.is_standby ? ' (on call)' : ''))
+}
+
+function shiftsBlock(list: string[]) {
+  const rows = list.length
+    ? list.map((l) => `<li style="margin:2px 0">${esc(l)}</li>`).join('')
+    : `<li style="margin:2px 0;list-style:none;margin-left:-18px;color:#6b7280">No other shifts between today and then.</li>`
+  return `<div style="margin:0 0 14px;padding:10px 14px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px">
+    <p style="font-size:13px;font-weight:bold;margin:0 0 4px;color:#374151">Your shifts from today until then</p>
+    <ul style="font-size:13px;margin:0;padding-left:18px;color:#374151">${rows}</ul>
+  </div>`
+}
+
+function offerEmail(name: string, sh: any, message: string, token: string, again: boolean, mine: string[] = []) {
   const link = (a: string) => `${SITE}shift_offer.html?t=${token}&a=${a}`
   const btn = (a: string, label: string, bg: string) => `<a href="${link(a)}" style="display:inline-block;background:${bg};color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-size:15px;font-weight:bold;margin:0 6px 8px 0">${label}</a>`
   return `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#111827">
@@ -80,7 +105,8 @@ function offerEmail(name: string, sh: any, message: string, token: string, again
     ${sh.is_standby ? `<tr><td style="padding:4px 0;color:#6b7280;font-size:14px">📞 Type</td><td style="padding:4px 0;font-size:14px">On-call / standby (stay reachable; paid only if called in)</td></tr>` : ''}
     ${sh.notes ? `<tr><td style="padding:4px 0;color:#6b7280;font-size:14px;vertical-align:top">📝 Notes</td><td style="padding:4px 0;font-size:14px">${esc(sh.notes)}</td></tr>` : ''}
   </table>
-  ${message ? `<div style="padding:12px 14px;background:#f0fdfa;border-left:3px solid #07b4c5;border-radius:6px;margin:0 0 14px;font-size:14px;white-space:pre-wrap">${esc(message)}</div>` : ''}
+  ${message ? `<div style="padding:12px 14px;background:#f0fdfa;border-left:3px solid #07b4c5;border-radius:6px;margin:0 0 14px;font-size:14px;white-space:pre-wrap"><strong>A note for you:</strong>\n${esc(message)}</div>` : ''}
+  ${shiftsBlock(mine)}
   <p style="font-size:14px;margin:0 0 10px">Please let us know:</p>
   <p style="margin:0 0 6px">${btn('yes', 'YES, I can work it', '#16a34a')}${btn('no', "NO, I can't", '#dc2626')}${btn('query', 'I have a question', '#6366f1')}</p>
   <p style="font-size:12px;color:#6b7280;margin:6px 0 14px">You can also answer in the Staff Portal on your Home page. It isn't your shift until you say yes.</p>
@@ -141,9 +167,10 @@ Deno.serve(async (req) => {
       const { data: prev } = await admin.from('shift_offers').select('id, staff_id, status').eq('shift_id', shiftId).neq('status', 'withdrawn')
       const again = (prev || []).some((o: any) => o.staff_id === staffId)
       const to = String(person.email || '').trim() || String(person.personal_email || '').trim()
+      const mine = await theirShifts(admin, staffId, sh)
       if (dry) {
         return json({ ok: true, dry_run: true, version: BUILD_VERSION, would_email: to ? to.replace(/^(.).*(@.*)$/, '$1…$2') : null,
-          html: offerEmail(person.name, sh, message, '00000000-0000-0000-0000-000000000000', again) })
+          html: offerEmail(person.name, sh, message, '00000000-0000-0000-0000-000000000000', again, mine) })
       }
       // earlier asks for this shift are replaced by this one
       if (prev && prev.length) await admin.from('shift_offers').update({ status: 'withdrawn' }).in('id', prev.map((o: any) => o.id))
@@ -152,12 +179,43 @@ Deno.serve(async (req) => {
       const { error: upErr } = await admin.from('assigned_shifts').update({ status: 'offered', offered_to: staffId }).eq('id', shiftId).is('staff_id', null)
       if (upErr) return json({ error: upErr.message }, 500)
 
-      const em = await sendEmail(to, again ? `About the shift on ${shortWhen(sh)}` : `Would you like a shift? ${shortWhen(sh)}`, offerEmail(person.name, sh, message, offer.token, again))
+      const em = await sendEmail(to, again ? `About the shift on ${shortWhen(sh)}` : `Would you like a shift? ${shortWhen(sh)}`, offerEmail(person.name, sh, message, offer.token, again, mine))
       await admin.from('shift_offers').update({ email_result: em.ok ? 'sent' : 'not sent: ' + em.error }).eq('id', offer.id)
       const pushed = await pushTo(admin, [staffId], '📅 Would you like a shift?', `${shortWhen(sh)}. Tap to answer Yes, No or ask a question.`)
       // the earlier person, if they were still waiting, hears it's been taken back
       for (const o of prev || []) if (o.staff_id !== staffId && o.status === 'waiting') await pushTo(admin, [o.staff_id], '📅 Shift offer taken back', `${shortWhen(sh)} is no longer offered to you.`)
       return json({ ok: true, version: BUILD_VERSION, offer_id: offer.id, emailed: em.ok, email_error: em.ok ? null : em.error, pushed })
+    }
+
+    // ---------- PREVIEW (sample, nothing offered) ----------
+    if (action === 'preview') {
+      if (!isBoss) return json({ error: 'Only owners and managers can do this.' }, 403)
+      const staffId = String(b.staff_id || '')
+      if (!UUID.test(staffId)) return json({ error: 'Missing person.' }, 400)
+      const { data: person } = await admin.from('staff').select('id, name').eq('id', staffId).maybeSingle()
+      if (!person) return json({ error: 'Person not found.' }, 404)
+      let sh: any = null
+      if (b.shift_id) {
+        if (!UUID.test(String(b.shift_id))) return json({ error: 'Missing shift.' }, 400)
+        const { data } = await admin.from('assigned_shifts').select('*').eq('id', String(b.shift_id)).maybeSingle()
+        sh = data
+      } else if (/^\d{4}-\d{2}-\d{2}$/.test(String(b.shift_date || '')) && /^\d{1,2}:\d{2}/.test(String(b.start || '')) && /^\d{1,2}:\d{2}/.test(String(b.end || ''))) {
+        sh = { id: null, shift_date: String(b.shift_date), custom_start_time: String(b.start), custom_end_time: String(b.end), notes: String(b.notes || '').trim() || null, is_standby: b.standby === true }
+      }
+      if (!sh) return json({ error: 'Missing shift date and times.' }, 400)
+      const message = String(b.message || '').trim().slice(0, 1000)
+      const mine = await theirShifts(admin, staffId, sh)
+      const { data: theirs } = await admin.from('assigned_shifts').select('id, custom_start_time, custom_end_time').eq('staff_id', staffId).eq('shift_date', sh.shift_date).neq('status', 'open')
+      const clash = (theirs || []).find((x: any) => x.id !== sh.id && mins(x.custom_start_time) < mins(sh.custom_end_time) && mins(sh.custom_start_time) < mins(x.custom_end_time))
+      const html = offerEmail(person.name, sh, message, '00000000-0000-0000-0000-000000000000', false, mine)
+      let emailed: any = null
+      if (b.email_owner_id) {
+        // samples only ever go to an owner, never to the staff member
+        const owner = (owners || []).find((o: any) => o.id === String(b.email_owner_id))
+        if (!owner || !owner.email) return json({ error: 'Samples can only be emailed to an owner.' }, 400)
+        emailed = await sendEmail(owner.email, `SAMPLE (not sent to ${first(person.name)}): Would you like a shift? ${shortWhen(sh)}`, html)
+      }
+      return json({ ok: true, version: BUILD_VERSION, their_shifts: mine, clash: clash ? `${fmtTime(clash.custom_start_time)}–${fmtTime(clash.custom_end_time)}` : null, emailed, html })
     }
 
     // ---------- WITHDRAW ----------
@@ -204,7 +262,9 @@ Deno.serve(async (req) => {
         status: offer.status,
         query_text: offer.query_text || null,
         state: !sh ? 'gone' : theirsNow ? 'yours' : past ? 'past' : live ? 'live' : 'gone',
+        their_shifts: [] as string[],
       }
+      if (view.state === 'live') view.their_shifts = await theirShifts(admin, offer.staff_id, sh)
       if (action === 'look') return json({ ok: true, offer: view })
 
       const answer = String(b.answer || '')
