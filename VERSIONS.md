@@ -185,6 +185,7 @@ Newest entry per file goes at the top of that file's list.
 - v16.4.6 — 2026-08-03 — Added .time-group-wrapper / .time-group-label styles for the new same-time booking grouping, then thickened the connecting line (4px→8px) and enlarged the shared time label (13px→17px, bold) for better readability
 
 ## btb_app.html
+- v16.6.14 — 2026-12-14 — Settings > Public pages & inbox has Front Desk and Escape Room Portable links.
 - v16.6.13 — 2026-12-12 — A booking whose total is $0 (e.g. fully paid by a voucher) shows as Paid on the calendar instead of the normal game price as owing.
 - v16.6.12 — 2026-12-11 — The front desk login only sees the New booking form: Quick book from the front desk shows the form on its own (calendar covered), Cancel goes back to the front desk, and opening the app any other way goes to the front desk.
 - v16.6.11 — 2026-12-11 — 'Front desk' in the profile menu (owners, managers and logins with the front desk ticked). The front desk login goes straight to the front desk screen when it opens the app. Staff Portal (profile menu and Settings card) only shows for logins with Staff Portal ticked.
