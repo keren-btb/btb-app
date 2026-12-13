@@ -1,5 +1,6 @@
-/* btb_email_blocks.js v1.0.2 — build a client email by ticking paragraphs, and fill in booking details.
+/* btb_email_blocks.js v1.0.3 — build a client email by ticking paragraphs, and fill in booking details.
    Used by clients.html and clients_mobile.html (the 'Reply by email' box). Data: email_blocks, email_presets.
+   v1.0.3: Edit paragraphs: each paragraph is its own outlined box with a solid teal title row (name and order).
    v1.0.2: darker grey for the small help lines.
    v1.0.1: the paragraph tick boxes sit in columns that wrap to fewer columns on narrow screens.
    Fields: {{first_name}} {{game}} {{when}} {{time}} {{players}} {{on_day}} {{my_name}} */
@@ -134,11 +135,18 @@
   const BTN='font:inherit;font-size:12px;padding:4px 10px;border:1px solid #d1d5db;border-radius:8px;background:#fff;color:#111827;cursor:pointer';
   const FIELD='font:inherit;font-size:13px;box-sizing:border-box;width:100%;padding:6px 8px;border:1px solid #d1d5db;border-radius:8px;margin-bottom:4px';
   function editorHtml(){
-    const row=(b,id)=>`<div data-edit="${id}" style="border-top:1px solid #e5e7eb;padding:8px 0">
-      <div style="display:flex;gap:6px"><input data-k="name" style="${FIELD}" placeholder="Name of paragraph" value="${esc(b.name)}"><input data-k="sort_order" type="number" title="Order in the email" style="${FIELD};width:70px" value="${esc(b.sort_order)}"></div>
-      <textarea data-k="body" rows="4" style="${FIELD}" placeholder="Words">${esc(b.body)}</textarea>
-      <button type="button" style="${BTN}" data-do="saveBlock" data-id="${id}">${id==='new'?'Add paragraph':'Save'}</button>
-      ${id==='new'?'':`<button type="button" style="${BTN};color:#dc2626" data-do="deleteBlock" data-id="${id}">Delete</button>`}
+    // v1.0.3: each paragraph sits in its own box with a solid teal title row, so one paragraph is clearly apart from the next
+    const HEAD='font:inherit;font-size:14px;font-weight:700;box-sizing:border-box;padding:6px 8px;border:1px solid rgba(26,16,53,.3);border-radius:7px;background:rgba(255,255,255,.35);color:#1a1035';
+    const row=(b,id)=>`<div data-edit="${id}" style="border:2px solid #07b4c5;border-radius:10px;overflow:hidden;margin-top:12px;background:#fff">
+      <div style="display:flex;gap:6px;align-items:center;background:#07b4c5;padding:7px 8px">
+        <input data-k="name" style="${HEAD};flex:1;min-width:0" placeholder="${id==='new'?'New paragraph: give it a name':'Name of paragraph'}" value="${esc(b.name)}">
+        <label style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#1a1035;white-space:nowrap">Order<input data-k="sort_order" type="number" title="Order in the email" style="${HEAD};width:64px" value="${esc(b.sort_order)}"></label>
+      </div>
+      <div style="padding:8px">
+        <textarea data-k="body" rows="4" style="${FIELD};color:#111827" placeholder="Words">${esc(b.body)}</textarea>
+        <button type="button" style="${BTN}" data-do="saveBlock" data-id="${id}">${id==='new'?'Add paragraph':'Save'}</button>
+        ${id==='new'?'':`<button type="button" style="${BTN};color:#dc2626" data-do="deleteBlock" data-id="${id}">Delete</button>`}
+      </div>
     </div>`;
     return `<div style="font-size:11px;color:#4b5563;margin-top:8px">These fill themselves in: {{first_name}} {{game}} {{when}} {{time}} {{players}} {{on_day}} {{my_name}}. The number sets the order.</div>`
       +blocks.map(b=>row(b,b.id)).join('')+row({name:'',body:'',sort_order:50},'new');

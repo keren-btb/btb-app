@@ -42,12 +42,15 @@ textarea.in{min-height:90px;resize:vertical;line-height:1.45}
 .msg{font-size:13px;margin-top:8px;min-height:18px}.err{color:var(--red)}.ok{color:var(--green)}
 .grid2{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
 @media(max-width:640px){.grid2{grid-template-columns:1fr}}
-.fq{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start}
-.fq.hidden{background:#f9fafb;opacity:.7}
-.fq .num{font-weight:800;color:var(--teal2);min-width:22px;text-align:right;padding-top:2px}
-.fq .q{font-weight:700;font-size:15px}
+/* v1.0.4: each question is its own outlined box with a solid teal title row; hidden ones have a pale teal row */
+.fq{background:#fff;border:2px solid var(--teal);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.fq-head{background:var(--teal);color:var(--navy);padding:9px 14px;display:flex;gap:10px;align-items:baseline}
+.fq-body{padding:10px 14px 12px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start}
+.fq.hidden{border-color:#9fdfe6}.fq.hidden .fq-head{background:#c6eff3}
+.fq .num{font-weight:800;color:var(--navy);min-width:22px;text-align:right}
+.fq .q{font-weight:800;font-size:15px}
 .fq .a{margin-top:4px;line-height:1.5;white-space:pre-wrap;color:#374151}
-.fq .lk{margin-top:4px;font-size:12px;color:var(--teal2)}
+.fq .lk{margin-top:4px;font-size:12px;color:#0e7490}
 .fq .acts{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .fq .small{display:flex;gap:4px}
 .fq .small .btn{min-height:32px;padding:5px 9px;font-size:12px}
@@ -116,7 +119,7 @@ textarea.in{min-height:90px;resize:vertical;line-height:1.45}
 // site_faqs.html v1.0.0 — 2026-11-27: the website's FAQs, edited here instead of in the website code.
 // Add / change / move up-down / Show-Hide / delete. The website reads shown ones via public_site_faqs()
 // (sql/2026-11-27_site_faqs.sql). Admin / manager / owner only (enforced by the database).
-const BUILD_VERSION = '1.0.3'; // v1.0.3: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.0.2: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). (admin/manager/owner) | v1.0.1: no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once.
+const BUILD_VERSION = '1.0.4'; // v1.0.4: each question is its own outlined box with a solid teal title row; hidden ones have a pale teal row. | v1.0.3: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.0.2: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). (admin/manager/owner) | v1.0.1: no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once.
 const SB_URL='https://dcksohetvlonijtcbjwe.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRja3NvaGV0dmxvbmlqdGNiandlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NTQ1NzgsImV4cCI6MjA5NjQzMDU3OH0.M_oDB2e0upZUYZijNmigsmXtcKaAFx8iF-nn5FZUkzk';
 const SB_AUTH=`${SB_URL}/auth/v1`;
@@ -191,9 +194,9 @@ function render(){
   let n=0;
   document.getElementById('list').innerHTML=faqs.length?faqs.map((f,i)=>`
     <div class="fq ${f.show_on_website?'':'hidden'}">
-      <div class="num">${f.show_on_website?++n:'–'}</div>
+      <div class="fq-head"><div class="num">${f.show_on_website?++n:'–'}</div><div class="q">${esc(f.question)}</div></div>
+      <div class="fq-body">
       <div>
-        <div class="q">${esc(f.question)}</div>
         <div class="a">${esc(f.answer)}</div>
         ${f.link_url?`<div class="lk"><i class="ti ti-link"></i> ${esc(f.link_label||'Link')} → ${esc(f.link_url)}</div>`:''}
       </div>
@@ -207,6 +210,7 @@ function render(){
           <button class="btn" title="Change" onclick="edit('${f.id}')"><i class="ti ti-pencil"></i></button>
           <button class="btn btn-danger" title="Delete" onclick="del('${f.id}')"><i class="ti ti-trash"></i></button>
         </div>
+      </div>
       </div>
     </div>`).join(''):'<div class="empty">No questions yet. Add one above.</div>';
 }

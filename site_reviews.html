@@ -46,9 +46,14 @@ textarea.in{min-height:90px;resize:vertical;line-height:1.45}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
 .tabs button{border:1px solid var(--border);background:#fff;border-radius:99px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit;min-height:34px}
 .tabs button.on{background:var(--teal);border-color:var(--teal);color:#fff}
-.rv{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:10px}
-.rv.hidden{background:#f9fafb;opacity:.75}
-.rv .who{font-weight:700}
+/* v1.0.4: each review is its own outlined box with a solid teal title row (name and stars); hidden ones have a pale teal row */
+.rv{background:#fff;border:2px solid var(--teal);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.rv-head{background:var(--teal);color:var(--navy);padding:9px 14px}
+.rv-body{padding:10px 14px 12px;display:grid;grid-template-columns:1fr auto;gap:10px}
+.rv.hidden{border-color:#9fdfe6}.rv.hidden .rv-head{background:#c6eff3}
+.rv .who{font-weight:800}
+.rv-head .st{background:#fff;border-radius:99px;padding:1px 7px;margin-left:4px}
+.rv-head .pin{color:var(--navy)}
 .rv .meta{font-size:12px;color:var(--muted);margin-top:1px}
 .rv .st{color:var(--gold);letter-spacing:1px}
 .rv .txt{margin-top:6px;line-height:1.5;white-space:pre-wrap}
@@ -129,7 +134,7 @@ textarea.in{min-height:90px;resize:vertical;line-height:1.45}
 // Paste a review → it fills in name / stars / date / words → Save. Each review has a Show / Hide switch;
 // the website reads only the shown ones (public_site_reviews(), see sql/2026-11-27_site_reviews.sql).
 // Admin / manager / owner only (enforced by the database). Later: automatic import via Google's Business Profile API.
-const BUILD_VERSION = '1.0.3'; // v1.0.3: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.0.2: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). (admin/manager/owner) | v1.0.1: no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once.
+const BUILD_VERSION = '1.0.4'; // v1.0.4: each review is its own outlined box with a solid teal title row (name and stars); hidden ones have a pale teal row. | v1.0.3: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.0.2: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). (admin/manager/owner) | v1.0.1: no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once.
 const SB_URL='https://dcksohetvlonijtcbjwe.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRja3NvaGV0dmxvbmlqdGNiandlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NTQ1NzgsImV4cCI6MjA5NjQzMDU3OH0.M_oDB2e0upZUYZijNmigsmXtcKaAFx8iF-nn5FZUkzk';
 const SB_AUTH=`${SB_URL}/auth/v1`;
@@ -237,8 +242,9 @@ function render(){
   const list=reviews.filter(r=>tab==='all'||(tab==='shown'?r.show_on_website:!r.show_on_website));
   document.getElementById('list').innerHTML=list.length?list.map(r=>`
     <div class="rv ${r.show_on_website?'':'hidden'}">
+      <div class="rv-head"><div class="who">${esc(r.reviewer_name)} <span class="st">${'★'.repeat(r.rating)}<span style="color:#d1d5db">${'★'.repeat(5-r.rating)}</span></span>${r.pinned?'<span class="pin">📌 First on website</span>':''}</div></div>
+      <div class="rv-body">
       <div>
-        <div class="who">${esc(r.reviewer_name)} <span class="st">${'★'.repeat(r.rating)}<span style="color:#d1d5db">${'★'.repeat(5-r.rating)}</span></span>${r.pinned?'<span class="pin">📌 First on website</span>':''}</div>
         <div class="meta">${fmtD(r.review_date)}${r.room?' · '+esc(r.room):''}</div>
         <div class="txt">${esc(r.review_text)}</div>
       </div>
@@ -249,6 +255,7 @@ function render(){
           <button class="btn" title="Change" onclick="edit('${r.id}')"><i class="ti ti-pencil"></i></button>
           <button class="btn btn-danger" title="Delete" onclick="del('${r.id}')"><i class="ti ti-trash"></i></button>
         </div>
+      </div>
       </div>
     </div>`).join(''):`<div class="empty">${tab==='hidden'?'No hidden reviews.':'No reviews yet. Paste one above.'}</div>`;
 }

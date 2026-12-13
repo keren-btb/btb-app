@@ -7,6 +7,7 @@ Newest entry per file goes at the top of that file's list.
 ---
 
 ## btb_app.html
+- v16.6.17 — 2026-12-14 — Settings > Board game cafe info: each line sits in its own box with a teal title bar (title, Auto-priced, move and delete in the bar), so one item is clearly separate from the next.
 - v16.6.16 — 2026-12-14 — Package cards: the customer's details are shown once at the top (phone, email, occasion, experience, played before, their 'Customer says' note, and tags every game has); each game keeps its players, its own extra tags, staff, game notes and ⋯ menu. A booking's tags are now only what's saved: before, the occasion put its tag back every time the calendar loaded, so a Birthday tag could never be taken off. List view date headers and the day title are a solid teal block with dark text; game names darker teal. Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text. btb_app.css ?v=16.6.16.
 
 ## btb_app.css
@@ -19,12 +20,15 @@ Newest entry per file goes at the top of that file's list.
 - v1.9.43 — 2026-12-14 — Bookings list date headers are a solid teal block (past days pale teal; today has a dark bar on the left). Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
 
 ## clients.html
+- v1.5.26 — 2026-12-14 — Email templates: each template is its own box with a teal title bar holding its name; Subject sits under it. The email paragraph editor's items are boxed the same way. btb_email_blocks.js v1.0.3.
 - v1.5.25 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text. btb_email_blocks.js v1.0.2.
 
 ## clients_mobile.html
+- v1.3.19 — 2026-12-14 — Email paragraph editor items boxed with a teal title bar (btb_email_blocks.js v1.0.3).
 - v1.3.18 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text. Loads btb_app.css?v=16.6.16 and btb_email_blocks.js v1.0.2.
 
 ## btb_email_blocks.js
+- v1.0.3 — 2026-12-14 — Paragraph editor: each paragraph is its own box with a teal border and a teal title bar holding its name and order, so one paragraph is clearly separate from the next.
 - v1.0.2 — 2026-12-14 — Darker grey for the small help lines.
 
 ## client_profile.html
@@ -46,9 +50,11 @@ Newest entry per file goes at the top of that file's list.
 - v2.11.2 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
 
 ## site_faqs.html
+- v1.0.4 — 2026-12-14 — Each FAQ is its own box with a teal title bar (number and question); hidden FAQs are pale teal instead of faded. Darker teal links.
 - v1.0.3 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
 
 ## site_reviews.html
+- v1.0.4 — 2026-12-14 — Each review is its own box with a teal title bar (name, stars, pinned); hidden reviews are pale teal instead of faded.
 - v1.0.3 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
 
 ## site_rooms.html
