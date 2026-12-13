@@ -6,6 +6,12 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## smart_devices.html
+- v1.0.0 — 2026-12-14 — New page: Plugs & cameras. Shows the Grid Connect smart plugs (on/off for each socket, online dot) and cameras (Watch live on tap, stops after 10 minutes or on Stop), through the new btb-smart-devices edge function. Until the Tuya cloud project is set up it shows what's still to do. Owners, admins and managers only (btb_access.js). Error logger included.
+
+## btb-smart-devices (edge function)
+- v1.0.0 — 2026-12-14 — New. Talks to Tuya's cloud API for the Grid Connect devices (Grid Connect runs on Tuya). Actions: status, list, switch (one socket on/off), stream (a short-lived HLS live-view address for a camera). Owners, admins and managers only. Needs Edge Function secrets TUYA_ACCESS_ID, TUYA_ACCESS_SECRET, TUYA_UID and TUYA_ENDPOINT; answers 'not set up yet' until all four are there. The Tuya keys never go to the web pages.
+
 ## front_desk.html
 - v1.4.0 — 2026-12-12 — Staff jobs show each checklist once: open copies of the same checklist are one row that opens the copy furthest along, with 'N copies open'.
 - v1.3.1 — 2026-12-12 — Deposits not paid counts today's games only. Shifts list moved under Today's games. Count tiles in one slim row and smaller Sell buttons, so Staff jobs has room for several checklists.
@@ -185,6 +191,7 @@ Newest entry per file goes at the top of that file's list.
 - v16.4.6 — 2026-08-03 — Added .time-group-wrapper / .time-group-label styles for the new same-time booking grouping, then thickened the connecting line (4px→8px) and enlarged the shared time label (13px→17px, bold) for better readability
 
 ## btb_app.html
+- v16.6.15 — 2026-12-14 — 'Plugs & cameras' in the profile menu (admins and managers) opens the new smart_devices.html page.
 - v16.6.14 — 2026-12-14 — Settings > Public pages & inbox has Front Desk and Escape Room Portable links.
 - v16.6.13 — 2026-12-12 — A booking whose total is $0 (e.g. fully paid by a voucher) shows as Paid on the calendar instead of the normal game price as owing.
 - v16.6.12 — 2026-12-11 — The front desk login only sees the New booking form: Quick book from the front desk shows the form on its own (calendar covered), Cancel goes back to the front desk, and opening the app any other way goes to the front desk.

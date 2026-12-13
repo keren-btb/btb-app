@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BtB Plugs &amp; Cameras</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1a1035">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<style>
+/* Plugs & cameras — Grid Connect devices through the btb-smart-devices edge function (Tuya cloud). */
+:root{--bg:#140c2b;--card:#231647;--card2:#2b1c57;--line:rgba(167,139,250,.18);--text:#f5f3ff;--muted:#a79fc9;--teal:#07b4c5;--green:#22c55e;--amber:#f59e0b;--red:#ef4444}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:none}
+.hidden{display:none!important}
+#loginScreen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;z-index:50;background:var(--bg)}
+.login-box{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px;width:100%;max-width:380px;text-align:center}
+.login-box h1{margin:6px 0 2px;font-size:20px;letter-spacing:.1em}
+.login-box p{margin:0 0 20px;color:var(--muted);font-size:14px}
+.login-box input{width:100%;background:#110a24;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font-size:16px;margin-bottom:12px;text-align:center;outline:none}
+.btn-main{width:100%;padding:13px;border-radius:12px;background:var(--teal);color:#05232a;font-weight:800;font-size:16px}
+#loginError{color:#fca5a5;font-size:13px;min-height:18px;margin-top:10px}
+.topbar{display:flex;align-items:center;gap:14px;padding:14px 20px;background:rgba(17,10,36,.8);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.topbar .t1{font-weight:900;letter-spacing:.12em;font-size:16px}
+.topbar .sp{flex:1}
+.tbtn{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:10px;background:var(--card2);font-size:14px;font-weight:600;text-decoration:none;color:var(--text)}
+main{padding:20px;max-width:1200px;margin:0 auto}
+h2{font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card .name{font-weight:800;font-size:17px;margin-bottom:4px;word-break:break-word}
+.card .sub{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--red);display:inline-block}
+.dot.on{background:var(--green)}
+.sock{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:10px}
+.sock .lbl{font-size:14px;color:var(--muted)}
+.tog{min-width:112px;padding:12px 14px;border-radius:12px;font-weight:800;font-size:16px;background:#3a2b6b;color:#d8d2f0}
+.tog.on{background:var(--green);color:#052e14}
+.tog:disabled{opacity:.5;cursor:default}
+.cam .view{margin-top:12px;aspect-ratio:16/9;background:#0b0618;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cam video{width:100%;height:100%;object-fit:contain;background:#000}
+.cam .acts{display:flex;gap:8px;margin-top:10px}
+.abtn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:11px;background:var(--card2);font-weight:700;font-size:14px}
+.abtn.primary{background:var(--teal);color:#05232a}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;line-height:1.55;font-size:15px}
+.msg ol{margin:8px 0 0 0;padding-left:22px}
+.msg code{background:#110a24;padding:2px 6px;border-radius:6px;font-size:13px}
+.err{color:#fca5a5}
+.empty{color:var(--muted);font-size:14px;padding:6px 2px}
+</style>
+</head>
+<body>
+<div id="loginScreen">
+  <div class="login-box">
+    <div style="font-size:38px">🔌📷</div>
+    <h1>PLUGS &amp; CAMERAS</h1>
+    <p>Sign in with your BtB login</p>
+    <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="username" onkeydown="if(event.key==='Enter')document.getElementById('loginPass').focus()">
+    <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn-main" onclick="doLogin()">Sign in</button>
+    <div id="loginError"></div>
+  </div>
+</div>
+<script>if(localStorage.getItem('btb_staff_session'))document.getElementById('loginScreen').classList.add('hidden');</script>
+
+<div class="topbar">
+  <div class="t1">🔌 PLUGS &amp; CAMERAS</div>
+  <div class="sp"></div>
+  <button class="tbtn" onclick="loadDevices()"><i class="ti ti-refresh"></i>Refresh</button>
+  <a class="tbtn" href="btb_app.html"><i class="ti ti-arrow-left"></i>BtB App</a>
+</div>
+<main>
+  <div id="notice"></div>
+  <h2 id="plugsTitle" class="hidden">Plugs</h2>
+  <div id="plugs" class="grid"></div>
+  <h2 id="camsTitle" class="hidden">Cameras</h2>
+  <div id="cams" class="grid"></div>
+  <h2 id="otherTitle" class="hidden">Other Grid Connect devices</h2>
+  <div id="others" class="grid"></div>
+</main>
+
+<script>
+// BtB error logger v1.0.0 — sends uncaught errors to the Supabase error_logs table (see Settings > Errors).
+// Never throws, ignores browser-extension noise, de-duplicates, and sends at most 20 per page load.
+(function(){
+  var PAGE='smart_devices.html', EP='https://dcksohetvlonijtcbjwe.supabase.co/rest/v1/error_logs', KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRja3NvaGV0dmxvbmlqdGNiandlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NTQ1NzgsImV4cCI6MjA5NjQzMDU3OH0.M_oDB2e0upZUYZijNmigsmXtcKaAFx8iF-nn5FZUkzk';
+  var sent=0, seen={};
+  function clip(v,n){v=(v==null?'':String(v));return v.length>n?v.slice(0,n):v;}
+  function send(level,source,msg,stack,ctx){
+    try{
+      msg=clip(msg||'(no message)',2000);
+      if(/ResizeObserver loop|^Script error\.?$/i.test(msg))return;
+      var key=source+'|'+msg; if(seen[key]||sent>=20)return; seen[key]=1; sent++;
+      var token=KEY;
+      try{ if(typeof currentUser!=='undefined'&&currentUser&&currentUser.token)token=currentUser.token; }catch(e){}
+      var ver=null; try{ if(typeof BUILD_VERSION!=='undefined')ver=clip(BUILD_VERSION,40); }catch(e){}
+      var c={}; try{ c=ctx||{}; if(JSON.stringify(c).length>6000)c={note:'context too large'}; }catch(e){c={};}
+      var body=JSON.stringify({level:level,source:clip(source,50),message:msg,stack:stack?clip(stack,8000):null,
+        page:PAGE,url:clip(location.origin+location.pathname,500),context:c,user_agent:clip(navigator.userAgent,400),app_version:ver});
+      var post=function(tok){
+        return fetch(EP,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+tok,'Prefer':'return=minimal'},body:body,keepalive:true})
+          .then(function(r){ if(!r.ok&&tok!==KEY)return post(KEY); });
+      };
+      post(token).catch(function(){});
+    }catch(e){}
+  }
+  window.addEventListener('error',function(e){
+    try{
+      var fn=e.filename||''; if(/^(chrome|moz|safari|webkit)-extension:/.test(fn))return;
+      send('error','window.onerror',e.message,e.error&&e.error.stack,{file:fn.split('/').pop(),line:e.lineno,col:e.colno});
+    }catch(x){}
+  });
+  window.addEventListener('unhandledrejection',function(e){
+    try{ var r=e.reason; send('error','promise',(r&&r.message)||String(r),r&&r.stack); }catch(x){}
+  });
+  window.btbLogError=function(source,err,ctx,level){ send(level||'error',source,(err&&err.message)||String(err),err&&err.stack,ctx); };
+  try{ var ce=console.error; console.error=function(){ try{ce.apply(console,arguments)}catch(x){} try{ var a=[].slice.call(arguments), er=null, parts=[]; a.forEach(function(x){ if(x&&x.message){er=er||x;parts.push(x.message)} else if(typeof x==='string')parts.push(x) }); if(parts.length)send('error','console.error',parts.join(' '),er&&er.stack); }catch(x){} }; }catch(x){}
+  try{ var al=window.alert; window.alert=function(m){ try{ if(/could not|couldn.t|not saved|error|failed/i.test(String(m)))send('warn','alert',String(m)); }catch(x){} return al.apply(window,arguments); }; }catch(x){}
+})();
+</script>
+<script>
+// ==========================================
+// BtB PLUGS & CAMERAS v1.0.0
+// Grid Connect smart plugs and cameras, in the BtB App instead of the Grid Connect phone app.
+// Grid Connect runs on Tuya, so everything goes through the btb-smart-devices edge function, which holds
+// the Tuya cloud keys (never in this page). Owners, admins and managers only.
+// Plugs: on/off for each socket. Cameras: live view on tap (HLS; the address only lasts a short while,
+// so it is asked for fresh each time and stops when you close it).
+// ==========================================
+const BUILD_VERSION = '1.0.0';
+const SB_URL='https://dcksohetvlonijtcbjwe.supabase.co';
+const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRja3NvaGV0dmxvbmlqdGNiandlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NTQ1NzgsImV4cCI6MjA5NjQzMDU3OH0.M_oDB2e0upZUYZijNmigsmXtcKaAFx8iF-nn5FZUkzk';
+const SB_AUTH=`${SB_URL}/auth/v1`;
+const DEV_FN=`${SB_URL}/functions/v1/btb-smart-devices`;
+const ADMIN_FN=`${SB_URL}/functions/v1/btb-admin`;
+let currentUser=null;
+let devices=[];
+const players={}; // deviceId -> {hls, timer}
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+async function devCall(action,params={}){
+  const r=await fetch(DEV_FN,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${currentUser.token}`,'apikey':SB_ANON},body:JSON.stringify({action,...params})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(d.error||`Error ${r.status}`);e.status=r.status;throw e}
+  return d;
+}
+
+// ── login (same shared login as the other pages: btb_staff_session) ──
+let tokenRefreshTimer=null;
+function scheduleTokenRefresh(){clearTimeout(tokenRefreshTimer);if(!currentUser||!currentUser.expiresAt)return;tokenRefreshTimer=setTimeout(refreshAuthToken,Math.max(5000,currentUser.expiresAt-Date.now()-120000))}
+async function refreshAuthToken(){
+  if(!currentUser||!currentUser.refreshToken)return false;
+  try{
+    const r=await fetch(`${SB_AUTH}/token?grant_type=refresh_token`,{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_ANON},body:JSON.stringify({refresh_token:currentUser.refreshToken})});
+    const data=await r.json();
+    if(!r.ok||!data.access_token){const err=new Error(data.error_description||'Refresh failed');err.status=r.status;throw err}
+    currentUser.token=data.access_token;currentUser.refreshToken=data.refresh_token||currentUser.refreshToken;currentUser.expiresAt=Date.now()+((data.expires_in||3600)*1000);
+    localStorage.setItem('btb_staff_session',JSON.stringify(currentUser));scheduleTokenRefresh();return true;
+  }catch(e){
+    if(e instanceof TypeError||(e.status&&e.status!==400&&e.status!==401)){clearTimeout(tokenRefreshTimer);tokenRefreshTimer=setTimeout(refreshAuthToken,60000);return false}
+    console.error('Token refresh failed — signing out:',e);doLogout();return false;
+  }
+}
+async function ensureFreshToken(){if(currentUser&&currentUser.refreshToken&&(currentUser.expiresAt||0)-Date.now()<60000)await refreshAuthToken()}
+async function doLogin(){
+  let email=document.getElementById('loginEmail').value.trim().toLowerCase();if(email&&!email.includes('@'))email+='@btbescaperooms.co.nz';
+  const pass=document.getElementById('loginPass').value;const errEl=document.getElementById('loginError');errEl.textContent='';
+  if(!email||!pass){errEl.textContent='Please enter email and password.';return}
+  try{
+    const r=await fetch(`${SB_AUTH}/token?grant_type=password`,{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_ANON},body:JSON.stringify({email,password:pass})});
+    const data=await r.json();if(!r.ok){errEl.textContent=data.error_description||'Login failed.';return}
+    const rr=await fetch(ADMIN_FN,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${data.access_token}`,'apikey':SB_ANON},body:JSON.stringify({action:'get_my_role'})});
+    const userRole=(rr.ok?await rr.json().catch(()=>null):null)||{name:email.split('@')[0]};
+    currentUser={id:data.user.id,email,token:data.access_token,refreshToken:data.refresh_token,expiresAt:Date.now()+((data.expires_in||3600)*1000),name:userRole.name,role:userRole.role};
+    localStorage.setItem('btb_staff_session',JSON.stringify(currentUser));
+    document.getElementById('loginScreen').classList.add('hidden');
+    scheduleTokenRefresh();start();
+  }catch(e){errEl.textContent='Connection error.';console.error(e)}
+}
+function doLogout(){clearTimeout(tokenRefreshTimer);currentUser=null;localStorage.removeItem('btb_staff_session');location.reload()}
+
+// ── showing the devices ──
+function setNotice(html){document.getElementById('notice').innerHTML=html}
+
+function setupHelp(missing){
+  return `<div class="msg"><b>Plugs and cameras aren't connected yet.</b>
+  This page shows your Grid Connect plugs and cameras once the Tuya cloud project is set up (steps are in Task Hub).
+  <ol>
+    <li>Plugs and cameras added to the <b>Smart Life</b> app.</li>
+    <li>A free <b>Tuya Developer</b> account with a cloud project (Smart Home), the Smart Life account linked to it, and the free trial services turned on.</li>
+    <li>Four secrets added in Supabase › Edge Functions › Secrets: ${missing.map(m=>`<code>${esc(m)}</code>`).join(' ')}</li>
+  </ol></div>`;
+}
+
+async function loadDevices(){
+  if(!currentUser)return;
+  await ensureFreshToken();
+  setNotice('<div class="empty">Looking for your plugs and cameras…</div>');
+  try{
+    const st=await devCall('status');
+    if(!st.configured){setNotice(setupHelp(st.missing||[]));render([]);return}
+    const d=await devCall('list');
+    devices=d.devices||[];
+    setNotice(devices.length?'':'<div class="msg">Tuya is connected, but no devices came back. Check that the Smart Life account is linked to the cloud project (Devices › Link App Account) and that the plugs and cameras are in that account.</div>');
+    render(devices);
+  }catch(e){
+    if(e.status===403){setNotice('<div class="msg">This page is for owners and managers.</div>');render([]);return}
+    setNotice(`<div class="msg err">Couldn't reach your devices: ${esc(e.message)}</div>`);
+    console.error('smart devices load failed',e);
+  }
+}
+
+function render(list){
+  const plugs=list.filter(d=>d.kind==='plug'), cams=list.filter(d=>d.kind==='camera'), others=list.filter(d=>d.kind==='other');
+  document.getElementById('plugsTitle').classList.toggle('hidden',!plugs.length);
+  document.getElementById('camsTitle').classList.toggle('hidden',!cams.length);
+  document.getElementById('otherTitle').classList.toggle('hidden',!others.length);
+  document.getElementById('plugs').innerHTML=plugs.map(plugCard).join('');
+  // keep any camera that is playing
+  const camBox=document.getElementById('cams');
+  Object.keys(players).forEach(id=>{if(!cams.find(c=>c.id===id))stopCam(id)});
+  camBox.innerHTML=cams.map(camCard).join('');
+  document.getElementById('others').innerHTML=others.map(d=>`<div class="card"><div class="name">${esc(d.name)}</div><div class="sub"><span class="dot ${d.online?'on':''}"></span>${d.online?'Online':'Offline'} · ${esc(d.product||d.category)}</div></div>`).join('');
+}
+
+function plugCard(d){
+  const many=d.switches.length>1;
+  return `<div class="card" data-id="${esc(d.id)}">
+    <div class="name">${esc(d.name)}</div>
+    <div class="sub"><span class="dot ${d.online?'on':''}"></span>${d.online?'Online':'Offline'}${d.product?' · '+esc(d.product):''}</div>
+    ${d.switches.map((s,i)=>`<div class="sock"><span class="lbl">${many?'Socket '+(i+1):'Power'}</span>
+      <button class="tog ${s.value?'on':''}" ${d.online?'':'disabled'} onclick="toggle('${esc(d.id)}','${esc(s.code)}',${!s.value},this)">${s.value?'ON':'OFF'}</button></div>`).join('')}
+  </div>`;
+}
+
+async function toggle(id,code,value,btn){
+  btn.disabled=true;btn.textContent='…';
+  try{
+    await ensureFreshToken();
+    await devCall('switch',{deviceId:id,code,value});
+    const d=devices.find(x=>x.id===id);if(d){const s=d.switches.find(x=>x.code===code);if(s)s.value=value}
+    btn.classList.toggle('on',value);btn.textContent=value?'ON':'OFF';
+    btn.setAttribute('onclick',`toggle('${esc(id)}','${esc(code)}',${!value},this)`);
+  }catch(e){
+    alert('Could not switch it: '+e.message);console.error('switch failed',e);
+    const d=devices.find(x=>x.id===id);const s=d&&d.switches.find(x=>x.code===code);btn.textContent=s&&s.value?'ON':'OFF';
+  }finally{btn.disabled=false}
+}
+
+function camCard(d){
+  return `<div class="card cam" data-id="${esc(d.id)}">
+    <div class="name">${esc(d.name)}</div>
+    <div class="sub"><span class="dot ${d.online?'on':''}"></span>${d.online?'Online':'Offline'}${d.product?' · '+esc(d.product):''}</div>
+    <div class="view" id="view_${esc(d.id)}"><span class="empty">${d.online?'Tap Watch live':'Camera is offline'}</span></div>
+    <div class="acts">
+      <button class="abtn primary" id="watch_${esc(d.id)}" ${d.online?'':'disabled'} onclick="watchCam('${esc(d.id)}')"><i class="ti ti-player-play"></i>Watch live</button>
+      <button class="abtn hidden" id="stop_${esc(d.id)}" onclick="stopCam('${esc(d.id)}')"><i class="ti ti-player-stop"></i>Stop</button>
+    </div>
+  </div>`;
+}
+
+async function watchCam(id){
+  const view=document.getElementById('view_'+id);if(!view)return;
+  stopCam(id);
+  view.innerHTML='<span class="empty">Connecting…</span>';
+  try{
+    await ensureFreshToken();
+    const {url}=await devCall('stream',{deviceId:id});
+    if(!/^https:\/\//i.test(url))throw new Error('Tuya gave a live view address this page can\'t play');
+    const v=document.createElement('video');v.muted=true;v.autoplay=true;v.playsInline=true;v.controls=true;
+    view.innerHTML='';view.appendChild(v);
+    const p={hls:null,timer:null};players[id]=p;
+    if(window.Hls&&Hls.isSupported()){
+      p.hls=new Hls({lowLatencyMode:true});
+      p.hls.on(Hls.Events.ERROR,(ev,data)=>{if(data&&data.fatal){console.error('camera stream error',data.type,data.details);view.innerHTML=`<span class="empty err">The live view stopped (${esc(data.details||data.type)}). Tap Watch live to try again.</span>`;stopCam(id,true)}});
+      p.hls.loadSource(url);p.hls.attachMedia(v);
+    }else if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=url}
+    else throw new Error('This browser can\'t play the live view');
+    // The address Tuya gives only lasts a while, and an open stream uses data: stop after 10 minutes.
+    p.timer=setTimeout(()=>{stopCam(id);const vw=document.getElementById('view_'+id);if(vw)vw.innerHTML='<span class="empty">Stopped after 10 minutes. Tap Watch live to see it again.</span>'},10*60*1000);
+    document.getElementById('watch_'+id).classList.add('hidden');document.getElementById('stop_'+id).classList.remove('hidden');
+  }catch(e){
+    view.innerHTML=`<span class="empty err">${esc(e.message)}</span>`;console.error('camera watch failed',e);
+  }
+}
+
+function stopCam(id,keepMsg){
+  const p=players[id];
+  if(p){try{p.hls&&p.hls.destroy()}catch(e){}clearTimeout(p.timer);delete players[id]}
+  const view=document.getElementById('view_'+id);
+  if(view&&!keepMsg){const v=view.querySelector('video');if(v){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}view.innerHTML='<span class="empty">Tap Watch live</span>'}}
+  const w=document.getElementById('watch_'+id),s=document.getElementById('stop_'+id);
+  if(w)w.classList.remove('hidden');if(s)s.classList.add('hidden');
+}
+
+function start(){loadDevices();setInterval(()=>{if(!document.hidden&&!Object.keys(players).length)loadDevices()},60000)}
+(function(){
+  try{currentUser=JSON.parse(localStorage.getItem('btb_staff_session')||'null')}catch(e){currentUser=null}
+  if(currentUser&&currentUser.token){scheduleTokenRefresh();start()}
+})();
+</script>
+<script>window.BTB_ACCESS={roles:['admin','manager'],owners:true};</script><script src="btb_access.js?v=1.0.1"></script>
+</body>
+</html>
