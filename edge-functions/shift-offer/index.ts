@@ -1,5 +1,8 @@
 // shift-offer
-// BUILD VERSION: v1.1.0 — 2026-12-14
+// BUILD VERSION: v1.2.0 — 2026-12-14
+// v1.2.0: buttons built as table cells with padding (Outlook dropped the link padding, so the words ran
+//         together); note on its own line; offer can send the person asking a copy (copy_to_me), whose
+//         buttons don't answer for the staff member.
 // v1.1.0: the offer email and answer page list the person's shifts from today up to the offered one;
 //         new 'preview' action (owners/managers) to see, or email an owner, a sample offer without offering.
 // Ask one staff member whether they want a shift (instead of giving it to them outright, or posting it
@@ -13,7 +16,7 @@
 // open, or delete it.
 //
 // Actions (POST JSON):
-//   offer    { shift_id, staff_id, message?, dry_run? }  — owners/managers/admins (staff login). dry_run
+//   offer    { shift_id, staff_id, message?, dry_run?, copy_to_me? }  — owners/managers/admins (staff login). dry_run
 //            records nothing and sends nothing; it answers with the email it would send (for testing).
 //   withdraw { shift_id, make_open?: boolean }           — owners/managers/admins. Takes the offer back;
 //            make_open posts the shift as open for anyone to claim.
@@ -30,7 +33,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 
-const BUILD_VERSION = 'v1.1.0'
+const BUILD_VERSION = 'v1.2.0'
 const FROM = 'Beyond the Box <enquiries@mail.btbescaperooms.co.nz>'
 // Same folder as the other staff pages (see .cpanel.yml: public_html/test/). Change when the app moves.
 const SITE = 'https://www.btbescaperooms.co.nz/test/'
@@ -85,30 +88,32 @@ async function theirShifts(admin: any, staffId: string, sh: any) {
 }
 
 function shiftsBlock(list: string[]) {
-  const rows = list.length
-    ? list.map((l) => `<li style="margin:2px 0">${esc(l)}</li>`).join('')
-    : `<li style="margin:2px 0;list-style:none;margin-left:-18px;color:#6b7280">No other shifts between today and then.</li>`
+  const body = list.length
+    ? `<ul style="font-size:13px;margin:0;padding-left:18px;color:#374151">${list.map((l) => `<li style="margin:2px 0">${esc(l)}</li>`).join('')}</ul>`
+    : `<p style="font-size:13px;margin:0;color:#6b7280">No other shifts between today and then.</p>`
   return `<div style="margin:0 0 14px;padding:10px 14px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px">
     <p style="font-size:13px;font-weight:bold;margin:0 0 4px;color:#374151">Your shifts from today until then</p>
-    <ul style="font-size:13px;margin:0;padding-left:18px;color:#374151">${rows}</ul>
+    ${body}
   </div>`
 }
 
-function offerEmail(name: string, sh: any, message: string, token: string, again: boolean, mine: string[] = []) {
+function offerEmail(name: string, sh: any, message: string, token: string, again: boolean, mine: string[] = [], banner = '') {
   const link = (a: string) => `${SITE}shift_offer.html?t=${token}&a=${a}`
-  const btn = (a: string, label: string, bg: string) => `<a href="${link(a)}" style="display:inline-block;background:${bg};color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-size:15px;font-weight:bold;margin:0 6px 8px 0">${label}</a>`
+  // each button is its own table cell with padding (some mail apps, e.g. Outlook, ignore padding on links)
+  const btn = (a: string, label: string, bg: string) => `<td bgcolor="${bg}" style="background:${bg};border-radius:8px;padding:12px 18px;text-align:center"><a href="${link(a)}" style="color:#ffffff;text-decoration:none;font-size:15px;font-weight:bold;font-family:Arial,Helvetica,sans-serif;display:block">&nbsp;${label}&nbsp;</a></td>`
+  const gap = `<td style="width:10px;font-size:1px;line-height:1px">&nbsp;</td>`
   return `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#111827">
-  <p style="font-size:14px;margin:0 0 12px;color:#4b5563">Hi ${esc(first(name))},</p>
+  ${banner}<p style="font-size:14px;margin:0 0 12px;color:#4b5563">Hi ${esc(first(name))},</p>
   <h1 style="color:#07b4c5;font-size:22px;margin:0 0 10px">${again ? 'About the shift we asked you about' : 'Would you like this shift?'}</h1>
   <table style="width:100%;border-collapse:collapse;margin-bottom:14px">
     <tr><td style="padding:4px 0;color:#6b7280;font-size:14px;width:90px">📅 When</td><td style="padding:4px 0;font-size:14px"><strong>${esc(when(sh))}</strong></td></tr>
     ${sh.is_standby ? `<tr><td style="padding:4px 0;color:#6b7280;font-size:14px">📞 Type</td><td style="padding:4px 0;font-size:14px">On-call / standby (stay reachable; paid only if called in)</td></tr>` : ''}
     ${sh.notes ? `<tr><td style="padding:4px 0;color:#6b7280;font-size:14px;vertical-align:top">📝 Notes</td><td style="padding:4px 0;font-size:14px">${esc(sh.notes)}</td></tr>` : ''}
   </table>
-  ${message ? `<div style="padding:12px 14px;background:#f0fdfa;border-left:3px solid #07b4c5;border-radius:6px;margin:0 0 14px;font-size:14px;white-space:pre-wrap"><strong>A note for you:</strong>\n${esc(message)}</div>` : ''}
+  ${message ? `<div style="padding:12px 14px;background:#f0fdfa;border-left:3px solid #07b4c5;border-radius:6px;margin:0 0 14px;font-size:14px;"><strong>A note for you:</strong><br>${esc(message).replace(/\n/g, '<br>')}</div>` : ''}
   ${shiftsBlock(mine)}
   <p style="font-size:14px;margin:0 0 10px">Please let us know:</p>
-  <p style="margin:0 0 6px">${btn('yes', 'YES, I can work it', '#16a34a')}${btn('no', "NO, I can't", '#dc2626')}${btn('query', 'I have a question', '#6366f1')}</p>
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;margin:0 0 6px"><tr>${btn('yes', 'YES, I can work it', '#16a34a')}${gap}${btn('no', "NO, I can't", '#dc2626')}${gap}${btn('query', 'I have a question', '#6366f1')}</tr></table>
   <p style="font-size:12px;color:#6b7280;margin:6px 0 14px">You can also answer in the Staff Portal on your Home page. It isn't your shift until you say yes.</p>
   <p style="font-size:14px;margin:0"><em>Keren &amp; Joolz, Beyond the Box Escape Rooms</em></p>
 </div>`
@@ -181,10 +186,21 @@ Deno.serve(async (req) => {
 
       const em = await sendEmail(to, again ? `About the shift on ${shortWhen(sh)}` : `Would you like a shift? ${shortWhen(sh)}`, offerEmail(person.name, sh, message, offer.token, again, mine))
       await admin.from('shift_offers').update({ email_result: em.ok ? 'sent' : 'not sent: ' + em.error }).eq('id', offer.id)
+      // a copy for the person asking (handy for checking); its buttons use a dummy code so they can't answer
+      let copied: boolean | null = null
+      if (b.copy_to_me === true && me?.id) {
+        const { data: meRow } = await admin.from('staff').select('email').eq('id', me.id).maybeSingle()
+        const myEmail = String(meRow?.email || '').trim()
+        if (myEmail) {
+          const banner = `<div style="padding:10px 14px;background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;margin:0 0 14px;font-size:13px;color:#92400e"><strong>Your copy.</strong> This is what ${esc(first(person.name))} was sent${em.ok ? '' : ' (their email did NOT go: ' + esc(em.error) + ')'}. The buttons in your copy don't answer for them.</div>`
+          const c = await sendEmail(myEmail, `COPY: ${again ? `About the shift on ${shortWhen(sh)}` : `Would you like a shift? ${shortWhen(sh)}`} (sent to ${first(person.name)})`, offerEmail(person.name, sh, message, '00000000-0000-0000-0000-000000000000', again, mine, banner))
+          copied = c.ok
+        } else copied = false
+      }
       const pushed = await pushTo(admin, [staffId], '📅 Would you like a shift?', `${shortWhen(sh)}. Tap to answer Yes, No or ask a question.`)
       // the earlier person, if they were still waiting, hears it's been taken back
       for (const o of prev || []) if (o.staff_id !== staffId && o.status === 'waiting') await pushTo(admin, [o.staff_id], '📅 Shift offer taken back', `${shortWhen(sh)} is no longer offered to you.`)
-      return json({ ok: true, version: BUILD_VERSION, offer_id: offer.id, emailed: em.ok, email_error: em.ok ? null : em.error, pushed })
+      return json({ ok: true, version: BUILD_VERSION, offer_id: offer.id, emailed: em.ok, email_error: em.ok ? null : em.error, pushed, copied })
     }
 
     // ---------- PREVIEW (sample, nothing offered) ----------
