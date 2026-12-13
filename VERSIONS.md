@@ -6,6 +6,9 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## database: owners' shifts from game bookings
+- 2026-12-14 — Owners' shifts are added, moved and removed automatically from their game master bookings, 30 minutes either side (sql/2026-12-14_owner_gm_shifts.sql). Hand-made shifts are never changed.
+
 ## shift-offer (edge function)
 - v1.3.0 — 2026-12-14 — Shift requests go to the personal email; the work email is used only if there is none.
 
