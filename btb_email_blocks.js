@@ -1,12 +1,13 @@
-/* btb_email_blocks.js v1.0.4 — build a client email by ticking paragraphs, and fill in booking details.
+/* btb_email_blocks.js v1.0.5 — build a client email by ticking paragraphs, and fill in booking details.
    Used by clients.html and clients_mobile.html (the 'Reply by email' box). Data: email_blocks, email_presets.
+   v1.0.5: ticking a paragraph puts it where the cursor is in the message (or at the end), leaving the rest of the message as it is; unticking takes it out again if unchanged.
    v1.0.4: the title row is a lighter teal (#7dd8e3) so the dark text is easier to read.
    v1.0.3: Edit paragraphs: each paragraph is its own outlined box with a solid teal title row (name and order).
    v1.0.2: darker grey for the small help lines.
    v1.0.1: the paragraph tick boxes sit in columns that wrap to fewer columns on narrow screens.
    Fields: {{first_name}} {{game}} {{when}} {{time}} {{players}} {{on_day}} {{my_name}} */
 (function(){
-  let cfg=null, blocks=null, presets=[], loadError='', editing=false;
+  let cfg=null, blocks=null, presets=[], loadError='', editing=false, note='';
   const bookings={}; // clientId -> list (or null while loading)
   const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   const canEdit=()=>['admin','manager'].includes(cfg.role());
@@ -84,11 +85,48 @@
     const body=picked.length?fill(['Hi {{first_name}},',...picked.map(b=>b.body)].join('\n\n')):'';
     cfg.apply({templateId:'',blockIds:picked.map(b=>b.id),bookingKey:s.bookingKey,subject:subject||s.subject||'Your booking with Beyond the Box',body,genBody:body});
   }
+  // v1.0.5: ticking a paragraph puts it where the cursor is in the message (or at the end if you
+  // haven't clicked in the message since it was last filled), as its own paragraph. Nothing else in
+  // the message changes, so a template or typed text stays. Unticking takes that paragraph out again
+  // if it's still word for word as it went in; if it has been changed it is left in the message.
+  let caretFor=null; // the message text at the moment you last clicked or typed in it
+  const bodyEl=()=>cfg.bodyEl&&cfg.bodyEl();
+  function setBody(text,caret){
+    const s=cfg.state(), el=bodyEl(), wasEdited=edited();
+    s.body=text; if(!wasEdited)s.genBody=text;
+    if(el){el.value=text;if(caret!=null){try{el.setSelectionRange(caret,caret)}catch(e){}caretFor=text}}
+  }
+  function insertText(text){
+    const el=bodyEl();
+    let body=el?el.value:(cfg.state().body||'');
+    let pos;
+    if(!body.trim()){body=fill('Hi {{first_name}},');pos=body.length}
+    else pos=el&&caretFor===body?el.selectionEnd:body.length;
+    const before=body.slice(0,pos).replace(/[ \t]+$/,''), after=body.slice(pos).replace(/^[ \t]+/,'');
+    const pre=!before||/\n\n$/.test(before)?'':/\n$/.test(before)?'\n':'\n\n';
+    const post=!after||/^\n\n/.test(after)?'':/^\n/.test(after)?'\n':'\n\n';
+    const head=before+pre+text;
+    setBody(head+post+after,head.length);
+  }
+  function removeText(text){
+    const body=bodyEl()?bodyEl().value:(cfg.state().body||'');
+    const i=body.indexOf(text);
+    if(i<0)return false;
+    let a=body.slice(0,i).replace(/\s+$/,''), b=body.slice(i+text.length).replace(/^\s+/,'');
+    setBody(a&&b?a+'\n\n'+b:a+b,null);
+    return true;
+  }
   function toggle(id,on){
-    if(!okToReplace()){render();return}
-    const ids=new Set(cfg.state().blockIds||[]);
-    on?ids.add(id):ids.delete(id);
-    build([...ids]);
+    const s=cfg.state(), blk=(blocks||[]).find(b=>b.id===id);
+    const ids=new Set(s.blockIds||[]);
+    note='';
+    if(blk&&on){insertText(fill(blk.body));ids.add(id)}
+    else if(blk){
+      if(!removeText(fill(blk.body)))note=`"${blk.name}" has been changed in the message, so it's been left there.`;
+      ids.delete(id);
+    }
+    s.blockIds=[...ids];
+    if(!s.subject){s.subject='Your booking with Beyond the Box';if(cfg.subjectEl&&cfg.subjectEl())cfg.subjectEl().value=s.subject}
     render();
   }
   function usePreset(id){
@@ -97,13 +135,18 @@
     render();
   }
   function chooseBooking(key){
-    const s=cfg.state();
+    const s=cfg.state(), oldKey=s.bookingKey;
     s.bookingKey=key;
     // Untouched text is redone with the new booking; typed changes are left alone
-    if(!edited()){
-      if(s.blockIds&&s.blockIds.length)build(s.blockIds,s.subject);
-      else if(s.templateId)cfg.applyTemplate(s.templateId);
-    }
+    const ticked=(blocks||[]).filter(b=>(s.blockIds||[]).includes(b.id));
+    if(ticked.length){
+      // v1.0.5: ticked paragraphs are swapped for the new booking's details where they sit, if unchanged
+      s.bookingKey=oldKey;const was=ticked.map(b=>fill(b.body));
+      s.bookingKey=key;const now=ticked.map(b=>fill(b.body));
+      let body=bodyEl()?bodyEl().value:(s.body||'');
+      was.forEach((w,i)=>{body=body.replace(w,()=>now[i])});
+      setBody(body,null);
+    }else if(!edited()&&s.templateId)cfg.applyTemplate(s.templateId);
     render();
   }
 
@@ -166,7 +209,9 @@
     const chosen=presets.find(p=>p.block_ids.length===ticked.length&&p.block_ids.every(i=>ticked.includes(i)));
     cfg.el.innerHTML=bookingHtml+`<div style="border:1px solid #e5e7eb;border-radius:10px;padding:10px;margin-bottom:8px">
       <div style="font-size:12px;font-weight:600;margin-bottom:6px">Build from paragraphs</div>
+      <div style="font-size:12px;color:#374151;margin-bottom:6px">Ticking a paragraph puts it where your cursor is in the message, or at the end.</div>
       ${loadError?`<div style="font-size:12px;color:#dc2626">${esc(loadError)}</div>`:''}
+      ${note?`<div style="font-size:12px;color:#b45309;margin-bottom:6px">${esc(note)}</div>`:''}
       ${presets.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${presets.map(p=>`<button type="button" style="${BTN}" data-do="usePreset" data-id="${p.id}">${esc(p.name)}</button>`).join('')}</div>`:''}
       <div data-grid style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:2px 16px">${blocks.map(b=>`<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:3px 0;cursor:pointer;min-width:0"><input type="checkbox" data-change="block" value="${b.id}" ${ticked.includes(b.id)?'checked':''} style="margin-top:2px;flex:none"> <span style="overflow-wrap:anywhere">${esc(b.name)}</span></label>`).join('')}</div>
       ${canEdit()?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
@@ -178,6 +223,8 @@
   }
   function attach(options){
     cfg=options;
+    const el=bodyEl();
+    if(el)['click','keyup','select','input','focus'].forEach(ev=>el.addEventListener(ev,()=>{caretFor=el.value}));
     cfg.el.addEventListener('click',e=>{
       const t=e.target.closest('[data-do]');
       if(!t)return;

@@ -6,6 +6,15 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## btb_email_blocks.js
+- v1.0.5 — 2026-12-14 — Ticking a paragraph puts it where your cursor is in the message, as its own paragraph (at the end if you haven't clicked in the message since it was filled). The rest of the message, a template or your own typing, stays as it is. Unticking takes that paragraph out if it's unchanged; if you've changed it, it stays and a note says so. Changing the booking swaps the details in ticked paragraphs where they sit. Ready-made sets still build the whole message.
+
+## clients.html
+- v1.5.28 — 2026-12-14 — Ticked paragraphs go where your cursor is (btb_email_blocks.js v1.0.5).
+
+## clients_mobile.html
+- v1.3.21 — 2026-12-14 — Same as Clients v1.5.28.
+
 ## btb_app.html
 - v16.6.18 — 2026-12-14 — Package cards: the customer's details (phone, email, occasion, experience, their 'Customer says' note) are hidden until you tap 'Customer details', which says if there's a note; tags such as Corporate always show. Teal date headers and the board game cafe info title bars are a lighter teal (#7dd8e3) so the dark text is easier to read. btb_app.css ?v=16.6.18.
 - v16.6.17 — 2026-12-14 — Settings > Board game cafe info: each line sits in its own box with a teal title bar (title, Auto-priced, move and delete in the bar), so one item is clearly separate from the next.
