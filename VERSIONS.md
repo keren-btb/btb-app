@@ -6,6 +6,57 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## btb_app.html
+- v16.6.16 — 2026-12-14 — Package cards: the customer's details are shown once at the top (phone, email, occasion, experience, played before, their 'Customer says' note, and tags every game has); each game keeps its players, its own extra tags, staff, game notes and ⋯ menu. A booking's tags are now only what's saved: before, the occasion put its tag back every time the calendar loaded, so a Birthday tag could never be taken off. List view date headers and the day title are a solid teal block with dark text; game names darker teal. Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text. btb_app.css ?v=16.6.16.
+
+## btb_app.css
+- 16.6.16 — 2026-12-14 — Teal date headers (.schedule-day-header, #bookingListTitle; today has a dark bar on the left), darker teal game names, past calendar days #6b7280. Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
+
+## staff_portal.html
+- v2.7.0 — 2026-12-14 — Shift date headers (Your shifts, the roster, open shifts and my shifts) are a solid teal block all the way across with dark text; days with no shifts are pale teal. Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
+
+## pos.html
+- v1.9.43 — 2026-12-14 — Bookings list date headers are a solid teal block (past days pale teal; today has a dark bar on the left). Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
+
+## clients.html
+- v1.5.25 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text. btb_email_blocks.js v1.0.2.
+
+## clients_mobile.html
+- v1.3.18 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text. Loads btb_app.css?v=16.6.16 and btb_email_blocks.js v1.0.2.
+
+## btb_email_blocks.js
+- v1.0.2 — 2026-12-14 — Darker grey for the small help lines.
+
+## client_profile.html
+- v1.1.5 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
+
+## invoices.html
+- v1.8.1 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
+
+## invoice_request.html
+- v1.1.2 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
+
+## receipt_capture.html
+- v1.2.1 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
+
+## reports.html
+- v1.0.22 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
+
+## task_hub.html
+- v2.11.2 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
+
+## site_faqs.html
+- v1.0.3 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
+
+## site_reviews.html
+- v1.0.3 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
+
+## site_rooms.html
+- v1.0.3 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
+
+## shift_offer.html
+- v1.1.2 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
+
 ## btb_email_blocks.js
 - v1.0.1 — 2026-12-14 — The paragraph tick boxes sit in columns (as many as fit, fewer on a phone), so a longer list stays short.
 

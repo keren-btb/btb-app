@@ -15,7 +15,7 @@
   --navy:#1a1035;--teal:#07b4c5;--teal2:#059aaa;--green:#1d9e75;
   --amber:#ef9f27;--red:#dc2626;--purple:#7c3aed;
   --bg:#f0f2f5;--card:#fff;--border:#e5e7eb;
-  --text:#111827;--muted:#6b7280;--light:#f9fafb;
+  --text:#111827;--muted:#4b5563;--light:#f9fafb;
 }
 body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:14px;color:var(--text);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 
@@ -27,7 +27,7 @@ body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI
 .login-card{background:#fff;border-radius:14px;padding:28px;width:100%;max-width:340px}
 .login-title{font-size:16px;font-weight:700;color:#111827;margin-bottom:18px}
 .login-field{margin-bottom:14px}
-.login-label{font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px}
+.login-label{font-size:11px;font-weight:600;color:#4b5563;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px}
 .login-input{width:100%;font-size:14px;font-family:inherit;color:#374151;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:10px 12px}
 .login-btn{width:100%;background:var(--teal);color:#fff;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:600;cursor:pointer;margin-top:6px;font-family:inherit}
 .login-error{font-size:12px;color:#dc2626;margin-top:8px;text-align:center;min-height:18px}
@@ -83,7 +83,7 @@ textarea.form-textarea.ed-grow{min-height:38px;resize:none;overflow:hidden;line-
 .chk{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
 .msg{font-size:12px;margin-top:6px;min-height:16px}.msg.err{color:var(--red)}.msg.ok{color:var(--green)}
 .badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;display:inline-block;letter-spacing:.3px}
-.b-red{background:#fee2e2;color:#b91c1c}.b-green{background:#dcfce7;color:#15803d}.b-amber{background:#fef3c7;color:#92400e}.b-grey{background:#f3f4f6;color:#6b7280}.b-teal{background:#e0f7fa;color:#0e7490}.b-purple{background:#ede9fe;color:#6d28d9}
+.b-red{background:#fee2e2;color:#b91c1c}.b-green{background:#dcfce7;color:#15803d}.b-amber{background:#fef3c7;color:#92400e}.b-grey{background:#f3f4f6;color:#4b5563}.b-teal{background:#e0f7fa;color:#0e7490}.b-purple{background:#ede9fe;color:#6d28d9}
 
 /* ROOM BOARD */
 .room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
@@ -289,7 +289,7 @@ table.ans td{padding:7px 6px;border-top:1px solid var(--border);vertical-align:t
 })();
 </script>
 <script>
-const BUILD_VERSION = '2.11.1'; // v2.11.1: Checklist editor: changing an item's text no longer hits a script error (the line under it now updates, and pasted line breaks are joined up). | v2.11.0: Finishing a checklist closes the other open copies of that same checklist (marked skipped with a note, kept in History). A copy for a game later today that hasn't been played yet stays open.
+const BUILD_VERSION = '2.11.2'; // v2.11.2: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v2.11.1: Checklist editor: changing an item's text no longer hits a script error (the line under it now updates, and pasted line breaks are joined up). | v2.11.0: Finishing a checklist closes the other open copies of that same checklist (marked skipped with a note, kept in History). A copy for a game later today that hasn't been played yet stays open.
 // Previous build: 2.10.0 — v2.10.0: Each checklist shows once. 'Start a checklist' carries on with the open copy (furthest along) instead of making another. Only one shut down per room is open at a time: no new one after a game while an earlier one is still waiting. Job lists show one row per checklist, with 'N copies open' when there are extras.
 // Previous build: 2.9.2 — v2.9.2: big − / + buttons on checklist number questions.
 // Previous build: 2.9.1 — v2.9.1: checklist editor text wraps and grows; typing boxes have a clearer outline.
@@ -1361,7 +1361,7 @@ async function renderTodos(){
   if(todoView==='done'){
     c.innerHTML=head+'<div class="empty-state">Loading…</div>';
     let done=[];try{done=await api('cl_todos?status=in.(done,cancelled)&select=*&order=done_at.desc.nullslast,updated_at.desc&limit=60')||[]}catch(e){}
-    c.innerHTML=head+(done.length?done.map(t=>`<div class="job" style="opacity:.75" onclick="openTodo('${t.id}',true)"><div class="job-icon" style="background:${t.status==='done'?'#dcfce7;color:#15803d':'#f3f4f6;color:#6b7280'}"><i class="ti ti-${t.status==='done'?'check':'x'}"></i></div>
+    c.innerHTML=head+(done.length?done.map(t=>`<div class="job" style="opacity:.75" onclick="openTodo('${t.id}',true)"><div class="job-icon" style="background:${t.status==='done'?'#dcfce7;color:#15803d':'#f3f4f6;color:#4b5563'}"><i class="ti ti-${t.status==='done'?'check':'x'}"></i></div>
       <div class="job-body"><div class="job-name">${t.owners_only?'👑 ':''}${escapeHtml(t.title)}</div><div class="job-meta">${t.status==='done'?`Done ${fmtDT(t.done_at)}${t.done_by?' by '+escapeHtml(staffName(t.done_by)):''}`:'Cancelled'}${t.done_note?' · '+escapeHtml(t.done_note):''}</div></div>
       <span class="btn btn-secondary btn-sm" onclick="event.stopPropagation();reopenTodo('${t.id}')">Undo</span></div>`).join(''):'<div class="card empty-state">Nothing done yet.</div>');
     return;

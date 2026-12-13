@@ -1,5 +1,6 @@
-/* btb_email_blocks.js v1.0.1 — build a client email by ticking paragraphs, and fill in booking details.
+/* btb_email_blocks.js v1.0.2 — build a client email by ticking paragraphs, and fill in booking details.
    Used by clients.html and clients_mobile.html (the 'Reply by email' box). Data: email_blocks, email_presets.
+   v1.0.2: darker grey for the small help lines.
    v1.0.1: the paragraph tick boxes sit in columns that wrap to fewer columns on narrow screens.
    Fields: {{first_name}} {{game}} {{when}} {{time}} {{players}} {{on_day}} {{my_name}} */
 (function(){
@@ -139,7 +140,7 @@
       <button type="button" style="${BTN}" data-do="saveBlock" data-id="${id}">${id==='new'?'Add paragraph':'Save'}</button>
       ${id==='new'?'':`<button type="button" style="${BTN};color:#dc2626" data-do="deleteBlock" data-id="${id}">Delete</button>`}
     </div>`;
-    return `<div style="font-size:11px;color:#6b7280;margin-top:8px">These fill themselves in: {{first_name}} {{game}} {{when}} {{time}} {{players}} {{on_day}} {{my_name}}. The number sets the order.</div>`
+    return `<div style="font-size:11px;color:#4b5563;margin-top:8px">These fill themselves in: {{first_name}} {{game}} {{when}} {{time}} {{players}} {{on_day}} {{my_name}}. The number sets the order.</div>`
       +blocks.map(b=>row(b,b.id)).join('')+row({name:'',body:'',sort_order:50},'new');
   }
   function render(){
@@ -152,7 +153,7 @@
     const label=b=>`${fmtDate(b.date,{weekday:'short',day:'numeric',month:'short'})} ${b.time?fmtTime(b.time):'time TBC'} · ${b.games.filter(Boolean).join(' + ')} · ${b.players||'?'}`;
     const bookingHtml=list&&list.length
       ?`<div class="form-row"><div class="form-label">Booking details from</div><select class="form-select" data-change="booking">${list.map(b=>`<option value="${esc(b.key)}" ${cur&&cur.key===b.key?'selected':''}>${esc(label(b))}</option>`).join('')}<option value="none" ${s.bookingKey==='none'?'selected':''}>No booking</option></select></div>`
-      :(list?'<div style="font-size:11px;color:#6b7280;margin-bottom:6px">No upcoming booking, so booking details show as [GAME] etc.</div>':'');
+      :(list?'<div style="font-size:11px;color:#4b5563;margin-bottom:6px">No upcoming booking, so booking details show as [GAME] etc.</div>':'');
     const chosen=presets.find(p=>p.block_ids.length===ticked.length&&p.block_ids.every(i=>ticked.includes(i)));
     cfg.el.innerHTML=bookingHtml+`<div style="border:1px solid #e5e7eb;border-radius:10px;padding:10px;margin-bottom:8px">
       <div style="font-size:12px;font-weight:600;margin-bottom:6px">Build from paragraphs</div>

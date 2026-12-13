@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-:root{--navy:#1a1035;--teal:#07b4c5;--teal2:#059aaa;--green:#1d9e75;--border:#e5e7eb;--text:#111827;--muted:#6b7280}
+:root{--navy:#1a1035;--teal:#07b4c5;--teal2:#059aaa;--green:#1d9e75;--border:#e5e7eb;--text:#111827;--muted:#4b5563}
 body{background:#f0f2f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:14px;color:var(--text);min-height:100vh;min-height:100dvh}
 
 .login-screen{display:none;position:fixed;inset:0;z-index:10000;background:var(--navy);flex-direction:column;align-items:center;justify-content:center;padding:30px}
@@ -21,7 +21,7 @@ body{background:#f0f2f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',
 .login-card{background:#fff;border-radius:16px;padding:24px;width:100%;max-width:340px}
 .login-title{font-size:16px;font-weight:700;color:#111827;margin-bottom:18px}
 .login-field{margin-bottom:12px}
-.login-label{font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px}
+.login-label{font-size:11px;font-weight:600;color:#4b5563;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px}
 .login-input{width:100%;font-size:14px;font-family:inherit;color:#374151;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:10px 12px}
 .login-input:focus{outline:none;border-color:var(--teal)}
 .login-btn{width:100%;background:var(--teal);color:#fff;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:600;cursor:pointer;margin-top:6px;font-family:inherit}
@@ -150,7 +150,7 @@ header.topbar{background:var(--navy);padding:14px 16px;display:flex;align-items:
 })();
 </script>
 <script>
-const BUILD_VERSION = '1.1.4'; // v1.1.4: new Voucher button in the top bar — opens Vouchers in POS with this client filled in as the purchaser. | v1.1.3: back arrow works when the profile was opened in a new tab from Clients (closes this tab and refreshes the client there), and otherwise goes back or opens this client on the Clients page.
+const BUILD_VERSION = '1.1.5'; // v1.1.5: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.1.4: new Voucher button in the top bar — opens Vouchers in POS with this client filled in as the purchaser. | v1.1.3: back arrow works when the profile was opened in a new tab from Clients (closes this tab and refreshes the client there), and otherwise goes back or opens this client on the Clients page.
 // Previous build: 1.1.2 — // v1.1.2: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.1.1: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.1.0: Invoices card (admin / manager) — this customer's invoices with status, overdue and amount owing; tap one to open it.
 
 // Previous build: 1.0.9 — // v1.0.9: Bookings card — every booking for this client with totals, games played and amount booked; tap one to open that day in BtB App.
@@ -328,7 +328,7 @@ async function loadClientBookings(){
     const played=real.filter(b=>b.booking_date<=today&&!b.no_show).length;
     const fmtD=d=>new Date(d+'T12:00').toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
     const fmtT=t=>{if(!t)return'';const[h,m]=t.split(':').map(Number);return`${h%12||12}:${String(m).padStart(2,'0')}${h>=12?'pm':'am'}`};
-    const badge=b=>b.no_show?'<span style="color:#dc2626">no-show</span>':b.status==='cancelled'?'<span style="color:#9ca3af">cancelled</span>':b.booking_date>today?'<span style="color:#07b4c5;font-weight:700">upcoming</span>':b.status;
+    const badge=b=>b.no_show?'<span style="color:#dc2626">no-show</span>':b.status==='cancelled'?'<span style="color:#4b5563">cancelled</span>':b.booking_date>today?'<span style="color:#07b4c5;font-weight:700">upcoming</span>':b.status;
     el.innerHTML=`<div style="font-size:13px;color:#374151;margin-bottom:8px"><b>${played}</b> game${played!==1?'s':''} played · <b>$${spent.toFixed(2)}</b> booked in total</div>`+
       '<ul class="company-list">'+rows.map(b=>`<li class="company-item" onclick="window.open('btb_app.html?date=${b.booking_date}','_blank')" title="Open that day in BtB App">
         <span class="company-name">${escapeHtml(fmtD(b.booking_date))} ${b.play_location==='hire'?'· hire':fmtT(b.slot_time)} · ${escapeHtml(b.game_name||'')}</span>
@@ -367,7 +367,7 @@ async function saveClient(){
     company:document.getElementById('pCompany').value.trim()||null,
     notes:document.getElementById('pNotes').value.trim()||null,
   };
-  msgEl.textContent='Saving…';msgEl.style.color='#6b7280';
+  msgEl.textContent='Saving…';msgEl.style.color='#4b5563';
   try{
     const r=await fetch(`${SB_URL}/rest/v1/clients?id=eq.${clientId}`,{
       method:'PATCH',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify(payload)
