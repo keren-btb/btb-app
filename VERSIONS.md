@@ -6,6 +6,15 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## btb_email_blocks.js
+- v1.0.0 — 2026-12-14 — New shared script for the Email box on Clients (computer and phone): tick paragraphs to build a message, save sets of ticks as ready-made emails, edit paragraphs (owners and managers), and fill in first name, game, date, time and players from the client's upcoming booking. New tables email_blocks and email_presets (sql/2026-12-14_email_paragraphs.sql).
+
+## clients.html
+- v1.5.23 — 2026-12-14 — Email box: paragraph picker and booking details (btb_email_blocks.js). Templates fill the same fields. Sending is refused while a field is unfilled.
+
+## clients_mobile.html
+- v1.3.16 — 2026-12-14 — Same paragraph picker and booking details as Clients v1.5.23.
+
 ## smart_devices.html
 - v1.0.0 — 2026-12-14 — New page: Plugs & cameras. Shows the Grid Connect smart plugs (on/off for each socket, online dot) and cameras (Watch live on tap, stops after 10 minutes or on Stop), through the new btb-smart-devices edge function. Until the Tuya cloud project is set up it shows what's still to do. Owners, admins and managers only (btb_access.js). Error logger included.
 
