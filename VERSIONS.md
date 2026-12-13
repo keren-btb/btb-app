@@ -7,27 +7,34 @@ Newest entry per file goes at the top of that file's list.
 ---
 
 ## btb_app.html
+- v16.6.18 — 2026-12-14 — Package cards: the customer's details (phone, email, occasion, experience, their 'Customer says' note) are hidden until you tap 'Customer details', which says if there's a note; tags such as Corporate always show. Teal date headers and the board game cafe info title bars are a lighter teal (#7dd8e3) so the dark text is easier to read. btb_app.css ?v=16.6.18.
 - v16.6.17 — 2026-12-14 — Settings > Board game cafe info: each line sits in its own box with a teal title bar (title, Auto-priced, move and delete in the bar), so one item is clearly separate from the next.
 - v16.6.16 — 2026-12-14 — Package cards: the customer's details are shown once at the top (phone, email, occasion, experience, played before, their 'Customer says' note, and tags every game has); each game keeps its players, its own extra tags, staff, game notes and ⋯ menu. A booking's tags are now only what's saved: before, the occasion put its tag back every time the calendar loaded, so a Birthday tag could never be taken off. List view date headers and the day title are a solid teal block with dark text; game names darker teal. Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text. btb_app.css ?v=16.6.16.
 
 ## btb_app.css
+- 16.6.18 — 2026-12-14 — Date headers (.schedule-day-header, #bookingListTitle) are a lighter teal (#7dd8e3) so the dark text is easier to read.
 - 16.6.16 — 2026-12-14 — Teal date headers (.schedule-day-header, #bookingListTitle; today has a dark bar on the left), darker teal game names, past calendar days #6b7280. Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
 
 ## staff_portal.html
+- v2.7.1 — 2026-12-14 — Shift date headers are a lighter teal (#7dd8e3) so the dark text is easier to read.
 - v2.7.0 — 2026-12-14 — Shift date headers (Your shifts, the roster, open shifts and my shifts) are a solid teal block all the way across with dark text; days with no shifts are pale teal. Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
 
 ## pos.html
+- v1.9.44 — 2026-12-14 — Bookings list date headers are a lighter teal (#7dd8e3) so the dark text is easier to read.
 - v1.9.43 — 2026-12-14 — Bookings list date headers are a solid teal block (past days pale teal; today has a dark bar on the left). Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
 
 ## clients.html
+- v1.5.27 — 2026-12-14 — Email template title bars are a lighter teal (#7dd8e3) so the dark text is easier to read. btb_email_blocks.js v1.0.4.
 - v1.5.26 — 2026-12-14 — Email templates: each template is its own box with a teal title bar holding its name; Subject sits under it. The email paragraph editor's items are boxed the same way. btb_email_blocks.js v1.0.3.
 - v1.5.25 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text. btb_email_blocks.js v1.0.2.
 
 ## clients_mobile.html
+- v1.3.20 — 2026-12-14 — Loads btb_app.css?v=16.6.18 and btb_email_blocks.js v1.0.4 (lighter teal title bars).
 - v1.3.19 — 2026-12-14 — Email paragraph editor items boxed with a teal title bar (btb_email_blocks.js v1.0.3).
 - v1.3.18 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text. Loads btb_app.css?v=16.6.16 and btb_email_blocks.js v1.0.2.
 
 ## btb_email_blocks.js
+- v1.0.4 — 2026-12-14 — Paragraph editor title bars are a lighter teal (#7dd8e3) so the dark text is easier to read.
 - v1.0.3 — 2026-12-14 — Paragraph editor: each paragraph is its own box with a teal border and a teal title bar holding its name and order, so one paragraph is clearly separate from the next.
 - v1.0.2 — 2026-12-14 — Darker grey for the small help lines.
 
@@ -50,10 +57,12 @@ Newest entry per file goes at the top of that file's list.
 - v2.11.2 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
 
 ## site_faqs.html
+- v1.0.5 — 2026-12-14 — FAQ title bars are a lighter teal (#7dd8e3) so the dark text is easier to read.
 - v1.0.4 — 2026-12-14 — Each FAQ is its own box with a teal title bar (number and question); hidden FAQs are pale teal instead of faded. Darker teal links.
 - v1.0.3 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
 
 ## site_reviews.html
+- v1.0.5 — 2026-12-14 — Review title bars are a lighter teal (#7dd8e3) so the dark text is easier to read.
 - v1.0.4 — 2026-12-14 — Each review is its own box with a teal title bar (name, stars, pinned); hidden reviews are pale teal instead of faded.
 - v1.0.3 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
 
