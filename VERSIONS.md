@@ -6,6 +6,18 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## btb_email_blocks.js
+- v1.0.1 — 2026-12-14 — The paragraph tick boxes sit in columns (as many as fit, fewer on a phone), so a longer list stays short.
+
+## btb_update_check.js
+- v1.0.0 — 2026-12-14 — New shared script: when the page opens, and when you come back to its tab (at most every 5 minutes), it looks at the live copy; if the BUILD_VERSION differs, a bar at the bottom offers Reload. Never reloads by itself. Used by clients.html and clients_mobile.html.
+
+## clients.html
+- v1.5.24 — 2026-12-14 — Paragraph tick boxes in columns (btb_email_blocks.js v1.0.1) and the Reload bar (btb_update_check.js). The 14 Dec paragraph picker didn't show on a Clients page that was still an older copy; the bar stops that happening unnoticed.
+
+## clients_mobile.html
+- v1.3.17 — 2026-12-14 — Same as Clients v1.5.24: paragraph tick boxes in columns, and the Reload bar.
+
 ## database: owners' shifts from game bookings
 - 2026-12-14 — Owners' shifts are added, moved and removed automatically from their game master bookings, 30 minutes either side (sql/2026-12-14_owner_gm_shifts.sql). Hand-made shifts are never changed.
 

@@ -1,5 +1,6 @@
-/* btb_email_blocks.js v1.0.0 — build a client email by ticking paragraphs, and fill in booking details.
+/* btb_email_blocks.js v1.0.1 — build a client email by ticking paragraphs, and fill in booking details.
    Used by clients.html and clients_mobile.html (the 'Reply by email' box). Data: email_blocks, email_presets.
+   v1.0.1: the paragraph tick boxes sit in columns that wrap to fewer columns on narrow screens.
    Fields: {{first_name}} {{game}} {{when}} {{time}} {{players}} {{on_day}} {{my_name}} */
 (function(){
   let cfg=null, blocks=null, presets=[], loadError='', editing=false;
@@ -157,7 +158,7 @@
       <div style="font-size:12px;font-weight:600;margin-bottom:6px">Build from paragraphs</div>
       ${loadError?`<div style="font-size:12px;color:#dc2626">${esc(loadError)}</div>`:''}
       ${presets.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${presets.map(p=>`<button type="button" style="${BTN}" data-do="usePreset" data-id="${p.id}">${esc(p.name)}</button>`).join('')}</div>`:''}
-      ${blocks.map(b=>`<label style="display:flex;gap:8px;align-items:center;font-size:13px;padding:3px 0;cursor:pointer"><input type="checkbox" data-change="block" value="${b.id}" ${ticked.includes(b.id)?'checked':''}> ${esc(b.name)}</label>`).join('')}
+      <div data-grid style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:2px 16px">${blocks.map(b=>`<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:3px 0;cursor:pointer;min-width:0"><input type="checkbox" data-change="block" value="${b.id}" ${ticked.includes(b.id)?'checked':''} style="margin-top:2px;flex:none"> <span style="overflow-wrap:anywhere">${esc(b.name)}</span></label>`).join('')}</div>
       ${canEdit()?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
         <button type="button" style="${BTN}" data-do="savePreset">Save ticks as ready-made</button>
         ${chosen?`<button type="button" style="${BTN};color:#dc2626" data-do="deletePreset" data-id="${chosen.id}">Delete "${esc(chosen.name)}"</button>`:''}
