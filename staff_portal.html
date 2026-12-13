@@ -561,6 +561,10 @@ document.addEventListener('DOMContentLoaded', () => {
         <div id="todayBookings"><div class="empty-state" style="padding:10px 0"><i class="ti ti-calendar-off"></i>Loading…</div></div>
       </div>
       <div class="card" id="homeShiftsCard">
+        <div id="offeredToMeWrap" style="display:none;margin-bottom:14px">
+          <div class="card-title"><i class="ti ti-help-circle"></i> Shifts offered to you</div>
+          <div id="offeredToMeList"></div>
+        </div>
         <div class="card-title"><i class="ti ti-calendar-event"></i> Your shifts</div>
         <div id="myShiftsList"></div>
         <div id="openShiftsWrap">
@@ -849,9 +853,18 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
           <div class="field">
             <div class="field-label">Assign to staff (optional — leave blank to post as open, only used when Staff required = 1)</div>
-            <select class="field-select" id="newShiftStaff">
+            <select class="field-select" id="newShiftStaff" onchange="newShiftStaffChanged()">
               <option value="">— Post as open shift</option>
             </select>
+          </div>
+          <!-- v2.6.0: ask one person first instead of giving it to them straight away -->
+          <div class="field" id="newShiftOfferRow" style="display:none">
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#475569;cursor:pointer">
+              <input type="checkbox" id="newShiftOffer" style="width:16px;height:16px;accent-color:#6366f1" onchange="document.getElementById('newShiftOfferMsg').style.display=this.checked?'':'none'">
+              ❓ Ask them first (they answer Yes, No or Query)
+            </label>
+            <p class="field-hint" style="margin-left:24px">They get an email and a phone notification. It only becomes their shift when they say yes, and nobody else can claim it while you wait.</p>
+            <textarea class="field-input" id="newShiftOfferMsg" rows="2" maxlength="1000" placeholder="Note for them (optional)" style="display:none;margin-top:6px;resize:vertical"></textarea>
           </div>
           <!-- 📞 STANDBY/ON-CALL TOGGLE FIELD -->
           <div class="field" style="margin-top: 14px; margin-bottom: 14px;">
@@ -889,6 +902,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div style="display:flex;gap:6px;flex-wrap:wrap" id="shiftFilterBtns">
               <button class="btn-secondary btn-sm" onclick="setShiftFilter('all',this)" style="border-color:#07b4c5;color:#07b4c5">All</button>
               <button class="btn-secondary btn-sm" onclick="setShiftFilter('open',this)">Open</button>
+              <button class="btn-secondary btn-sm" onclick="setShiftFilter('offered',this)">Offered</button>
               <button class="btn-secondary btn-sm" onclick="setShiftFilter('claimed',this)">Claimed</button>
               <button class="btn-secondary btn-sm" onclick="setShiftFilter('assigned',this)">Assigned</button>
               <button class="btn-secondary btn-sm" onclick="setShiftFilter('unclaim_requested',this)">Unclaim requests</button>
@@ -1180,7 +1194,7 @@ const H = (k) => {
 
 // BUILD VERSION — bump this every time this file is shipped, so you can confirm
 // in the header (and browser console) which copy you're actually looking at.
-const BUILD_VERSION = '2.5.2'; // v2.5.2: Roster shift cards with a single spot get the same phone tidy-up — Unassign on the same line as the name, no green 'Assigned' tag, amber 'Not yet assigned' warning when empty. | v2.5.1: Roster shift cards on a phone — Unassign sits on the same line as the person's name, the green 'Assigned' tag is gone, and a spot with nobody in it shows an amber 'Not yet assigned' warning (the 'x of y filled' badge turns amber too). | v2.5.0: My profile has a new 'Phone calendar' box — private calendar links to see BtB bookings in your phone's own Calendar app: 'My games' for everyone, 'All bookings' for owners. Copy link, Add to iPhone (webcal) and simple steps; 'Make new links' if a link was shared by mistake. Uses the booking-calendar-feed edge function and the staff_calendar_feeds table (SQL 2026-12-08_calendar_feeds.sql). | v2.4.3: v2.4.3: My Week — everyone has their own colour (Keren purple and Joolz blue as before; everyone else gets their own from a fixed list, also on the Roster and in the legend); group requests and booking requests show in request orange on My Week, with an orange 'Request' key. New 'Resend availability email (updated)' button on My Week for owners — tick who gets it, preview, send; uses weekly-availability-email v1.2.0. | v2.4.2: Requests stand out in orange (like the calendar): days with a group request or booking request get an orange outline on the Roster, the folded line turns orange and leads with the request, a 'Waiting for you' box at the top of the Roster lists group requests with an 'Open in BtB App' button, and Home has a 'Group requests to confirm' tile for owners/admins. | v2.4.1: Group booking requests (not confirmed yet, rooms 'To be assigned') now show as '👥 Group request — not confirmed yet' on the Roster, My Week and Home instead of looking like a game with no GM, and no longer count as needing a game master. | v2.4.0: 'Add staff member' now also makes their login in one go (username from the first name, login email name@btbescaperooms.co.nz, temporary password to pass on) with job type, pay rate and hire date; an owners' to-do is added in Task Hub to set up the email forwarding; the separate 'Create a new login' card is gone. Job type 'Contractor' added. Example text that looked like real details removed. My profile: login email replaced by their username; staff can fill in their own birthday once. My hours: uses the pay rate set for them (no made-up $25), pay summary folded away by default, no automatic overtime, NZ public holidays (incl. Hawke's Bay Anniversary) paid at time-and-a-half with a day-in-lieu note; Mondayised days flagged to check. Export has a public holiday column. Cash-up is a page tick. | v2.3.0: New 'My documents' page for everyone — the staff manual, contracts and other documents (a file or a link such as a Google Doc), for everyone or for one person; 'I've read this' is recorded with the date; owners add, edit, replace, archive or delete documents, see who has and hasn't read each one, and can ask everyone to read one again; Home shows documents waiting to be read. Needs the staff documents SQL. | v2.2.0: Owners always see every page. New Staff › Logins & access (admins): 'Who sees what' grid — tick which Staff Portal pages each login sees (Home and My profile always on; Team pages only for Manager/Admin logins); each login's role and BtB page ticks; create a new login (moved here from BtB App › Settings › Logins & Roles). Page ticks are re-read every time the portal opens. | v2.1.0: Roster — each day's bookings fold into a one-line summary (tap a day, or Show all bookings). Timesheets — owners/managers can Void (with a reason, kept but not paid) or Delete for good; paid time worked out on the database from the rostered shift (paid from shift start or the later clock-in, to shift end or the earlier clock-out, to the minute); time after the shift end waits for an owner/manager to Pay or Don't pay, and staff are asked why they stayed; 'Manual Hours' is now an owners/managers-only 'Override paid hours'; CSV export has clocked and paid times. Needs SQL 2026-12-07_timesheets_void_and_paid_time.sql. | v2.0.0: Staff Portal overhaul — new look; menu grouped into Me / Shop / Team with a phone bottom bar; Home shows what needs you (tiles), your shifts and open shifts, and a 'Message the managers' box (replaces Request More Hours; owners get a phone alert; managers reply from Home); My Training moved into My profile; Roster now has Week plan + Shift list (old Shifts tab); Clock + Approve merged into Timesheets; Staff has People + Training; old hidden availability screens and their code removed. | v1.9.50: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.9.49: My Week for Gamemaster Own adds other bookings from the booking times list (they can only read their own bookings now); page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.9.48: 'Personal email' box on My Profile and in the admin staff details (Email renamed 'Login email'); no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out and a 'JWT expired' answer is renewed and retried once. | v1.9.47: Roster — each shift / free-time box grows to hold the games inside it, with start–finish times; a game outside all of the person's boxes shows in red ('⚠ … — outside free time/shift'). // v1.9.46: Roster 'Needs cover' treats a GM going out with a hire as away from drop-off to pick-up. // v1.9.45: GM ticks on booking requests (My Week, Roster) accept them properly; 'Accept for' lists people trained for the game first and asks before accepting for someone untrained; claiming a shift someone has just taken says so. // v1.9.44: Step 6 tidy-up (hidden, nothing deleted): Home 'My availability this week' card (old Morning/Midday/Evening routine), the Staff panel's old Availability grid, 'Fine-tune individual slots' and 'Recurring away blocks', and Roster's 'Old routine grid' button. Free times now live only in My Week. Previous build: 1.9.43 — v1.9.43: Booking requests — Home shows '🙋 Booking requests' for anyone asked to run a requested game (Accept / Decline; first to accept gets the shift and the customer gets their confirmation). Owners see every waiting request, who was asked and their answers, the answer-by time, and can accept for anyone. Roster: requested bookings show as 'Request' and Needs cover offers 'accept for' buttons. Previous build: 1.9.42 — v1.9.42: New Roster tab — whole week on a computer, one day on a phone: each person's free times (green, owners only) and shifts (blue), bookings and open shifts per day, 'Needs cover' list of bookings with no GM and who is free/on shift and trained; tap to give a shift (confirmed straight away, phone notification), tap a shift to change/unassign/delete; can also make someone the GM. Old Morning/Midday/Evening grid still available via 'Old routine grid'. Previous build: 1.9.41 — v1.9.41: Casual My Week shows only bookings they are running plus other bookings during their own shifts (grey); bookings outside their shifts are not shown. Previous build: 1.9.40 — v1.9.40: My Week for everyone — casual staff see their own week (own free times, own shifts, own calendar items) and can add/change free times and confirm their week; other bookings show as plain 'Booked' blocks (no customer details, no GM changes). Owners now see everyone (not just calendar-mode staff) and each person's shifts. Booking page unchanged — it does not use casual free times yet. Previous build: 1.9.39 — v1.9.39: Phone layout — menu opens from the ☰ button over the page and closes after choosing; compact header; Shifts admin stacks; timesheet and clock tables scroll sideways.
+const BUILD_VERSION = '2.6.0'; // v2.6.0: Ask someone first — when creating a shift (Shift list or Roster), choose a person and tick 'Ask them first': the shift is held for them (not open, not theirs yet) and they get an email with YES / NO / QUESTION buttons (shift_offer.html) plus a phone notification. They can also answer on Home ('Shifts offered to you'). YES makes it their shift; NO or a question alerts the owners (phone + email) and shows on the Roster ('Shift offers answered' box, coloured chip in their row), the Shift list ('Offered' filter) and a Home tile. Tap an offered shift to ask again with a note (answers their question), offer it to someone else, post it as open, or delete it. Uses the shift-offer edge function and SQL 2026-12-14_shift_offers.sql. | v2.5.2: Roster shift cards with a single spot get the same phone tidy-up — Unassign on the same line as the name, no green 'Assigned' tag, amber 'Not yet assigned' warning when empty. | v2.5.1: Roster shift cards on a phone — Unassign sits on the same line as the person's name, the green 'Assigned' tag is gone, and a spot with nobody in it shows an amber 'Not yet assigned' warning (the 'x of y filled' badge turns amber too). | v2.5.0: My profile has a new 'Phone calendar' box — private calendar links to see BtB bookings in your phone's own Calendar app: 'My games' for everyone, 'All bookings' for owners. Copy link, Add to iPhone (webcal) and simple steps; 'Make new links' if a link was shared by mistake. Uses the booking-calendar-feed edge function and the staff_calendar_feeds table (SQL 2026-12-08_calendar_feeds.sql). | v2.4.3: v2.4.3: My Week — everyone has their own colour (Keren purple and Joolz blue as before; everyone else gets their own from a fixed list, also on the Roster and in the legend); group requests and booking requests show in request orange on My Week, with an orange 'Request' key. New 'Resend availability email (updated)' button on My Week for owners — tick who gets it, preview, send; uses weekly-availability-email v1.2.0. | v2.4.2: Requests stand out in orange (like the calendar): days with a group request or booking request get an orange outline on the Roster, the folded line turns orange and leads with the request, a 'Waiting for you' box at the top of the Roster lists group requests with an 'Open in BtB App' button, and Home has a 'Group requests to confirm' tile for owners/admins. | v2.4.1: Group booking requests (not confirmed yet, rooms 'To be assigned') now show as '👥 Group request — not confirmed yet' on the Roster, My Week and Home instead of looking like a game with no GM, and no longer count as needing a game master. | v2.4.0: 'Add staff member' now also makes their login in one go (username from the first name, login email name@btbescaperooms.co.nz, temporary password to pass on) with job type, pay rate and hire date; an owners' to-do is added in Task Hub to set up the email forwarding; the separate 'Create a new login' card is gone. Job type 'Contractor' added. Example text that looked like real details removed. My profile: login email replaced by their username; staff can fill in their own birthday once. My hours: uses the pay rate set for them (no made-up $25), pay summary folded away by default, no automatic overtime, NZ public holidays (incl. Hawke's Bay Anniversary) paid at time-and-a-half with a day-in-lieu note; Mondayised days flagged to check. Export has a public holiday column. Cash-up is a page tick. | v2.3.0: New 'My documents' page for everyone — the staff manual, contracts and other documents (a file or a link such as a Google Doc), for everyone or for one person; 'I've read this' is recorded with the date; owners add, edit, replace, archive or delete documents, see who has and hasn't read each one, and can ask everyone to read one again; Home shows documents waiting to be read. Needs the staff documents SQL. | v2.2.0: Owners always see every page. New Staff › Logins & access (admins): 'Who sees what' grid — tick which Staff Portal pages each login sees (Home and My profile always on; Team pages only for Manager/Admin logins); each login's role and BtB page ticks; create a new login (moved here from BtB App › Settings › Logins & Roles). Page ticks are re-read every time the portal opens. | v2.1.0: Roster — each day's bookings fold into a one-line summary (tap a day, or Show all bookings). Timesheets — owners/managers can Void (with a reason, kept but not paid) or Delete for good; paid time worked out on the database from the rostered shift (paid from shift start or the later clock-in, to shift end or the earlier clock-out, to the minute); time after the shift end waits for an owner/manager to Pay or Don't pay, and staff are asked why they stayed; 'Manual Hours' is now an owners/managers-only 'Override paid hours'; CSV export has clocked and paid times. Needs SQL 2026-12-07_timesheets_void_and_paid_time.sql. | v2.0.0: Staff Portal overhaul — new look; menu grouped into Me / Shop / Team with a phone bottom bar; Home shows what needs you (tiles), your shifts and open shifts, and a 'Message the managers' box (replaces Request More Hours; owners get a phone alert; managers reply from Home); My Training moved into My profile; Roster now has Week plan + Shift list (old Shifts tab); Clock + Approve merged into Timesheets; Staff has People + Training; old hidden availability screens and their code removed. | v1.9.50: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.9.49: My Week for Gamemaster Own adds other bookings from the booking times list (they can only read their own bookings now); page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.9.48: 'Personal email' box on My Profile and in the admin staff details (Email renamed 'Login email'); no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out and a 'JWT expired' answer is renewed and retried once. | v1.9.47: Roster — each shift / free-time box grows to hold the games inside it, with start–finish times; a game outside all of the person's boxes shows in red ('⚠ … — outside free time/shift'). // v1.9.46: Roster 'Needs cover' treats a GM going out with a hire as away from drop-off to pick-up. // v1.9.45: GM ticks on booking requests (My Week, Roster) accept them properly; 'Accept for' lists people trained for the game first and asks before accepting for someone untrained; claiming a shift someone has just taken says so. // v1.9.44: Step 6 tidy-up (hidden, nothing deleted): Home 'My availability this week' card (old Morning/Midday/Evening routine), the Staff panel's old Availability grid, 'Fine-tune individual slots' and 'Recurring away blocks', and Roster's 'Old routine grid' button. Free times now live only in My Week. Previous build: 1.9.43 — v1.9.43: Booking requests — Home shows '🙋 Booking requests' for anyone asked to run a requested game (Accept / Decline; first to accept gets the shift and the customer gets their confirmation). Owners see every waiting request, who was asked and their answers, the answer-by time, and can accept for anyone. Roster: requested bookings show as 'Request' and Needs cover offers 'accept for' buttons. Previous build: 1.9.42 — v1.9.42: New Roster tab — whole week on a computer, one day on a phone: each person's free times (green, owners only) and shifts (blue), bookings and open shifts per day, 'Needs cover' list of bookings with no GM and who is free/on shift and trained; tap to give a shift (confirmed straight away, phone notification), tap a shift to change/unassign/delete; can also make someone the GM. Old Morning/Midday/Evening grid still available via 'Old routine grid'. Previous build: 1.9.41 — v1.9.41: Casual My Week shows only bookings they are running plus other bookings during their own shifts (grey); bookings outside their shifts are not shown. Previous build: 1.9.40 — v1.9.40: My Week for everyone — casual staff see their own week (own free times, own shifts, own calendar items) and can add/change free times and confirm their week; other bookings show as plain 'Booked' blocks (no customer details, no GM changes). Owners now see everyone (not just calendar-mode staff) and each person's shifts. Booking page unchanged — it does not use casual free times yet. Previous build: 1.9.39 — v1.9.39: Phone layout — menu opens from the ☰ button over the page and closes after choosing; compact header; Shifts admin stacks; timesheet and clock tables scroll sideways.
 
 // Previous build: 1.9.38 — // v1.9.38: My Week shows BtB meetings for the people going; new 'Jobs & problems' phone notification setting (My Profile).
 // Previous build: 1.9.37 — // v1.9.37: Timesheets — approvals, queries, admin time edits, "approve direct" and staff notes now check they really saved and show an error if not (before they could fail silently and still look approved). A session left clocked in from an earlier day now shows "Still clocked in from…" with a "Fix finish time" button (staff can put in the real finish time) instead of being invisible, and you can't clock in again on top of it. Clock-out before clock-in (negative hours) is refused. Timesheet CSV export shows clock times in NZ time (was UTC).
@@ -2213,6 +2227,12 @@ function rCell(st, dateStr, i) {
     const s0 = rMins(sh.custom_start_time), e0 = rMins(sh.custom_end_time);
     h += rBox('#dbeafe', '#1d4ed8', '#93c5fd', `<b>Shift ${rLbl(s0)}–${rLbl(e0)}</b>${sh.status === 'claimed' ? ' (claimed)' : ''}`, `rosterOpenShift('${sh.id}')`, '', inside(s0, e0));
   });
+  // v2.6.0: shifts offered to this person, waiting on their answer
+  RD.shifts.filter(sh => sh.status === 'offered' && sh.offered_to === st.id && sh.shift_date === dateStr).forEach(sh => {
+    const o = offerFor(sh.id), stt = o && o.staff_id === st.id ? o.status : 'waiting';
+    const [bg, fg, bd] = offerColours(stt);
+    h += rChip(bg, fg, bd, `❓ Offered ${rLbl(rMins(sh.custom_start_time))}–${rLbl(rMins(sh.custom_end_time))} · ${OFFER_LABEL[stt] || stt}`, `openOfferPanel('${sh.id}')`, 'Not theirs until they say yes. Tap to see or change.');
+  });
   if (RD.canSeeFree) rFree(st.id, dateStr, i).forEach(r => {
     h += rBox('#dcfce7', '#15803d', '#86efac', `Free ${rLbl(r.s)}–${rLbl(r.e)}`, past ? '' : `rosterNewShift('${st.id}','${dateStr}',${r.s},${r.e})`, past ? 'Past day' : 'Tap to give a shift in this time', inside(r.s, r.e));
   });
@@ -2284,6 +2304,15 @@ function renderRoster() {
         + `<a class="btn-secondary btn-sm" style="text-decoration:none" href="btb_app.html?date=${g.booking_date}&booking=${g.id}">Open in BtB App</a></div>`).join('')
       + `</div>`;
   }
+  // v2.6.0: shift offers someone said no to or asked about
+  const offNeed = offersNeedingYou();
+  if (offNeed.length) {
+    waitHtml += `<div style="border:2px solid #6366f1;background:#eef2ff;border-radius:10px;padding:10px 12px;margin-bottom:12px">`
+      + `<div style="font-weight:700;color:#4338ca;margin-bottom:6px">❓ Shift offers answered (${offNeed.length})</div>`
+      + offNeed.map(({ s, o }) => `<div style="padding:5px 0;border-top:1px solid #c7d2fe;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:200px"><b>${escapeHtml(rShortDay(s.shift_date))} ${fmt12(s.custom_start_time)}–${fmt12(s.custom_end_time)}</b> ${escapeHtml(offerStaffName(s.offered_to).split(' ')[0])} ${OFFER_LABEL[o.status]}${o.query_text ? ': “' + escapeHtml(o.query_text) + '”' : ''}</span>`
+        + `<button class="btn-secondary btn-sm" onclick="openOfferPanel('${s.id}')">Deal with it</button></div>`).join('')
+      + `</div>`;
+  }
   // Needs cover
   const cover = RD.bookings.filter(b => b.booking_date >= today && rNeedsGm(b));
   let coverHtml = waitHtml;
@@ -2344,6 +2373,7 @@ function rosterNewShift(sid, dateStr, s, e, bookingId) {
 function rosterOpenShift(id) {
   const sh = RD && RD.shifts.find(x => x.id === id);
   if (!sh) return;
+  if (sh.status === 'offered') { openOfferPanel(id); return; }
   rosterEdit = { mode: 'edit', id, sid: sh.staff_id || '', date: sh.shift_date, s: rMins(sh.custom_start_time), e: rMins(sh.custom_end_time), notes: sh.notes || '', status: sh.status, group: sh.slot_group_id };
   rosterRenderEditor(true);
 }
@@ -2366,8 +2396,10 @@ function rosterRenderEditor(scroll) {
     + `<label style="font-size:12px;color:#6b7280">From<br><select id="rEdFrom" style="${sty}">${opts(E.s)}</select></label>`
     + `<label style="font-size:12px;color:#6b7280">To<br><select id="rEdTo" style="${sty}">${opts(E.e)}</select></label></div>`
     + `<label style="font-size:12px;color:#6b7280;display:block;margin-bottom:8px">Notes<br><input type="text" id="rEdNotes" value="${escapeHtml(E.notes)}" style="${sty};width:100%;box-sizing:border-box"></label>`
+    + (E.mode === 'new' || !E.sid ? `<label style="display:block;font-size:13px;margin-bottom:4px"><input type="checkbox" id="rEdAsk" onchange="document.getElementById('rEdAskMsg').style.display=this.checked?'':'none'"> ❓ Ask them first (they answer Yes, No or Query by email and phone)</label>`
+      + `<input type="text" id="rEdAskMsg" maxlength="1000" placeholder="Note for them (optional)" style="${sty};width:100%;box-sizing:border-box;display:none;margin-bottom:8px">` : '')
     + (b ? `<label style="display:block;font-size:13px;margin-bottom:8px"><input type="checkbox" id="rEdGm" checked> Also make them the GM for ${escapeHtml(b.game_name || 'this booking')} at ${fmt12(String(b.slot_time).slice(0, 5))}</label>` : '')
-    + `<div style="font-size:12px;color:#6b7280;margin-bottom:8px">A shift given to someone is confirmed straight away and they get a phone notification (if they've turned notifications on).</div>`
+    + `<div style="font-size:12px;color:#6b7280;margin-bottom:8px">A shift given to someone is confirmed straight away and they get a phone notification (if they've turned notifications on). Tick 'Ask them first' to ask instead: it's held for them until they answer.</div>`
     + `<div style="display:flex;gap:8px;flex-wrap:wrap">`
     + `<button class="btn-primary btn-sm" onclick="rosterSaveShift()">${E.mode === 'new' ? 'Create shift' : 'Save changes'}</button>`
     + (E.mode === 'edit' && E.sid ? `<button class="btn-secondary btn-sm" onclick="rosterUnassign()">Unassign (make it open)</button>` : '')
@@ -2404,12 +2436,37 @@ async function rosterSaveShift() {
   if (!date) { msg.textContent = 'Please choose a date.'; return; }
   if (rMins(end) <= rMins(start)) { msg.textContent = '"To" must be after "From".'; return; }
   if (makeGm && !sid) { msg.textContent = 'Choose who, or untick "make them the GM".'; return; }
+  const askFirst = !!(sid && document.getElementById('rEdAsk') && document.getElementById('rEdAsk').checked);
+  if (askFirst && makeGm) { msg.textContent = 'They can only be made the GM once they say yes. Untick "make them the GM" to ask them first.'; return; }
   // they can't have two shifts that overlap (same rule as claiming)
   if (sid) {
     const clash = RD.shifts.find(x => x.id !== E.id && x.staff_id === sid && x.shift_date === date && x.status !== 'open' && rMins(x.custom_start_time) < rMins(end) && rMins(start) < rMins(x.custom_end_time));
     if (clash) { msg.textContent = `They already have a shift ${rLbl(rMins(clash.custom_start_time))}–${rLbl(rMins(clash.custom_end_time))} that day. Change that one instead.`; return; }
   }
   msg.style.color = '#6b7280'; msg.textContent = 'Saving…';
+  // v2.6.0: ask first — the shift is held for them (status 'offered') and the ask goes out
+  if (askFirst) {
+    try {
+      let id = E.id;
+      if (E.mode === 'new') {
+        const row = { shift_date: date, custom_start_time: start, custom_end_time: end, staff_id: null, offered_to: sid, notes, status: 'offered',
+          created_by: currentUser?.name || null, shift_type: 'custom', is_standby: false };
+        const r = await fetch(`${SB_URL}/rest/v1/assigned_shifts`, { method: 'POST', headers: { ...H(), 'Prefer': 'return=representation' }, body: JSON.stringify(row) });
+        if (!r.ok) throw new Error(await r.text());
+        id = (await r.json())[0].id;
+      } else {
+        const r = await fetch(`${SB_URL}/rest/v1/assigned_shifts?id=eq.${E.id}`, { method: 'PATCH', headers: H(), body: JSON.stringify({ shift_date: date, custom_start_time: start, custom_end_time: end, notes }) });
+        if (!r.ok) throw new Error(await r.text());
+      }
+      let t;
+      try { t = await sendShiftOffer(id, sid, (document.getElementById('rEdAskMsg').value || '').trim()); }
+      catch (e2) { t = 'The shift is saved but the offer could not be sent: ' + e2.message + ' Tap the shift to try again.'; }
+      rosterEdit = null;
+      await refreshAfterOffer();
+      alert(t);
+    } catch (e) { msg.style.color = '#b91c1c'; msg.textContent = (e && e.message && e.message.length < 200) ? e.message : 'Could not save. Please try again.'; }
+    return;
+  }
   try {
     const now = new Date().toISOString();
     const prevSid = E.mode === 'edit' ? (E.sid || null) : null;
@@ -5505,6 +5562,7 @@ function renderHomeTiles() {
     const msgs = (allHoursRequests || []).filter(r => r.status === 'pending').length;
     tiles.push(homeTile(msgs, 'Messages from staff', 'Not answered yet', "homeScrollTo('staffMsgsCard')"));
     if (swaps && canSee('tabRoster')) tiles.push(homeTile(swaps, 'Shift claims & swaps', 'Need your OK', "showTab('tabRoster');showSub('roster','list')"));
+    { const offN = offersNeedingYou().length; if (offN && canSee('tabRoster')) tiles.unshift(homeTile(offN, 'Shift offers answered', 'Said no or asked a question', "showTab('tabRoster')", 'bad')); }
     if (isOwnerUser()) { const out = docsOutstanding(); if (out) tiles.push(homeTile(out, 'Documents not read yet', 'Staff still to read them', "showTab('tabDocs')")); }
     const extraWaiting = (adminTs || []).filter(t => t.extra_status === 'waiting' && t.status !== 'void').length;
     if (extraWaiting && canSee('tabApprove')) tiles.push(homeTile(extraWaiting, 'Extra time', 'Stayed after their shift — pay it?', "showTab('tabApprove')"));
@@ -5516,6 +5574,7 @@ function renderHomeTiles() {
     tiles.push(homeTile(open, 'Open shifts', 'You can take these', "homeScrollTo('openShiftsWrap')", 'info'));
   }
   { const n = docsToReadMine().length; if (n) tiles.unshift(homeTile(n, 'Documents to read', 'Tap to open them', "showTab('tabDocs')", 'bad')); }
+  { const n = myLiveOffers().filter(x => x.o.status === 'waiting').length; if (n) tiles.unshift(homeTile(n, 'Shifts offered to you', 'Yes, no or a question?', "homeScrollTo('homeShiftsCard')", 'bad')); }
   el.innerHTML = tiles.join('');
   // badges in the menu
   const setBadge = (tab, n) => {
@@ -5529,7 +5588,7 @@ function renderHomeTiles() {
   setBadge('tabDocs', docsToReadMine().length);
   if (!isAdminUser()) { const dot = document.getElementById('bbMoreDot'); if (dot) dot.style.display = docsToReadMine().length ? '' : 'none'; }
   if (isAdminUser()) {
-    setBadge('tabRoster', (needsGmList ? needsGmList.length : 0) + swaps);
+    setBadge('tabRoster', (needsGmList ? needsGmList.length : 0) + swaps + offersNeedingYou().length);
     setBadge('tabApprove', pendingTsCount || 0);
     const dot = document.getElementById('bbMoreDot'); if (dot) dot.style.display = ((needsGmList ? needsGmList.length : 0) + swaps + (pendingTsCount || 0) + docsToReadMine().length) ? '' : 'none';
   }
@@ -5827,6 +5886,164 @@ async function loadShifts() {
     );
     allShifts = await r.json();
   } catch(e) { console.error('Shifts load:', e); allShifts = []; }
+  await loadShiftOffers();
+}
+
+// ============ v2.6.0: SHIFT OFFERS — ask one person first (YES / NO / QUERY) ============
+// A shift 'offered' to someone has no staff_id yet (it isn't theirs) and offered_to = who it waits on.
+// Each ask is a row in shift_offers; the shift-offer edge function sends the email + phone notification,
+// records answers (from the email link page shift_offer.html or from Home here) and alerts the owners.
+let allOffers = [];
+async function loadShiftOffers() {
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/shift_offers?status=neq.withdrawn&order=created_at.desc&select=id,shift_id,staff_id,status,message,query_text,created_at,responded_at,email_result,created_by`, { headers: H() });
+    const j = await r.json(); allOffers = Array.isArray(j) ? j : [];
+  } catch (e) { allOffers = []; }
+}
+function offerFor(shiftId) { return allOffers.find(o => o.shift_id === shiftId) || null; }
+function offerStaffName(id) { return (allStaff.find(x => x.id === id) || {}).name || 'them'; }
+const OFFER_LABEL = { waiting: 'waiting for an answer', no: 'said no', query: 'has a question', yes: 'said yes' };
+function offerColours(st) {
+  return st === 'no' ? ['#fee2e2', '#b91c1c', '#fca5a5'] : st === 'query' ? ['#e0e7ff', '#4338ca', '#a5b4fc'] : ['#fef3c7', '#92400e', '#fcd34d'];
+}
+// offered shifts (today onwards) whose person said no or asked something: these need the owners
+function offersNeedingYou() {
+  const today = nzToday();
+  return (allShifts || []).filter(s => s.status === 'offered' && s.shift_date >= today).map(s => ({ s, o: offerFor(s.id) }))
+    .filter(x => x.o && x.o.staff_id === x.s.offered_to && (x.o.status === 'no' || x.o.status === 'query'));
+}
+async function shiftOfferCall(body) {
+  const r = await fetch(`${SB_URL}/functions/v1/shift-offer`, { method: 'POST', headers: H(), body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.ok) throw new Error(d.error || 'Something went wrong. Please try again.');
+  return d;
+}
+// sends the ask; returns a short line saying what went out
+async function sendShiftOffer(shiftId, staffId, message) {
+  const d = await shiftOfferCall({ action: 'offer', shift_id: shiftId, staff_id: staffId, message: message || '' });
+  const nm = offerStaffName(staffId).split(' ')[0];
+  return `Asked ${nm}: ` + (d.emailed ? 'email sent' : `email NOT sent (${d.email_error || 'no address'})`) + (d.pushed ? ', phone notification sent.' : ', no phone notification (not switched on).');
+}
+async function refreshAfterOffer() {
+  await loadShifts();
+  if (typeof RD !== 'undefined' && RD) await loadRosterOverview();
+  if (document.getElementById('adminShiftsList')) renderAdminShifts();
+  renderStaffShifts();
+  renderHomeTiles();
+  updateShiftBadge();
+}
+function newShiftStaffChanged() {
+  const v = document.getElementById('newShiftStaff')?.value;
+  const row = document.getElementById('newShiftOfferRow');
+  if (row) row.style.display = v ? '' : 'none';
+}
+
+// ---- owners' panel for one offered shift ----
+function openOfferPanel(shiftId) {
+  const s = (allShifts || []).find(x => x.id === shiftId) || (typeof RD !== 'undefined' && RD ? RD.shifts.find(x => x.id === shiftId) : null);
+  if (!s) { alert('That shift could not be found. Please refresh.'); return; }
+  const o = offerFor(shiftId);
+  const who = s.offered_to ? offerStaffName(s.offered_to) : 'someone';
+  const st = o && o.staff_id === s.offered_to ? o.status : 'waiting';
+  const [bg, fg, bd] = offerColours(st);
+  const asked = o ? new Date(o.created_at).toLocaleString('en-NZ', { timeZone: 'Pacific/Auckland', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+  const others = allStaff.filter(x => x.active !== false && x.id !== s.offered_to).map(x => `<option value="${x.id}">${escapeHtml(x.name)}</option>`).join('');
+  const sty = 'padding:8px;border:1px solid #e5e7eb;border-radius:8px;font-size:14px;font-family:inherit;background:#fff;width:100%;box-sizing:border-box';
+  let ov = document.getElementById('offerPanel');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'offerPanel'; document.body.appendChild(ov); }
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:30px 12px';
+  ov.onclick = e => { if (e.target === ov) closeOfferPanel(); };
+  ov.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:440px;width:100%;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.2)">`
+    + `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="font-weight:700;font-size:16px">❓ Shift offered to ${escapeHtml(who)}</div><button onclick="closeOfferPanel()" style="border:none;background:none;font-size:20px;cursor:pointer;color:#6b7280">×</button></div>`
+    + `<div style="margin:6px 0 10px;font-size:14px"><b>${fmtShiftDate(s.shift_date)}</b>, ${fmt12(s.custom_start_time)} – ${fmt12(s.custom_end_time)}${s.is_standby ? ' · 📞 standby' : ''}${s.notes ? `<div style="color:#6b7280;font-size:13px;margin-top:2px">${escapeHtml(s.notes)}</div>` : ''}</div>`
+    + `<div style="background:${bg};color:${fg};border:1px solid ${bd};border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:12px"><b>${escapeHtml(who.split(' ')[0])} ${OFFER_LABEL[st] || st}</b>`
+    + (o && o.query_text ? `<div style="margin-top:4px;white-space:pre-wrap">${st === 'query' ? 'Question' : 'Reason'}: “${escapeHtml(o.query_text)}”</div>` : '')
+    + (o ? `<div style="margin-top:4px;opacity:.85">Asked ${escapeHtml(asked)}${o.email_result ? ' · email ' + escapeHtml(o.email_result) : ''}</div>` : '')
+    + (o && o.message ? `<div style="margin-top:4px;opacity:.85">Your note: ${escapeHtml(o.message)}</div>` : '') + `</div>`
+    + `<div style="font-weight:700;font-size:13px;margin-bottom:4px">${st === 'query' ? 'Answer their question and ask again' : 'Ask ' + escapeHtml(who.split(' ')[0]) + ' again'}</div>`
+    + `<textarea id="opAgainMsg" rows="2" maxlength="1000" placeholder="${st === 'query' ? 'Your answer (they get the Yes / No buttons again)' : 'Note for them (optional)'}" style="${sty};resize:vertical"></textarea>`
+    + `<button class="btn-primary btn-sm" style="margin:6px 0 12px" onclick="offerPanelAgain('${s.id}')"><i class="ti ti-send"></i> Ask again</button>`
+    + `<div style="font-weight:700;font-size:13px;margin-bottom:4px">Offer it to someone else</div>`
+    + `<select id="opOther" style="${sty};margin-bottom:6px"><option value="">Choose who…</option>${others}</select>`
+    + `<textarea id="opOtherMsg" rows="2" maxlength="1000" placeholder="Note for them (optional)" style="${sty};resize:vertical"></textarea>`
+    + `<button class="btn-primary btn-sm" style="margin:6px 0 12px" onclick="offerPanelOther('${s.id}')"><i class="ti ti-user-share"></i> Offer to them</button>`
+    + `<div style="display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid #e5e7eb;padding-top:10px">`
+    + `<button class="btn-secondary btn-sm" onclick="offerPanelOpen('${s.id}')"><i class="ti ti-hand-finger"></i> Post as open shift</button>`
+    + `<button class="btn-danger btn-sm" onclick="offerPanelDelete('${s.id}')"><i class="ti ti-trash"></i> Delete shift</button></div>`
+    + `<div id="opMsg" style="font-size:13px;margin-top:8px"></div></div>`;
+}
+function closeOfferPanel() { const ov = document.getElementById('offerPanel'); if (ov) ov.remove(); }
+function opSay(t, bad) { const m = document.getElementById('opMsg'); if (m) { m.style.color = bad ? '#b91c1c' : '#15803d'; m.textContent = t; } else if (bad) alert(t); }
+async function offerPanelAgain(shiftId) {
+  const s = (allShifts || []).find(x => x.id === shiftId) || (RD && RD.shifts.find(x => x.id === shiftId));
+  if (!s || !s.offered_to) return;
+  opSay('Sending…');
+  try { const t = await sendShiftOffer(shiftId, s.offered_to, document.getElementById('opAgainMsg').value.trim()); await refreshAfterOffer(); openOfferPanel(shiftId); opSay(t); }
+  catch (e) { opSay(e.message, true); }
+}
+async function offerPanelOther(shiftId) {
+  const sid = document.getElementById('opOther').value;
+  if (!sid) { opSay('Choose who to offer it to.', true); return; }
+  opSay('Sending…');
+  try { const t = await sendShiftOffer(shiftId, sid, document.getElementById('opOtherMsg').value.trim()); await refreshAfterOffer(); openOfferPanel(shiftId); opSay(t); }
+  catch (e) { opSay(e.message, true); }
+}
+async function offerPanelOpen(shiftId) {
+  if (!confirm('Take the offer back and post this as an open shift anyone can claim?')) return;
+  opSay('Saving…');
+  try { await shiftOfferCall({ action: 'withdraw', shift_id: shiftId, make_open: true }); closeOfferPanel(); await refreshAfterOffer(); }
+  catch (e) { opSay(e.message, true); }
+}
+async function offerPanelDelete(shiftId) {
+  if (!confirm('Delete this shift permanently?')) return;
+  try {
+    const s = (allShifts || []).find(x => x.id === shiftId) || (RD && RD.shifts.find(x => x.id === shiftId));
+    const o = offerFor(shiftId);
+    const r = await fetch(`${SB_URL}/rest/v1/assigned_shifts?id=eq.${shiftId}`, { method: 'DELETE', headers: H() });
+    if (!r.ok) throw new Error(await r.text());
+    if (s && s.offered_to && o && (o.status === 'waiting' || o.status === 'query')) rosterNotify(s.offered_to, '📅 Shift offer taken back', `${rShortDay(s.shift_date)} ${fmt12(s.custom_start_time)}–${fmt12(s.custom_end_time)} is no longer offered to you`);
+    closeOfferPanel(); await refreshAfterOffer();
+  } catch (e) { opSay('Could not delete: ' + e.message, true); }
+}
+
+// ---- staff: shifts offered to me (Home) ----
+function myLiveOffers() {
+  const me = myStaffRecord && myStaffRecord.id; if (!me) return [];
+  return (allShifts || []).filter(s => s.status === 'offered' && s.offered_to === me).map(s => ({ s, o: offerFor(s.id) }))
+    .filter(x => x.o && x.o.staff_id === me);
+}
+function renderOfferedToMe() {
+  const wrap = document.getElementById('offeredToMeWrap'), el = document.getElementById('offeredToMeList');
+  if (!wrap || !el) return;
+  const list = myLiveOffers();
+  wrap.style.display = list.length ? '' : 'none';
+  el.innerHTML = list.map(({ s, o }) => {
+    const said = o.status === 'no' ? `You said no${o.query_text ? ` (“${escapeHtml(o.query_text)}”)` : ''}. You can still change your answer.`
+      : o.status === 'query' ? `You asked: “${escapeHtml(o.query_text || '')}”. Keren or Joolz will get back to you.` : '';
+    return `<div class="shift-card" style="border-left:4px solid #6366f1">
+      <div class="shift-date-header" style="margin:0 0 4px;padding:0;border:none">${fmtShiftDate(s.shift_date)}</div>
+      <span class="shift-time">${fmt12(s.custom_start_time)} – ${fmt12(s.custom_end_time)}</span>
+      ${s.is_standby ? `<span class="badge" style="background:#fef3c7;color:#d97706;border:1px solid #fbbf24;font-size:11px;margin-left:6px">📞 Standby</span>` : ''}
+      ${s.notes ? `<div class="shift-notes">${escapeHtml(s.notes)}</div>` : ''}
+      ${o.message ? `<div class="shift-notes" style="background:#f0fdfa;border-left:3px solid #07b4c5;padding:4px 8px;border-radius:4px">${escapeHtml(o.message)}</div>` : ''}
+      ${said ? `<div style="font-size:12px;color:#6b7280;margin-top:4px">${said}</div>` : ''}
+      <div class="shift-actions">
+        <button class="btn-primary btn-sm" onclick="answerMyOffer('${o.id}','yes')"><i class="ti ti-check"></i> Yes</button>
+        <button class="btn-danger btn-sm" onclick="answerMyOffer('${o.id}','no')"><i class="ti ti-x"></i> No</button>
+        <button class="btn-secondary btn-sm" onclick="answerMyOffer('${o.id}','query')"><i class="ti ti-help"></i> Question</button>
+      </div></div>`;
+  }).join('');
+}
+async function answerMyOffer(offerId, answer) {
+  let text = '';
+  if (answer === 'query') { text = prompt('Type your question for Keren and Joolz:'); if (text === null) return; text = text.trim(); if (!text) { alert('Please type your question.'); return; } }
+  if (answer === 'no') { text = prompt('Reason (optional):', ''); if (text === null) return; text = text.trim(); }
+  if (answer === 'yes' && !confirm('Take this shift? It will be yours.')) return;
+  try {
+    await shiftOfferCall({ action: 'answer', offer_id: offerId, answer, text });
+    await refreshAfterOffer();
+    alert(answer === 'yes' ? '✓ Thanks! It’s your shift now.' : answer === 'no' ? 'Thanks, Keren and Joolz have been told.' : 'Thanks, your question has gone to Keren and Joolz.');
+  } catch (e) { alert(e.message); await refreshAfterOffer(); }
 }
 
 function setShiftFilter(filter, btn) {
@@ -5909,6 +6126,7 @@ function renderAdminShifts() {
 }
 
 function buildAdminShiftCard(s) {
+  if (s.status === 'offered') return buildAdminOfferedCard(s);
   const staffMember = allStaff.find(x => x.id === s.staff_id);
   const dur = shiftDuration(s.custom_start_time, s.custom_end_time);
   const statusLabels = {open:'Open',claimed:'Claimed — needs confirmation',assigned:'Assigned',unclaim_requested:'⚠️ Unclaim requested'};
@@ -5953,6 +6171,29 @@ ${isUnclaim && s.unclaim_reason ? `<div style="font-size:12px;color:#dc2626;marg
         <button class="btn-secondary btn-sm" onclick="adminAssignShift('${s.id}')"><i class="ti ti-user-plus"></i> Assign</button>` : ''}
       <button class="btn-secondary btn-sm" onclick="addShiftSlot('${s.id}')" title="Add another staff spot to this shift"><i class="ti ti-plus"></i> Add slot</button>
     </div>
+  </div>`;
+}
+
+// v2.6.0: a shift waiting on one person's answer
+function buildAdminOfferedCard(s) {
+  const dur = shiftDuration(s.custom_start_time, s.custom_end_time);
+  const o = offerFor(s.id);
+  const st = o && o.staff_id === s.offered_to ? o.status : 'waiting';
+  const [bg, fg, bd] = offerColours(st);
+  const who = offerStaffName(s.offered_to);
+  return `<div class="shift-card" style="border-left:4px solid ${bd}">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+      <div style="flex:1;min-width:0">
+        <span class="shift-time">${fmt12(s.custom_start_time)} – ${fmt12(s.custom_end_time)}</span>
+        ${dur ? `<span class="shift-duration">(${dur})</span>` : ''}
+        ${s.is_standby ? `<span class="badge" style="background:#fef3c7;color:#d97706;border:1px solid #fbbf24;font-size:11px;margin-left:6px">📞 Standby / On-Call</span>` : ''}
+        <div style="margin-top:6px;display:inline-block;background:${bg};border:1px solid ${bd};color:${fg};border-radius:8px;padding:3px 8px;font-size:12px;font-weight:600">❓ Offered to ${escapeHtml(who)} — ${OFFER_LABEL[st] || st}</div>
+        ${o && o.query_text ? `<div style="font-size:12px;color:${fg};margin-top:4px">${st === 'query' ? 'Question' : 'Reason'}: “${escapeHtml(o.query_text)}”</div>` : ''}
+        ${s.notes ? `<div class="shift-notes">${escapeHtml(s.notes)}</div>` : ''}
+      </div>
+      <button onclick="offerPanelDelete('${s.id}')" style="background:none;border:none;cursor:pointer;color:#d1d5db;font-size:16px;padding:2px" title="Delete shift"><i class="ti ti-trash"></i></button>
+    </div>
+    <div class="shift-actions"><button class="btn-primary btn-sm" onclick="openOfferPanel('${s.id}')"><i class="ti ti-help-circle"></i> ${st === 'waiting' ? 'See or change offer' : 'Deal with answer'}</button></div>
   </div>`;
 }
 
@@ -6019,6 +6260,7 @@ function buildAdminGroupCard(rows) {
     
 function renderStaffShifts() {
   if (!myStaffRecord) return;
+  renderOfferedToMe();
   const openEl = document.getElementById('openShiftsList');
   const myEl   = document.getElementById('myShiftsList');
 
@@ -6136,6 +6378,9 @@ if (count > 1 && staffId) { msgEl.className='msg err'; msgEl.textContent='Assign
   const repeat = document.getElementById('newShiftRepeat')?.checked || false;
   const repeatWeeks = repeat ? Math.max(2, Math.min(52, parseInt(document.getElementById('newShiftRepeatWeeks')?.value) || 8)) : 1;
   if (repeat && staffId) { msgEl.className='msg err'; msgEl.textContent='Repeat weekly only works for open shifts (leave "Assign to staff" blank), since each week needs its own claim/assign.'; return; }
+  // v2.6.0: "Ask them first" — the shift is held for them (status 'offered') until they answer
+  const askFirst = !!(staffId && document.getElementById('newShiftOffer')?.checked);
+  const offerMsg = askFirst ? (document.getElementById('newShiftOfferMsg')?.value || '').trim() : '';
   msgEl.className='msg'; msgEl.textContent='Saving…';
   try {
     const seriesId = repeat ? crypto.randomUUID() : null;
@@ -6150,11 +6395,12 @@ const weekDate = d.toISOString().slice(0,10);
           shift_date: weekDate,
           custom_start_time: start,
           custom_end_time: end,
-          staff_id: staffId,
+          staff_id: askFirst ? null : staffId,
+          offered_to: askFirst ? staffId : null,
           notes,
-          status: staffId ? 'assigned' : 'open',
+          status: askFirst ? 'offered' : staffId ? 'assigned' : 'open',
           created_by: currentUser?.name || null,
-          assigned_at: staffId ? new Date().toISOString() : null,
+          assigned_at: staffId && !askFirst ? new Date().toISOString() : null,
           shift_type: 'custom',
           is_standby: isStandby,
           required_role: minRole,
@@ -6173,19 +6419,27 @@ const weekDate = d.toISOString().slice(0,10);
     allShifts.push(...rows);
     allShifts.sort((a,b) => a.shift_date > b.shift_date ? 1 : a.custom_start_time > b.custom_start_time ? 1 : -1);
     msgEl.className='msg ok'; msgEl.textContent = rows.length > 1 ? `✓ ${rows.length} shift slots created` : '✓ Shift created';
+    if (askFirst && rows[0]) {
+      try { msgEl.textContent = '✓ Shift created. ' + await sendShiftOffer(rows[0].id, staffId, offerMsg); await loadShifts(); }
+      catch (e2) { msgEl.className = 'msg err'; msgEl.textContent = 'Shift created and held for them, but the offer could not be sent: ' + e2.message + ' Open it in the list to try again.'; }
+    }
     document.getElementById('newShiftDate').value='';
     document.getElementById('newShiftStart').value='';
     document.getElementById('newShiftEnd').value='';
     document.getElementById('newShiftNotes').value='';
     document.getElementById('newShiftStaff').value='';
+    document.getElementById('newShiftOffer').checked = false;
+    document.getElementById('newShiftOfferMsg').value = '';
+    newShiftStaffChanged();
     document.getElementById('newShiftCount').value='1';
     document.getElementById('newShiftMinRole').value='';
     document.getElementById('newShiftQuickFill').value='';
     document.getElementById('newShiftRepeat').checked = false;
     document.getElementById('newShiftRepeatWeeksRow').style.display = 'none';
     if (document.getElementById('newShiftStandby')) document.getElementById('newShiftStandby').checked = false;
-    setTimeout(()=>msgEl.textContent='',3000);
+    if (!askFirst) setTimeout(()=>msgEl.textContent='',3000);
     renderAdminShifts();
+    renderHomeTiles();
   } catch(e) { msgEl.className='msg err'; msgEl.textContent='Failed: '+e.message; }
 }
     
