@@ -1,5 +1,6 @@
 // shift-offer
-// BUILD VERSION: v1.2.0 — 2026-12-14
+// BUILD VERSION: v1.3.0 — 2026-12-14
+// v1.3.0: shift requests go to the person's personal email; the work email is only used if there isn't one.
 // v1.2.0: buttons built as table cells with padding (Outlook dropped the link padding, so the words ran
 //         together); note on its own line; offer can send the person asking a copy (copy_to_me), whose
 //         buttons don't answer for the staff member.
@@ -33,7 +34,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 
-const BUILD_VERSION = 'v1.2.0'
+const BUILD_VERSION = 'v1.3.0'
 const FROM = 'Beyond the Box <enquiries@mail.btbescaperooms.co.nz>'
 // Same folder as the other staff pages (see .cpanel.yml: public_html/test/). Change when the app moves.
 const SITE = 'https://www.btbescaperooms.co.nz/test/'
@@ -171,7 +172,7 @@ Deno.serve(async (req) => {
 
       const { data: prev } = await admin.from('shift_offers').select('id, staff_id, status').eq('shift_id', shiftId).neq('status', 'withdrawn')
       const again = (prev || []).some((o: any) => o.staff_id === staffId)
-      const to = String(person.email || '').trim() || String(person.personal_email || '').trim()
+      const to = String(person.personal_email || '').trim() || String(person.email || '').trim()
       const mine = await theirShifts(admin, staffId, sh)
       if (dry) {
         return json({ ok: true, dry_run: true, version: BUILD_VERSION, would_email: to ? to.replace(/^(.).*(@.*)$/, '$1…$2') : null,

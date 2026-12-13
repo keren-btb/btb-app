@@ -6,6 +6,9 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## shift-offer (edge function)
+- v1.3.0 — 2026-12-14 — Shift requests go to the personal email; the work email is used only if there is none.
+
 ## shift_offer.html
 - v1.1.1 — 2026-12-14 — More room inside the Yes / No / Question buttons.
 - v1.1.0 — 2026-12-14 — Shows their shifts from today up to the offered one, and labels your note 'A note for you'.
