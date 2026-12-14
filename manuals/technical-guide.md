@@ -1,0 +1,173 @@
+# BtB App — Technical guide
+
+For owners and whoever looks after the code. No passwords or keys are kept in this guide. Last checked 14 Dec 2026.
+
+## How it fits together
+
+### The pieces
+- Web pages: plain HTML files with their own CSS and JavaScript (no build step), in the GitHub repo keren-btb/btb-app.
+- Database, logins, file storage and server code: Supabase project "BtB Booking & Staff system" (dcksohetvlonijtcbjwe).
+- Email: Resend, sending from @mail.btbescaperooms.co.nz. Inbound customer email comes in through the btb-inbound-email function.
+- Hosting: Crazy Domains cPanel. The repo's copy on the server is public_html/test.
+- Public website: live-site/ (built copy) and new-site/ (test copy); source is in a separate website repo.
+- Nightly database backup: the private keren-btb/btb-backups repo. It does not include edge function code; that code is saved in edge-functions/ here.
+
+### How a change goes live
+- Changes are pushed to GitHub; Keren pulls in GitHub Desktop; the server pulls, and its post-merge hook runs deploy.sh.
+- deploy.sh copies staff pages and every .css .js .json .png .svg .otf into public_html/app/, and customer pages into public_html/book/. It only adds or replaces files, never deletes.
+- With TEST_REDIRECTS=on, deploy.sh writes public_html/test/.htaccess so old /test/ page links forward (302) to /app/ or /book/.
+- Customer pages (in /book/): booking_widget.html, booking_widget_classic.html, booking_widget_demo.html (forwards), waiver.html, invoice_view.html, invoice_request.html, game_wishlist_form.html, gift_voucher_request.html (source book/gift_voucher_request.html).
+- Edge functions and SQL are applied in Supabase separately; a file in GitHub does not change Supabase by itself.
+
+### Version numbers
+- Every page has a BUILD_VERSION constant whose comment holds its change history.
+- VERSIONS.md is the version log for every file, newest first.
+- btb_app.css is versioned by the ?v= on its link in btb_app.html; bump it when the CSS changes.
+- btb_update_check.js (used by Clients) shows a Reload bar when the live BUILD_VERSION differs.
+
+## Pages
+
+### Staff pages (/app/)
+- btb_app.html: calendar, bookings, packages, hires, quick book, settings. Opens with ?date=YYYY-MM-DD, ?date=…&booking=<id>, ?book_client=<id>[&package=1], ?quick=<game>&time=HH:MM&from=front_desk.
+- staff_portal.html: Home, My week, My hours, My profile, My documents, Game wishlist, Roster, Timesheets, Staff (People, Training, Logins & access).
+- pos.html: sell screen, bookings payments, vouchers, sales snapshot. Opens with ?booking=&date=, ?from=front_desk, ?cat=, ?product=.
+- front_desk.html: front counter touch screen (own login, privacy code, 30-second refresh).
+- control_room.html: live game timers and session log. Opens with ?date=&booking=.
+- task_hub.html: checklists, room board, issues, health and safety, to-dos, cash-ups.
+- clients.html (computer), clients_mobile.html (phone, "Client Inbox"), client_profile.html: client records, history, to-dos, emails. clients.html?client=ID opens one client.
+- reports.html, invoices.html, receipt_capture.html (own manifest_receipts.json), activity_log.html (?who=Name), smart_devices.html, site_rooms.html, site_faqs.html, site_reviews.html, shift_offer.html, help.html (this guide).
+
+### Customer pages (/book/)
+- booking_widget.html v1.8.0: the booking page. ?check=1 is the staff Slot checker; ?game=&date=&time=&locked=1 is a locked booking link.
+- gift_voucher_request.html, waiver.html, game_wishlist_form.html (?name=&phone=&email= fills it in), invoice_request.html and invoice_view.html (private token link).
+
+### Shared scripts
+- btb_access.js: page access check. Each page sets window.BTB_ACCESS = {tab:'pos'} or {roles:[…], owners:true}. Admins always get in. Never locks out when offline.
+- btb_password.js: "new password at next login" screen on every staff page.
+- btb_stepper.js: big − / + buttons beside any number box marked data-stepper.
+- btb_icon.js: game icons as emoji or picture (gameIconHtml, gameIconText).
+- btb_email_blocks.js: email paragraph picker and ready-made emails on Clients.
+- btb_update_check.js: Reload bar when a newer version is live.
+- btb_help.js: the ? button that opens this guide at the right section.
+- invoice_render.js + invoice_letterhead.png: tax invoice layout.
+- sw.js + manifest.json: installable app and phone notifications (VAPID keys are Supabase secrets).
+- Error logger (copied into each page): sends uncaught errors to error_logs, shown in Settings › Errors (max 20 per page load).
+
+### Login and session
+- Supabase Auth with email and password; a username without @ gets @btbescaperooms.co.nz added.
+- One shared session in localStorage key btb_staff_session across all staff pages.
+- Logins are renewed before they run out; a "JWT expired" answer is renewed and retried once; network or server trouble never signs anyone out (only a 400/401 on renewal does).
+- New sign-ups are turned off in Supabase; staff logins are made by the staff-accounts / btb-admin functions. If adding a login fails, check that setting first.
+
+## Roles and security
+
+### Roles
+- user_roles is the root of trust (role, name, allowed_tabs). It has no policies for the public or logins; it is read and changed only through edge functions.
+- Roles in use: admin, gamemaster, gamemaster_own (plus manager). Owners are staff with is_owner = true.
+- Staff Portal roles (Game master, Front desk, Manager, Admin and custom ones) are kept in settings key btb_login_roles, each with page ticks and a database level: Own games, All games, Manager or Admin.
+- allowed_tabs holds the BtB page ticks (calendar, pos, waiver, leads, task_hub, control_room, staff_portal, reports, settings, front_desk) and Staff Portal ticks (sp_custom + sp_* keys).
+
+### Database rules (RLS)
+- Every table has row-level security on.
+- Helper functions: is_staff(), is_owner(), is_admin_or_manager(), current_user_role(), my_staff_id(), sees_all_bookings(), my_booking(), my_client(), can_edit_task_config().
+- Gamemaster Own logins only read bookings they run, made or were asked to run, and those clients, emails, notes and waivers. staff_booking_slots(from,to) gives everyone booking times without customer details.
+- Staff can't make themselves owner, change their own pay, role, date of birth or timesheet approval (protect_* and enforce_* triggers).
+- The public key can only insert online bookings with safe values (guard_online_booking, check_online_booking_clash), and reads public views and public_* functions.
+- Settings and games can only be changed by admins and managers.
+- btb_security_review.md holds the full security review and fixes.
+
+### PINs
+- staff_pins holds scrambled PINs; nobody can read it directly. set_my_pin, set_staff_pin, staff_pin_list, check_staff_pin. Every PIN unique; 5 wrong tries locks it for 5 minutes.
+
+## Database tables
+
+### Bookings and customers
+- game_bookings: every booking, request, waitlist, enquiry, hire and package row (group_booking_id links a package). Holds price (total_amount), deposit fields, payments (JSON), tags, game masters, hire fields, public_token, created_by_staff, time_tbc.
+- clients, client_interactions (emails, calls, notes, to-dos), game_wishlist, waivers, vouchers.
+- booking_request_offers: who was asked to run a requested booking.
+- cal_events: meetings and appointments on the calendar.
+
+### Money
+- quick_sales (POS product sales), products (shop items, stock, cost), invoices, invoice_requests, receipts, receipt_lines, cl_cashups.
+- next_invoice_number() and invoice_number_seq carry on from Xero numbering.
+- sync_invoices_from_booking keeps invoices in step with booking payments.
+
+### Staff and rosters
+- staff, staff_game_training (running and reset levels), staff_pins, staff_documents, staff_document_reads, staff_calendar_feeds.
+- assigned_shifts (shifts, status open/taken/offered), shift_offers, staff_shifts (routine shift times), timesheets (timesheet_paid_time works out paid time), hours_requests.
+- Availability: staff_free_times, staff_free_day_overrides, staff_week_confirmations, staff_availability, staff_recurring_availability, staff_recurring_blocks, staff_calendar_busy, staff_calendar_busy_details, staff_recurring_event_review, staff_week_email_log.
+- sync_owner_gm_shifts makes owners' shifts from their game master bookings (30 minutes either side); hand-made shifts are never changed.
+
+### Task Hub
+- cl_areas, cl_templates, cl_items, cl_runs, cl_answers, cl_issues, cl_issue_steps, cl_incidents, cl_hazards, cl_todos (owners_only, assigned_staff_id).
+- Older task tables kept for history: task_templates, task_template_fields, task_instances, task_instance_responses, task_checklist_types, daily_task_categories, daily_task_instances, general_task_tags, general_task_templates, general_task_instances, personal_tasks.
+
+### Website and settings
+- site_rooms, site_faqs, site_reviews (read by the website through public_site_* functions).
+- settings keys: btb_booking_config (hours, slots, rules, website wording siteText, photos sitePhotos, business details), btb_booking_text, btb_games, btb_pos_categories, btb_shift_times, btb_statuses, btb_tags, btb_training_statuses, btb_control_room_pin, front_desk_privacy_code, btb_login_roles.
+- games table and settings btb_games are both written when games change; keep them in step.
+- email_blocks and email_presets: email paragraphs and ready-made emails. enquiry_templates: email templates.
+
+### Logs
+- activity_log: every add, change and delete (log_activity trigger on every app table), owners only, never cleared automatically.
+- error_logs: page errors, shown in Settings › Errors.
+- help_alerts, push_subscriptions.
+
+### Storage buckets
+- Public: game-photos, site-photos.
+- Private: receipts, staff-documents, task-photos, voucher-designs.
+
+## Edge functions (Supabase)
+
+### Staff-facing
+- btb-admin: staff actions that need the private key (roles, logins, voucher emails and designs, POS receipts, confirmation email preview/send, help push, client emails).
+- staff-accounts: archive, bring back, delete, new password at next login.
+- shift-offer: offer, withdraw, look and answer a shift offer (answer page shift_offer.html).
+- btb-notify: phone notifications for logged-in staff.
+- today-request: time requests for today (alert owners; accept, decline, suggest).
+- booking-request: requested bookings; reminds owners after 6 hours; cancels an unanswered request 6 hours before the game.
+- btb-smart-devices: Grid Connect plugs and cameras through Tuya (needs TUYA_* secrets).
+
+### Customer-facing and background
+- btb-public: no login; voucher check and redeem, invoice form, invoice request, invoice view (checked against the private token).
+- btb-booking-confirmation: confirmation emails (single and package), deposit and booking policy.
+- customer-alert: alerts owners when a customer writes in.
+- btb-inbound-email: customer emails into client history.
+- calcom-booking-intake and fillout-intake: older intake from cal.com and Fillout.
+- booking-calendar-feed: private phone calendar links (c=mine, c=all).
+- sync-calendar-availability: reads staff calendar feeds into busy times (recurring events only once approved).
+- weekly-availability-email: the Sunday availability email (owners can resend from My week).
+- bookings-safety-copy: emails the next 7 days of bookings to the BtB Gmail at 7am and 1pm, in case Supabase is down.
+- cleanup-task-photos: deletes old checklist and issue photos.
+
+### Secrets
+- Kept only in Supabase (and Cloudflare for the booking fallback): RESEND_API_KEY, VAPID keys, FILLOUT_WEBHOOK_SECRET, RESEND_WEBHOOK_SECRET, TUYA_*. They would need re-entering if the project were rebuilt.
+
+## Scheduled jobs (pg_cron)
+- booking-request-check: every hour at :20.
+- bookings-safety-copy: every hour at :10 (sends at 7am and 1pm NZ).
+- cleanup-task-photos-daily: 3am UTC.
+- sync-calendar-availability: every 20 minutes.
+- weekly-availability-email: every hour at :05 (sends on Sunday).
+- client-auto-statuses: once a night (13:30 UTC).
+- The current list is in sql/cron_jobs_current.sql.
+
+## Other services
+- functions/api/booking-fallback.js: Cloudflare Pages function for the booking page's backup request form when Supabase is down.
+- Google Calendar / phone calendar feeds, Resend, Tuya, cal.com (older), Fillout (older).
+
+## Looking after it
+
+### Making a change
+- Pull first; another session may have pushed.
+- Bump BUILD_VERSION, add its note, and add an entry to VERSIONS.md.
+- Database changes go in sql/ as a dated file and are applied in Supabase only with Keren's OK.
+- Edge function changes: deploy in Supabase and save the source in edge-functions/.
+- Never remove a feature without Keren's yes; replacing it with one that does more is fine.
+- Dark text, strong contrast (main #111827/#374151, secondary #4b5563, teal headers #07b4c5 with navy text #1a1035).
+
+### When something goes wrong
+- Settings › Errors shows page errors from the last 14 days.
+- Settings › Activity log shows who changed what.
+- If Supabase is down: the booking page shows a backup request form, and the BtB Gmail has the bookings safety copy (label "BtB Safety Copy").
+- The GitHub repo is public for now; nothing secret belongs in it.
