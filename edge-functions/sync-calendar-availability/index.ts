@@ -1,4 +1,8 @@
-// sync-calendar-availability (v5 - 2026-12-08)
+// sync-calendar-availability (v6 - 2026-12-14)
+//
+// v6: Only runs when called with the private (service) key, which the 20-minute job sends from
+// the vault. Anyone else gets 401 (before, the public key could start it and see staff names in
+// the reply). Sync itself unchanged.
 //
 // v5: Skips BtB booking events (UID ending "@btb-bookings") that come in through a
 // person's own calendar feed, e.g. when 24me merges the BtB phone calendars from the
@@ -301,7 +305,10 @@ async function deleteStaleReviewRows(staffId: string, currentUids: string[]) {
 
 interface BusyBlock { start: Date; end: Date; title: string; uid: string; }
 
-Deno.serve(async () => {
+Deno.serve(async (req) => {
+  if ((req.headers.get("Authorization") || "") !== `Bearer ${SERVICE_KEY}`) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+  }
   const results: Record<string, unknown>[] = [];
 
   try {

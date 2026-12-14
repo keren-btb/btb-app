@@ -1,6 +1,8 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
-// cleanup-task-photos v2.0.0 — 2026-11-22 (runs daily via pg_cron)
+// cleanup-task-photos v2.1.0 — 2026-12-14 (runs daily via pg_cron)
+// v2.1.0: only runs when called with the private (service) key, which the 3am job sends from the vault.
+//         Anyone else gets 401. Before this, the public key could start it. Clean-up rules unchanged.
 // Old Task Hub (task_instances): photos older than 60 days, unless flagged and not yet reviewed (unchanged).
 // New Task Hub (cl_*):
 //   - routine checklist photos (answers not flagged): deleted 90 days after the checklist was finished
@@ -14,7 +16,8 @@ function json(data: unknown, status = 200) {
 const RETENTION_DAYS = 60
 const DAY = 24 * 60 * 60 * 1000
 
-Deno.serve(async (_req) => {
+Deno.serve(async (req) => {
+  if ((req.headers.get('Authorization') || '') !== `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`) return json({ error: 'Unauthorized' }, 401)
   try {
     const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
     const report: Record<string, unknown> = {}
@@ -65,7 +68,7 @@ Deno.serve(async (_req) => {
       report.issue_photos = oldIssues.length
     }
 
-    return json({ ok: true, version: '2.0.0', deleted: report })
+    return json({ ok: true, version: '2.1.0', deleted: report })
   } catch (e) {
     return json({ error: (e as Error).message }, 500)
   }
