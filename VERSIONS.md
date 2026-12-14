@@ -6,6 +6,9 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## gift_voucher_request.html
+- v1.1.13 — 2026-12-14 — 'Which game?' starts on 'Any game'.
+
 ## staff_portal.html + staff-accounts (edge function) + btb_password.js
 - staff_portal v2.11.0, staff-accounts v1.0.0, btb_password.js v1.0.0 — 2026-12-14 — Logins & access: Archive / Bring back, Delete, 'New password at next login' (password screen added to every staff page). SQL 2026-12-14_delete_staff.sql (applied).
 
