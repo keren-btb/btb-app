@@ -8,7 +8,7 @@ Newest entry per file goes at the top of that file's list.
 
 ## Moving the app out of /test/ — stage 4: switch over (2026-12-14)
 - deploy.sh: TEST_REDIRECTS=on writes public_html/test/.htaccess so old /test/ page links forward (302) to /app/ or /book/, with anything after the ? kept. /test/new-site/ and non-page files are left alone.
-- Email links (edge functions, redeployed): booking-request and weekly-availability-email → /app/staff_portal.html; shift-offer → /app/; today-request → /app/btb_app.html; customer-alert → /app/; btb-booking-confirmation invoice link → /book/invoice_request.html.
+- Email links (edge functions, changed in GitHub only; each goes live the next time that function is deployed, and until then its /test/ links forward): booking-request and weekly-availability-email → /app/staff_portal.html; shift-offer → /app/; today-request → /app/btb_app.html; customer-alert → /app/; btb-booking-confirmation invoice link → /book/invoice_request.html.
 - Live website (live-site/assets/index-UCO9uSpO.js): booking box and game wishlist load from /book/ (base was /test/). Same change needed in the website source before the next rebuild.
 
 ## Moving the app out of /test/ — stage 3: copies in /app/ and /book/ (2026-12-14)
