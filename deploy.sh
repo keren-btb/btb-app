@@ -13,7 +13,7 @@ APP="$WEB/app"
 BOOK="$WEB/book"
 
 # Customer pages (no login). Everything else that is a page is a staff page.
-CUSTOMER_PAGES="booking_widget.html booking_widget_demo.html waiver.html invoice_view.html invoice_request.html game_wishlist_form.html"
+CUSTOMER_PAGES="booking_widget.html booking_widget_demo.html booking_widget_classic.html waiver.html invoice_view.html invoice_request.html game_wishlist_form.html"
 
 # off = old /test/ links still open the pages in /test/.
 # on  = old /test/ links forward to /app/ or /book/ (written into public_html/test/.htaccess below).
@@ -41,7 +41,7 @@ if [ "$TEST_REDIRECTS" = "on" ]; then
 # Written by deploy.sh (do not edit here; edit deploy.sh in GitHub). The app moved out of /test/ on 14 Dec 2026.
 # Old links forward to the new home, with anything after the ? kept. Not in GitHub on purpose.
 RedirectMatch 302 ^/test/?$ /app/btb_app.html
-RedirectMatch 302 ^/test/(booking_widget|booking_widget_demo|waiver|invoice_view|invoice_request|game_wishlist_form|gift_voucher_request)\.html$ /book/$1.html
+RedirectMatch 302 ^/test/(booking_widget|booking_widget_demo|booking_widget_classic|waiver|invoice_view|invoice_request|game_wishlist_form|gift_voucher_request)\.html$ /book/$1.html
 RedirectMatch 302 ^/test/([A-Za-z0-9_]+\.html)$ /app/$1
 HT
 fi

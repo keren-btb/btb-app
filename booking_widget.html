@@ -7,11 +7,12 @@
   <title>Book Now — Beyond the Box</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#07b4c5">
+<meta name="theme-color" content="#1b2a45">
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(e){console.error('SW registration failed:',e);});}</script>
   <!-- BUILD v1.7.13: added Screen 0 (load-error state) for Finding 15 fix -->
+  <!-- v1.8.0 (14 Dec 2026): the new-look booking page (new-website theme, photo ticket, hidden empty categories, ?game=, ?contact=1, ?embed=1, email-first check) is now the one booking page, with every fix up to v1.7.78. The old look is kept as booking_widget_classic.html. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* ============================================================
    styles.css — Concert Ticket Theme with Teal Accents slightly wider
@@ -2257,6 +2258,524 @@ body {
 }
 
 </style>
+
+<!-- ============================================================
+     DEMO v1.8.0-demo: "Box office" theme — matches the new website
+     (paper + forest green + teal, DM Serif Display / DM Sans).
+     Keeps the concert-ticket layout; adds the room photo to the ticket stub.
+     Everything below only changes the look; booking rules are untouched.
+     ============================================================ -->
+<style id="btbTheme2026">
+:root {
+  --forest: #1b2a45;
+  --forest-deep: #131e33;
+  --paper: #f2ecdf;
+  --paper-light: #faf7f0;
+  --cream: #e8ddc7;
+  --gold: #c6a05b;
+  --rust: #c75539;
+  --teal: #07b4c5;
+  --teal-ink: #067f8c;
+  --bg-body: #f2ecdf;
+  --bg-panel: #faf7f0;
+  --bg-card: #fffdf8;
+  --text-primary: #24251f;
+  --text-secondary: #3e4038;
+  --text-muted: #6f7169;
+  --accent: #07a3b3;
+  --accent-dim: rgba(7, 163, 179, 0.10);
+  --accent-glow: rgba(7, 163, 179, 0.28);
+  --border-color: #ddd3bf;
+  --stripe: none;
+  --head-font: 'DM Serif Display', Georgia, serif;
+  --body-font: 'DM Sans', sans-serif;
+  --shadow: 0 30px 80px rgba(31, 37, 31, 0.16);
+}
+body {
+  font-family: 'DM Sans', sans-serif;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(198,160,91,.10), transparent 40%),
+    radial-gradient(circle at 88% 92%, rgba(7,180,197,.08), transparent 45%);
+  color: var(--text-primary);
+}
+.page {
+  background: var(--bg-card);
+  border: 1px solid rgba(36,37,31,.08);
+  border-radius: 18px;
+}
+
+/* ---------- left column (wide screens) becomes the forest "box office" panel ---------- */
+.lcol {
+  background: linear-gradient(180deg, rgba(19,30,51,.55), rgba(19,30,51,.96) 55%), var(--lcol-photo, none) center/cover, var(--forest-deep) !important;
+  color: #f8f3e9 !important;
+  border: 0 !important;
+}
+.lcol .lc-eye { color: var(--gold) !important; }
+.lcol .lc-title { font-family: var(--head-font) !important; font-weight: 400 !important; color: #f8f3e9 !important; letter-spacing: -.02em; }
+.lcol .lc-title span { color: var(--teal) !important; font-style: italic; }
+.lcol .lc-sub, .lcol .lc-sum-sub { color: rgba(248,243,233,.72) !important; }
+.lcol .lc-sum-head { color: var(--gold) !important; }
+.lcol .lc-sum-val { color: #f8f3e9 !important; }
+.lcol .lc-divider { background: rgba(255,255,255,.15) !important; }
+.lcol .admit-one { color: var(--gold) !important; }
+
+/* ---------- the ticket ---------- */
+.ticket-wrapper {
+  background: #fbf7ee;
+  border-radius: 10px;
+  transform: rotate(-.45deg);
+  box-shadow: 22px 28px 62px rgba(31,37,31,.20), 0 2px 6px rgba(31,37,31,.10);
+}
+.ticket-wrapper:hover { transform: rotate(-.2deg); box-shadow: 24px 32px 70px rgba(31,37,31,.24), 0 2px 6px rgba(31,37,31,.10); }
+
+.ticket-stub {
+  width: 230px;
+  background: var(--forest-deep);
+  border-right: 2px dashed rgba(251,247,238,.55);
+  color: #f8f3e9;
+  overflow: visible;
+  padding: 22px 18px 20px 22px;
+  min-height: 250px;
+}
+.stub-photo {
+  position: absolute; inset: 0; z-index: 0;
+  background-color: var(--forest-deep);
+  background-size: cover; background-position: center;
+  transition: background-image .35s ease, opacity .35s ease;
+}
+.stub-photo::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(19,30,51,.25) 0%, rgba(19,30,51,.35) 35%, rgba(19,30,51,.94) 100%);
+}
+/* notches where the ticket tears */
+.ticket-stub::before, .ticket-stub::after {
+  content: ""; position: absolute; right: -15px; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--bg-card); z-index: 3;
+}
+.ticket-stub::before { top: -15px; }
+.ticket-stub::after { bottom: -15px; }
+.stub-teal-stripe { width: 6px; background: var(--teal); z-index: 2; }
+.stub-content { position: relative; z-index: 1; padding-left: 4px; }
+.stub-event-code { color: var(--gold); font-size: 9px; letter-spacing: .18em; }
+.stub-title {
+  font-family: var(--head-font); font-weight: 400; color: #f8f3e9;
+  font-size: 30px; line-height: 1.02; letter-spacing: -.02em; margin: 4px 0 0;
+  text-shadow: 0 2px 14px rgba(0,0,0,.35);
+}
+.stub-code-group { margin-top: auto; }
+.stub-details { flex: 0 0 auto; margin: 14px 0 10px; }
+.stub-row label { color: rgba(248,243,233,.6); font-size: 8px; letter-spacing: .15em; }
+.stub-row span { color: #f8f3e9; font-family: var(--head-font); font-weight: 400; font-size: 18px; }
+.stub-date {
+  color: var(--gold); border-top: 1px solid rgba(255,255,255,.22);
+  font-family: 'DM Sans', sans-serif; letter-spacing: .14em; font-size: 11px; text-transform: uppercase; margin-top: 0;
+}
+
+.ticket-main { background: transparent; padding: 22px 30px 22px 30px; }
+.main-header { color: var(--teal-ink) !important; letter-spacing: .16em; font-size: 9px; border-bottom-color: rgba(36,37,31,.14) !important; }
+.main-title svg { background: transparent !important; }
+.main-title svg path { fill: var(--forest) !important; }
+.main-asterisks { color: var(--gold); }
+.main-sub { color: var(--forest); }
+.main-sub:hover { color: var(--teal-ink); }
+.main-details { border-left-color: var(--teal) !important; }
+.main-details p { color: var(--text-secondary); }
+.barcode-vertical { opacity: .35; }
+.seat-box {
+  background: transparent; border: 1px dashed rgba(36,37,31,.28); border-radius: 6px;
+  font-size: 10px; letter-spacing: .14em; color: var(--text-muted); font-weight: 700;
+}
+.seat-box:hover { background: rgba(7,163,179,.06); border-style: solid; border-color: var(--teal); }
+.seat-box .tbc-small { letter-spacing: 0; }
+.seat-box .tbc-small.filled { font-family: var(--head-font); font-weight: 400; font-size: 18px; color: var(--forest); letter-spacing: 0; }
+
+@media (max-width: 700px) {
+  .ticket-wrapper { transform: none; border-radius: 10px; max-width: 380px; }
+  .ticket-wrapper:hover { transform: none; }
+  .ticket-stub { width: 100%; min-height: 170px; border-right: none; border-bottom: 2px dashed rgba(251,247,238,.55); align-items: flex-end; }
+  .ticket-stub::before, .ticket-stub::after { top: auto; bottom: -15px; }
+  .ticket-stub::before { left: -15px; right: auto; }
+  .ticket-stub::after { right: -15px; }
+  .stub-content { flex-direction: column; align-items: flex-start; gap: 0; width: 100%; }
+  .stub-title { font-size: 28px; }
+  .stub-details { flex-direction: row; gap: 18px; margin: 8px 0 4px; }
+  .stub-date { margin-left: 0; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.22); width: 100%; }
+  .main-seats { flex-direction: row; gap: 6px; }
+  .seat-box { margin-right: 0; flex: 1 1 0; min-width: 0; padding: 7px 8px; font-size: 9px; letter-spacing: .1em; }
+  .seat-box > span { display: flex; flex-direction: column; gap: 2px; }
+  .seat-box .tbc-small.filled { font-size: 15px; white-space: normal; }
+  .barcode-vertical { display: none; }
+  .main-title svg { max-width: 100%; }
+  .ticket-main::before { background: repeating-linear-gradient(90deg, var(--teal) 0 10px, transparent 10px 20px); }
+}
+
+/* ---------- screens ---------- */
+.sec-label {
+  color: var(--teal-ink); font-size: 11px; letter-spacing: .18em;
+  display: flex; align-items: center; gap: 11px;
+}
+.sec-label::before { content: ""; display: inline-block; width: 32px; height: 2px; background: var(--teal); }
+.step-divider { display: none; }
+.sec-title { font-family: var(--head-font); font-weight: 400; color: var(--forest); letter-spacing: -.02em; }
+.sec-sub, .section-sub { color: var(--text-muted); }
+.hdr-eyebrow { color: var(--teal-ink); }
+.hdr-title { font-family: var(--head-font); font-weight: 400; color: var(--forest); letter-spacing: -.02em; }
+.hdr-title span { color: var(--rust); font-style: italic; }
+.back-link { color: var(--teal-ink); }
+
+.cat-circle .circle {
+  background: var(--paper-light); border: 2px solid var(--cream);
+  box-shadow: 0 10px 26px rgba(31,37,31,.08);
+}
+.cat-circle:hover .circle, .cat-circle.active .circle { border-color: var(--teal); background: #fffdf8; }
+.cat-circle .cat-title { font-family: 'DM Sans', sans-serif; font-weight: 700; color: var(--forest); }
+.tooltip-icon { border-color: var(--teal) !important; color: var(--teal-ink) !important; background: #fffdf8 !important; }
+.cat-circle .tooltip, .card-tooltip { background: var(--forest-deep) !important; color: #f8f3e9 !important; }
+.cat-circle .tooltip::after { border-top-color: var(--forest-deep) !important; }
+
+.btn { font-family: 'DM Sans', sans-serif; font-weight: 700; letter-spacing: .03em; border-radius: 6px; }
+.btn-primary { background: var(--teal); color: #fffaf0; box-shadow: 0 12px 30px rgba(7,132,145,.25); }
+.btn-primary:hover { background: #068fa0; }
+.btn-ghost { background: transparent; color: var(--forest); border: 1px solid rgba(36,37,31,.18); }
+.btn-ghost:hover { background: var(--paper-light); }
+
+.field-label { color: var(--text-secondary); letter-spacing: .08em; }
+.field-input, .field-select, .cs-btn { background: #fffdf8; border-color: var(--border-color); color: var(--text-primary); border-radius: 6px; }
+.field-input:focus, .field-select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(7,163,179,.15); }
+
+.game-card { background: #fffdf8; border-color: var(--border-color); border-radius: 10px; }
+.game-card:hover { border-color: var(--teal); }
+.game-card.selected { border-color: var(--teal); background: rgba(7,163,179,.06); box-shadow: 0 0 0 3px rgba(7,163,179,.12); }
+.game-name { font-family: var(--head-font); font-weight: 400; color: var(--forest); font-size: 20px; }
+.game-photo-placeholder { background: var(--paper) !important; }
+
+.view-opt { background: #fffdf8; border-color: var(--border-color); }
+.view-opt.active { border-color: var(--teal); background: rgba(7,163,179,.06); }
+.view-opt-label { color: var(--forest); }
+.group-cta { background: var(--paper-light) !important; border-color: var(--cream) !important; }
+
+.date-chip { background: #fffdf8; border-color: var(--border-color); }
+.date-chip.selected { background: var(--forest); border-color: var(--forest); color: #f8f3e9; }
+.date-chip.selected .dc-day, .date-chip.selected .dc-num, .date-chip.selected .dc-mon { color: #f8f3e9 !important; }
+.slot-btn.selected { background: var(--forest) !important; border-color: var(--forest) !important; }
+.slot-btn.selected .slot-time, .slot-btn.selected .slot-status { color: #f8f3e9 !important; }
+
+.summary-bar { background: var(--paper-light) !important; border-color: var(--cream) !important; }
+.summary-game { font-family: var(--head-font); font-weight: 400; color: var(--forest); }
+.price-box, .confirm-card, .info-panel { background: var(--paper-light); border-color: var(--cream); }
+.price-total-val, .price-big { font-family: var(--head-font); font-weight: 400; color: var(--forest); }
+.radio-opt.selected, .exp-opt.selected { border-color: var(--teal); background: rgba(7,163,179,.06); }
+.cnt-btn { border-color: var(--border-color); color: var(--forest); background: #fffdf8; }
+.cnt-val { font-family: var(--head-font); font-weight: 400; color: var(--forest); }
+.confirm-title { font-family: var(--head-font); font-weight: 400; color: var(--forest); }
+.casual-card, .btn-enquiry { border-color: var(--teal); }
+.casual-title, .btn-enquiry { color: var(--teal-ink); }
+
+/* ---------- small fixes ---------- */
+#btnApplyVoucher { width: auto !important; }               /* live page bug: Apply button squashed the voucher box */
+#fVoucherCode { flex: 1 1 auto !important; }
+.lcol .lc-summary { background: rgba(255,255,255,.07) !important; border: 1px solid rgba(255,255,255,.14) !important; box-shadow: none !important; }
+.seat-box .tbc-small.filled { white-space: nowrap; font-size: 16px; }
+
+/* ---------- email check (shown under the email box) ---------- */
+.email-first { background: var(--paper-light); border: 1px solid var(--cream); border-radius: 10px; padding: 14px 16px 12px; margin-bottom: 18px; }
+.email-first .field { margin-bottom: 0; }
+.email-check { font-size: 13px; margin-top: 7px; line-height: 1.45; min-height: 0; }
+.email-check.ok { color: #157a52; }
+.email-check.bad { color: var(--red); }
+.email-check.suggest { color: #8a5a00; }
+.email-check button { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--teal-ink); text-decoration: underline; cursor: pointer; }
+.field-input.email-ok { border-color: #2a9d6f; }
+.field-input.email-bad { border-color: var(--red); }
+
+/* ---------- embedded inside the website (?embed=1) ---------- */
+html.embed body { background: transparent; min-height: 0; }
+html.embed .split { padding: 0; min-height: 0; }
+html.embed .lcol, html.embed .hdr { display: none !important; }
+html.embed .page { box-shadow: none; border: 0; background: transparent; padding: 26px 6px 10px; }
+html.embed .ticket-stub::before, html.embed .ticket-stub::after { background: var(--embed-bg, #faf7f0); }
+</style>
+<style id="btbTicketChoices">
+/* ===== DEMO: step 1 lives on the ticket — 4 bobbing circles + big red "Choose one!" arrow ===== */
+html, body { overflow-x: hidden; }                               /* no sideways scrollbar from the tilted ticket */
+.ticket-main { position: relative; overflow: visible; }
+.tc-wrap { display: none; position: relative; margin: 6px 0 14px; }
+body.on-s1 .tc-wrap { display: block; }
+body.on-s1 .ticket-main > .main-asterisks, body.on-s1 #mainSub { display: none; }
+body.on-s1 #s1 > .sec-label, body.on-s1 #s1 > .step-divider, body.on-s1 #s1 > .cat-circles { display: none; }
+.tc-row { display: flex; gap: clamp(8px, 2vw, 22px); align-items: flex-start; flex-wrap: nowrap; }
+.tc-choice {
+  appearance: none; background: none; border: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center;
+  gap: 6px; padding: 0; font: inherit; color: var(--forest); width: clamp(64px, 9vw, 92px);
+  animation: tc-bob 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * -0.8s);
+}
+.tc-choice .tc-dot {
+  align-items: center; background: #fffdf8; border: 2px solid var(--cream); border-radius: 50%; box-shadow: 0 8px 18px rgba(31,37,31,.14);
+  display: flex; font-size: clamp(26px, 3.4vw, 34px); height: clamp(58px, 8vw, 78px); justify-content: center; width: clamp(58px, 8vw, 78px);
+  transition: transform .2s cubic-bezier(.2,.9,.3,1.4), border-color .2s, box-shadow .2s;
+}
+.tc-choice .tc-name { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; text-align: center; line-height: 1.15; }
+.tc-choice:hover .tc-dot, .tc-choice:focus-visible .tc-dot { transform: scale(1.14) rotate(-6deg); border-color: var(--teal); box-shadow: 0 12px 26px rgba(7,163,179,.28); }
+.tc-choice:focus-visible { outline: none; }
+.tc-choice:focus-visible .tc-dot { outline: 3px solid var(--teal); outline-offset: 3px; }
+.tc-choice:active .tc-dot { transform: scale(.94); }
+@keyframes tc-bob { 0%, 100% { transform: translateY(0) rotate(0) } 25% { transform: translateY(-5px) rotate(-2deg) } 75% { transform: translateY(3px) rotate(1.5deg) } }
+
+/* the big red arrow, coming from the photo side of the ticket */
+.tc-arrow {
+  position: absolute; left: -128px; top: 26px; width: 140px; pointer-events: none; z-index: 5;
+  animation: tc-point 1.6s ease-in-out infinite; transform-origin: 20% 80%;
+}
+.tc-arrow svg { display: block; width: 100%; height: auto; background: transparent !important; filter: drop-shadow(0 3px 4px rgba(0,0,0,.35)); }
+.tc-arrow svg path { fill: #dc2626 !important; }
+.tc-arrow-label {
+  position: absolute; left: -6px; top: -10px; color: #fff; background: #dc2626; font-family: 'DM Sans', sans-serif; font-weight: 800;
+  font-size: 15px; letter-spacing: .02em; padding: 4px 10px; border-radius: 4px; transform: rotate(-8deg); white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(0,0,0,.3);
+}
+@keyframes tc-point { 0%, 100% { transform: translate(0,0) rotate(0) } 50% { transform: translate(9px,-3px) rotate(-3deg) } }
+@media (max-width: 700px) {
+  .tc-row { justify-content: space-between; gap: 4px; width: 100%; }
+  .tc-line { left: 11.5% !important; right: 11.5% !important; }
+  .tc-choice { width: 23%; }
+  .tc-arrow { position: relative; left: auto; top: auto; width: auto; display: flex; align-items: center; gap: 8px; margin: 0 0 8px 4px; animation: tc-nudge 1.4s ease-in-out infinite; }
+  .tc-arrow svg { width: 34px; transform: rotate(78deg); }
+  .tc-arrow-label { position: static; font-size: 14px; transform: rotate(-3deg); }
+  @keyframes tc-nudge { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(4px) } }
+}
+
+/* red line running BEHIND the circles, through their middles, with a light travelling along it */
+.tc-row { position: relative; width: max-content; max-width: 100%; }
+.tc-line { left: calc(clamp(64px, 9vw, 92px) / 2) !important; right: calc(clamp(64px, 9vw, 92px) / 2) !important; }
+body[data-screen="s2-escape"] #s2-escape > .sec-title, body[data-screen="s2-escape"] #s2-escape > .sec-label { display: none; }
+.tc-line {
+  position: absolute; left: 8px; right: 8px; top: calc(clamp(58px, 8vw, 78px) / 2 - 2px); height: 4px; z-index: 0;
+  background: #dc2626; border-radius: 4px; overflow: hidden; margin: 0;
+}
+.tc-choice { position: relative; z-index: 1; }
+.tc-line::after {
+  content: ""; position: absolute; top: -4px; bottom: -4px; width: 110px; left: -110px;
+  background: radial-gradient(ellipse at center, rgba(255,255,255,.95) 0%, rgba(255,220,220,.6) 35%, transparent 70%);
+  animation: tc-run 2.2s cubic-bezier(.45,0,.55,1) infinite;
+}
+@keyframes tc-run { 0% { left: -110px } 70%, 100% { left: 100% } }
+
+/* ===== after step 1 the ticket shrinks, so it can stay on screen with the next step ===== */
+body.compact-ticket .main-details, body.compact-ticket .barcode-vertical, body.compact-ticket .ticket-main > .main-asterisks { display: none; }
+body.compact-ticket .main-title svg { max-height: 64px; width: auto; }
+body.compact-ticket .ticket-main { padding-top: 14px; padding-bottom: 14px; }
+body.compact-ticket .ticket-stub { min-height: 0; }
+body.compact-ticket .main-seats { margin-top: 8px; }
+body.compact-ticket #mainSub { font-size: 90%; margin: 2px 0 0; }
+@media (max-width: 700px) { body.compact-ticket .ticket-stub { min-height: 120px; } }
+
+/* ===== Escape rooms: "By game" / "By date" sit on the ticket (where the address is) ===== */
+.tc-view { display: none; gap: 10px; margin: 10px 0 2px; }
+body[data-screen="s2-escape"] .tc-view { display: grid; grid-template-columns: 1fr 1fr; }
+body[data-screen="s2-escape"] #s2-escape .view-toggle { display: none; }
+.tc-view-opt {
+  appearance: none; font: inherit; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 10px;
+  background: transparent; border: 1.5px dashed rgba(36,37,31,.3); border-radius: 8px; padding: 10px 12px; color: var(--forest);
+  transition: transform .2s cubic-bezier(.2,.9,.3,1.4), border-color .2s, background .2s;
+}
+.tc-view-opt:hover { transform: translateY(-2px) rotate(-.6deg); border-color: var(--teal); }
+.tc-view-opt.active { border: 2px solid var(--teal); background: rgba(7,163,179,.09); }
+.tc-view-opt:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.tc-view-ico { font-size: 24px; line-height: 1; }
+.tc-view-opt strong { display: block; font-family: var(--head-font); font-weight: 400; font-size: 19px; line-height: 1.1; }
+.tc-view-opt small { display: block; font-size: 11px; color: var(--text-muted); letter-spacing: .04em; }
+.tc-view-opt.active small::before { content: "✓ "; color: var(--teal-ink); font-weight: 800; }
+
+/* group booking link on the ticket, under By game / By date */
+.tc-group { display: none; }
+body[data-screen="s2-escape"] .tc-group {
+  display: flex; align-items: center; gap: 10px; width: 100%; margin: 8px 0 2px; padding: 8px 12px; cursor: pointer; text-align: left;
+  font: inherit; color: var(--forest); background: transparent; border: 1.5px dashed rgba(7,163,179,.55); border-radius: 8px;
+  transition: background .2s, transform .2s;
+}
+body[data-screen="s2-escape"] .tc-group:hover { background: rgba(7,163,179,.07); transform: translateX(3px); }
+.tc-group:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.tc-group strong { font-size: 13px; }
+.tc-group small { display: block; font-size: 12px; color: var(--teal-ink); }
+body[data-screen="s2-escape"] #s2-escape .group-cta { display: none; }
+
+/* ===== from step 2 on, the rest of the booking hangs off the bottom of the ticket, like a tear-off part ===== */
+body.compact-ticket .ticket-wrapper,
+body.compact-ticket .ticket-wrapper:hover { transform: none; margin-bottom: 0; border-radius: 10px 10px 0 0; box-shadow: 0 -2px 18px rgba(31,37,31,.08); }
+body.compact-ticket .screens {
+  position: relative; background: #fbf7ee; border-radius: 0 0 10px 10px; padding: 18px clamp(14px, 3vw, 30px) 26px;
+  box-shadow: 18px 26px 56px rgba(31,37,31,.18), 0 2px 6px rgba(31,37,31,.08);
+  background-image: linear-gradient(90deg, rgba(36,37,31,.28) 50%, transparent 50%); background-size: 14px 2px; background-repeat: repeat-x; background-position: 0 0;
+}
+body.compact-ticket .screens::before, body.compact-ticket .screens::after { /* notches where it tears */
+  content: ""; position: absolute; top: -13px; width: 26px; height: 26px; border-radius: 50%; background: var(--embed-bg, var(--bg-card)); z-index: 2;
+}
+body.compact-ticket .screens::before { left: -13px; }
+body.compact-ticket .screens::after { right: -13px; }
+html:not(.embed) body.compact-ticket .screens::before, html:not(.embed) body.compact-ticket .screens::after { background: var(--bg-card); }
+body.compact-ticket .screen { padding-top: 6px; }
+body.compact-ticket .confirm-arrow-hint { display: none !important; }
+@media (max-width: 700px) {
+  body.compact-ticket .ticket-wrapper { max-width: none; width: 100%; }
+  body.compact-ticket .screens { padding: 16px 12px 22px; }
+}
+
+/* Back button lives on the ticket photo (top-left) from step 2 on; the old one inside the steps is hidden */
+.tc-back { display: none; }
+body.compact-ticket .tc-back {
+  display: inline-flex; align-items: center; gap: 6px; position: absolute; top: 12px; left: 14px; z-index: 4;
+  background: rgba(248,243,233,.94); color: var(--forest); border: 0; border-radius: 99px; padding: 7px 13px 7px 10px; min-height: 34px;
+  font: inherit; font-size: 12px; font-weight: 800; letter-spacing: .04em; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.25);
+  transition: transform .2s cubic-bezier(.2,.9,.3,1.4), background .2s;
+}
+body.compact-ticket .tc-back:hover { transform: translateX(-3px); background: #fff; }
+body.compact-ticket .tc-back:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+body.compact-ticket .stub-content { padding-top: 30px; }
+body.compact-ticket .screen > .back-link { display: none; }
+
+/* no gap between the ticket and the dates / rooms */
+body.compact-ticket .screens { padding-top: 12px; }
+body.compact-ticket .screen { padding-top: 0; }
+body.compact-ticket .screen .sec-label { margin-top: 4px; margin-bottom: 8px; }
+body.compact-ticket #byGame > .sec-label:first-child, body.compact-ticket #byDate > .sec-label:first-child { margin-top: 0; }
+
+/* DATE / TIME / PLAYERS boxes only show once they're filled in */
+.seat-box.is-tbc { display: none; }
+.main-seats.all-tbc { display: none; }
+
+/* rooms side by side, like posters (swipe sideways on a phone) */
+body.compact-ticket #escapeGameList {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: 12px; overflow-x: auto;
+  padding: 6px 2px 14px; scroll-snap-type: x mandatory; margin-bottom: 6px;
+}
+body.compact-ticket #escapeGameList .game-card { flex-direction: column; min-height: 0; scroll-snap-align: start; }
+body.compact-ticket #escapeGameList .game-card .game-photo { width: 100%; aspect-ratio: 4 / 5; border-radius: 10px 10px 0 0; }
+body.compact-ticket #escapeGameList .game-photo-placeholder { min-height: 0; height: 100%; font-size: 44px; }
+body.compact-ticket #escapeGameList .game-info { padding: 10px 12px 4px; }
+body.compact-ticket #escapeGameList .game-name { font-size: 18px; line-height: 1.15; }
+body.compact-ticket #escapeGameList .game-stats { flex-direction: row; border-left: 0; border-top: 1px dashed var(--border-color); padding: 8px 12px 10px; gap: 14px; }
+body.compact-ticket #escapeGameList .game-stat { font-size: 13px; gap: 5px; }
+body.compact-ticket #escapeGameList .game-stat-icon { font-size: 14px; }
+body.compact-ticket #escapeGameList .tooltip-icon { top: 8px; right: 8px; }
+body.compact-ticket #escapeGameList .game-card:hover { transform: translateY(-5px) rotate(-.8deg); }
+@media (max-width: 700px) {
+  body.compact-ticket #escapeGameList { grid-auto-columns: 46%; margin-right: -12px; padding-right: 12px; }
+  body.compact-ticket .tc-back { top: 10px; left: 12px; }
+}
+
+/* once a room is picked, the posters shrink to a small strip so the dates sit right under the ticket */
+body.has-game.compact-ticket #escapeGameList { grid-auto-columns: minmax(170px, 1fr); gap: 8px; padding: 2px 2px 8px; }
+body.has-game.compact-ticket #escapeGameList .game-card { flex-direction: row; align-items: center; }
+body.has-game.compact-ticket #escapeGameList .game-card .game-photo { width: 52px; height: 52px; aspect-ratio: auto; border-radius: 8px; margin: 6px 0 6px 6px; flex: none; }
+body.has-game.compact-ticket #escapeGameList .game-info { padding: 6px 10px; }
+body.has-game.compact-ticket #escapeGameList .game-name { font-size: 15px; }
+body.has-game.compact-ticket #escapeGameList .game-price, body.has-game.compact-ticket #escapeGameList .game-stats,
+body.has-game.compact-ticket #escapeGameList .tooltip-icon { display: none; }
+body.has-game.compact-ticket #escapeGameList .game-card:not(.selected) { opacity: .7; }
+body.has-game.compact-ticket #escapeGameList .game-card:hover { opacity: 1; transform: translateY(-2px); }
+body.has-game.compact-ticket #byGame > .sec-label:first-child::after { content: " · tap to change"; color: var(--text-muted); letter-spacing: .08em; }
+@media (max-width: 700px) { body.has-game.compact-ticket #escapeGameList { grid-auto-columns: 62%; } }
+
+/* ===== Details step: game name + change on the ticket; email and players move ONTO the ticket ===== */
+.tc-game-inline { display: none; }
+body[data-screen="s3"] #mainSub { display: inline-block; width: auto; }
+body[data-screen="s3"] .tc-game-inline { display: inline-flex; align-items: baseline; gap: 10px; margin-left: 10px; flex-wrap: wrap; }
+.tc-game-inline .tc-gname { font-family: var(--head-font); font-size: 22px; color: var(--forest); line-height: 1; }
+.tc-game-inline .tc-gname::before { content: "· "; color: var(--gold); }
+.tc-change {
+  appearance: none; border: 1.5px solid var(--teal); background: transparent; color: var(--teal-ink); border-radius: 99px;
+  font: inherit; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 4px 11px; cursor: pointer;
+}
+.tc-change:hover { background: var(--teal); color: #fff; }
+.tc-change:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+body[data-screen="s3"] #s3 > .summary-bar, body[data-screen="s3"] #s3 > .sec-label { display: none; }
+
+.tc-details { display: none; }
+body[data-screen="s3"] .tc-details { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px 22px; margin-top: 12px; align-items: start; }
+.tc-details .email-first { margin: 0; background: transparent; border: 0; padding: 0; }
+.tc-details #playersField { margin: 0; }
+.tc-details .players-row { gap: 10px; }
+.tc-details .price-big { font-size: 24px; }
+.tc-circled { position: relative; padding: 10px 14px 8px; }
+.tc-scribble, .tc-about svg { background: transparent !important; }
+.tc-subrow { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 0; }
+.tc-circled > .field, .tc-circled > .email-first { position: relative; z-index: 1; }
+.tc-scribble { position: absolute; z-index: 2; inset: -6px -10px; width: calc(100% + 20px); height: calc(100% + 12px); pointer-events: none; overflow: visible; }
+.tc-scribble path { fill: none; stroke: #dc2626; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1400; stroke-dashoffset: 1400; transition: stroke .3s; }
+.tc-circled.draw .tc-scribble path { animation: tc-draw .9s ease-out forwards; }
+.tc-circled.done .tc-scribble path { stroke: #2a9d6f; stroke-dashoffset: 0; animation: none; opacity: .55; }
+@keyframes tc-draw { to { stroke-dashoffset: 0; } }
+.tc-hint { position: absolute; top: -12px; right: 10px; background: #dc2626; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .03em;
+  padding: 2px 8px; border-radius: 4px; transform: rotate(3deg); box-shadow: 0 3px 8px rgba(0,0,0,.2); opacity: 0; transition: opacity .3s; white-space: nowrap; }
+.tc-circled.draw .tc-hint { opacity: 1; }
+.tc-circled.done .tc-hint { opacity: 0; }
+@media (max-width: 700px) { body[data-screen="s3"] .tc-details { grid-template-columns: 1fr; } }
+
+/* "Tell us about yourself" arrow: only once the number of players is done */
+.tc-about { display: none; }
+body[data-screen="s3"].players-done .tc-about { display: flex; animation: tc-pop .45s cubic-bezier(.2,.9,.3,1.5); align-items: center; gap: 10px; margin: 2px 0 12px; }
+.tc-about svg { width: 40px; height: 40px; flex: none; animation: tc-nudge2 1.4s ease-in-out infinite; }
+.tc-about svg path { fill: #dc2626; }
+.tc-about span { background: #dc2626; color: #fff; font-weight: 800; font-size: 14px; padding: 4px 11px; border-radius: 4px; transform: rotate(-2deg); box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+@keyframes tc-nudge2 { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(5px) } }
+@media (prefers-reduced-motion: reduce) { .tc-about svg { animation: none; } .tc-circled.draw .tc-scribble path { animation: none; stroke-dashoffset: 0; } }
+
+@keyframes tc-pop { from { opacity: 0; transform: translateY(-8px) scale(.9); } }
+/* on the details step the third box shows the COST (the − / + for players is right there) */
+.tc-cost { display: none; }
+body[data-screen="s3"] .main-seats .seat-box:nth-child(3) { display: flex !important; }
+body[data-screen="s3"] .main-seats .seat-box:nth-child(3) > span:not(.tc-cost) { display: none; }
+body[data-screen="s3"] .main-seats .seat-box:nth-child(3) .tc-cost { display: inline; }
+.tc-cost b { font-family: var(--head-font); font-weight: 400; font-size: 22px; color: var(--forest); letter-spacing: 0; }
+.tc-cost small { display: block; font-size: 10px; letter-spacing: .04em; color: var(--text-muted); text-transform: none; font-weight: 600; }
+body[data-screen="s3"] .tc-details .price-live { display: none; }
+@media (max-width: 700px) { .tc-cost b { font-size: 18px; } }
+/* bigger date and time on the ticket */
+.seat-box .tbc-small.filled { font-size: 22px; }
+body[data-screen="s3"] .seat-box { padding-top: 10px; padding-bottom: 10px; }
+@media (max-width: 700px) { .seat-box .tbc-small.filled { font-size: 18px; } }
+/* "That's right" for when the number is already right */
+.tc-ok { display: none; }
+.tc-c-players.draw .tc-ok { display: inline-flex; }
+.tc-ok { margin-top: 8px; align-items: center; gap: 6px; background: #dc2626; color: #fff; border: 0; border-radius: 99px; padding: 6px 14px;
+  font: inherit; font-size: 12px; font-weight: 800; letter-spacing: .03em; cursor: pointer; position: relative; z-index: 3; }
+.tc-ok:hover { background: #b91c1c; }
+.tc-ok:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+/* ===== slim mini ticket that follows you (used when the booking page is on its own; the website draws its own) ===== */
+.mini-ticket {
+  position: fixed; left: 50%; top: 10px; z-index: 900; transform: translate(-50%, -140%); transition: transform .35s cubic-bezier(.2,.9,.3,1.2);
+  display: flex; align-items: stretch; width: min(560px, calc(100% - 20px)); min-height: 56px; background: #fbf7ee; border-radius: 8px;
+  box-shadow: 0 14px 34px rgba(31,37,31,.28); overflow: hidden; cursor: pointer; border: 0; padding: 0; font: inherit; text-align: left; color: var(--forest);
+}
+.mini-ticket.show { transform: translate(-50%, 0); }
+.mini-ticket .mt-photo { width: 74px; flex: none; background: #131e33 center/cover; border-right: 2px dashed rgba(36,37,31,.25); position: relative; }
+.mini-ticket .mt-photo::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--teal); }
+.mini-ticket .mt-body { padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; min-width: 0; flex: 1; }
+.mini-ticket .mt-game { font-family: var(--head-font); font-size: 18px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-ticket .mt-meta { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-ticket .mt-up { align-self: center; padding: 0 14px; font-size: 11px; font-weight: 800; letter-spacing: .08em; color: var(--teal-ink); white-space: nowrap; }
+html.embed .mini-ticket { display: none; }
+
+/* ===== the ticket reacts more when you hover: lifts, tilts towards the mouse ===== */
+.ticket-wrapper { transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease; will-change: transform; }
+.ticket-wrapper:hover {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-8px) rotate(.4deg) scale(1.015);
+  box-shadow: 30px 40px 80px rgba(31,37,31,.28), 0 4px 10px rgba(31,37,31,.12);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tc-choice, .tc-arrow, .tc-line::after { animation: none; }
+  .tc-view-opt:hover { transform: none; }
+  .mini-ticket { transition: none; }
+  .ticket-wrapper:hover { transform: translateY(-4px); }
+}
+@media (max-width: 700px) {
+  .tc-wrap .tc-row { width: 100%; }
+  .tc-wrap .tc-line { left: 11.5% !important; right: 11.5% !important; }
+}
+</style>
+
 </head>
 <body>
   
@@ -2301,15 +2820,16 @@ body {
 
           <!-- STUB (left side) -->
           <div class="ticket-stub">
+            <div class="stub-photo" id="stubPhoto" aria-hidden="true"></div>
+            <button type="button" class="tc-back" onclick="btbTicketBack()">← Back</button>
             <div class="stub-teal-stripe"></div>
             <div class="stub-content">
-<div class="stub-code-group">
-                <div class="stub-event-code">EVENT CODE</div>
-                <div class="stub-title">BtB</div>
+              <div class="stub-code-group">
+                <div class="stub-event-code">Now showing</div>
+                <div class="stub-title" id="stubGame">Choose your adventure</div>
               </div>
               <div class="stub-details">
-                <div class="stub-row"><label>GAME</label><span id="stubGame">TBC</span></div>
-                <div class="stub-row"><label>NAME</label><span id="stubName">TBC</span></div>
+                <div class="stub-row"><label>Reserved for</label><span id="stubName">TBC</span></div>
               </div>
               <div class="stub-date" id="stubDate"></div>
             </div>
@@ -3665,6 +4185,25 @@ m-418 -30 c0 -5 -5 -11 -11 -13 -6 -2 -11 4 -11 13 0 9 5 15 11 13 6 -2 11 -8
 
             <!-- ===== SVG PLACEHOLDER: Replace this div with your inline SVG for "ESCAPE ROOMS" ===== -->
             <div class="main-sub" id="mainSub" onclick="goTo('s1', 1)">ESCAPE ROOMS</div>
+            <span class="tc-game-inline"><span class="tc-gname"></span><button type="button" class="tc-change" onclick="goBack()">Change</button></span>
+            <div class="tc-wrap" aria-label="Choose one">
+              <div class="tc-arrow" aria-hidden="true">
+                <svg viewBox="0 0 150 70"><path d="M6 52 C 40 62, 82 52, 112 30 L 104 22 L 144 14 L 128 52 L 121 42 C 88 66, 44 74, 4 62 Z" fill="#dc2626"/></svg>
+                <span class="tc-arrow-label">Choose one!</span>
+              </div>
+              <div class="tc-row">
+                <div class="tc-line" aria-hidden="true"></div>
+                <button type="button" class="tc-choice" data-cat="escape" style="--i:0" onclick="selectCategory('escape')"><span class="tc-dot">🚪</span><span class="tc-name">Escape Rooms</span></button>
+                <button type="button" class="tc-choice" data-cat="vr" style="--i:1" onclick="selectCategory('vr')"><span class="tc-dot">🥽</span><span class="tc-name">VR Experiences</span></button>
+                <button type="button" class="tc-choice" data-cat="cafe" style="--i:2" onclick="selectCategory('cafe')"><span class="tc-dot">☕</span><span class="tc-name">Board Game Cafe</span></button>
+                <button type="button" class="tc-choice" data-cat="enquiry" style="--i:3" onclick="selectCategory('enquiry')"><span class="tc-dot">💬</span><span class="tc-name">Contact Us</span></button>
+              </div>
+            </div>
+            <div class="tc-view" role="group" aria-label="Browse escape rooms">
+              <button type="button" class="tc-view-opt" data-view="game" onclick="btbTicketView('game')"><span class="tc-view-ico">🚪</span><span><strong>By game</strong><small>Choose the room first</small></span></button>
+              <button type="button" class="tc-view-opt" data-view="date" onclick="btbTicketView('date')"><span class="tc-view-ico">📅</span><span><strong>By date</strong><small>See every time</small></span></button>
+            </div>
+            <button type="button" class="tc-group" onclick="startGroupRequest()"><span style="font-size:20px">👥</span><span><strong>Need more than one room at once?</strong><small>Request a multi-room group booking →</small></span></button>
 
             <div class="main-asterisks">* * * * * *</div>
 
@@ -4048,6 +4587,14 @@ m-418 -30 c0 -5 -5 -11 -11 -13 -6 -2 -11 4 -11 13 0 9 5 15 11 13 6 -2 11 -8
             <div class="err-msg" id="formErr"></div>
             <div class="sec-label">Your details</div>
 
+            <div class="email-first">
+              <div class="field">
+                <div class="field-label">Email <span class="req">*</span></div>
+                <input class="field-input" type="email" id="fEmail" placeholder="you@example.com" autocomplete="email" inputmode="email" oninput="btbCheckEmail(false)" onblur="btbCheckEmail(true)">
+                <div class="email-check" id="emailCheck" aria-live="polite"></div>
+              </div>
+            </div>
+
             <div class="field" id="playersField">
               <div class="field-label" id="playersFieldLabel">How many players? <span class="req">*</span></div>
               <div class="players-row">
@@ -4075,10 +4622,6 @@ m-418 -30 c0 -5 -5 -11 -11 -13 -6 -2 -11 4 -11 13 0 9 5 15 11 13 6 -2 11 -8
               </div>
             </div>
 
-            <div class="field">
-              <div class="field-label">Email <span class="req">*</span></div>
-              <input class="field-input" type="email" id="fEmail" placeholder="you@example.com" autocomplete="email">
-            </div>
             <div class="field">
               <div class="field-label">Phone <span class="req">*</span></div>
               <input class="field-input" type="tel" id="fPhone" placeholder="021 123 4567" autocomplete="tel">
@@ -4431,7 +4974,7 @@ m-418 -30 c0 -5 -5 -11 -11 -13 -6 -2 -11 4 -11 13 0 9 5 15 11 13 6 -2 11 -8
 
 // === CONFIG ===
 const SB_URL = 'https://dcksohetvlonijtcbjwe.supabase.co';
-const BUILD_VERSION = '1.7.78'; // v1.7.78: Staff 'Back to app' link goes to /app/btb_app.html (moving the app out of /test/). | v1.7.77: switching 'By game' / 'By date' and back no longer leaves the last game's dates showing with no game picked (tapping next week there did nothing). | v1.7.76: 'I've read and agree to the booking policy' tick box (with a 'Read the booking policy' drop-down: cancellation/deposit rules and the fewer-people minimums) on the booking review screen and the group request form — must be ticked to send. | v1.7.75: new optional 'Anything we should know?' box on the booking form (fears, access needs, surprises…). It shows on the review screen, is saved with the booking (Customer notes: … — seen on the calendar card and in Control Room), and goes in full on the client's record with an alert to the owners. | v1.7.74: group requests, enquiries, contact-form messages, waitlist and time-for-today requests now put EVERYTHING the customer typed on their client record (one item per line: name, phone, email, date, time, players, occasion, company/school, message, reference…), not just a short summary. | v1.7.73: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.7.72: error logger ignores search-engine bots (Googlebot, Bingbot etc.) so their failed loads don't fill Settings > Errors.
+const BUILD_VERSION = '1.8.0'; // v1.8.0: the new look (from booking_widget_demo v1.7.73-theme-demo) is now the main booking page, with everything below: picture game icons, everything typed saved on the client record, 'Anything we should know?' box, booking policy tick box, By game / By date fix. | v1.7.78: Staff 'Back to app' link goes to /app/btb_app.html (moving the app out of /test/). | v1.7.77: switching 'By game' / 'By date' and back no longer leaves the last game's dates showing with no game picked (tapping next week there did nothing). | v1.7.76: 'I've read and agree to the booking policy' tick box (with a 'Read the booking policy' drop-down: cancellation/deposit rules and the fewer-people minimums) on the booking review screen and the group request form — must be ticked to send. | v1.7.75: new optional 'Anything we should know?' box on the booking form (fears, access needs, surprises…). It shows on the review screen, is saved with the booking (Customer notes: … — seen on the calendar card and in Control Room), and goes in full on the client's record with an alert to the owners. | v1.7.74: group requests, enquiries, contact-form messages, waitlist and time-for-today requests now put EVERYTHING the customer typed on their client record (one item per line: name, phone, email, date, time, players, occasion, company/school, message, reference…), not just a short summary. | v1.7.73: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.7.72: error logger ignores search-engine bots (Googlebot, Bingbot etc.) so their failed loads don't fill Settings > Errors.
 // Previous build: 1.7.71 — // v1.7.71: player limits from Settings > Games (Min/Max players) only — the old hidden gamePlayerLimits setting is no longer used; no built-in fallback prices. // v1.7.70: games booked by enquiry only (booking config enquiryOnlyGames; The Cube by default) show 'Ask about this game' instead of times and open the enquiry form for that game. | v1.7.69: // v1.7.69: today's box no longer says 'not bookable online'; times start at opening + 30 min (booking config openPrepMinutes); new 'Ask for a time today' form (status time_request, owners notified). | v1.7.67: // v1.7.67: customer lookup uses public_get_client_id (one find-or-add step) so the page can no longer be used to test whether an email or phone belongs to a customer. Nothing visible changes. // v1.7.66: a game with max players 50+ shows its players as "3+" (no top limit) instead of "3–99". Previous build: 1.7.65 — v1.7.65: today box wording 'may be able to start' (was 'can start').
 // v1.7.70: games booked by enquiry only (booking config enquiryOnlyGames; The Cube by default) show 'Ask about this game' instead of times and open the enquiry form for that game. | v1.7.69: // v1.7.69: today's box no longer says 'not bookable online'; times start at opening + 30 min (booking config openPrepMinutes); new 'Ask for a time today' form (status time_request, owners notified). | v1.7.67: // v1.7.67: customer lookup uses public_get_client_id (one find-or-add step) so the page can no longer be used to test whether an email or phone belongs to a customer. Nothing visible changes. // v1.7.66: a game with max players 50+ shows its players as "3+" (no top limit) instead of "3–99". Previous build: 1.7.65 — v1.7.65: today box wording 'may be able to start' (was 'can start').
 // Previous build: 1.7.64 — v1.7.64: optional per-game note above a game's times (booking config gameNotes — used for the Mini Escape Room); the 'today' call-to-book box never goes past a game's last start time that day.
@@ -7564,6 +8107,401 @@ init();
 </script>
   
 
+
+
+<script>
+window.BTB_PARENT_ORIGIN = window.BTB_PARENT_ORIGIN || (function () { try { var o = new URL(document.referrer).origin; if (/^https:\/\/(www\.)?btbescaperooms\.co\.nz$/.test(o) || o === 'https://btb-app.pages.dev' || /^https:\/\/[a-z0-9-]+\.btb-app\.pages\.dev$/.test(o) || /^http:\/\/localhost(:\d+)?$/.test(o)) return o; } catch (e) {} return location.origin; })(); // only our own site gets the widget's messages
+
+// ============================================================
+// DEMO v1.8.0-demo additions (look + small helpers only — booking rules untouched)
+//  1. Room photo on the ticket stub (uses the game's photo from Settings > Games,
+//     or the matching website photo if none is uploaded yet)
+//  2. Hides whole categories (e.g. Board Game Cafe, VR) when none of their games are
+//     switched on in Settings > Games — and treats games set to inactive as hidden
+//  3. ?game=<id> on the address opens straight onto that game's dates (used by the website's
+//     "Book this room" buttons)
+//  4. ?embed=1 — sits inside the website: no outer frame, tells the website its height
+//  5. Email asked first on the details step and checked as soon as it's typed,
+//     with "did you mean …?" for common typos
+// ============================================================
+(function () {
+  var params = new URLSearchParams(location.search);
+  var EMBED = params.get('embed') === '1';
+  if (EMBED) document.documentElement.classList.add('embed');
+
+  // ---- 1. photos ----
+  var SITE_IMG = '/images/';
+  var FALLBACK = { escape: 'hero-room.jpg', vr: 'vr-chairs.jpg', cafe: 'experience.jpg', enquiry: 'experience.jpg' };
+  function photoFor(g) {
+    if (!g) return SITE_IMG + (FALLBACK[(typeof selCategory!=='undefined')?selCategory:''] || 'hero-room.jpg');
+    if (g.photoUrl) return g.photoUrl;
+    var n = (g.name || '').toLowerCase();
+    if (n.indexOf('sherlock') > -1) return SITE_IMG + 'sherlock.jpg';
+    if (n.indexOf('christmas') > -1) return SITE_IMG + 'christmas.jpg';
+    if (n.indexOf('gregg') > -1) return SITE_IMG + 'gregg.jpg';
+    if (n.indexOf('cube') > -1) return SITE_IMG + 'the-cube.jpg';
+    if (n.indexOf('pirate') > -1) return SITE_IMG + 'pirates-cove.jpg';
+    if (g.category === 'vr' || n.indexOf('vr') > -1) return SITE_IMG + 'vr-chairs.jpg';
+    return SITE_IMG + (FALLBACK[g.category] || 'hero-room.jpg');
+  }
+  function paintPhoto() {
+    var el = document.getElementById('stubPhoto');
+    var g = (typeof selGame !== 'undefined') ? selGame : null;
+    var url = photoFor(g);
+    if (el && el.dataset.src !== url) { el.dataset.src = url; el.style.backgroundImage = 'url("' + url.replace(/"/g, '%22') + '")'; }
+    var lc = document.querySelector('.lcol');
+    if (lc) lc.style.setProperty('--lcol-photo', 'url("' + SITE_IMG + 'hero-room.jpg")');
+  }
+  var _utp = window.updateTicketPreview;
+  window.updateTicketPreview = function () {
+    _utp.apply(this, arguments);
+    var gameEl = document.getElementById('stubGame');
+    if (gameEl && (typeof selGame === 'undefined' || !selGame)) gameEl.textContent = 'Choose your adventure';
+    paintPhoto();
+  };
+
+  // ---- 2. hide categories with nothing switched on ----
+  function tidyCategories() {
+    if (typeof games === 'undefined' || !Array.isArray(games)) return;
+    games.forEach(function (g) {
+      if (g.active === false) g.bookable = false;
+      // no photo uploaded in Settings > Games yet? borrow the website's photo for this page
+      if (!g.photoUrl) { var p = photoFor(g); if (p.indexOf('hero-room') < 0 && p.indexOf('experience') < 0) g.photoUrl = p; }
+    });
+    ['escape', 'vr', 'cafe'].forEach(function (cat) {
+      var any = games.some(function (g) { return g.category === cat && g.bookable !== false && !g.hireOnly; });
+      var circle = document.getElementById('catTitle-' + cat);
+      circle = circle && circle.closest('.cat-circle');
+      if (circle) circle.style.display = any ? '' : 'none';
+    });
+    // keep the little "Escape rooms · VR · Board game cafe" lines in step with what's switched on
+    var names = { escape: 'Escape rooms', vr: 'VR experiences', cafe: 'Board game cafe' }, on = [];
+    ['escape', 'vr', 'cafe'].forEach(function (cat) {
+      if (games.some(function (g) { return g.category === cat && g.bookable !== false && !g.hireOnly; })) on.push(names[cat]);
+    });
+    document.querySelectorAll('.hdr-sub, .lc-sub').forEach(function (el) { if (on.length) el.textContent = on.join(' · '); });
+  }
+  var _abt = window.applyBookingText;
+  window.applyBookingText = function () { tidyCategories(); return _abt.apply(this, arguments); };
+
+  // ---- 3. ?game=<id> ----
+  var _pps = window.populatePrevGameSelect;
+  window.populatePrevGameSelect = function () {
+    var r = _pps.apply(this, arguments);
+    if (params.get('contact') === '1') { setTimeout(function () { selectCategory('enquiry'); }, 0); return r; } // ?contact=1 opens Send us a message
+    var gid = params.get('game');
+    if (gid && params.get('locked') !== '1') {
+      var g = games.find(function (x) { return x.id === gid && x.bookable !== false; });
+      if (g && g.category === 'escape') {
+        setTimeout(function () { selectCategory('escape'); selectEscapeGame(g.id); }, 0);
+      } else if (g && g.category === 'vr') {
+        setTimeout(function () { selectCategory('vr'); }, 0);
+      } else if (g && g.category === 'cafe') {
+        setTimeout(function () { selectCategory('cafe'); }, 0);
+      }
+    }
+    return r;
+  };
+
+  // ---- 4. embedded in the website ----
+  if (EMBED) {
+    var sendHeight = function () {
+      var h = Math.ceil(document.documentElement.getBoundingClientRect().height);
+      try { parent.postMessage({ type: 'btb-widget-height', height: h }, window.BTB_PARENT_ORIGIN || location.origin); } catch (e) {}
+    };
+    new ResizeObserver(sendHeight).observe(document.documentElement);
+    window.addEventListener('load', sendHeight);
+    // The page's own "scroll to the next step" moves the WEBSITE instead, since this frame never scrolls
+    // Anything that scrolls an element into view (the dates, the details form…) asks the website to do it,
+    // so the website can allow for its own top bar. 'nearest' (e.g. inside a dropdown list) is left alone.
+    var _siv = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (opt) {
+      var block = (opt && typeof opt === 'object' && opt.block) || 'start';
+      if (block === 'nearest') return _siv.apply(this, arguments);
+      var r = this.getBoundingClientRect();
+      try { parent.postMessage({ type: 'btb-widget-scroll', top: r.top + window.scrollY, height: r.height, block: block }, window.BTB_PARENT_ORIGIN || location.origin); } catch (e) { _siv.apply(this, arguments); }
+    };
+    var _scrollTo = window.scrollTo.bind(window);
+    window.scrollTo = function (a, b) {
+      var top = (a && typeof a === 'object') ? a.top : b;
+      if (typeof top === 'number') { try { parent.postMessage({ type: 'btb-widget-scroll', top: top }, window.BTB_PARENT_ORIGIN || location.origin); } catch (e) {} }
+      else _scrollTo(a, b);
+    };
+  }
+
+  // ---- 5. email first + checked straight away ----
+  var COMMON = ['gmail.com', 'xtra.co.nz', 'hotmail.com', 'outlook.com', 'yahoo.com', 'icloud.com', 'live.com', 'hotmail.co.nz', 'yahoo.co.nz', 'outlook.co.nz', 'slingshot.co.nz', 'orcon.net.nz', 'vodafone.co.nz', 'me.com', 'msn.com', 'windowslive.com', 'clear.net.nz', 'actrix.co.nz'];
+  var TYPO = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.co.nz': 'gmail.com', 'gmail.nz': 'gmail.com', 'xtra.co': 'xtra.co.nz', 'xtra.com': 'xtra.co.nz', 'xtra.nz': 'xtra.co.nz', 'extra.co.nz': 'xtra.co.nz', 'xtr.co.nz': 'xtra.co.nz', 'hotmial.com': 'hotmail.com', 'hotmai.com': 'hotmail.com', 'hotmail.co': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'outlok.com': 'outlook.com', 'outloo.com': 'outlook.com', 'yaho.com': 'yahoo.com', 'yahoo.co': 'yahoo.com', 'iclod.com': 'icloud.com', 'icloud.co': 'icloud.com' };
+  function lev(a, b) {
+    var m = a.length, n = b.length, d = [], i, j;
+    for (i = 0; i <= m; i++) { d[i] = [i]; }
+    for (j = 1; j <= n; j++) d[0][j] = j;
+    for (i = 1; i <= m; i++) for (j = 1; j <= n; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[m][n];
+  }
+  function checkEmail(v) {
+    v = (v || '').trim();
+    if (!v) return { state: '' };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return { state: 'bad', msg: 'That doesn’t look like a full email address yet (like name@gmail.com).' };
+    var at = v.lastIndexOf('@'), dom = v.slice(at + 1).toLowerCase(), user = v.slice(0, at);
+    var fix = TYPO[dom];
+    if (!fix && COMMON.indexOf(dom) < 0) {
+      var best = null, bd = 9;
+      COMMON.forEach(function (c) { var d = lev(dom, c); if (d < bd) { bd = d; best = c; } });
+      if (best && bd > 0 && bd <= 2) fix = best;
+    }
+    if (fix) return { state: 'suggest', fix: user + '@' + fix };
+    return { state: 'ok', msg: '✓ Your confirmation and deposit details will be sent here.' };
+  }
+  function showEmailCheck(final) {
+    var inp = document.getElementById('fEmail'), out = document.getElementById('emailCheck');
+    if (!inp || !out) return;
+    var r = checkEmail(inp.value);
+    inp.classList.remove('email-ok', 'email-bad');
+    out.className = 'email-check';
+    out.textContent = '';
+    if (r.state === 'ok') { inp.classList.add('email-ok'); out.classList.add('ok'); out.textContent = r.msg; }
+    else if (r.state === 'bad' && final) { inp.classList.add('email-bad'); out.classList.add('bad'); out.textContent = r.msg; }
+    else if (r.state === 'suggest') {
+      out.classList.add('suggest');
+      out.innerHTML = 'Did you mean <b></b>? <button type="button">Yes, fix it</button>';
+      out.querySelector('b').textContent = r.fix;
+      out.querySelector('button').onclick = function () { inp.value = r.fix; showEmailCheck(true); };
+    }
+    return r;
+  }
+  window.btbCheckEmail = showEmailCheck;
+  var _srs = window.showReviewScreen;
+  window.showReviewScreen = function () {
+    var r = showEmailCheck(true);
+    if (r && r.state === 'bad') { document.getElementById('fEmail').focus(); return; }
+    return _srs.apply(this, arguments);
+  };
+
+  document.addEventListener('DOMContentLoaded', paintPhoto);
+  if (document.readyState !== 'loading') paintPhoto();
+})();
+</script>
+<script>
+// DEMO: step 1 on the ticket (circles + arrow), ticket tilt on hover, category name on the ticket after choosing.
+(function () {
+  var NAMES = { escape: 'ESCAPE ROOMS', vr: 'VR EXPERIENCES', cafe: 'BOARD GAME CAFE', enquiry: 'CONTACT US' };
+  function syncChoices() {
+    // show the same categories as the step 1 circles (empty categories are hidden there)
+    document.querySelectorAll('.tc-choice').forEach(function (b) {
+      var src = document.getElementById('catTitle-' + b.dataset.cat);
+      var circle = src && src.closest('.cat-circle');
+      b.style.display = circle && circle.style.display === 'none' ? 'none' : '';
+      if (src) b.querySelector('.tc-name').textContent = src.textContent;
+      var tip = document.getElementById('catTooltip-' + b.dataset.cat);
+      if (tip) b.title = tip.textContent;
+    });
+  }
+  var FULL = { s0: 1, s1: 1, s3review: 1, s4: 1 };       // screens that show the full-size ticket
+  var current = 's1';
+  var _goTo = window.goTo;
+  window.goTo = function (screenId) {
+    current = screenId;
+    document.body.dataset.screen = screenId;
+    if (screenId === 's1') document.body.classList.remove('has-game');
+    document.body.classList.toggle('on-s1', screenId === 's1');
+    document.body.classList.toggle('compact-ticket', !FULL[screenId]);
+    if (screenId === 's3') { buildDetails(); syncGameInline(); setTimeout(guide, 350); }
+    var r = _goTo.apply(this, arguments);
+    setTimeout(sendState, 60);
+    syncBack();
+    return r;
+  };
+  // the Back button on the ticket photo does whatever the step's own back link does (and uses its words)
+  function activeBack() { var sc = document.querySelector('.screen.active'); return sc && sc.querySelector(':scope > .back-link'); }
+  function syncBack() {
+    var b = document.querySelector('.tc-back'); if (!b) return;
+    var bl = activeBack();
+    b.style.visibility = bl ? '' : 'hidden';
+    if (bl) b.textContent = bl.textContent.trim() || '← Back';
+  }
+  window.btbTicketBack = function () { var bl = activeBack(); if (bl) bl.click(); };
+  // DATE / TIME / PLAYERS boxes only once filled in
+  function syncSeats() {
+    var boxes = document.querySelectorAll('.main-seats .seat-box'), all = true;
+    boxes.forEach(function (b) { var t = /TBC/i.test(b.textContent); b.classList.toggle('is-tbc', t); if (!t) all = false; });
+    var ms = document.querySelector('.main-seats'); if (ms) ms.classList.toggle('all-tbc', all);
+  }
+  // Moving to a new step scrolls to the TICKET (with the step right under it), not past it
+  var _ssiv = window.scrollScreenIntoView;
+  window.scrollScreenIntoView = function (el) {
+    var t = document.querySelector('.ticket-wrapper');
+    if (t && el && el.classList && el.classList.contains('screen') && el.id !== 's3review') return _ssiv.call(this, t);
+    return _ssiv.apply(this, arguments);
+  };
+
+  // ---- Escape rooms: By game / By date buttons on the ticket follow the real ones ----
+  function syncView() {
+    var v = (typeof escapeView !== 'undefined' && escapeView) || 'game';
+    document.querySelectorAll('.tc-view-opt').forEach(function (b) {
+      var on = b.dataset.view === v; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  var _sev = window.setEscapeView;
+  window.setEscapeView = function () { var r = _sev.apply(this, arguments); syncView(); return r; };
+  window.btbTicketView = function (v) {
+    setEscapeView(v);
+    var el = document.getElementById(v === 'date' ? 'byDate' : 'byGame');
+    if (el) setTimeout(function () { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+  };
+
+  // ---- picking a room (or arriving with one already picked from the website):
+  // shrink the posters, and keep the TICKET in view with the dates right under it ----
+  var _seg = window.selectEscapeGame;
+  window.selectEscapeGame = function (id) {
+    var r = _seg.apply(this, arguments);
+    document.body.classList.add('has-game');
+    var wide = window.innerWidth > 700;
+    setTimeout(function () {
+      var t = document.querySelector('.ticket-wrapper');
+      if (wide && t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); // laptop: ticket + dates fit together
+    }, 120);
+    return r;
+  };
+  var _sev2 = window.setEscapeView;
+  window.setEscapeView = function () { document.body.classList.remove('has-game'); return _sev2.apply(this, arguments); };
+
+  // ---- Details step: email + players on the ticket, each circled in red in turn ----
+  var SCRIBBLE = '<svg class="tc-scribble" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path d="M150 6 C 60 2, 6 22, 8 52 C 10 86, 90 97, 168 94 C 250 91, 296 70, 292 42 C 288 14, 220 4, 140 9 C 110 11, 90 14, 70 20"/></svg>';
+  var detailsBuilt = false;
+  function buildDetails() {
+    if (detailsBuilt) return;
+    var em = document.querySelector('#s3 .email-first'), pl = document.getElementById('playersField');
+    var seats = document.querySelector('.ticket-main .main-seats');
+    if (!em || !pl || !seats) return;
+    var box = document.createElement('div'); box.className = 'tc-details';
+    var c1 = document.createElement('div'); c1.className = 'tc-circled tc-c-email'; c1.innerHTML = SCRIBBLE + '<span class="tc-hint">Start here!</span>';
+    var c2 = document.createElement('div'); c2.className = 'tc-circled tc-c-players'; c2.innerHTML = SCRIBBLE + '<span class="tc-hint">How many of you?</span>';
+    c1.appendChild(em); c2.appendChild(pl); box.appendChild(c1); box.appendChild(c2);
+    seats.parentNode.insertBefore(box, seats.nextSibling);
+    // put the game name + Change on the same line as "ESCAPE ROOMS"
+    var ms = document.getElementById('mainSub'), gi = document.querySelector('.tc-game-inline');
+    if (ms && gi && !ms.parentNode.classList.contains('tc-subrow')) {
+      var row2 = document.createElement('div'); row2.className = 'tc-subrow';
+      ms.parentNode.insertBefore(row2, ms); row2.appendChild(ms); row2.appendChild(gi);
+    }
+    // "Tell us about yourself" above the name boxes
+    var first = document.getElementById('fFirst'), row = first && first.closest('.field-row');
+    if (row && !document.querySelector('.tc-about')) {
+      var a = document.createElement('div'); a.className = 'tc-about';
+      a.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M17 3h6v22h8L20 38 9 25h8z"/></svg><span>Tell us about yourself</span>';
+      row.parentNode.insertBefore(a, row);
+    }
+    var inp = document.getElementById('fEmail');
+    if (inp) inp.addEventListener('input', guide); if (inp) inp.addEventListener('blur', guide);
+    pl.addEventListener('click', function (e) { if (e.target.closest('.cnt-btn')) { c2.classList.add('touched'); guide(); } });
+    var ok = document.createElement('button'); ok.type = 'button'; ok.className = 'tc-ok'; ok.textContent = '✓ That’s right';
+    ok.onclick = function () { c2.classList.add('touched'); guide(); }; c2.appendChild(ok);
+    watchCost();
+    detailsBuilt = true;
+  }
+  function emailOk() { var v = (document.getElementById('fEmail') || {}).value || ''; return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }
+  function guide() {
+    var c1 = document.querySelector('.tc-c-email'), c2 = document.querySelector('.tc-c-players'); if (!c1 || !c2) return;
+    var ok = emailOk();
+    c1.classList.toggle('done', ok); c1.classList.toggle('draw', !ok);
+    var pDone = c2.classList.contains('touched');
+    c2.classList.toggle('draw', ok && !pDone); c2.classList.toggle('done', ok && pDone);
+    var was = document.body.classList.contains('players-done');
+    document.body.classList.toggle('players-done', ok && pDone);
+    if (ok && pDone && !was) { var a = document.querySelector('.tc-about'); if (a) setTimeout(function () { a.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 250); }
+  }
+  // cost shown in the third ticket box on the details step, kept in step with the price under the counter
+  function syncCost() {
+    var box = document.querySelectorAll('.main-seats .seat-box')[2]; if (!box) return;
+    var c = box.querySelector('.tc-cost');
+    if (!c) { c = document.createElement('span'); c.className = 'tc-cost'; box.appendChild(c); }
+    var big = (document.getElementById('priceBig') || {}).textContent || '—', small = (document.getElementById('priceSmall') || {}).textContent || '';
+    c.innerHTML = 'COST <b></b><small></small>'; c.querySelector('b').textContent = '– ' + big; c.querySelector('small').textContent = small;
+  }
+  function watchCost() {
+    var pb = document.getElementById('priceBig'), ps = document.getElementById('priceSmall');
+    if (window.MutationObserver) [pb, ps].forEach(function (el) { if (el) new MutationObserver(syncCost).observe(el, { childList: true, characterData: true, subtree: true }); });
+    syncCost();
+  }
+  function syncGameInline() {
+    var g = document.querySelector('.tc-gname'); if (g) g.textContent = (typeof selGame !== 'undefined' && selGame) ? selGame.name : '';
+    var ch = document.querySelector('.tc-change'); if (ch) ch.style.display = (typeof lockedBooking !== 'undefined' && lockedBooking) ? 'none' : '';
+  }
+
+  // ---- mini ticket: what's on the ticket, in one line ----
+  function txt(id) { var e = document.getElementById(id); return e ? e.textContent.replace(/^\s*[–-]\s*/, '').trim() : ''; }
+  function state() {
+    var photo = document.getElementById('stubPhoto');
+    var game = (typeof selGame !== 'undefined' && selGame) ? selGame.name : '';
+    var bits = [txt('ticketDate'), txt('ticketTime'), txt('ticketPlayers')].filter(function (x) { return x && !/^TBC$/i.test(x); });
+    var players = txt('ticketPlayers');
+    if (players && !/^TBC$/i.test(players)) bits[bits.length - 1] = players + (/\d$/.test(players) ? ' players' : '');
+    return {
+      active: current !== 's1' && current !== 's0',
+      game: game || (document.getElementById('mainSub') || {}).textContent || 'Your booking',
+      meta: bits.join(' · ') || 'Pick a time to fill in your ticket',
+      photo: photo ? photo.dataset.src || '' : ''
+    };
+  }
+  var mini = null;
+  function sendState() {
+    var s = state(), t = document.querySelector('.ticket-wrapper');
+    if (document.documentElement.classList.contains('embed')) {
+      var r = t ? t.getBoundingClientRect() : { top: 0, bottom: 0 };
+      try { parent.postMessage({ type: 'btb-ticket', state: s, ticketTop: r.top + window.scrollY, ticketBottom: r.bottom + window.scrollY }, window.BTB_PARENT_ORIGIN || location.origin); } catch (e) {}
+      return;
+    }
+    if (!mini) {
+      mini = document.createElement('button'); mini.type = 'button'; mini.className = 'mini-ticket'; mini.setAttribute('aria-label', 'Back to your ticket');
+      mini.innerHTML = '<span class="mt-photo"></span><span class="mt-body"><span class="mt-game"></span><span class="mt-meta"></span></span><span class="mt-up">↑ TICKET</span>';
+      mini.onclick = function () { var w = document.querySelector('.ticket-wrapper'); if (w) window.scrollTo({ top: w.getBoundingClientRect().top + window.scrollY - 12, behavior: 'smooth' }); };
+      document.body.appendChild(mini);
+      window.addEventListener('scroll', showMini, { passive: true });
+    }
+    mini.querySelector('.mt-game').textContent = s.game;
+    mini.querySelector('.mt-meta').textContent = s.meta;
+    mini.querySelector('.mt-photo').style.backgroundImage = s.photo ? 'url("' + s.photo.replace(/"/g, '%22') + '")' : '';
+    mini._active = s.active; showMini();
+  }
+  function showMini() {
+    if (!mini) return; var t = document.querySelector('.ticket-wrapper');
+    var gone = t && t.getBoundingClientRect().bottom < 0;
+    mini.classList.toggle('show', !!(mini._active && gone));
+  }
+  var _utp2 = window.updateTicketPreview;
+  window.updateTicketPreview = function () { var r = _utp2.apply(this, arguments); syncSeats(); setTimeout(sendState, 0); return r; };
+  var _sel = window.selectCategory;
+  window.selectCategory = function (cat) {
+    var ms = document.getElementById('mainSub');
+    if (ms && NAMES[cat]) ms.textContent = NAMES[cat];
+    return _sel.apply(this, arguments);
+  };
+  var _abt = window.applyBookingText;
+  window.applyBookingText = function () { var r = _abt.apply(this, arguments); syncChoices(); return r; };
+
+  // tilt the ticket towards the mouse
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function tilt() {
+    var t = document.querySelector('.ticket-wrapper'); if (!t || reduce) return;
+    t.addEventListener('mousemove', function (e) {
+      var r = t.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      t.style.setProperty('--ry', (x * 6).toFixed(2) + 'deg'); t.style.setProperty('--rx', (-y * 5).toFixed(2) + 'deg');
+    });
+    t.addEventListener('mouseleave', function () { t.style.setProperty('--ry', '0deg'); t.style.setProperty('--rx', '0deg'); });
+  }
+  function start() {
+    var s1 = document.getElementById('s1');
+    document.body.dataset.screen = 's1'; syncView();
+    document.body.classList.toggle('on-s1', !!(s1 && s1.classList.contains('active')));
+    syncChoices(); tilt(); syncSeats(); syncBack(); sendState();
+    if (window.ResizeObserver) { var tw = document.querySelector('.ticket-wrapper'); if (tw) new ResizeObserver(function () { sendState(); }).observe(tw); }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
 
 </body>
 </html>
