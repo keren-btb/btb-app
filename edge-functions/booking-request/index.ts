@@ -24,7 +24,7 @@ const BUILD_VERSION = 'v1.1.0'
 const NZ_TZ = 'Pacific/Auckland'
 const FROM = 'Beyond the Box Bookings <enquiries@mail.btbescaperooms.co.nz>'
 const OWNER_FROM = 'Beyond the Box <enquiries@mail.btbescaperooms.co.nz>'
-const PORTAL_URL = 'https://www.btbescaperooms.co.nz/test/staff_portal.html'
+const PORTAL_URL = 'https://www.btbescaperooms.co.nz/app/staff_portal.html'
 
 const json = (d: unknown, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'Content-Type': 'application/json' } })
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))

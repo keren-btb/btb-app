@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Moving the app out of /test/ — stage 4: switch over (2026-12-14)
+- deploy.sh: TEST_REDIRECTS=on writes public_html/test/.htaccess so old /test/ page links forward (302) to /app/ or /book/, with anything after the ? kept. /test/new-site/ and non-page files are left alone.
+- Email links (edge functions, redeployed): booking-request and weekly-availability-email → /app/staff_portal.html; shift-offer → /app/; today-request → /app/btb_app.html; customer-alert → /app/; btb-booking-confirmation invoice link → /book/invoice_request.html.
+- Live website (live-site/assets/index-UCO9uSpO.js): booking box and game wishlist load from /book/ (base was /test/). Same change needed in the website source before the next rebuild.
+
 ## Moving the app out of /test/ — stage 3: copies in /app/ and /book/ (2026-12-14)
 - deploy.sh now also copies every staff page (and all .css .js .json .png .svg .otf) into public_html/app/, and the customer pages (booking_widget, booking_widget_demo, waiver, invoice_view, invoice_request, game_wishlist_form) with what they load into public_html/book/. /test/ keeps working as before until TEST_REDIRECTS is switched on in deploy.sh.
 - Links between staff and customer pages use ../book/ and ../app/, so they work from /test/ and from the new folders: btb_app v16.6.20 (booking page, waiver, wishlist), pos v1.9.56 (waiver), booking_widget v1.7.78 and booking_widget_demo v1.7.73-theme-demo ('Back to app'; demo pictures from /images/), invoices v1.8.3 (customer invoice links go to /book/invoice_view.html).
