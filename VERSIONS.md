@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Activity log (2026-12-14)
+- sql/2026-12-14_activity_log.sql (applied): new activity_log table. A trigger on every app table records each add, change and delete: who (login name, 'Online' for customer pages, 'System' for background jobs), when, which table and row, and for changes the old and new value of each field. Follow-on changes made by other triggers are marked automatic. Owners only can read it; nobody can edit or delete it through the app. PIN hashes, tokens, the Control Room PIN and the front desk privacy code show as (hidden). Left out: staff_calendar_busy, staff_calendar_busy_details, error_logs, push_subscriptions, staff_week_email_log. Nothing is cleared out automatically. Not recorded: emails sent and logins made by edge functions with the service key (they show as System), and reading/looking.
+- activity_log.html v1.0.0: new page. Filter by person, when (today, 7 days, 30 days, everything), what and kind of change; grouped by day under teal headers; changes show old (crossed out) → new; 'What was added / deleted' shows the whole row. ?who=Name opens it on one person.
+- btb_app.html v16.6.21: Settings has an 'Activity log' card next to Errors, shown to owners only.
+
 ## Moving the app out of /test/ — stage 4: switch over (2026-12-14)
 - deploy.sh: TEST_REDIRECTS=on writes public_html/test/.htaccess so old /test/ page links forward (302) to /app/ or /book/, with anything after the ? kept. /test/new-site/ and non-page files are left alone.
 - Email links (edge functions, changed in GitHub only; each goes live the next time that function is deployed, and until then its /test/ links forward): booking-request and weekly-availability-email → /app/staff_portal.html; shift-offer → /app/; today-request → /app/btb_app.html; customer-alert → /app/; btb-booking-confirmation invoice link → /book/invoice_request.html.

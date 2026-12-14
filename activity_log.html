@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beyond the Box — Activity log</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#07b4c5">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%}
+:root{--navy:#1a1035;--teal:#07b4c5;--green:#15803d;--red:#dc2626;--amber:#b45309;--border:#d1d5db;--text:#111827;--muted:#4b5563}
+body{background:#f0f2f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:14px;color:var(--text);min-height:100vh}
+.login-screen{display:none;position:fixed;inset:0;z-index:10000;background:var(--navy);flex-direction:column;align-items:center;justify-content:center;padding:30px}
+.login-screen.active{display:flex}
+.login-card{background:#fff;border-radius:16px;padding:24px;width:100%;max-width:340px}
+.login-input{width:100%;font-size:16px;background:#f9fafb;border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-family:inherit}
+.login-btn{width:100%;background:var(--teal);color:#fff;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:600;cursor:pointer}
+.login-error{font-size:12px;color:var(--red);margin-top:8px;text-align:center;min-height:18px}
+.wrap{display:none;max-width:1000px;margin:0 auto;padding:0 0 60px}
+header.topbar{background:var(--navy);padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10;flex-wrap:wrap}
+.topbar a{color:#c7d2e0;font-size:12px;text-decoration:none}
+.topbar-title{color:#fff;font-size:16px;font-weight:700;flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:#fff;color:var(--text);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;min-height:38px}
+.btn:hover{border-color:var(--teal)}
+.content{padding:14px}
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px}
+.help{font-size:13px;color:var(--muted);line-height:1.5}
+.filters{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+@media(max-width:700px){.filters{grid-template-columns:1fr 1fr}}
+label.f{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px}
+.in{width:100%;font-size:15px;font-family:inherit;background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text)}
+.tick{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-top:10px;cursor:pointer}
+.tick input{width:18px;height:18px}
+.summary{font-size:13px;font-weight:600;margin:4px 2px 10px;color:var(--text)}
+.day{background:var(--teal);color:var(--navy);font-weight:800;font-size:15px;padding:9px 14px;border-radius:10px;margin:16px 0 8px}
+.ev{background:#fff;border:1px solid var(--border);border-left:5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.ev.added{border-left-color:var(--green)}.ev.changed{border-left-color:var(--amber)}.ev.deleted{border-left-color:var(--red)}
+.ev-top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ev-time{font-weight:700;color:var(--text);min-width:62px}
+.ev-who{font-weight:800}
+.badge{font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;text-transform:uppercase;letter-spacing:.3px}
+.b-added{background:#dcfce7;color:#14532d}.b-changed{background:#fef3c7;color:#78350f}.b-deleted{background:#fee2e2;color:#7f1d1d}
+.b-auto{background:#e5e7eb;color:#1f2937}
+.ev-what{font-weight:700}
+.ev-label{color:#374151}
+.chg{margin-top:6px;font-size:13px;line-height:1.5}
+.chg div{padding:2px 0;border-top:1px dashed #e5e7eb}
+.chg div:first-child{border-top:none}
+.fld{font-weight:700;color:var(--navy)}
+.old{color:#7f1d1d;text-decoration:line-through;word-break:break-word}
+.new{color:#14532d;font-weight:600;word-break:break-word}
+.more{font-size:12px;color:#0e7490;font-weight:700;cursor:pointer;margin-top:6px;display:inline-block}
+.rowdata{display:none;margin-top:6px;font-size:12px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:8px;line-height:1.5}
+.rowdata.open{display:block}
+.empty{text-align:center;color:var(--muted);padding:26px;font-weight:600}
+.err{color:var(--red)}
+</style>
+</head>
+<body>
+<div class="login-screen active" id="loginScreen">
+  <div style="color:var(--teal);font-size:22px;font-weight:800;margin-bottom:20px"><i class="ti ti-history"></i> Activity log</div>
+  <div class="login-card">
+    <input class="login-input" id="loginEmail" placeholder="firstname" autocapitalize="off">
+    <input class="login-input" id="loginPass" type="password" placeholder="password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">Sign in</button><div class="login-error" id="loginError"></div>
+  </div>
+</div>
+<div class="wrap" id="appWrap">
+  <header class="topbar">
+    <a href="btb_app.html"><i class="ti ti-chevron-left"></i> BtB App</a>
+    <div class="topbar-title"><i class="ti ti-history"></i> Activity log <span id="ver" style="font-size:10px;color:#c7d2e0;font-weight:400"></span></div>
+    <button class="btn" onclick="load()"><i class="ti ti-refresh"></i> Refresh</button>
+  </header>
+  <div class="content">
+    <div class="card">
+      <p class="help">Everything added, changed or deleted in the app, with who did it and when. Changes show the old value crossed out and the new value after it. <b>Online</b> means a customer page (booking, waiver, voucher, wishlist). <b>System</b> means the app's own background jobs. Only owners can see this page.</p>
+      <div class="filters">
+        <div><label class="f" for="fWho">Person</label><select class="in" id="fWho" onchange="render()"><option value="">Everyone</option></select></div>
+        <div><label class="f" for="fWhen">When</label><select class="in" id="fWhen" onchange="load()">
+          <option value="1">Today</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="0">Everything</option></select></div>
+        <div><label class="f" for="fWhat">What</label><select class="in" id="fWhat" onchange="render()"><option value="">Everything</option></select></div>
+        <div><label class="f" for="fAct">Kind of change</label><select class="in" id="fAct" onchange="render()">
+          <option value="">All</option><option value="added">Added</option><option value="changed">Changed</option><option value="deleted">Deleted</option></select></div>
+      </div>
+      <label class="tick"><input type="checkbox" id="fAuto" onchange="render()"> Show automatic follow-on changes (e.g. an invoice updated because its booking changed)</label>
+    </div>
+    <div id="summary" class="summary"></div>
+    <div id="list"><div class="empty">Loading…</div></div>
+    <div style="text-align:center;margin-top:10px"><button class="btn" id="btnMore" style="display:none" onclick="loadMore()"><i class="ti ti-arrow-down"></i> Load older</button></div>
+  </div>
+</div>
+<script>
+// BtB error logger (same as the other pages) — handled errors and failure pop-ups go to Settings > Errors
+(function(){
+  var PAGE='activity_log.html',EP='https://dcksohetvlonijtcbjwe.supabase.co/rest/v1/error_logs',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRja3NvaGV0dmxvbmlqdGNiandlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NTQ1NzgsImV4cCI6MjA5NjQzMDU3OH0.M_oDB2e0upZUYZijNmigsmXtcKaAFx8iF-nn5FZUkzk';
+  var sent=0,seen={};
+  function send(level,source,msg,stack){try{msg=String(msg||'').slice(0,2000);var k=source+'|'+msg;if(seen[k]||sent>=20)return;seen[k]=1;sent++;
+    var tok=KEY;try{if(currentUser&&currentUser.token)tok=currentUser.token}catch(e){}
+    fetch(EP,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+tok,'Prefer':'return=minimal'},body:JSON.stringify({level:level,source:source,message:msg,stack:stack?String(stack).slice(0,8000):null,page:PAGE,url:location.origin+location.pathname,context:{},user_agent:navigator.userAgent.slice(0,400),app_version:(typeof BUILD_VERSION!=='undefined'?BUILD_VERSION:null)}),keepalive:true}).catch(function(){})}catch(e){}}
+  window.addEventListener('error',function(e){send('error','window.onerror',e.message,e.error&&e.error.stack)});
+  window.addEventListener('unhandledrejection',function(e){var r=e.reason;send('error','promise',(r&&r.message)||String(r),r&&r.stack)});
+  window.btbLogError=function(s,err){send('error',s,(err&&err.message)||String(err),err&&err.stack)};
+  try{var ce=console.error;console.error=function(){try{ce.apply(console,arguments)}catch(x){}try{var p=[].slice.call(arguments).map(function(x){return x&&x.message?x.message:(typeof x==='string'?x:'')}).filter(Boolean);if(p.length)send('error','console.error',p.join(' '))}catch(x){}}}catch(x){}
+})();
+</script>
+<script>
+// activity_log.html v1.0.0 — 2026-12-14: everything added, changed or deleted in the app, with who and when.
+// Reads public.activity_log (sql/2026-12-14_activity_log.sql), written by a database trigger on every app table.
+// Owners only (the database only lets owners read it). Keren asked for it so she can see what Glenn changes while testing.
+const BUILD_VERSION = '1.0.0'; // v1.0.0: first version — filters by person, when, what and kind of change; changes show old → new.
+const SB_URL='https://dcksohetvlonijtcbjwe.supabase.co';
+const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRja3NvaGV0dmxvbmlqdGNiandlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NTQ1NzgsImV4cCI6MjA5NjQzMDU3OH0.M_oDB2e0upZUYZijNmigsmXtcKaAFx8iF-nn5FZUkzk';
+const SB_AUTH=`${SB_URL}/auth/v1`;
+const PAGE_SIZE=500;
+let currentUser=null,tokenTimer=null,rows=[],names={},clientNames={},moreLeft=false;
+const H=()=>({'Content-Type':'application/json','Authorization':`Bearer ${currentUser?.token||SB_ANON}`,'apikey':SB_ANON});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path,opts={}){
+  const r=await fetch(`${SB_URL}/rest/v1/${path}`,{...opts,headers:{...H(),...(opts.headers||{})}});
+  const t=await r.text();let d=null;try{d=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok)throw new Error((d&&(d.message||d.hint))||t||('Error '+r.status));return d;
+}
+async function edge(action,params){
+  const r=await fetch(`${SB_URL}/functions/v1/btb-admin`,{method:'POST',headers:H(),body:JSON.stringify({action,...params})});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('Error '+r.status));return d;
+}
+
+// Friendly names for the app's tables
+const THINGS={game_bookings:'Booking',clients:'Client',client_interactions:'Client note / message',products:'Product',
+  quick_sales:'Quick sale',vouchers:'Voucher',invoices:'Invoice',invoice_requests:'Invoice request',receipts:'Receipt',receipt_lines:'Receipt line',
+  timesheets:'Timesheet',assigned_shifts:'Roster shift',staff_shifts:'Staff shift',shift_offers:'Shift offer',staff:'Staff details',
+  user_roles:'Login',staff_pins:'Staff PIN',staff_availability:'Availability',staff_recurring_availability:'Regular availability',
+  staff_recurring_blocks:'Regular unavailable time',staff_free_times:'Free time',staff_free_day_overrides:'Free day',
+  staff_recurring_event_review:'Calendar event review',staff_game_training:'Training',staff_documents:'Staff document',
+  staff_document_reads:'Document read',staff_week_confirmations:'Week confirmation',staff_calendar_feeds:'Calendar feed',
+  settings:'Settings',games:'Game',cl_todos:'Task Hub to-do',cl_runs:'Task Hub checklist',cl_answers:'Checklist answer',
+  cl_templates:'Checklist template',cl_items:'Checklist item',cl_areas:'Task Hub area',cl_issues:'Issue',cl_issue_steps:'Issue step',
+  cl_incidents:'Incident',cl_hazards:'Hazard',cl_cashups:'Cash-up',cal_events:'Calendar event',
+  daily_task_instances:'Daily task',daily_task_categories:'Daily task category',general_task_instances:'Task',
+  general_task_templates:'Task template',general_task_tags:'Task tag',task_instances:'Task',task_templates:'Task template',
+  task_template_fields:'Task template field',task_instance_responses:'Task answer',task_checklist_types:'Checklist type',
+  personal_tasks:'Personal task',hours_requests:'Hours request',help_alerts:'Help alert',booking_request_offers:'Booking request offer',
+  email_blocks:'Email wording',email_presets:'Email preset',enquiry_templates:'Enquiry template',game_wishlist:'Game wishlist',
+  waivers:'Waiver',site_faqs:'Website FAQ',site_reviews:'Website review',site_rooms:'Website room page'};
+const thing=t=>THINGS[t]||t.replace(/_/g,' ');
+const field=k=>{const s=k.replace(/_ids?$/,'').replace(/_/g,' ');return s.charAt(0).toUpperCase()+s.slice(1)};
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function val(v){
+  if(v===null||v===undefined||v==='')return '(empty)';
+  if(typeof v==='boolean')return v?'Yes':'No';
+  if(typeof v==='string'){if(UUID.test(v)&&(names[v]||clientNames[v]))return names[v]||clientNames[v];return v.length>400?v.slice(0,400)+'…':v}
+  if(Array.isArray(v)&&v.every(x=>typeof x==='string'&&UUID.test(x)&&names[x]))return v.map(x=>names[x]).join(', ')||'(none)';
+  const s=JSON.stringify(v);return s.length>400?s.slice(0,400)+'…':s;
+}
+function clientName(id){return clientNames[id]||''}
+function label(r){
+  const d=r.row_data||{};
+  if(r.table_name==='game_bookings'){
+    const bits=[d.game_name,d.booking_date&&fmtDate(d.booking_date),d.slot_time&&String(d.slot_time).slice(0,5),clientName(d.client_id)].filter(Boolean);
+    return bits.join(' · ');
+  }
+  if(r.table_name==='clients')return [d.first_name,d.last_name].filter(Boolean).join(' ')||d.email||'';
+  if(r.table_name==='client_interactions')return [clientName(d.client_id),d.subject||d.type].filter(Boolean).join(' · ');
+  if(r.table_name==='settings')return d.key||'';
+  if(['timesheets','assigned_shifts','staff_pins','staff_game_training','staff_availability'].includes(r.table_name))
+    return [names[d.staff_id],d.work_date||d.shift_date].filter(Boolean).join(' · ');
+  for(const k of ['name','title','question','code','invoice_number','shop','customer_name','template_name','key'])if(d[k])return String(d[k]);
+  return '';
+}
+function fmtDate(s){const [y,m,d]=String(s).slice(0,10).split('-').map(Number);if(!y)return s;return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})}
+const dayKey=iso=>new Date(iso).toLocaleDateString('en-CA',{timeZone:'Pacific/Auckland'});
+const dayTitle=iso=>new Date(iso).toLocaleDateString('en-NZ',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Pacific/Auckland'});
+const timeOf=iso=>new Date(iso).toLocaleTimeString('en-NZ',{hour:'numeric',minute:'2-digit',timeZone:'Pacific/Auckland'});
+
+async function loadNames(){
+  try{(await api('staff?select=id,name,user_role_id')||[]).forEach(s=>{names[s.id]=s.name;if(s.user_role_id)names[s.user_role_id]=s.name})}catch(e){}
+  try{(await api('user_roles?select=id,name')||[]).forEach(u=>{if(!names[u.id])names[u.id]=u.name})}catch(e){}
+}
+async function loadClients(list){
+  const ids=[...new Set(list.flatMap(r=>[r.row_data&&r.row_data.client_id]).filter(x=>x&&!clientNames[x]))];
+  for(let i=0;i<ids.length;i+=80){
+    try{(await api(`clients?select=id,first_name,last_name&id=in.(${ids.slice(i,i+80).join(',')})`)||[]).forEach(c=>clientNames[c.id]=[c.first_name,c.last_name].filter(Boolean).join(' '))}catch(e){}
+  }
+}
+function sinceIso(){
+  const days=Number(document.getElementById('fWhen').value);if(!days)return null;
+  const d=new Date(Date.now()-(days-1)*86400000);
+  const ymd=d.toLocaleDateString('en-CA',{timeZone:'Pacific/Auckland'});
+  const tz=(new Intl.DateTimeFormat('en-US',{timeZone:'Pacific/Auckland',timeZoneName:'longOffset'}).formatToParts(d).find(p=>p.type==='timeZoneName')||{}).value||'GMT+13:00';
+  return new Date(`${ymd}T00:00:00${tz.replace('GMT','')||'+00:00'}`).toISOString(); // midnight NZ time
+}
+async function fetchPage(before){
+  let q=`activity_log?select=*&order=at.desc,id.desc&limit=${PAGE_SIZE}`;
+  const since=sinceIso();if(since)q+=`&at=gte.${encodeURIComponent(since)}`;
+  if(before)q+=`&at=lt.${encodeURIComponent(before)}`;
+  const page=await api(q)||[];moreLeft=page.length===PAGE_SIZE;await loadClients(page);return page;
+}
+async function load(){
+  document.getElementById('list').innerHTML='<div class="empty">Loading…</div>';
+  try{rows=await fetchPage(null);fillFilters();render()}
+  catch(e){document.getElementById('list').innerHTML=`<div class="empty err">Couldn't load the activity log: ${esc(e.message)}</div>`;btbLogError('load activity',e)}
+}
+async function loadMore(){
+  if(!rows.length)return;const b=document.getElementById('btnMore');b.disabled=true;
+  try{rows=rows.concat(await fetchPage(rows[rows.length-1].at));fillFilters();render()}
+  catch(e){alert("Couldn't load more: "+e.message);btbLogError('load more activity',e)}finally{b.disabled=false}
+}
+function fillFilters(){
+  const who=document.getElementById('fWho'),what=document.getElementById('fWhat');
+  const keepW=who.value||new URLSearchParams(location.search).get('who')||'',keepT=what.value;
+  const people=new Set(Object.values(names));rows.forEach(r=>people.add(r.who));
+  who.innerHTML='<option value="">Everyone</option>'+[...people].filter(Boolean).sort().map(p=>`<option ${p===keepW?'selected':''}>${esc(p)}</option>`).join('');
+  const things=[...new Set(rows.map(r=>r.table_name))].sort((a,b)=>thing(a).localeCompare(thing(b)));
+  what.innerHTML='<option value="">Everything</option>'+things.map(t=>`<option value="${esc(t)}" ${t===keepT?'selected':''}>${esc(thing(t))}</option>`).join('');
+}
+function render(){
+  const who=document.getElementById('fWho').value,what=document.getElementById('fWhat').value,act=document.getElementById('fAct').value,auto=document.getElementById('fAuto').checked;
+  const list=rows.filter(r=>(!who||r.who===who)&&(!what||r.table_name===what)&&(!act||r.action===act)&&(auto||!r.automatic));
+  const n={added:0,changed:0,deleted:0};list.forEach(r=>n[r.action]=(n[r.action]||0)+1);
+  document.getElementById('summary').textContent=list.length?`${list.length} ${list.length===1?'entry':'entries'}${who?' by '+who:''}: ${n.added} added, ${n.changed} changed, ${n.deleted} deleted${moreLeft?' (older ones not loaded yet)':''}`:'';
+  document.getElementById('btnMore').style.display=moreLeft?'':'none';
+  if(!list.length){document.getElementById('list').innerHTML='<div class="empty">Nothing recorded for this choice yet.</div>';return}
+  let html='',lastDay='';
+  list.forEach(r=>{
+    const dk=dayKey(r.at);if(dk!==lastDay){html+=`<div class="day">${esc(dayTitle(r.at))}</div>`;lastDay=dk}
+    const lb=label(r);
+    let body='';
+    if(r.action==='changed'&&r.changes){
+      body='<div class="chg">'+Object.entries(r.changes).map(([k,v])=>`<div><span class="fld">${esc(field(k))}:</span> <span class="old">${esc(val(v[0]))}</span> → <span class="new">${esc(val(v[1]))}</span></div>`).join('')+'</div>';
+    }
+    const full=Object.entries(r.row_data||{}).filter(([k,v])=>v!==null&&v!==''&&!(Array.isArray(v)&&!v.length)).map(([k,v])=>`<div><span class="fld">${esc(field(k))}:</span> ${esc(val(v))}</div>`).join('');
+    html+=`<div class="ev ${r.action}">
+      <div class="ev-top"><span class="ev-time">${esc(timeOf(r.at))}</span><span class="ev-who">${esc(r.who)}</span>
+        <span class="badge b-${r.action}">${r.action}</span>${r.automatic?'<span class="badge b-auto">automatic</span>':''}
+        <span class="ev-what">${esc(thing(r.table_name))}</span>${lb?`<span class="ev-label">${esc(lb)}</span>`:''}</div>
+      ${body}
+      ${full?`<span class="more" onclick="this.nextElementSibling.classList.toggle('open')">${r.action==='deleted'?'What was deleted':r.action==='added'?'What was added':'Full details after the change'}</span><div class="rowdata">${full}</div>`:''}
+    </div>`;
+  });
+  document.getElementById('list').innerHTML=html;
+}
+// ───────── LOGIN (same shared session as the other staff pages) ─────────
+function scheduleRefresh(){clearTimeout(tokenTimer);if(!currentUser?.expiresAt)return;tokenTimer=setTimeout(refreshToken,Math.max(5000,currentUser.expiresAt-Date.now()-120000))}
+async function refreshToken(){
+  if(!currentUser?.refreshToken)return;
+  try{const r=await fetch(`${SB_AUTH}/token?grant_type=refresh_token`,{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_ANON},body:JSON.stringify({refresh_token:currentUser.refreshToken})});
+    const d=await r.json();if(!r.ok||!d.access_token){const er=new Error(d.error_description||'Refresh failed');er.status=r.status;throw er}
+    currentUser.token=d.access_token;currentUser.refreshToken=d.refresh_token||currentUser.refreshToken;currentUser.expiresAt=Date.now()+(d.expires_in||3600)*1000;
+    localStorage.setItem('btb_staff_session',JSON.stringify(currentUser));scheduleRefresh();return true}
+  catch(e){
+    // v1.0.1: no internet for a moment or Supabase down — stay signed in and try again in a minute (only a 400/401 signs you out)
+    if(e instanceof TypeError||(e.status&&e.status!==400&&e.status!==401)){console.warn('Token refresh could not reach the server — will try again in 1 minute:',e.message);clearTimeout(tokenTimer);tokenTimer=setTimeout(refreshToken,60000);return false}
+    console.error('Token refresh failed — signing out:',e);doLogout();return false}
+}
+// LOGIN RENEWAL SAFETY NET (v1.0.1): phones and sleeping laptops pause the renewal timer, so the login could run out
+// and saves were refused with 'JWT expired'. Every request to Supabase made with your login now renews the login first
+// if it has run out (or is about to), and if Supabase still answers 401 it renews once and sends the request again.
+let _renewing=null;
+function renewLoginOnce(){if(!_renewing)_renewing=Promise.resolve(refreshToken()).finally(()=>{_renewing=null});return _renewing}
+const _btbFetch=window.fetch.bind(window);
+window.fetch=async function(input,init){
+  const url=typeof input==='string'?input:(input&&input.url)||'';
+  const hd=init&&init.headers&&typeof init.headers==='object'&&!(init.headers instanceof Headers)?init.headers:null;
+  const auth=hd&&(hd.Authorization||hd.authorization);
+  const mine=!!(currentUser&&currentUser.token&&url.startsWith(SB_URL)&&!url.includes('/auth/v1/')&&auth===`Bearer ${currentUser.token}`);
+  if(!mine)return _btbFetch(input,init);
+  const withToken=()=>({...init,headers:{...hd,Authorization:`Bearer ${currentUser.token}`}});
+  if(currentUser.refreshToken&&(currentUser.expiresAt||0)-Date.now()<60000){try{await renewLoginOnce()}catch(e){}}
+  if(!currentUser)return _btbFetch(input,init);
+  let r=await _btbFetch(input,withToken());
+  if(r.status===401&&currentUser&&currentUser.refreshToken){
+    let again=true;try{const t=await r.clone().text();again=/JWT|expired|PGRST30/i.test(t)||!t}catch(e){}
+    if(again&&await renewLoginOnce().catch(()=>false)&&currentUser)r=await _btbFetch(input,withToken());
+  }
+  return r;
+};
+
+async function doLogin(){
+  let email=document.getElementById('loginEmail').value.trim().toLowerCase();if(email&&!email.includes('@'))email+='@btbescaperooms.co.nz';
+  const pass=document.getElementById('loginPass').value,err=document.getElementById('loginError');err.textContent='';
+  try{const r=await fetch(`${SB_AUTH}/token?grant_type=password`,{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_ANON},body:JSON.stringify({email,password:pass})});
+    const d=await r.json();if(!r.ok){err.textContent=d.error_description||'Login failed.';return}
+    currentUser={id:d.user.id,email,token:d.access_token,refreshToken:d.refresh_token,expiresAt:Date.now()+(d.expires_in||3600)*1000};
+    const role=await edge('get_my_role',{}).catch(()=>null);if(role){currentUser.name=role.name;currentUser.role=role.role}
+    localStorage.setItem('btb_staff_session',JSON.stringify(currentUser));start()}
+  catch(e){err.textContent='Connection error.'}
+}
+function doLogout(){clearTimeout(tokenTimer);currentUser=null;localStorage.removeItem('btb_staff_session');document.getElementById('appWrap').style.display='none';document.getElementById('loginScreen').classList.add('active')}
+async function start(){
+  document.getElementById('loginScreen').classList.remove('active');document.getElementById('appWrap').style.display='block';
+  document.getElementById('ver').textContent='v'+BUILD_VERSION;scheduleRefresh();
+  let owner=false;
+  try{const me=await api(`staff?user_role_id=eq.${currentUser.id}&select=is_owner`)||[];owner=!!(me[0]&&me[0].is_owner)}catch(e){owner=true} // can't check: try anyway, the database decides
+  if(!owner){document.getElementById('list').innerHTML='<div class="empty">Only owners can see the activity log.</div>';return}
+  await loadNames();await load();
+}
+window.addEventListener('DOMContentLoaded',async()=>{
+  const s=localStorage.getItem('btb_staff_session');if(!s)return;
+  try{currentUser=JSON.parse(s);if(!currentUser.refreshToken){doLogout();return}
+    if((currentUser.expiresAt||0)-Date.now()<300000){await refreshToken();if(!currentUser)return}
+    start()}catch(e){doLogout()}
+});
+</script>
+<script>window.BTB_ACCESS={roles:['admin'],owners:true};</script><script src="btb_access.js?v=1.0.0"></script>
+<script src="btb_password.js?v=1.0.0"></script>
+</body>
+</html>
