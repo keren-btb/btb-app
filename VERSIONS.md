@@ -98,6 +98,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.2.1 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
 
 ## reports.html
+- v1.0.23 — 2026-12-14 — Products report has a 'Sales with comments' table: each POS sale with a comment (date, items, total, how paid, who sold it, the comment).
 - v1.0.22 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
 
 ## task_hub.html
