@@ -6,6 +6,9 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## sql/2026-12-14_client_auto_statuses_past_owing.sql (14 Dec 2026)
+- A booking whose day has passed (confirmed or completed) but isn't fully paid now keeps the client's Awaiting payment or Deposit paid badge until it is fully paid. Booked still comes off after the booking day. 11 clients with unpaid bookings from August to October 2026 gained Awaiting payment.
+
 ## clients.html v1.5.32 / clients_mobile.html v1.3.25 + sql/2026-12-14_client_auto_statuses.sql (14 Dec 2026)
 - The app now puts Booked, Awaiting payment, Deposit paid and Fully paid on clients by itself, from their confirmed bookings from today on. Paid so far is worked out the same way POS does (deposit if ticked paid, plus payments, leaving out invoices still pending). Nothing paid = Awaiting payment, some paid = Deposit paid, all paid = Fully paid.
 - They update whenever a booking is added, changed or deleted, and once a night, so they come off after the booking day.
