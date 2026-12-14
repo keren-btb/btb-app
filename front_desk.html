@@ -61,6 +61,19 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .lk-facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .lk-desc{font-size:14.5px;color:#ddd6fe;margin-top:8px;line-height:1.45}
 .tbtn.priv{background:#3b2a73;color:#fff}
+.tbtn.clk{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;box-shadow:0 6px 20px rgba(34,197,94,.3)}
+.fdc-sub{font-size:14px;color:#ddd6fe;margin-top:2px}
+.fdc-late{color:#fcd34d}
+.fdc-empty{font-size:15px;color:#ddd6fe;padding:8px 4px}
+.fdc-msg{font-size:15px;color:#fecaca;font-weight:700;margin-top:10px;text-align:center}
+.fdc-done{background:#14532d;color:#dcfce7;border-radius:12px;padding:12px 14px;font-size:16px;font-weight:700;margin-bottom:6px}
+.abtn.fdc-out{background:#ef4444;color:#fff}
+.fdc-confirm{padding:10px 0}
+.fdc-q{font-size:22px;text-align:center;margin:10px 0 6px}
+.fdc-big{font-size:19px;padding:18px 26px}
+.fdc-more summary{cursor:pointer;font-weight:800;color:var(--teal2);padding:12px 4px;font-size:15px}
+.fdc-grid{display:flex;flex-wrap:wrap;gap:8px}
+.fdc-in{flex:1;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--text);font-size:16px;padding:12px;font-family:inherit;user-select:text}
 .tbtn.icon{width:56px;padding:0;justify-content:center;background:rgba(255,255,255,.07)}
 .whoami{font-size:12px;color:var(--muted);text-align:right;line-height:1.4}
 .whoami button{color:var(--muted);text-decoration:underline;font-size:12px;padding:0}
@@ -252,6 +265,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
     <div class="clock"><div class="time" id="clockTime">--:--</div><div class="date" id="clockDate"></div></div>
     <div class="top-actions">
       <button class="tbtn book" onclick="openQuickBook()"><i class="ti ti-calendar-plus"></i><span>Quick book</span></button>
+      <button class="tbtn clk" onclick="openClock()"><i class="ti ti-clock-play"></i><span>Clock in</span></button>
       <button class="tbtn look" onclick="openLookup()"><i class="ti ti-search"></i><span>Game lookup</span></button>
       <button class="tbtn priv" onclick="showPrivacy()" title="Hide everything"><i class="ti ti-eye-off"></i><span>Privacy</span></button>
       <button class="tbtn icon" onclick="loadAll(true)" title="Refresh"><i class="ti ti-refresh" id="refreshIcon"></i></button>
@@ -370,7 +384,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 // (phone, email, notes, money, message text) only shows in the pop-up after a tap,
 // and the pop-up closes itself after 30 seconds without a touch.
 // ==========================================
-const BUILD_VERSION = '1.4.0'; // v1.4.0: Staff jobs show each checklist once. Open copies of the same checklist (e.g. four 'Shut down Christmas') are one row that opens the copy furthest along, with 'N copies open' so owners can see there are extras. | v1.3.1: v1.3.1: Deposits not paid counts today's games only. Shifts list moved under Today's games. Count tiles in one slim row and smaller Sell buttons, so Staff jobs has room for several checklists. | v1.3.0: v1.3.0: 'SHIFTS TODAY' list above Staff jobs, from the Staff Portal roster: time and first name, back-to-back shifts joined up, a green dot for who's on now, finished shifts faded. Open shifts aren't listed. | v1.2.1: v1.2.1: The front desk login has no 'Open in calendar' button (Quick book shows only the booking form). | v1.2.0: v1.2.0: Privacy code — an owner sets a tap code (owner banner › Privacy code): the screen is 2 rows (A top, B bottom) by 3 columns (1–3), and staff leave the privacy screen by tapping those parts in order. No code set = tap anywhere. The privacy screen stays up after a reload. | v1.1.0: v1.1.0: Game masters now show (staff names read the same way as the BtB App's first load). A game is Done once its time is over (no more 'Finishing' for games that never used Control Room). Paid badge on each game: ✓ Paid / Deposit paid / Not paid. The booking's calendar tags (Birthday, Corporate…) and occasion show on the card and in the pop-up. Take payment only shows when money is owing and opens POS on just that booking, then comes back here. Sell shortcuts (VR casual, Voucher, Board game, General sale, Open full POS) that come back here after the sale; Game lookup has a Sell button. Buttons for pages this login can't use are hidden; the front desk login has no BtB App link. | v1.0.0: New page. Game lookup: search the shop's games and show price, RRP, in stock, players, age, description and condition (no cost prices), with a link to the game's reviews online. Its own login: when an owner is signed in, a banner offers 'Set up front desk login' (a Gamemaster login with no staff record, so no owners' jobs, Settings, Reports or Cash-up). Today's games board (on now with timer, next, done), room reset / set-up tags, help alerts, counts for customer messages, booking requests, deposits not paid and open issues, staff jobs (today's checklists and due to-dos, tick a to-do with who did it), Quick book (open times for today or tomorrow, opens the New booking form in the BtB App and comes back here), and a Privacy screen.
+const BUILD_VERSION = '1.5.0'; // v1.5.0: Green 'Clock in' button at the top: shows who is on now (Clock out), who is due in today from the roster (Clock in, flagged late or shift over) and, folded away, everyone else; a Yes step before saving; after clocking out past the shift end it asks why (quick choices or typed) for the owners. Uses SQL 2026-12-14_front_desk_clock.sql; until that is run it says the database update is still needed. | v1.4.0: Staff jobs show each checklist once. Open copies of the same checklist (e.g. four 'Shut down Christmas') are one row that opens the copy furthest along, with 'N copies open' so owners can see there are extras. | v1.3.1: v1.3.1: Deposits not paid counts today's games only. Shifts list moved under Today's games. Count tiles in one slim row and smaller Sell buttons, so Staff jobs has room for several checklists. | v1.3.0: v1.3.0: 'SHIFTS TODAY' list above Staff jobs, from the Staff Portal roster: time and first name, back-to-back shifts joined up, a green dot for who's on now, finished shifts faded. Open shifts aren't listed. | v1.2.1: v1.2.1: The front desk login has no 'Open in calendar' button (Quick book shows only the booking form). | v1.2.0: v1.2.0: Privacy code — an owner sets a tap code (owner banner › Privacy code): the screen is 2 rows (A top, B bottom) by 3 columns (1–3), and staff leave the privacy screen by tapping those parts in order. No code set = tap anywhere. The privacy screen stays up after a reload. | v1.1.0: v1.1.0: Game masters now show (staff names read the same way as the BtB App's first load). A game is Done once its time is over (no more 'Finishing' for games that never used Control Room). Paid badge on each game: ✓ Paid / Deposit paid / Not paid. The booking's calendar tags (Birthday, Corporate…) and occasion show on the card and in the pop-up. Take payment only shows when money is owing and opens POS on just that booking, then comes back here. Sell shortcuts (VR casual, Voucher, Board game, General sale, Open full POS) that come back here after the sale; Game lookup has a Sell button. Buttons for pages this login can't use are hidden; the front desk login has no BtB App link. | v1.0.0: New page. Game lookup: search the shop's games and show price, RRP, in stock, players, age, description and condition (no cost prices), with a link to the game's reviews online. Its own login: when an owner is signed in, a banner offers 'Set up front desk login' (a Gamemaster login with no staff record, so no owners' jobs, Settings, Reports or Cash-up). Today's games board (on now with timer, next, done), room reset / set-up tags, help alerts, counts for customer messages, booking requests, deposits not paid and open issues, staff jobs (today's checklists and due to-dos, tick a to-do with who did it), Quick book (open times for today or tomorrow, opens the New booking form in the BtB App and comes back here), and a Privacy screen.
 console.log(`%cFront Desk — build v${BUILD_VERSION}`,'color:#07b4c5;font-weight:bold;font-size:13px');
 
 const SB_URL='https://dcksohetvlonijtcbjwe.supabase.co';
@@ -858,6 +872,92 @@ function bumpSheet(){
   sheetTimer=setTimeout(closeSheet,SHEET_SECONDS*1000);
 }
 function closeSheet(){clearTimeout(sheetTimer);document.getElementById('sheetVeil').classList.add('hidden');document.getElementById('sheetBody').innerHTML=''}
+
+// ── clock in / out at the front desk (v1.5.0) ─────────────────────────────
+// Uses the database's fd_clock_board() and fd_clock() (SQL 2026-12-14_front_desk_clock.sql).
+let fdClock=null;
+const FD_REASONS=['Customers still playing','Finishing a reset or tidy-up','An owner asked me to stay','Covering for someone'];
+function fdT(iso){return iso?new Date(iso).toLocaleTimeString('en-NZ',{timeZone:'Pacific/Auckland',hour:'numeric',minute:'2-digit'}).replace(' ',''):'?'}
+function fdNowT(){return fdT(new Date().toISOString())}
+async function fdRpc(fn,body){
+  const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:H(),body:JSON.stringify(body||{})});
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok){const e=new Error((j&&(j.message||j.hint))||t||('Error '+r.status));e.status=r.status;e.code=j&&j.code;throw e}
+  return j;
+}
+async function openClock(){
+  openSheet('<i class="ti ti-clock-play"></i> Clock in / out','<div class="fdc-empty">Loading…</div>');
+  try{fdClock=await fdRpc('fd_clock_board');renderClock()}
+  catch(e){
+    const missing=e.status===404||e.code==='PGRST202'||/could not find the function/i.test(e.message);
+    document.getElementById('sheetBody').innerHTML=missing
+      ?`<div class="fdc-msg">Clocking in here isn't switched on yet. It needs a database update first.</div><div class="fdc-empty">Until then, staff can clock in on their phone in the Staff Portal (My hours).</div>`
+      :`<div class="fdc-msg">Couldn't load: ${esc(e.message)}</div>`;
+  }
+}
+function renderClock(note){
+  const b=fdClock||{staff:[],shifts:[],clocks:[]};
+  const first=n=>(n||'').trim().split(/\s+/)[0];
+  const nameOf=id=>{const p=(b.staff||[]).find(x=>x.id===id);if(!p)return'Someone';const f=first(p.name);return(b.staff||[]).filter(x=>first(x.name)===f).length>1?p.name:f};
+  const open=(b.clocks||[]).filter(c=>c.status==='clocked_in');
+  const today=todayStr(),now=nowMins();
+  const doneIds=new Set((b.clocks||[]).filter(c=>c.status!=='clocked_in'&&c.work_date===today).map(c=>c.staff_id));
+  const shiftsOf=id=>(b.shifts||[]).filter(s=>s.staff_id===id&&!s.standby).sort((x,y)=>String(x.start).localeCompare(String(y.start)));
+  const dueIds=[...new Set((b.shifts||[]).filter(s=>!s.standby).map(s=>s.staff_id))].filter(id=>!open.some(c=>c.staff_id===id)&&!doneIds.has(id));
+  dueIds.sort((x,y)=>String(shiftsOf(x)[0]?.start).localeCompare(String(shiftsOf(y)[0]?.start)));
+  const others=(b.staff||[]).filter(p=>!open.some(c=>c.staff_id===p.id)&&!dueIds.includes(p.id));
+  const shiftTxt=id=>shiftsOf(id).map(s=>`${shiftTime(s.start)}-${shiftTime(s.end)}`).join(', ');
+  let h=note?`<div class="fdc-done">${note}</div>`:'';
+  h+=`<div class="sec-label">On now</div>`;
+  h+=open.length?open.map(c=>{
+    const old=c.work_date!==today;
+    return`<div class="row"><div><div class="rt">${esc(nameOf(c.staff_id))}</div><div class="fdc-sub">${old?'Still clocked in since '+esc(c.work_date)+'. An owner needs to put in the finish time':'In since '+fdT(c.clock_in)}${shiftTxt(c.staff_id)&&!old?' · shift '+shiftTxt(c.staff_id):''}</div></div>
+      <div class="rb">${old?'':`<button class="abtn fdc-out" onclick="fdAsk('${c.staff_id}','out')"><i class="ti ti-player-stop"></i>Clock out</button>`}</div></div>`;
+  }).join(''):`<div class="fdc-empty">Nobody is clocked in.</div>`;
+  h+=`<div class="sec-label">Due in today</div>`;
+  h+=dueIds.length?dueIds.map(id=>{
+    const s=shiftsOf(id)[0];const late=s&&now>hm(s.start)+5;const over=s&&s.end&&now>=hm(s.end);
+    return`<div class="row"><div><div class="rt">${esc(nameOf(id))}</div><div class="fdc-sub">Shift ${shiftTxt(id)}${over?' · <b class="fdc-late">shift is over</b>':late?' · <b class="fdc-late">late</b>':''}</div></div>
+      <div class="rb"><button class="abtn primary" onclick="fdAsk('${id}','in')"><i class="ti ti-player-play"></i>Clock in</button></div></div>`;
+  }).join(''):`<div class="fdc-empty">${(b.shifts||[]).length?'Everyone on the roster today has clocked in.':'Nobody is on the roster today.'}</div>`;
+  if(others.length){
+    h+=`<details class="fdc-more"><summary>Not on the roster today? (${others.length})</summary><div class="fdc-grid">${others.map(p=>`<button class="abtn" onclick="fdAsk('${p.id}','in')">${esc(nameOf(p.id))}</button>`).join('')}</div></details>`;
+  }
+  h+=`<div class="privnote" style="margin-top:14px"><i class="ti ti-info-circle"></i>Clock-ins go to the owners' Timesheets page. Pay is worked out from the roster.</div>`;
+  document.getElementById('sheetBody').innerHTML=h;
+}
+function fdAsk(id,action){
+  const p=(fdClock?.staff||[]).find(x=>x.id===id);const nm=esc(p?p.name:'Someone');
+  document.getElementById('sheetBody').innerHTML=`<div class="fdc-confirm"><div class="fdc-q">${action==='in'?'Clock in':'Clock out'} <b>${nm}</b> at ${fdNowT()}?</div>
+    <div class="actions" style="justify-content:center"><button class="abtn ${action==='in'?'primary':'fdc-out'} fdc-big" id="fdcYes" onclick="fdDo('${id}','${action}')"><i class="ti ti-check"></i>Yes, ${action==='in'?'clock in':'clock out'}</button><button class="abtn fdc-big" onclick="renderClock()">Back</button></div>
+    <div class="fdc-msg" id="fdcMsg"></div></div>`;
+}
+async function fdDo(id,action){
+  const btn=document.getElementById('fdcYes');if(btn){btn.disabled=true;btn.style.opacity=.6}
+  try{
+    const r=await fdRpc('fd_clock',{p_staff:id,p_action:action});
+    try{fdClock=await fdRpc('fd_clock_board')}catch(e){}
+    const nm=esc((r&&r.name)||'');
+    if(action==='out'&&r&&r.extra_status==='waiting'&&r.extra_minutes>0){fdWhy(r);return}
+    renderClock(action==='in'?`<i class="ti ti-circle-check"></i> ${nm} clocked in at ${fdT(r&&r.clock_in)}.`:`<i class="ti ti-circle-check"></i> ${nm} clocked out at ${fdT(r&&r.clock_out)}${r&&r.hours!=null?' · '+Number(r.hours).toFixed(2)+' h paid':''}.`);
+  }catch(e){
+    const m=document.getElementById('fdcMsg');if(m)m.textContent='Not saved: '+e.message;
+    if(btn){btn.disabled=false;btn.style.opacity=1}
+  }
+}
+function fdWhy(r){
+  document.getElementById('sheetBody').innerHTML=`<div class="fdc-confirm"><div class="fdc-q"><b>${esc(r.name||'')}</b> clocked out at ${fdT(r.clock_out)}, ${r.extra_minutes} min after the shift ended.</div>
+    <div class="fdc-sub" style="text-align:center;margin-bottom:10px">Why did you stay? The owners decide whether the extra time is paid.</div>
+    <div class="fdc-grid">${FD_REASONS.map((x,i)=>`<button class="abtn" onclick="fdWhySave('${r.staff_id}',FD_REASONS[${i}])">${esc(x)}</button>`).join('')}</div>
+    <div style="display:flex;gap:8px;margin-top:12px"><input id="fdcWhy" class="fdc-in" maxlength="300" placeholder="Or type a reason"><button class="abtn primary" onclick="fdWhySave('${r.staff_id}',document.getElementById('fdcWhy').value)">Save</button></div>
+    <div class="actions" style="justify-content:center"><button class="abtn" onclick="renderClock()">Skip</button></div>
+    <div class="fdc-msg" id="fdcMsg"></div></div>`;
+}
+async function fdWhySave(id,why){
+  why=String(why||'').trim();if(!why){const m=document.getElementById('fdcMsg');if(m)m.textContent='Pick or type a reason';return}
+  try{await fdRpc('fd_clock',{p_staff:id,p_action:'reason',p_reason:why});renderClock('<i class="ti ti-circle-check"></i> Clocked out, and the reason is saved for the owners.')}
+  catch(e){const m=document.getElementById('fdcMsg');if(m)m.textContent='Not saved: '+e.message}
+}
 
 function canOpen(tab){return currentUser&&(currentUser.role==='admin'||!currentUser.allowedTabs||currentUser.allowedTabs.includes(tab))}
 function isFrontDeskLogin(){return !!(currentUser&&currentUser.role!=='admin'&&!currentUser.isOwner&&(currentUser.allowedTabs||[]).includes('front_desk'))}
