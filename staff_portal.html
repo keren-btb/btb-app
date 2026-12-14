@@ -1096,7 +1096,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <div class="field-2col">
       <div class="field">
         <div class="field-label">Employment type</div>
-        <select class="field-select" id="adminStaffEmpType">
+        <select class="field-select" id="adminStaffEmpType" onchange="tsxGstRowShow()">
           <option value="casual">Casual</option>
           <option value="part_time">Part time</option>
           <option value="full_time">Full time</option>
@@ -1105,6 +1105,7 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
       <div class="field"><div class="field-label">Hourly rate $</div><input class="field-input" type="number" id="adminStaffRate" min="0" step="0.50" placeholder="0.00"></div>
     </div>
+    <label id="adminStaffGstRow" style="display:none;align-items:center;gap:8px;font-size:13px;color:#111827;margin:-4px 0 12px"><input type="checkbox" id="adminStaffGst"> Contractor is GST registered (their invoice adds 15% GST)</label>
     <div class="field"><div class="field-label">Notes</div><input class="field-input" type="text" id="adminStaffNotes" placeholder="Internal notes…"></div>
 <div class="field">
       <div class="field-label">Active</div>
@@ -1272,7 +1273,7 @@ const H = (k) => {
 
 // BUILD VERSION — bump this every time this file is shipped, so you can confirm
 // in the header (and browser console) which copy you're actually looking at.
-const BUILD_VERSION = '2.8.0'; // v2.8.0: Timesheets page reworked for owners. 'On now' at the top: who is clocked in (change start, clock out), who is on the roster today and not clocked in yet (clock them in, or add their hours if the shift is over), who finished today; 'Someone not on the roster' adds anyone working. 'This week' grid: everyone x Mon-Sun with rostered shifts (R), timesheets coloured by where they are in approval (on now, not sent yet, sent to you, queried, approved), shifts with no clock-in in red (tap to add hours), + to add hours on any day, week totals and an Approve button per person; owners hidden unless ticked. Extra time after a shift must be decided (Pay or Don't pay) before a day can be approved, from anywhere. New 'Invoice check': pick a person and dates to see rostered vs clocked vs paid, flags (no clock-in, not rostered, extra time, public holiday, not approved), approved hours and $, compare with their invoice, CSV and print. Records where a clock-in came from (phone, front desk, owner, by hand) once SQL 2026-12-14_front_desk_clock.sql is run. | v2.7.1: Shift date headers are a lighter teal (#7dd8e3) so the dark text is easier to read. | v2.7.0: Shift date headers (Your shifts, roster, open shifts) are a solid teal block all the way across, with dark text; days with no shifts are pale teal; grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v2.6.2: 'Send a copy to me' tick under Ask them first (Create shift and Roster editor): you get a copy of the offer email; its buttons don't answer for them. | v2.6.1: Ask them first in Create shift shows that person's shifts from today up to the shift's day, so you can see their week before asking (the offer email and answer page show them the same list). Note boxes now say they're for the person to read before they answer. | v2.6.0: Ask someone first — when creating a shift (Shift list or Roster), choose a person and tick 'Ask them first': the shift is held for them (not open, not theirs yet) and they get an email with YES / NO / QUESTION buttons (shift_offer.html) plus a phone notification. They can also answer on Home ('Shifts offered to you'). YES makes it their shift; NO or a question alerts the owners (phone + email) and shows on the Roster ('Shift offers answered' box, coloured chip in their row), the Shift list ('Offered' filter) and a Home tile. Tap an offered shift to ask again with a note (answers their question), offer it to someone else, post it as open, or delete it. Uses the shift-offer edge function and SQL 2026-12-14_shift_offers.sql. | v2.5.2: Roster shift cards with a single spot get the same phone tidy-up — Unassign on the same line as the name, no green 'Assigned' tag, amber 'Not yet assigned' warning when empty. | v2.5.1: Roster shift cards on a phone — Unassign sits on the same line as the person's name, the green 'Assigned' tag is gone, and a spot with nobody in it shows an amber 'Not yet assigned' warning (the 'x of y filled' badge turns amber too). | v2.5.0: My profile has a new 'Phone calendar' box — private calendar links to see BtB bookings in your phone's own Calendar app: 'My games' for everyone, 'All bookings' for owners. Copy link, Add to iPhone (webcal) and simple steps; 'Make new links' if a link was shared by mistake. Uses the booking-calendar-feed edge function and the staff_calendar_feeds table (SQL 2026-12-08_calendar_feeds.sql). | v2.4.3: v2.4.3: My Week — everyone has their own colour (Keren purple and Joolz blue as before; everyone else gets their own from a fixed list, also on the Roster and in the legend); group requests and booking requests show in request orange on My Week, with an orange 'Request' key. New 'Resend availability email (updated)' button on My Week for owners — tick who gets it, preview, send; uses weekly-availability-email v1.2.0. | v2.4.2: Requests stand out in orange (like the calendar): days with a group request or booking request get an orange outline on the Roster, the folded line turns orange and leads with the request, a 'Waiting for you' box at the top of the Roster lists group requests with an 'Open in BtB App' button, and Home has a 'Group requests to confirm' tile for owners/admins. | v2.4.1: Group booking requests (not confirmed yet, rooms 'To be assigned') now show as '👥 Group request — not confirmed yet' on the Roster, My Week and Home instead of looking like a game with no GM, and no longer count as needing a game master. | v2.4.0: 'Add staff member' now also makes their login in one go (username from the first name, login email name@btbescaperooms.co.nz, temporary password to pass on) with job type, pay rate and hire date; an owners' to-do is added in Task Hub to set up the email forwarding; the separate 'Create a new login' card is gone. Job type 'Contractor' added. Example text that looked like real details removed. My profile: login email replaced by their username; staff can fill in their own birthday once. My hours: uses the pay rate set for them (no made-up $25), pay summary folded away by default, no automatic overtime, NZ public holidays (incl. Hawke's Bay Anniversary) paid at time-and-a-half with a day-in-lieu note; Mondayised days flagged to check. Export has a public holiday column. Cash-up is a page tick. | v2.3.0: New 'My documents' page for everyone — the staff manual, contracts and other documents (a file or a link such as a Google Doc), for everyone or for one person; 'I've read this' is recorded with the date; owners add, edit, replace, archive or delete documents, see who has and hasn't read each one, and can ask everyone to read one again; Home shows documents waiting to be read. Needs the staff documents SQL. | v2.2.0: Owners always see every page. New Staff › Logins & access (admins): 'Who sees what' grid — tick which Staff Portal pages each login sees (Home and My profile always on; Team pages only for Manager/Admin logins); each login's role and BtB page ticks; create a new login (moved here from BtB App › Settings › Logins & Roles). Page ticks are re-read every time the portal opens. | v2.1.0: Roster — each day's bookings fold into a one-line summary (tap a day, or Show all bookings). Timesheets — owners/managers can Void (with a reason, kept but not paid) or Delete for good; paid time worked out on the database from the rostered shift (paid from shift start or the later clock-in, to shift end or the earlier clock-out, to the minute); time after the shift end waits for an owner/manager to Pay or Don't pay, and staff are asked why they stayed; 'Manual Hours' is now an owners/managers-only 'Override paid hours'; CSV export has clocked and paid times. Needs SQL 2026-12-07_timesheets_void_and_paid_time.sql. | v2.0.0: Staff Portal overhaul — new look; menu grouped into Me / Shop / Team with a phone bottom bar; Home shows what needs you (tiles), your shifts and open shifts, and a 'Message the managers' box (replaces Request More Hours; owners get a phone alert; managers reply from Home); My Training moved into My profile; Roster now has Week plan + Shift list (old Shifts tab); Clock + Approve merged into Timesheets; Staff has People + Training; old hidden availability screens and their code removed. | v1.9.50: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.9.49: My Week for Gamemaster Own adds other bookings from the booking times list (they can only read their own bookings now); page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.9.48: 'Personal email' box on My Profile and in the admin staff details (Email renamed 'Login email'); no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out and a 'JWT expired' answer is renewed and retried once. | v1.9.47: Roster — each shift / free-time box grows to hold the games inside it, with start–finish times; a game outside all of the person's boxes shows in red ('⚠ … — outside free time/shift'). // v1.9.46: Roster 'Needs cover' treats a GM going out with a hire as away from drop-off to pick-up. // v1.9.45: GM ticks on booking requests (My Week, Roster) accept them properly; 'Accept for' lists people trained for the game first and asks before accepting for someone untrained; claiming a shift someone has just taken says so. // v1.9.44: Step 6 tidy-up (hidden, nothing deleted): Home 'My availability this week' card (old Morning/Midday/Evening routine), the Staff panel's old Availability grid, 'Fine-tune individual slots' and 'Recurring away blocks', and Roster's 'Old routine grid' button. Free times now live only in My Week. Previous build: 1.9.43 — v1.9.43: Booking requests — Home shows '🙋 Booking requests' for anyone asked to run a requested game (Accept / Decline; first to accept gets the shift and the customer gets their confirmation). Owners see every waiting request, who was asked and their answers, the answer-by time, and can accept for anyone. Roster: requested bookings show as 'Request' and Needs cover offers 'accept for' buttons. Previous build: 1.9.42 — v1.9.42: New Roster tab — whole week on a computer, one day on a phone: each person's free times (green, owners only) and shifts (blue), bookings and open shifts per day, 'Needs cover' list of bookings with no GM and who is free/on shift and trained; tap to give a shift (confirmed straight away, phone notification), tap a shift to change/unassign/delete; can also make someone the GM. Old Morning/Midday/Evening grid still available via 'Old routine grid'. Previous build: 1.9.41 — v1.9.41: Casual My Week shows only bookings they are running plus other bookings during their own shifts (grey); bookings outside their shifts are not shown. Previous build: 1.9.40 — v1.9.40: My Week for everyone — casual staff see their own week (own free times, own shifts, own calendar items) and can add/change free times and confirm their week; other bookings show as plain 'Booked' blocks (no customer details, no GM changes). Owners now see everyone (not just calendar-mode staff) and each person's shifts. Booking page unchanged — it does not use casual free times yet. Previous build: 1.9.39 — v1.9.39: Phone layout — menu opens from the ☰ button over the page and closes after choosing; compact header; Shifts admin stacks; timesheet and clock tables scroll sideways.
+const BUILD_VERSION = '2.8.1'; // v2.8.1: Contractors are paid their normal rate on public holidays (no time-and-a-half) in My hours, the export and Invoice check; other staff unchanged. New 'GST registered' tick for contractors (Staff details): their Invoice check shows subtotal, GST 15% and total incl. GST, and compares the invoice total with that; My hours shows them the same; the export has gst and total_incl_gst columns. Invoice check money for employees now includes time-and-a-half on public holidays, like the export. Needs SQL 2026-12-14_staff_gst_registered.sql. | v2.8.0: Timesheets page reworked for owners. 'On now' at the top: who is clocked in (change start, clock out), who is on the roster today and not clocked in yet (clock them in, or add their hours if the shift is over), who finished today; 'Someone not on the roster' adds anyone working. 'This week' grid: everyone x Mon-Sun with rostered shifts (R), timesheets coloured by where they are in approval (on now, not sent yet, sent to you, queried, approved), shifts with no clock-in in red (tap to add hours), + to add hours on any day, week totals and an Approve button per person; owners hidden unless ticked. Extra time after a shift must be decided (Pay or Don't pay) before a day can be approved, from anywhere. New 'Invoice check': pick a person and dates to see rostered vs clocked vs paid, flags (no clock-in, not rostered, extra time, public holiday, not approved), approved hours and $, compare with their invoice, CSV and print. Records where a clock-in came from (phone, front desk, owner, by hand) once SQL 2026-12-14_front_desk_clock.sql is run. | v2.7.1: Shift date headers are a lighter teal (#7dd8e3) so the dark text is easier to read. | v2.7.0: Shift date headers (Your shifts, roster, open shifts) are a solid teal block all the way across, with dark text; days with no shifts are pale teal; grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v2.6.2: 'Send a copy to me' tick under Ask them first (Create shift and Roster editor): you get a copy of the offer email; its buttons don't answer for them. | v2.6.1: Ask them first in Create shift shows that person's shifts from today up to the shift's day, so you can see their week before asking (the offer email and answer page show them the same list). Note boxes now say they're for the person to read before they answer. | v2.6.0: Ask someone first — when creating a shift (Shift list or Roster), choose a person and tick 'Ask them first': the shift is held for them (not open, not theirs yet) and they get an email with YES / NO / QUESTION buttons (shift_offer.html) plus a phone notification. They can also answer on Home ('Shifts offered to you'). YES makes it their shift; NO or a question alerts the owners (phone + email) and shows on the Roster ('Shift offers answered' box, coloured chip in their row), the Shift list ('Offered' filter) and a Home tile. Tap an offered shift to ask again with a note (answers their question), offer it to someone else, post it as open, or delete it. Uses the shift-offer edge function and SQL 2026-12-14_shift_offers.sql. | v2.5.2: Roster shift cards with a single spot get the same phone tidy-up — Unassign on the same line as the name, no green 'Assigned' tag, amber 'Not yet assigned' warning when empty. | v2.5.1: Roster shift cards on a phone — Unassign sits on the same line as the person's name, the green 'Assigned' tag is gone, and a spot with nobody in it shows an amber 'Not yet assigned' warning (the 'x of y filled' badge turns amber too). | v2.5.0: My profile has a new 'Phone calendar' box — private calendar links to see BtB bookings in your phone's own Calendar app: 'My games' for everyone, 'All bookings' for owners. Copy link, Add to iPhone (webcal) and simple steps; 'Make new links' if a link was shared by mistake. Uses the booking-calendar-feed edge function and the staff_calendar_feeds table (SQL 2026-12-08_calendar_feeds.sql). | v2.4.3: v2.4.3: My Week — everyone has their own colour (Keren purple and Joolz blue as before; everyone else gets their own from a fixed list, also on the Roster and in the legend); group requests and booking requests show in request orange on My Week, with an orange 'Request' key. New 'Resend availability email (updated)' button on My Week for owners — tick who gets it, preview, send; uses weekly-availability-email v1.2.0. | v2.4.2: Requests stand out in orange (like the calendar): days with a group request or booking request get an orange outline on the Roster, the folded line turns orange and leads with the request, a 'Waiting for you' box at the top of the Roster lists group requests with an 'Open in BtB App' button, and Home has a 'Group requests to confirm' tile for owners/admins. | v2.4.1: Group booking requests (not confirmed yet, rooms 'To be assigned') now show as '👥 Group request — not confirmed yet' on the Roster, My Week and Home instead of looking like a game with no GM, and no longer count as needing a game master. | v2.4.0: 'Add staff member' now also makes their login in one go (username from the first name, login email name@btbescaperooms.co.nz, temporary password to pass on) with job type, pay rate and hire date; an owners' to-do is added in Task Hub to set up the email forwarding; the separate 'Create a new login' card is gone. Job type 'Contractor' added. Example text that looked like real details removed. My profile: login email replaced by their username; staff can fill in their own birthday once. My hours: uses the pay rate set for them (no made-up $25), pay summary folded away by default, no automatic overtime, NZ public holidays (incl. Hawke's Bay Anniversary) paid at time-and-a-half with a day-in-lieu note; Mondayised days flagged to check. Export has a public holiday column. Cash-up is a page tick. | v2.3.0: New 'My documents' page for everyone — the staff manual, contracts and other documents (a file or a link such as a Google Doc), for everyone or for one person; 'I've read this' is recorded with the date; owners add, edit, replace, archive or delete documents, see who has and hasn't read each one, and can ask everyone to read one again; Home shows documents waiting to be read. Needs the staff documents SQL. | v2.2.0: Owners always see every page. New Staff › Logins & access (admins): 'Who sees what' grid — tick which Staff Portal pages each login sees (Home and My profile always on; Team pages only for Manager/Admin logins); each login's role and BtB page ticks; create a new login (moved here from BtB App › Settings › Logins & Roles). Page ticks are re-read every time the portal opens. | v2.1.0: Roster — each day's bookings fold into a one-line summary (tap a day, or Show all bookings). Timesheets — owners/managers can Void (with a reason, kept but not paid) or Delete for good; paid time worked out on the database from the rostered shift (paid from shift start or the later clock-in, to shift end or the earlier clock-out, to the minute); time after the shift end waits for an owner/manager to Pay or Don't pay, and staff are asked why they stayed; 'Manual Hours' is now an owners/managers-only 'Override paid hours'; CSV export has clocked and paid times. Needs SQL 2026-12-07_timesheets_void_and_paid_time.sql. | v2.0.0: Staff Portal overhaul — new look; menu grouped into Me / Shop / Team with a phone bottom bar; Home shows what needs you (tiles), your shifts and open shifts, and a 'Message the managers' box (replaces Request More Hours; owners get a phone alert; managers reply from Home); My Training moved into My profile; Roster now has Week plan + Shift list (old Shifts tab); Clock + Approve merged into Timesheets; Staff has People + Training; old hidden availability screens and their code removed. | v1.9.50: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.9.49: My Week for Gamemaster Own adds other bookings from the booking times list (they can only read their own bookings now); page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.9.48: 'Personal email' box on My Profile and in the admin staff details (Email renamed 'Login email'); no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out and a 'JWT expired' answer is renewed and retried once. | v1.9.47: Roster — each shift / free-time box grows to hold the games inside it, with start–finish times; a game outside all of the person's boxes shows in red ('⚠ … — outside free time/shift'). // v1.9.46: Roster 'Needs cover' treats a GM going out with a hire as away from drop-off to pick-up. // v1.9.45: GM ticks on booking requests (My Week, Roster) accept them properly; 'Accept for' lists people trained for the game first and asks before accepting for someone untrained; claiming a shift someone has just taken says so. // v1.9.44: Step 6 tidy-up (hidden, nothing deleted): Home 'My availability this week' card (old Morning/Midday/Evening routine), the Staff panel's old Availability grid, 'Fine-tune individual slots' and 'Recurring away blocks', and Roster's 'Old routine grid' button. Free times now live only in My Week. Previous build: 1.9.43 — v1.9.43: Booking requests — Home shows '🙋 Booking requests' for anyone asked to run a requested game (Accept / Decline; first to accept gets the shift and the customer gets their confirmation). Owners see every waiting request, who was asked and their answers, the answer-by time, and can accept for anyone. Roster: requested bookings show as 'Request' and Needs cover offers 'accept for' buttons. Previous build: 1.9.42 — v1.9.42: New Roster tab — whole week on a computer, one day on a phone: each person's free times (green, owners only) and shifts (blue), bookings and open shifts per day, 'Needs cover' list of bookings with no GM and who is free/on shift and trained; tap to give a shift (confirmed straight away, phone notification), tap a shift to change/unassign/delete; can also make someone the GM. Old Morning/Midday/Evening grid still available via 'Old routine grid'. Previous build: 1.9.41 — v1.9.41: Casual My Week shows only bookings they are running plus other bookings during their own shifts (grey); bookings outside their shifts are not shown. Previous build: 1.9.40 — v1.9.40: My Week for everyone — casual staff see their own week (own free times, own shifts, own calendar items) and can add/change free times and confirm their week; other bookings show as plain 'Booked' blocks (no customer details, no GM changes). Owners now see everyone (not just calendar-mode staff) and each person's shifts. Booking page unchanged — it does not use casual free times yet. Previous build: 1.9.39 — v1.9.39: Phone layout — menu opens from the ☰ button over the page and closes after choosing; compact header; Shifts admin stacks; timesheet and clock tables scroll sideways.
 
 // Previous build: 1.9.38 — // v1.9.38: My Week shows BtB meetings for the people going; new 'Jobs & problems' phone notification setting (My Profile).
 // Previous build: 1.9.37 — // v1.9.37: Timesheets — approvals, queries, admin time edits, "approve direct" and staff notes now check they really saved and show an error if not (before they could fail silently and still look approved). A session left clocked in from an earlier day now shows "Still clocked in from…" with a "Fix finish time" button (staff can put in the real finish time) instead of being invisible, and you can't clock in again on top of it. Clock-out before clock-in (negative hours) is refused. Timesheet CSV export shows clock times in NZ time (was UTC).
@@ -3661,7 +3662,7 @@ function renderMyTimesheets() {
         cumulativeHours += hrs;
         const ph = nzPublicHoliday(ts.work_date);
         const rateHere = Number(ts.hourly_rate_used) || Number(myStaffRecord.hourly_rate) || 0;
-        if (ph && !ph.maybe) { phHours += hrs; phPay += hrs * rateHere * 1.5; } else { normalPay += hrs * rateHere; if (ph) phMaybe.push(ph.name); }
+        if (ph && !ph.maybe && !tsxIsContractor(myStaffRecord)) { phHours += hrs; phPay += hrs * rateHere * 1.5; } else { normalPay += hrs * rateHere; if (ph && !tsxIsContractor(myStaffRecord)) phMaybe.push(ph.name); }
 
         if (ts.status === 'pending' || ts.status === 'queried' || ts.status === 'clocked_in') {
           hasPendingOrQueried = true;
@@ -3727,7 +3728,7 @@ function renderMyTimesheets() {
         <div class="pay-row"><span>Hours this week</span><span>${cumulativeHours.toFixed(2)} hrs</span></div>
         <div class="pay-row"><span>Your rate</span><span>${hourlyRate ? nzd(hourlyRate) + '/hr' : 'not set'}</span></div>
         ${phHours ? `<div class="pay-row"><span>Public holiday hours (time-and-a-half)</span><span>${phHours.toFixed(2)} hrs</span></div>` : ''}
-        <div class="pay-row"><span>Estimated pay before tax</span><span style="color:#059669; font-weight:800;">${hourlyRate || phPay ? nzd(grossPay) : '—'}</span></div>
+        ${tsxIsContractor(myStaffRecord) ? `<div class="pay-row"><span>For your invoice${tsxGst(myStaffRecord) ? ' (before GST)' : ''}</span><span style="color:#059669; font-weight:800;">${hourlyRate ? nzd(grossPay) : '—'}</span></div>${tsxGst(myStaffRecord) && hourlyRate ? `<div class="pay-row"><span>GST 15%</span><span>${nzd(grossPay * TSX_GST)}</span></div><div class="pay-row"><span>Invoice total</span><span style="font-weight:800">${nzd(grossPay * (1 + TSX_GST))}</span></div>` : ''}<div style="font-size:11px;color:#4b5563;margin-top:6px">Hours count once the owners approve them.</div>` : `<div class="pay-row"><span>Estimated pay before tax</span><span style="color:#059669; font-weight:800;">${hourlyRate || phPay ? nzd(grossPay) : '—'}</span></div>`}
         ${phHours ? '<div style="font-size:11px;color:#4b5563;margin-top:6px">If the public holiday was a day you would normally work, you also get a paid day off in lieu.</div>' : ''}
         ${phMaybe.length ? `<div style="font-size:11px;color:#b45309;margin-top:6px">${escapeHtml([...new Set(phMaybe)].join(', '))}: may count as a public holiday for you — the owners will check.</div>` : ''}
         </div>
@@ -4382,6 +4383,7 @@ async function openStaffDetail(staffId) {
   set('adminStaffEmergencyPhone', s.emergency_phone);
   set('adminStaffEmpType', s.employment_type || 'casual');
   set('adminStaffRate', s.hourly_rate);
+  { const g = document.getElementById('adminStaffGst'); if (g) g.checked = !!s.gst_registered; tsxGstRowShow(); } // v2.8.1
   set('adminStaffNotes', s.notes);
 const activeEl = document.getElementById('adminStaffActive');
   if (activeEl) activeEl.value = s.active === false ? 'false' : 'true';
@@ -4564,6 +4566,7 @@ async function saveAdminStaff() {
     emergency_phone:   document.getElementById('adminStaffEmergencyPhone')?.value.trim() || null,
     employment_type:   document.getElementById('adminStaffEmpType')?.value || 'casual',
     hourly_rate:       parseFloat(document.getElementById('adminStaffRate')?.value) || null,
+    ...(TSX_GST_COL ? { gst_registered: document.getElementById('adminStaffEmpType')?.value === 'contractor' && !!document.getElementById('adminStaffGst')?.checked } : {}), // v2.8.1
     notes:             document.getElementById('adminStaffNotes')?.value.trim() || null,
 active:            document.getElementById('adminStaffActive')?.value !== 'false',
     trusted_opener:    !adminStaffCallConfirmValue,
@@ -4686,17 +4689,20 @@ async function exportTimesheets() {
     const rows = await r.json();
     if (!rows.length) { alert('No approved timesheets in that range.'); return; }
 
-    const headers = ['staff_name','work_date','public_holiday','clock_in','clock_out','paid_start','paid_end','paid_hours','extra_minutes','extra_time','hourly_rate_used','pay_total','admin_notes','staff_notes'];
+    const headers = ['staff_name','work_date','public_holiday','clock_in','clock_out','paid_start','paid_end','paid_hours','extra_minutes','extra_time','hourly_rate_used','pay_total','gst','total_incl_gst','admin_notes','staff_notes'];
     const csvRows = rows.map(ts => {
       const staff = allStaff.find(s=>s.id===ts.staff_id);
       const ph = nzPublicHoliday(ts.work_date); // v2.4.0: public holidays worked = time-and-a-half
-      const pay = ts.hours_worked && ts.hourly_rate_used ? (ts.hours_worked * ts.hourly_rate_used * (ph && !ph.maybe ? 1.5 : 1)).toFixed(2) : '';
+      const ctr = tsxIsContractor(staff); // v2.8.1: contractors get their rate on public holidays
+      const payN = ts.hours_worked && ts.hourly_rate_used ? Math.round(ts.hours_worked * ts.hourly_rate_used * (ph && !ph.maybe && !ctr ? 1.5 : 1) * 100) / 100 : null;
+      const pay = payN != null ? payN.toFixed(2) : '';
+      const gst = payN != null && tsxGst(staff) ? Math.round(payN * TSX_GST * 100) / 100 : null;
       // v1.9.37: clock times in NZ time (were raw UTC), names quoted so a comma can't shift the columns
       const nzTime = iso => iso ? isoToNzDatetimeLocal(iso).replace('T', ' ') : '';
       return [
         `"${(staff?.name||'').replace(/"/g,"'")}"`,
         ts.work_date,
-        ph ? `"${ph.name}${ph.maybe ? ' (check)' : ''}"` : '',
+        ph ? `"${ph.name}${ctr ? ' (contractor, normal rate)' : ph.maybe ? ' (check)' : ''}"` : '',
         nzTime(ts.clock_in),
         nzTime(ts.clock_out),
         nzTime(ts.paid_start),
@@ -4706,6 +4712,8 @@ async function exportTimesheets() {
         ts.extra_status === 'paid' ? 'paid' : ts.extra_status === 'not_paid' ? 'not paid' : '',
         ts.hourly_rate_used||'',
         pay,
+        gst != null ? gst.toFixed(2) : '',
+        gst != null ? (payN + gst).toFixed(2) : pay,
         `"${(ts.admin_notes||'').replace(/"/g,"'")}"`,
         `"${(ts.staff_notes||'').replace(/"/g,"'")}"`,
       ].join(',');
@@ -5182,6 +5190,10 @@ const TSX_STATUS = { clocked_in: 'On now', pending: 'Not sent to you yet', staff
 const TSX_VIA = { portal: 'clocked on their phone', front_desk: 'clocked at the front desk', owner: 'put in by an owner', by_hand: 'added by them by hand' };
 
 // all the timesheet rows this page has loaded (the detail panel looks them up here)
+// v2.8.1: contractors are paid their rate on public holidays (no time-and-a-half); GST-registered ones add 15% GST
+function tsxIsContractor(s) { return !!s && s.employment_type === 'contractor'; }
+function tsxGst(s) { return tsxIsContractor(s) && !!s.gst_registered; }
+const TSX_GST = 0.15;
 function tsAll() {
   const seen = new Set(), out = [];
   [adminTs, timesheets, tsxWeekTs, tsxNowRows, tsxInvTs, todayTimesheets].forEach(a => (a || []).forEach(t => { if (t && !seen.has(t.id)) { seen.add(t.id); out.push(t); } }));
@@ -5190,6 +5202,13 @@ function tsAll() {
 // 'where it came from' is only sent once the database has the clocked_via column
 async function tsxCheckVia() {
   try { const r = await fetch(`${SB_URL}/rest/v1/timesheets?select=clocked_via&limit=1`, { headers: H() }); TSX_VIA_OK = r.ok; } catch (e) { TSX_VIA_OK = false; }
+  try { const r = await fetch(`${SB_URL}/rest/v1/staff?select=gst_registered&limit=1`, { headers: H() }); TSX_GST_COL = r.ok; } catch (e) { TSX_GST_COL = false; }
+  tsxGstRowShow();
+}
+let TSX_GST_COL = false;
+function tsxGstRowShow() {
+  const row = document.getElementById('adminStaffGstRow'); if (!row) return;
+  row.style.display = TSX_GST_COL && document.getElementById('adminStaffEmpType')?.value === 'contractor' ? 'flex' : 'none';
 }
 function tsxVia(v) { return TSX_VIA_OK ? { clocked_via: v } : {}; }
 async function tsxGet(path) {
@@ -5542,27 +5561,33 @@ function tsxInvBuild(pid, from, to) {
       }
       if (t.hours_override != null) info.push('Paid hours set by hand');
       const ph = nzPublicHoliday(t.work_date);
-      if (ph) { flags.push(`Public holiday (${ph.name}) — check their agreement for the rate`); level = level || 'flag'; }
+      if (ph && tsxIsContractor(s)) info.push(`Public holiday (${ph.name}): contractor, normal rate`);
+      else if (ph) { flags.push(`Public holiday (${ph.name})${ph.maybe ? ' — may not count, check' : ''}: time and a half`); level = level || 'flag'; }
     }
     if (t.clocked_via) info.push(TSX_VIA[t.clocked_via] || '');
     if (t.staff_notes) info.push('Their note: ' + t.staff_notes);
     if (t.admin_notes) info.push('Owner note: ' + t.admin_notes);
     const paidH = t.status === 'void' || t.status === 'clocked_in' ? 0 : (Number(t.hours_worked) || 0);
-    rows.push({ date: t.work_date, sort: t.work_date + (t.clock_in || ''), shift: sh, ts: t, rate, paidH, approved: t.status === 'admin_approved', flags, info, level });
+    const phx = nzPublicHoliday(t.work_date);
+    const mult = phx && !phx.maybe && !tsxIsContractor(s) ? 1.5 : 1;
+    rows.push({ date: t.work_date, sort: t.work_date + (t.clock_in || ''), shift: sh, ts: t, rate, mult, paidH, approved: t.status === 'admin_approved', flags, info, level });
   });
   tsxInvShifts.filter(sh => !sh.is_standby && !tsxInvTs.some(t => t.shift_id === sh.id) && !tsxInvTs.some(t => !t.shift_id && t.work_date === sh.shift_date && t.status !== 'void')).forEach(sh => {
     const ended = tsxShiftEnded(sh, nowL);
-    rows.push({ date: sh.shift_date, sort: sh.shift_date + 'T' + sh.custom_start_time, shift: sh, ts: null, rate: rate0, paidH: 0, approved: false,
+    rows.push({ date: sh.shift_date, sort: sh.shift_date + 'T' + sh.custom_start_time, shift: sh, ts: null, rate: rate0, mult: 1, paidH: 0, approved: false,
       flags: [ended ? 'No clock-in for this shift' : 'Coming up'], info: [], level: ended ? 'bad' : '' });
   });
   rows.sort((a, b) => a.sort.localeCompare(b.sort));
   const sum = f => rows.filter(f).reduce((a, r) => a + r.paidH, 0);
   const tot = {
-    approvedH: sum(r => r.approved), approved$: rows.filter(r => r.approved).reduce((a, r) => a + r.paidH * r.rate, 0),
+    approvedH: sum(r => r.approved), approved$: Math.round(rows.filter(r => r.approved).reduce((a, r) => a + r.paidH * r.rate * r.mult, 0) * 100) / 100,
     waitingH: sum(r => r.ts && !r.approved && r.ts.status !== 'void'), missing: rows.filter(r => r.level === 'bad').length,
     extraMin: rows.filter(r => r.ts && r.ts.extra_status === 'waiting').reduce((a, r) => a + (r.ts.extra_minutes || 0), 0),
     rates: [...new Set(rows.filter(r => r.ts && r.paidH).map(r => r.rate))]
   };
+  tot.gst = tsxGst(s) ? Math.round(tot.approved$ * TSX_GST * 100) / 100 : 0;
+  tot.total = Math.round((tot.approved$ + tot.gst) * 100) / 100;
+  tot.contractor = tsxIsContractor(s); tot.gstReg = tsxGst(s);
   return { staff: s, from, to, rows, tot };
 }
 function tsxInvRender() {
@@ -5581,12 +5606,14 @@ function tsxInvRender() {
   }).join('')}</tbody></table></div>` : `<div class="empty-state" style="padding:8px 0">No shifts or hours for ${tsxEsc(s.name || '')} in these dates.</div>`;
   el.innerHTML = `${table}
     <div class="tsx-totals">
-      <span>Approved hours</span><b>${tsxH(t.approvedH)}${t.approved$ ? ` · ${tsxMoney(t.approved$)}${rateTxt}` : ''}</b>
+      <span>Approved hours</span><b>${tsxH(t.approvedH)}${rateTxt}</b>
+      <span>${t.gstReg ? 'Subtotal' : t.contractor ? 'Total (not GST registered)' : 'Pay before tax'}</span><b>${tsxMoney(t.approved$)}</b>
+      ${t.gstReg ? `<span>GST 15%</span><b>${tsxMoney(t.gst)}</b><span>Total incl. GST</span><b>${tsxMoney(t.total)}</b>` : ''}
       ${t.waitingH ? `<span>Not approved yet</span><b style="color:#78350f">${tsxH(t.waitingH)}</b>` : ''}
       ${t.extraMin ? `<span>Extra time to decide</span><b style="color:#78350f">${t.extraMin} min</b>` : ''}
       ${t.missing ? `<span>Shifts with no clock-in</span><b style="color:#991b1b">${t.missing}</b>` : ''}
     </div>
-    <div class="tsx-cmp"><b>Their invoice says:</b> <input type="number" step="0.01" min="0" id="tsxInvH" placeholder="hours" oninput="tsxInvCompare()"> hours and/or $<input type="number" step="0.01" min="0" id="tsxInvA" placeholder="amount" oninput="tsxInvCompare()">
+    <div class="tsx-cmp"><b>Their invoice says:</b> <input type="number" step="0.01" min="0" id="tsxInvH" placeholder="hours" oninput="tsxInvCompare()"> hours and/or $<input type="number" step="0.01" min="0" id="tsxInvA" placeholder="amount" oninput="tsxInvCompare()"> ${t.gstReg ? 'total incl. GST' : 'total'}
       <div id="tsxInvCmp" style="margin-top:6px;font-weight:700"></div></div>
     <div class="btn-row" style="margin-top:10px"><button class="btn-secondary btn-sm" onclick="tsxInvCsv()"><i class="ti ti-download"></i> Download CSV</button><button class="btn-secondary btn-sm" onclick="tsxInvPrint()"><i class="ti ti-printer"></i> Print</button></div>`;
 }
@@ -5601,9 +5628,11 @@ function tsxInvCompare() {
       : `<span style="color:#991b1b">Invoice has ${tsxH(Math.abs(diff))} ${diff > 0 ? 'more' : 'fewer'} than approved (${tsxH(d.tot.approvedH)})${rate ? ` — ${tsxMoney(Math.abs(diff) * rate)} at ${tsxMoney(rate)}/h` : ''}</span>`);
   }
   if (!isNaN(a)) {
-    const diff = Math.round((a - d.tot.approved$) * 100) / 100;
-    lines.push(Math.abs(diff) < 0.01 ? `<span style="color:#15803d">✓ Amount matches the approved ${tsxMoney(d.tot.approved$)}</span>`
-      : `<span style="color:#991b1b">Invoice is ${tsxMoney(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than the approved ${tsxMoney(d.tot.approved$)}</span>`);
+    const want = d.tot.total, lbl = d.tot.gstReg ? ' (incl. GST)' : '';
+    const diff = Math.round((a - want) * 100) / 100;
+    lines.push(Math.abs(diff) < 0.01 ? `<span style="color:#15803d">✓ Amount matches the approved ${tsxMoney(want)}${lbl}</span>`
+      : `<span style="color:#991b1b">Invoice is ${tsxMoney(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than the approved ${tsxMoney(want)}${lbl}</span>`
+        + (d.tot.gstReg && Math.abs(a - d.tot.approved$) < 0.01 ? `<br><span style="color:#78350f">That's the amount before GST. Their total with GST would be ${tsxMoney(want)}.</span>` : ''));
   }
   if (lines.length && (d.tot.waitingH || d.tot.extraMin || d.tot.missing)) lines.push(`<span style="color:#78350f;font-weight:600">Some days aren't settled yet (see the list), so the approved total may still change.</span>`);
   out.innerHTML = lines.join('<br>');
@@ -5616,7 +5645,7 @@ function tsxInvLines() {
     paid: r.ts && r.ts.paid_start && r.ts.status !== 'void' ? `${tsTime(r.ts.paid_start)}-${tsTime(r.ts.paid_end)}` : '',
     hours: r.ts && r.ts.status !== 'void' && r.ts.status !== 'clocked_in' ? r.paidH : '',
     status: r.ts ? (TSX_STATUS[r.ts.status] || r.ts.status) : '', rate: r.ts ? r.rate : '',
-    amount: r.ts && r.approved ? (r.paidH * r.rate).toFixed(2) : '',
+    amount: r.ts && r.approved ? (r.paidH * r.rate * r.mult).toFixed(2) : '',
     check: [...r.flags, ...r.info.filter(Boolean)].join('; ')
   }));
 }
@@ -5625,7 +5654,7 @@ function tsxInvCsv() {
   const q = v => `"${String(v ?? '').replace(/"/g, "'")}"`;
   const head = ['day', 'rostered', 'clocked', 'paid_time', 'paid_hours', 'status', 'rate', 'approved_amount', 'to_check'];
   const lines = tsxInvLines().map(l => [l.day, q(l.rostered), q(l.clocked), q(l.paid), l.hours, q(l.status), l.rate, l.amount, q(l.check)].join(','));
-  lines.push('', `${q('Approved hours')},${Math.round(d.tot.approvedH * 100) / 100}`, `${q('Approved amount')},${d.tot.approved$.toFixed(2)}`, `${q('Not approved yet (hours)')},${Math.round(d.tot.waitingH * 100) / 100}`);
+  lines.push('', `${q('Approved hours')},${Math.round(d.tot.approvedH * 100) / 100}`, `${q(d.tot.gstReg ? 'Subtotal' : 'Approved amount')},${d.tot.approved$.toFixed(2)}`, ...(d.tot.gstReg ? [`${q('GST 15%')},${d.tot.gst.toFixed(2)}`, `${q('Total incl GST')},${d.tot.total.toFixed(2)}`] : []), `${q('Not approved yet (hours)')},${Math.round(d.tot.waitingH * 100) / 100}`);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([[head.join(','), ...lines].join('\n')], { type: 'text/csv' }));
   a.download = `btb_hours_${(d.staff.name || 'staff').split(' ')[0].toLowerCase()}_${d.from}_${d.to}.csv`;
@@ -5639,7 +5668,7 @@ function tsxInvPrint() {
   w.document.write(`<!DOCTYPE html><html><head><title>Hours · ${e(d.staff.name || '')}</title><style>body{font-family:system-ui,sans-serif;color:#111827;margin:24px}h1{font-size:20px;margin:0 0 4px}p{margin:0 0 14px;color:#1f2937}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #9ca3af;padding:5px 7px;text-align:left;vertical-align:top}th{background:#e5e7eb}.t{margin-top:14px;font-size:14px}</style></head><body>
     <h1>BtB Escape Rooms · hours for ${e(d.staff.name || '')}</h1><p>${e(tsxDay(d.from, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }))} to ${e(tsxDay(d.to, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }))}</p>
     <table><thead><tr><th>Day</th><th>Rostered</th><th>Clocked</th><th>Paid time</th><th>Hours</th><th>Status</th><th>To check</th></tr></thead><tbody>${rows}</tbody></table>
-    <div class="t"><b>Approved: ${e(tsxH(d.tot.approvedH))}${d.tot.approved$ ? ' · ' + e(tsxMoney(d.tot.approved$)) : ''}</b>${d.tot.waitingH ? ` · Not approved yet: ${e(tsxH(d.tot.waitingH))}` : ''}</div>
+    <div class="t"><b>Approved: ${e(tsxH(d.tot.approvedH))} · ${e(tsxMoney(d.tot.approved$))}${d.tot.gstReg ? ` + GST ${e(tsxMoney(d.tot.gst))} = ${e(tsxMoney(d.tot.total))} incl. GST` : ''}</b>${d.tot.waitingH ? ` · Not approved yet: ${e(tsxH(d.tot.waitingH))}` : ''}</div>
     <script>window.onload=function(){window.print()}<\/script></body></html>`);
   w.document.close();
 }
