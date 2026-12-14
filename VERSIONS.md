@@ -6,6 +6,14 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## pos.html v1.9.55 + staff_portal.html v2.10.0 + sql/2026-12-14_staff_pins.sql (14 Dec 2026)
+- This sale: the booking line shows the players for each game with − / +. Changing them changes what is owed and is saved on the booking straight away, the same as the Bookings screen. Hire bookings show the players without buttons.
+- Money off and Use voucher ask whether it comes off the booking or the products. Money off or a voucher on the booking is saved onto the booking when it is paid, or when Split between people starts. This fixes the warning that came up when a sale had only a booking.
+- Money off asks "Who is giving this?": staff tap their name, then type their own 4-number PIN. The sale line, the sale's notes and the booking show who gave it. The Bookings screen's Take money off asks the same.
+- Eftpos, Cash and Split between people sit on one row. Split has a purple border and no fill.
+- Staff Portal › My profile: new My PIN box to set or change your PIN. Staff details (owners and admins): shows whether that person has a PIN and can set a new one.
+- Database: new staff_pins table (PINs kept scrambled, nobody can read it directly), every PIN must be different, 5 wrong tries locks that PIN for 5 minutes. Functions set_my_pin, set_staff_pin, staff_pin_list, check_staff_pin.
+
 ## pos.html v1.9.54 (14 Dec 2026)
 - Bookings screen in the POS: picking Invoice for one booking, for a whole package, or for a person in Split now asks the same questions as the booking email's invoice form: name or company to invoice, contact person, email, phone, PO number, what the invoice should say, how they'd like to pay, billing address and anything else.
 - It fills in what it knows from the customer and the booking (name, email, phone, company). Picking the deposit or the full amount fills in the amount to record, which staff can still change.

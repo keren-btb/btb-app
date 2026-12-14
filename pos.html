@@ -153,14 +153,36 @@ body.psa-on #fdBack{display:none}
 .psa-total-row{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;gap:10px}
 .psa-total-row>span:first-child{font-size:20px;color:#a79fc9;font-weight:800}
 #prodSaleTotal{font-size:64px;font-weight:900;letter-spacing:-1px;line-height:1;white-space:nowrap}
-.psa-pay{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.psa-pay{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .psa-pay button{min-height:96px;border:none;border-radius:20px;color:#fff;font-size:28px;font-weight:900;cursor:pointer}
 .psa-eftpos{background:#07b4c5}
 .psa-cash{background:#22c55e}
+.psa-pay .psa-splitpay{background:transparent;border:3px solid #a78bfa;color:#f5f3ff;font-size:19px;line-height:1.15;padding:0 6px}
+.psa-pay .psa-splitpay:disabled,.psa-pay button:disabled{opacity:.45;cursor:default}
 .psa-other{width:100%;margin-top:6px;min-height:48px;border-radius:14px;border:none;background:transparent;color:#c4bde6;font-size:16px;font-weight:700;text-decoration:underline;cursor:pointer}
 .psa-bar{display:none}
 @media(max-height:760px) and (min-width:821px){.psa-pay button{min-height:76px}#prodSaleTotal{font-size:52px}.psa-line{min-height:66px}}
 /* sheets (pay, keypad, voucher, done) */
+.spin-wrap{display:none;position:fixed;inset:0;z-index:1200;background:rgba(10,6,24,.75);align-items:center;justify-content:center;padding:20px}
+.spin-wrap.open{display:flex}
+.spin-box{width:100%;max-width:520px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;background:#1a1035;color:#f5f3ff;border:1px solid rgba(167,139,250,.35);border-radius:24px;padding:18px 20px 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
+.spin-box button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
+.spin-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.spin-title{font-size:22px;font-weight:800}
+.spin-x{width:44px;height:44px;border-radius:50%;border:none;background:#2a1c56;color:#f5f3ff;font-size:26px;line-height:1}
+.spin-sub{font-size:17px;color:#e9e5fb;margin:4px 0 12px}
+.spin-names{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.spin-name{min-height:58px;border-radius:14px;border:2px solid #a78bfa;background:#2a1c56;color:#f5f3ff;font-size:18px;font-weight:700;padding:6px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.spin-name small{font-size:12px;font-weight:600;color:#fcd34d;margin-top:2px}
+.spin-name.nopin{border-style:dashed;border-color:#6d5ba8}
+.spin-dots{display:flex;justify-content:center;gap:16px;margin:8px 0 14px}
+.spin-dot{width:20px;height:20px;border-radius:50%;border:2px solid #a78bfa}
+.spin-dot.on{background:#a78bfa}
+.spin-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px;margin:0 auto}
+.spin-keys button{height:64px;border-radius:16px;border:none;background:#2a1c56;color:#f5f3ff;font-size:26px;font-weight:700}
+.spin-keys button:disabled{opacity:.4}
+.spin-msg{color:#fca5a5;font-size:16px;font-weight:600;margin:10px 0;text-align:center}
+.spin-back{display:block;width:100%;margin-top:14px;min-height:50px;border-radius:14px;border:2px solid rgba(167,139,250,.5);background:transparent;color:#f5f3ff;font-size:17px;font-weight:700}
 .psa-sheet-wrap{display:none;position:fixed;inset:0;z-index:980;background:rgba(10,6,24,.72);align-items:center;justify-content:center;padding:20px}
 .psa-sheet-wrap.open{display:flex}
 .psa-sheet{width:100%;max-width:620px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;background:#1a1035;color:#f5f3ff;border:1px solid rgba(167,139,250,.25);border-radius:28px;padding:20px 24px 22px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
@@ -194,6 +216,11 @@ body.psa-on #fdBack{display:none}
 /* v1.9.53: booking in This sale, booking picker, split between people, invoice questions */
 .psa-bkline{border-left:5px solid #22d3ee;padding-left:10px}
 .psa-bkline .psa-lname{font-size:16px}
+.psa-bkplayers{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.psa-bkpl{display:flex;align-items:center;gap:8px;font-size:15px;color:#f5f3ff;font-weight:700}
+.psa-bkpl .psa-plname{flex:1;min-width:0;overflow-wrap:anywhere;color:#c4bde6}
+.psa-bkpl button{width:40px;height:40px;border-radius:50%;border:2px solid rgba(167,139,250,.5);background:#231647;color:#f5f3ff;font-size:22px;font-weight:800;cursor:pointer;padding:0;flex-shrink:0}
+.psa-bkpl b{min-width:78px;text-align:center}
 .psa-splitbtn{margin-top:0}
 .psa-bkrow{display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(167,139,250,.15);padding:10px 0}
 .psa-bkinfo{flex:1;min-width:0}
@@ -665,12 +692,13 @@ textarea.psa-field{height:84px;padding:10px 14px;resize:vertical}
           <button onclick="psaOpen('off')">Money off</button>
           <button onclick="psaOpen('add')">Add money</button>
         </div>
+        <!-- v1.9.55: Eftpos, Cash and Split between people on one row; Split has a border, not a block colour -->
         <div class="psa-pay">
           <button class="psa-eftpos" id="psaEftposBtn" disabled onclick="psaOpen('eftpos')">Eftpos</button>
           <button class="psa-cash" id="psaCashBtn" disabled onclick="psaOpen('cash')">Cash</button>
+          <button class="psa-splitpay" id="psaSplitBtn" disabled onclick="psaSplitOpen()">Split between people</button>
         </div>
         <button class="psa-other" id="psaOtherBtn" disabled onclick="psaOpen('other')">Other ways: Stripe, bank, invoice</button>
-        <button class="psa-other psa-splitbtn" id="psaSplitBtn" disabled onclick="psaSplitOpen()">Split between people</button>
         <!-- the old 'Ready to pay' button, kept hidden so older code still finds it -->
         <button id="posProdReadyBtn" style="display:none" disabled onclick="openProdSalePay()"></button>
       </div>
@@ -1019,7 +1047,7 @@ async function callEdgeFunction(action,params={},token=null){
 
 // BUILD VERSION — bump this each time this file is shipped, so you can
 // confirm in the header (and browser console) which copy you're looking at.
-const BUILD_VERSION = '1.9.54'; // v1.9.54: On the Bookings screen, Invoice (one booking, a whole package, and a person in Split) now asks the same questions as the booking email's invoice form (name or company, contact, email, phone, PO, what the invoice should say, how they'd like to pay, billing address, anything else), filled in from the customer and the booking. Picking deposit or full amount fills in the amount. Saving records the invoice on the booking as before and also adds an invoice request (Invoices page, 'From the POS') and a to-do note on the customer, the same way as the customer's own form. | v1.9.53: This sale can hold a booking: 'Booking payment' now lists bookings with money owing (today first, with search) and 'Add' puts what is still owing into the sale next to any products (the old Bookings screen is one tap away: 'Open the Bookings screen instead'); paying saves the booking part on the booking (or across its package) like Take payment, and the products as a product sale. New 'Split between people': each person pays their own part (their items and players, an equal share, or an amount) by Eftpos, cash, Stripe or bank transfer, with an optional name and their own emailed receipt; stopping part way keeps what's paid. Invoice now asks the booking email's invoice questions (name or company, contact, email, phone, PO, what it should say, how they'll pay, billing address, anything else), filled in where known, and saves an invoice request on the Invoices page plus a to-do note on the customer, linked to the sale. | v1.9.52: v1.9.52: This sale: Use voucher, Money off and Add money now sit under the total, just above Eftpos and Cash; 'Add comment' tick box on the same line as 'Email a receipt' — ticking it opens the comment box with 'Put on receipt' (comments save with the sale as before). | v1.9.51: sale screen: '← Front desk' stands on its own on the left, with no category buttons under it; category buttons are all about the same width (long names go onto two lines on bigger screens; phones keep one row that slides sideways). | v1.9.50: smaller − / + circles on This sale (44px, still easy to tap; phones 42px) and smaller × ; new 'Comment (optional)' box on This sale — saved with the sale's notes, and printed on the emailed receipt when 'Put on receipt' is ticked. | v1.9.49: the purple inside the sale panel's border is a little lighter (#2a1c56, was #1a1035). | v1.9.48: the sale panel and the booking receipt have a clear border; 'Email a receipt' tick box with an email box on the sale screen (sent when the sale is saved), on bookings and on packages (was a link / button); emailed receipts now list every way it was paid — deposit (how, when, and the invoice number if paid on an invoice), cash (with change), Eftpos, Stripe, POLi, bank transfer, split between people, refunds, vouchers, invoices not paid yet — and what is still to pay; bookings show their invoices (paid / sent / draft) with a link to open them, and a reminder to record it on an open invoice if they pay here. | v1.9.47: 'Hide sold out' is now 'Show sold out': sold-out items are hidden unless it's ticked (sale screen and Quick Sale) | v1.9.46: POS product tiles never cut anything off: the full game name always shows (the tile grows to fit), stock sits small on the same line as the price | v1.9.45: POS sale screen: smaller category pills (still easy to tap); product tiles are compact and even with a coloured edge (no grey dot), names up to 2 lines, nothing cut off; 'Enter price' for type-your-price items and 'No price set' for $0 items instead of $0.00 | v1.9.44: Bookings list date headers are a lighter teal (#7dd8e3) so the dark text is easier to read. | v1.9.43: Bookings list date headers are a solid teal block (past days pale teal, today marked with a dark bar); grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.9.42: new sell screen for the 14" touch screen and phones (the 'split till' Keren picked): big category pills, big product tiles with the price and stock, this sale on the right with big − / + buttons and a big total, Eftpos and Cash buttons (Cash works out the change), Other ways for Stripe, bank transfer or invoice, big number pad for money off, add money and type-the-price items, a 'Sale saved' screen, and taps can't save a sale twice. Phones: two columns of tiles and a teal bar at the bottom that opens the sale. Sales save exactly as before. | v1.9.41: a booking whose total is $0 (e.g. fully paid by a voucher) now shows as Fully paid — before, a saved $0 total was read as 'no price' and the normal game price showed as owing. | v1.9.40: works with the front desk screen (?from=front_desk): a '← Front desk' button in the corner; ?cat= opens VR, Vouchers, Board games or General sale; ?product= puts that game in the cart; Take payment shows only that booking (or its package); after a booking is fully paid, a product sale or a voucher it goes back to the front desk. Nothing changes when POS is opened any other way. | v1.9.39: group bookings have an 'Add a product' button (drinks, VR casual, games).
+const BUILD_VERSION = '1.9.55'; // v1.9.55: This sale: a booking line shows its players with − / + (per game) and changing them changes what is owed, saved on the booking straight away like the Bookings screen. Money off and vouchers can come off the booking or the products ('Take it off'); on the booking they are saved onto the booking when it is paid or Split starts. Money off now asks 'Who is giving this?': pick your name, type your own 4-number PIN (Staff Portal › My profile); the line, the sale notes and the booking show who gave it. The Bookings screen's Take money off asks the same. Eftpos, Cash and Split between people sit on one row; Split has a border, no fill. Needs SQL 2026-12-14_staff_pins.sql (applied). | v1.9.54: v1.9.54: On the Bookings screen, Invoice (one booking, a whole package, and a person in Split) now asks the same questions as the booking email's invoice form (name or company, contact, email, phone, PO, what the invoice should say, how they'd like to pay, billing address, anything else), filled in from the customer and the booking. Picking deposit or full amount fills in the amount. Saving records the invoice on the booking as before and also adds an invoice request (Invoices page, 'From the POS') and a to-do note on the customer, the same way as the customer's own form. | v1.9.53: This sale can hold a booking: 'Booking payment' now lists bookings with money owing (today first, with search) and 'Add' puts what is still owing into the sale next to any products (the old Bookings screen is one tap away: 'Open the Bookings screen instead'); paying saves the booking part on the booking (or across its package) like Take payment, and the products as a product sale. New 'Split between people': each person pays their own part (their items and players, an equal share, or an amount) by Eftpos, cash, Stripe or bank transfer, with an optional name and their own emailed receipt; stopping part way keeps what's paid. Invoice now asks the booking email's invoice questions (name or company, contact, email, phone, PO, what it should say, how they'll pay, billing address, anything else), filled in where known, and saves an invoice request on the Invoices page plus a to-do note on the customer, linked to the sale. | v1.9.52: v1.9.52: This sale: Use voucher, Money off and Add money now sit under the total, just above Eftpos and Cash; 'Add comment' tick box on the same line as 'Email a receipt' — ticking it opens the comment box with 'Put on receipt' (comments save with the sale as before). | v1.9.51: sale screen: '← Front desk' stands on its own on the left, with no category buttons under it; category buttons are all about the same width (long names go onto two lines on bigger screens; phones keep one row that slides sideways). | v1.9.50: smaller − / + circles on This sale (44px, still easy to tap; phones 42px) and smaller × ; new 'Comment (optional)' box on This sale — saved with the sale's notes, and printed on the emailed receipt when 'Put on receipt' is ticked. | v1.9.49: the purple inside the sale panel's border is a little lighter (#2a1c56, was #1a1035). | v1.9.48: the sale panel and the booking receipt have a clear border; 'Email a receipt' tick box with an email box on the sale screen (sent when the sale is saved), on bookings and on packages (was a link / button); emailed receipts now list every way it was paid — deposit (how, when, and the invoice number if paid on an invoice), cash (with change), Eftpos, Stripe, POLi, bank transfer, split between people, refunds, vouchers, invoices not paid yet — and what is still to pay; bookings show their invoices (paid / sent / draft) with a link to open them, and a reminder to record it on an open invoice if they pay here. | v1.9.47: 'Hide sold out' is now 'Show sold out': sold-out items are hidden unless it's ticked (sale screen and Quick Sale) | v1.9.46: POS product tiles never cut anything off: the full game name always shows (the tile grows to fit), stock sits small on the same line as the price | v1.9.45: POS sale screen: smaller category pills (still easy to tap); product tiles are compact and even with a coloured edge (no grey dot), names up to 2 lines, nothing cut off; 'Enter price' for type-your-price items and 'No price set' for $0 items instead of $0.00 | v1.9.44: Bookings list date headers are a lighter teal (#7dd8e3) so the dark text is easier to read. | v1.9.43: Bookings list date headers are a solid teal block (past days pale teal, today marked with a dark bar); grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.9.42: new sell screen for the 14" touch screen and phones (the 'split till' Keren picked): big category pills, big product tiles with the price and stock, this sale on the right with big − / + buttons and a big total, Eftpos and Cash buttons (Cash works out the change), Other ways for Stripe, bank transfer or invoice, big number pad for money off, add money and type-the-price items, a 'Sale saved' screen, and taps can't save a sale twice. Phones: two columns of tiles and a teal bar at the bottom that opens the sale. Sales save exactly as before. | v1.9.41: a booking whose total is $0 (e.g. fully paid by a voucher) now shows as Fully paid — before, a saved $0 total was read as 'no price' and the normal game price showed as owing. | v1.9.40: works with the front desk screen (?from=front_desk): a '← Front desk' button in the corner; ?cat= opens VR, Vouchers, Board games or General sale; ?product= puts that game in the cart; Take payment shows only that booking (or its package); after a booking is fully paid, a product sale or a voucher it goes back to the front desk. Nothing changes when POS is opened any other way. | v1.9.39: group bookings have an 'Add a product' button (drinks, VR casual, games).
 // Previous build: 1.9.37 — v1.9.37: Activate voucher has a 'Date paid' box (defaults to today), and the voucher card shows the date paid.
 // Previous build: 1.9.36 — // v1.9.36: pos.html?voucher_code=<code> opens Vouchers with that voucher found (from the Vouchers box on a client). | v1.9.35: pos.html?voucher_client=<id> (the Voucher button on a client) opens Vouchers with that client's name, phone and email filled in, links the voucher to that client, and shows a Back to client link. | v1.9.34: Players boxes (voucher by players, add a room to a group) have big − / + buttons (btb_stepper.js). | v1.9.33: every voucher email (quick send on issue, Activate, Attach/Resend design) now also logs to the linked client's Emails/Calls/Notes timeline, the same way enquiry emails do — it wasn't doing this before, so sent vouchers never showed up there.
 // Previous build: 1.9.32 — // v1.9.32: hover tooltip now shows above the cursor by default (falling back below only if there's no room above) instead of below-right, so a larger mouse pointer doesn't sit over/hide the text.
@@ -1938,7 +1966,7 @@ ${(() => {
   return grouped.map(a => `
     <div class="receipt-row">
       <span class="receipt-label">
-        ${a.qty > 1 ? `<strong style="color: #07b4c5; margin-right: 4px;">${a.qty} x</strong>` : ''}${a.label}
+        ${a.qty > 1 ? `<strong style="color: #07b4c5; margin-right: 4px;">${a.qty} x</strong>` : ''}${a.label}${a.by&&a.amount<0&&!a.voucher?` <span style="font-size:11px;color:#4b5563">(by ${escapeHtml(a.by)})</span>`:''}
       </span>
       <div style="display:flex;align-items:center;gap:4px">
         <span class="receipt-amount ${a.amount < 0 ? 'negative' : ''}">
@@ -2182,7 +2210,7 @@ function buildSectionHTML(b,sect){
   if(sect==='discount'){
     return backBar('Take money off')+`
     <div class="action-panel-scroll" style="padding:14px 16px">
-      <div style="font-size:12px;color:#4b5563;margin-bottom:12px">Reduce this booking's total — e.g. a late start, an issue during the game, or a goodwill gesture. This shows on the receipt with your reason.</div>
+      <div style="font-size:12px;color:#4b5563;margin-bottom:12px">Reduce this booking's total — e.g. a late start, an issue during the game, or a goodwill gesture. This shows on the receipt with your reason. You'll pick your name and type your PIN, so the booking shows who gave it.</div>
       <div style="margin-bottom:10px">
         <label style="font-size:10px;font-weight:700;color:#07b4c5;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px">Reason</label>
         <input type="text" id="discount-reason-${b.id}" placeholder="e.g. Started late — fixing a prop" style="width:100%;font-size:13px;font-family:inherit;border:1px solid #e5e7eb;border-radius:8px;padding:8px 10px;background:#f9fafb">
@@ -2379,7 +2407,7 @@ function buildGroupCartSummaryHTML(members){
     if(m.deposit_paid){allPayments.push({amount:dep,method:m.deposit_method||'deposit',at:m.deposit_paid_at||null,memberId:m.id,idx:-1,isDeposit:true})}
     const addonRows=addons.map((a,ai)=>`
       <div class="receipt-row" style="padding-left:14px">
-        <span class="receipt-label" style="font-size:12px;color:#4b5563">${escapeHtml(a.label)}</span>
+        <span class="receipt-label" style="font-size:12px;color:#4b5563">${escapeHtml(a.label)}${a.by&&a.amount<0&&!a.voucher?' (by '+escapeHtml(a.by)+')':''}</span>
         <div style="display:flex;align-items:center;gap:4px">
           <span class="receipt-amount ${a.amount<0?'negative':''}" style="font-size:12px">$${Math.abs(parseFloat(a.amount||0)).toFixed(2)}</span>
           <button onclick="removeAddon('${m.id}',${ai})" class="addon-chip-remove" title="Remove">×</button>
@@ -2863,7 +2891,9 @@ async function applyDiscount(id){
   const addons=b.addons?JSON.parse(b.addons):[];
   const curTotal=b.total_amount??calcPrice(b.game_id,players);
   if(Math.abs(amt)>curTotal){if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent=`The most you can take off is $${Number(curTotal).toFixed(2)}.`}return}
-  addons.push({label:`Discount: ${reason}`,amount:-Math.abs(amt),at:new Date().toISOString()});
+  const who=await askStaffPin(`Who is giving $${amt.toFixed(2)} off?`); // v1.9.55: money off needs the person's own PIN
+  if(!who){if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent='Money off needs your name and PIN. Nothing was taken off.'}return}
+  addons.push({label:`Discount: ${reason}`,amount:-Math.abs(amt),at:new Date().toISOString(),by:who.name,byStaffId:who.id});
   b.addons=JSON.stringify(addons);
   b.total_amount=Math.max(0,curTotal-Math.abs(amt));
   if(!(await savePOSData(id))){refreshPanel();return}
@@ -3533,12 +3563,13 @@ function renderProdSaleCart(){
   if(el){
     if(!has){el.innerHTML='<div class="psa-empty">Tap a product to add it to this sale.</div>';}
     else{el.innerHTML=prodSaleCart.map((item,idx)=>item.bookingLine
-      ?`<div class="psa-line psa-bkline"><div class="psa-lname">${escapeHtml(item.name)}<div class="psa-lunit">Still owing on the booking</div></div><div class="psa-lamt">${psaMoney(item.price)}</div><button class="psa-x" onclick="removeProdSaleExtra(${idx})" aria-label="Take the booking out of this sale">×</button></div>`
+      ?`<div class="psa-line psa-bkline"><div class="psa-lname">${escapeHtml(item.name)}<div class="psa-lunit">Still owing on the booking</div>${psaBkPlayersHTML(item,idx)}</div><div class="psa-lamt">${psaMoney(item.price)}</div><button class="psa-x" onclick="removeProdSaleExtra(${idx})" aria-label="Take the booking out of this sale">×</button></div>`
       :item.extra
-      ?`<div class="psa-line psa-adjline${item.price<0?' minus':''}"><div class="psa-lname">${escapeHtml(item.name)}</div><div class="psa-lamt">${item.price<0?'−':'+'}${psaMoney(Math.abs(item.price*item.qty))}</div><button class="psa-x" onclick="removeProdSaleExtra(${idx})" aria-label="Remove">×</button></div>`
+      ?`<div class="psa-line psa-adjline${item.price<0?' minus':''}"><div class="psa-lname">${escapeHtml(item.name)}${item.discountBy?`<div class="psa-lunit">Given by ${escapeHtml(item.discountBy)}</div>`:''}${item.onBooking?'<div class="psa-lunit">Comes off the booking</div>':psaHasBooking()&&item.price<0?'<div class="psa-lunit">Comes off the products</div>':''}</div><div class="psa-lamt">${item.price<0?'−':'+'}${psaMoney(Math.abs(item.price*item.qty))}</div><button class="psa-x" onclick="removeProdSaleExtra(${idx})" aria-label="Remove">×</button></div>`
       :`<div class="psa-line"><div class="psa-lname">${escapeHtml(item.name)}${item.qty>1?`<div class="psa-lunit">${psaMoney(item.price)} each</div>`:''}</div><div class="psa-step"><button onclick="psaDec(${idx})" aria-label="One less">−</button><span>${item.qty}</span><button onclick="psaInc(${idx})" aria-label="One more">+</button></div><div class="psa-lamt">${psaMoney(item.price*item.qty)}</div></div>`).join('')
       +(total<0?'<div class="psa-note">The voucher is worth more than this sale, so there is nothing to pay.</div>':'')
-      +(psaHasBooking()&&prodSaleCart.filter(i=>!i.bookingLine).reduce((s,i)=>s+i.price*i.qty,0)<-0.004?'<div class="psa-note">The voucher or money off is more than the products. Take it out, and use the voucher on the Bookings screen for the booking.</div>':'');}
+      +(psaHasBooking()&&psaProdNet()<-0.004?'<div class="psa-note">The money off or voucher on the products is more than the products. Take it out with ×, and add it again on the booking.</div>':'')
+      +(psaHasBooking()&&psaBkNet()<-0.004?'<div class="psa-note">The money off or voucher on the booking is more than the booking still owes. Take it out with ×, and add a smaller amount.</div>':'');}
   }
   psaUpdateBadges();
   // Keep the old payment overlay's cart card in sync if it's open on the main (non-subsection) view
@@ -3546,7 +3577,7 @@ function renderProdSaleCart(){
     renderProdSalePayBody();
   }
 }
-function removeProdSaleExtra(idx){prodSaleCart.splice(idx,1);renderProdSaleCart()}
+function removeProdSaleExtra(idx){const it=prodSaleCart.splice(idx,1)[0];if(it&&it.bookingLine)prodSaleCart.forEach(i=>{if(i.onBooking)delete i.onBooking});renderProdSaleCart()}
 
 // ── v1.9.42: SELL SCREEN — split till (option A) ──────────────
 // The sale lines use the same shapes as before (products, variable price,
@@ -3660,6 +3691,7 @@ function psaOpen(mode){
   if(['eftpos','cash','other','voucher','off','add'].includes(mode)&&!prodSaleCart.length)return;
   psaMode=mode;psaMsg='';
   if(mode==='off'||mode==='add'||mode==='cashgiven'){psaReason='';psaKey='';psaKeyFresh=false}
+  if(mode==='off'||mode==='voucher')psaTarget='booking'; // v1.9.55
   if(mode==='cash')psaCashGiven=psaPayTotal();
   if(mode==='other')psaOtherMethod='';
   if(mode==='bookings'){psaBkSearch='';psaBkLoad();setTimeout(()=>document.getElementById('psaBkSearch')?.focus(),80)}
@@ -3725,10 +3757,10 @@ function psaRender(){
         :`<div class="psa-label">Customer name (optional)</div><input class="psa-field" type="text" id="psaCustomer" value="${escapeHtml(prodSaleCustomerVal)}" oninput="prodSaleCustomerVal=this.value" autocomplete="off">`)
       +`<button class="psa-go teal" ${psaOtherMethod?'':'disabled'} onclick="psaPay(psaOtherMethod)">${psaOtherMethod==='invoice'?'Save as an invoice':psaOtherMethod?'Paid by '+PSA_METHOD_LABEL[psaOtherMethod]+', save':'Pick how they paid'}</button>${back}<div id="prodSaleMsg" class="psa-msg"></div>`;
   }else if(psaMode==='voucher'){
-    h=head('Use voucher')+`<div class="psa-sh-sub">Type the code, or the buyer's or the recipient's name.</div>`+buildProdSaleVoucherSectHTML()+back;
+    h=head('Use voucher')+psaTargetHTML()+`<div class="psa-sh-sub">Type the code, or the buyer's or the recipient's name.</div>`+buildProdSaleVoucherSectHTML()+back;
   }else if(psaMode==='off'||psaMode==='add'){
     const off=psaMode==='off';
-    h=head(off?'Money off':'Add money')+`<div class="psa-label">Reason</div><div class="psa-chips">${PSA_REASONS[psaMode].map(r=>`<button class="psa-opt${psaReason===r?' on':''}" onclick="psaReason=${escapeHtml(JSON.stringify(r))};psaMsg='';psaRender()">${escapeHtml(r)}</button>`).join('')}</div><input class="psa-field" type="text" id="psaReasonInput" placeholder="Or type a reason" value="${escapeHtml(psaReason)}" oninput="psaReason=this.value" autocomplete="off"><div class="psa-label">${off?'Amount to take off':'Amount to add'}</div>${psaKeysHTML()}<button class="psa-go ${off?'red':'green'}" onclick="psaAdjOK()">${off?'Take '+psaMoney(psaKeyVal())+' off':'Add '+psaMoney(psaKeyVal())}</button>${back}${psaMsgHTML()}`;
+    h=head(off?'Money off':'Add money')+(off?psaTargetHTML():'')+`<div class="psa-label">Reason</div><div class="psa-chips">${PSA_REASONS[psaMode].map(r=>`<button class="psa-opt${psaReason===r?' on':''}" onclick="psaReason=${escapeHtml(JSON.stringify(r))};psaMsg='';psaRender()">${escapeHtml(r)}</button>`).join('')}</div><input class="psa-field" type="text" id="psaReasonInput" placeholder="Or type a reason" value="${escapeHtml(psaReason)}" oninput="psaReason=this.value" autocomplete="off"><div class="psa-label">${off?'Amount to take off':'Amount to add'}</div>${psaKeysHTML()}${off?'<div class="psa-sh-sub" style="margin-top:8px">Next you pick your name and type your PIN, so the sale shows who gave it.</div>':''}<button class="psa-go ${off?'red':'green'}" onclick="psaAdjOK()">${off?'Take '+psaMoney(psaKeyVal())+' off':'Add '+psaMoney(psaKeyVal())}</button>${back}${psaMsgHTML()}`;
   }else if(psaMode==='price'){
     const p=products.find(x=>x.id===vpProductId);
     if(!p){psaClose();return}
@@ -3747,11 +3779,19 @@ function psaCashGivenOK(){
   if(psaKey===''||v<t-0.004){psaMsg=psaKey===''?'Type the amount the customer gave.':`That's less than ${psaMoney(t)}.`;psaRender();return}
   psaCashGiven=v;psaMode='cash';psaMsg='';psaRender();
 }
-function psaAdjOK(){
+async function psaAdjOK(){
   const off=psaMode==='off';const reason=(psaReason||'').trim();const amt=psaKeyVal();
   if(!reason){psaMsg='Pick or type a reason.';psaRender();return}
   if(!(amt>0)){psaMsg='Type an amount more than $0.';psaRender();return}
-  if(off)prodSaleCart.push({id:'discount_'+Date.now(),name:`Discount: ${reason}`,price:-Math.abs(amt),qty:1,extra:true,discountReason:reason});
+  const onBk=off&&psaTargetIsBooking();
+  if(onBk&&amt>psaBkNet()+0.004){psaMsg=`The booking only has ${psaMoney(Math.max(0,psaBkNet()))} still owing.`;psaRender();return}
+  let who=null;
+  if(off){ // v1.9.55: money off needs the person's own PIN, so the sale records who gave it
+    who=await askStaffPin(`Who is giving ${psaMoney(amt)} off?`);
+    if(!who){psaMsg='Money off needs your name and PIN. Nothing was taken off.';psaRender();return}
+    if(psaMode!=='off')return;
+  }
+  if(off)prodSaleCart.push({id:'discount_'+Date.now(),name:`Discount: ${reason}`,price:-Math.abs(amt),qty:1,extra:true,discountReason:reason,discountBy:who.name,discountById:who.id,...(onBk?{onBooking:true}:{})});
   else prodSaleCart.push({id:'addmoney_'+Date.now(),name:`Added: ${reason}`,price:Math.abs(amt),qty:1,extra:true,addMoneyReason:reason});
   renderProdSaleCart();psaClose();
 }
@@ -3884,7 +3924,7 @@ async function psaBkPay(line,amt,method,o){
 async function psaSaveProducts(o){
   const lines=o.lines||[];const first=o.stock!==false;
   const v=first?lines.filter(i=>i.voucherId):[],dl=first?lines.filter(i=>i.discountReason):[],al=first?lines.filter(i=>i.addMoneyReason):[];
-  const notesParts=[...(o.comment?[`Comment: ${o.comment}`]:[]),...v.map(i=>`Voucher used: ${i.voucherCode}`),...dl.map(i=>`Discount: ${i.discountReason} (-$${Math.abs(i.price).toFixed(2)})`),...al.map(i=>`Added: ${i.addMoneyReason} (+$${Math.abs(i.price).toFixed(2)})`),...(o.notesExtra||[])];
+  const notesParts=[...(o.comment?[`Comment: ${o.comment}`]:[]),...v.map(i=>`Voucher used: ${i.voucherCode}`),...dl.map(i=>`Discount: ${i.discountReason} (-$${Math.abs(i.price).toFixed(2)})${i.discountBy?' by '+i.discountBy:''}`),...al.map(i=>`Added: ${i.addMoneyReason} (+$${Math.abs(i.price).toFixed(2)})`),...(o.notesExtra||[])];
   const notes=notesParts.length?notesParts.join(' · '):null;
   const r=await fetch(`${SB_URL}/rest/v1/quick_sales`,{method:'POST',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify({items:JSON.stringify(first?lines:[]),total_amount:psaR2(o.total),method:o.method,invoice_email:o.invoiceEmail||null,customer_name:o.customer||null,status:o.method==='invoice'?'invoice_pending':'paid',sold_at:new Date().toISOString(),sold_by:currentUser?.name||null,notes})});
   if(!r.ok)throw new Error(await r.text());
@@ -3903,6 +3943,161 @@ async function psaSaveProducts(o){
     if(vf.length)warn.push('voucher not marked used: '+vf.join(', '));
   }
   return{id:row.id||null,notes,warn};
+}
+
+// ── v1.9.55: player numbers on a booking line, and money off / vouchers that come off the booking ──
+let psaTarget='booking';
+function psaSaleHasProducts(){return prodSaleCart.some(i=>!i.extra)}
+function psaTargetIsBooking(){return psaHasBooking()&&(psaTarget==='booking'||!psaSaleHasProducts())}
+function psaTargetHTML(){
+  if(!psaHasBooking())return'';
+  if(!psaSaleHasProducts())return'<div class="psa-sh-sub">This comes off the booking.</div>';
+  return`<div class="psa-label">Take it off</div><div class="psa-chips">${[['booking','The booking'],['products','The products']].map(([k,l])=>`<button class="psa-opt${psaTarget===k?' on':''}" onclick="psaTarget='${k}';psaMsg='';psaRender()">${l}</button>`).join('')}</div>`;
+}
+// what the products come to (money off / vouchers on the products count; those on the booking don't)
+function psaProdNet(){return psaR2(prodSaleCart.filter(i=>!i.bookingLine&&!i.onBooking).reduce((s,i)=>s+i.price*i.qty,0))}
+// what the booking comes to after its own money off / vouchers
+function psaBkNet(){const bk=prodSaleCart.find(i=>i.bookingLine);if(!bk)return 0;return psaR2(bk.price+prodSaleCart.filter(i=>i.onBooking).reduce((s,i)=>s+i.price*i.qty,0))}
+function psaBkMembers(line){return line.bk.ids.map(id=>bookings.find(x=>x.id===id)).filter(Boolean)}
+function psaBkRefreshLine(line){
+  const ms=psaBkMembers(line);if(!ms.length)return;
+  const owing=psaR2(ms.reduce((s,m)=>s+psaBkOwing(m),0));
+  line.price=owing;line.bk.owing=owing;line.bk.players=Math.max(1,...ms.map(m=>m.players_booked||1));line.bk.depositDue=Math.min(psaBkDepositDue(ms),owing);
+}
+function psaBkPlayersHTML(line,idx){
+  const ms=psaBkMembers(line);
+  if(!ms.length)return`<div class="psa-bkplayers"><div class="psa-bkpl"><span class="psa-plname">Players</span><b>${line.bk.players}</b></div></div>`;
+  return`<div class="psa-bkplayers">${ms.map(m=>{const n=m.players_booked||1,lab=`${n} player${n===1?'':'s'}`,nm=ms.length>1?escapeHtml(m.name||'Game'):'Players';
+    return m.play_location==='hire'?`<div class="psa-bkpl"><span class="psa-plname">${nm}</span><b>${lab}</b><span class="psa-lunit">hire price</span></div>`
+      :`<div class="psa-bkpl"><span class="psa-plname">${nm}</span><button onclick="psaBkPlayers(${idx},'${m.id}',-1)" aria-label="One less player">−</button><b>${lab}</b><button onclick="psaBkPlayers(${idx},'${m.id}',1)" aria-label="One more player">+</button></div>`}).join('')}</div>`;
+}
+// Changes the players on the booking itself (saved straight away, priced the same way as on the Bookings screen)
+async function psaBkPlayers(idx,id,delta){
+  const line=prodSaleCart[idx];if(!line||!line.bookingLine||psaBusy)return;
+  const b=bookings.find(x=>x.id===id);if(!b){alert('This booking needs opening again. Take it out with × and add it again from Booking payment.');return}
+  if(b.play_location==='hire')return;
+  psaBusy=true;
+  try{
+    await reloadPOSBooking(id);
+    const limits=(bookingConfig.gamePlayerLimits||{})[b.game_id]||{min:1,max:20};
+    const current=b.players_booked||1;
+    const next=Math.max(limits.min||1,Math.min(limits.max||20,current+delta));
+    if(next!==current){
+      const oldBase=calcPrice(b.game_id,current),newBase=calcPrice(b.game_id,next);
+      b.players_booked=next;b.total_amount=(b.total_amount??oldBase)+(newBase-oldBase);
+      if(next!==null)b.meta=`${next} player${next!==1?'s':''}`;
+      await savePOSData(id);
+    }else if(delta<0&&current<=(limits.min||1))alert(`${b.name||'This game'} needs at least ${limits.min||1} players.`);
+    else if(delta>0)alert(`${b.name||'This game'} takes at most ${limits.max||20} players.`);
+  }finally{psaBusy=false}
+  psaBkRefreshLine(line);renderProdSaleCart();
+}
+// Saves the money off / vouchers that come off the booking onto the booking, the same way as the Bookings screen:
+// a minus line on the booking (Discount: reason, or the voucher) and the booking's total goes down. A voucher is marked used on that booking.
+async function psaBkApplyAdj(line,adj){
+  for(const id of line.bk.ids)await reloadPOSBooking(id);
+  const ms=psaBkMembers(line);
+  if(!ms.length)throw new Error('the booking was not found. Take it out with × and add it again from Booking payment');
+  let saved=0;
+  for(const a of adj){
+    const det=ms.map(m=>({m,owing:psaBkOwing(m)})).filter(d=>d.owing>0.004).sort((x,y)=>y.owing-x.owing);
+    const all=psaR2(det.reduce((s,d)=>s+d.owing,0));
+    let amt=Math.min(psaR2(Math.abs(a.price*a.qty)),all);
+    if(amt<=0.004)continue;
+    const at=new Date().toISOString();
+    if(a.voucherId){
+      const vr=await fetch(`${SB_URL}/rest/v1/vouchers?id=eq.${a.voucherId}&status=eq.active`,{method:'PATCH',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify({status:'used',used_at:at,used_on_booking:det[0].m.id})});
+      if(!vr.ok)throw new Error(await vr.text());
+      if(!(await vr.json()).length)throw new Error(`voucher ${a.voucherCode} has already been used, so it was not taken off`);
+    }
+    let first=true;
+    for(const d of det){
+      if(amt<=0.004)break;
+      const share=psaR2(Math.min(d.owing,amt));
+      const m=d.m,players=m.players_booked||1;
+      const addons=posArr(m.addons);
+      const e=a.voucherId?{label:a.voucherLabel||a.name,amount:-share,at,...(first?{voucher:a.voucherCode,voucherId:a.voucherId}:{})}:{label:`Discount: ${a.discountReason}`,amount:-share,at};
+      if(a.discountBy){e.by=a.discountBy;if(a.discountById)e.byStaffId=a.discountById} // v1.9.55: who gave it (their PIN)
+      else if(currentUser?.name)e.by=currentUser.name;
+      addons.push(e);m.addons=JSON.stringify(addons);
+      m.total_amount=Math.max(0,psaR2((m.total_amount??calcPrice(m.game_id,players))-share));
+      if(!(await savePOSData(m.id))){
+        if(a.voucherId&&first)await fetch(`${SB_URL}/rest/v1/vouchers?id=eq.${a.voucherId}`,{method:'PATCH',headers:H(),body:JSON.stringify({status:'active',used_at:null,used_on_booking:null})}).catch(()=>{});
+        throw new Error(saved>0?`only part of the money off was saved on the booking. Check the booking before trying again`:'the money off was not saved on the booking');
+      }
+      amt=psaR2(amt-share);saved++;first=false;
+    }
+  }
+  // the money off is now on the booking: take it out of This sale and show what the booking now owes
+  prodSaleCart=prodSaleCart.filter(i=>!i.onBooking);
+  psaBkRefreshLine(line);renderProdSaleCart();
+}
+
+// ── v1.9.55: Who is doing this? Staff pick their name, then type their own 4-number PIN (set in Staff Portal › My profile).
+// askStaffPin(title) → Promise of {id,name} when the PIN is right, or null if they cancel. Checked on the database (check_staff_pin).
+let spin=null;
+function askStaffPin(title){
+  return new Promise(resolve=>{
+    if(spin)spin.resolve(null);
+    spin={title:title||'Who is doing this?',resolve,list:null,err:'',pick:null,pin:'',busy:false,msg:''};
+    let w=document.getElementById('spinWrap');
+    if(!w){w=document.createElement('div');w.id='spinWrap';w.className='spin-wrap';w.innerHTML='<div class="spin-box" id="spinBox" role="dialog" aria-modal="true"></div>';w.addEventListener('click',e=>{if(e.target===w)spinClose()});document.body.appendChild(w)}
+    w.classList.add('open');spinRender();spinLoad();
+  });
+}
+async function spinLoad(){
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/rpc/staff_pin_list`,{method:'POST',headers:H(),body:'{}'});
+    if(!r.ok)throw new Error(await r.text()||('Error '+r.status));
+    const rows=await r.json();
+    if(!spin)return;
+    spin.list=(rows||[]).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+  }catch(e){console.error(e);if(spin)spin.err='Could not load the staff list. Check the internet and try again.'}
+  spinRender();
+}
+function spinClose(){if(!spin||spin.busy)return;const s=spin;spin=null;document.getElementById('spinWrap')?.classList.remove('open');s.resolve(null)}
+function spinPick(id){
+  if(!spin||!spin.list)return;const p=spin.list.find(x=>x.id===id);if(!p)return;
+  spin.msg='';
+  if(!p.has_pin){spin.msg=`${p.name} has no PIN yet. They can set one in Staff Portal › My profile.`;spinRender();return}
+  spin.pick=p;spin.pin='';spinRender();
+}
+function spinKey(k){
+  if(!spin||!spin.pick||spin.busy)return;
+  if(k==='⌫')spin.pin=spin.pin.slice(0,-1);
+  else if(spin.pin.length<4)spin.pin+=k;
+  spin.msg='';spinRender();
+  if(spin.pin.length===4)spinCheck();
+}
+async function spinCheck(){
+  const s=spin;if(!s||!s.pick)return;
+  s.busy=true;spinRender();
+  let res=null;
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/rpc/check_staff_pin`,{method:'POST',headers:H(),body:JSON.stringify({p_staff_id:s.pick.id,p_pin:s.pin})});
+    if(!r.ok)throw new Error(await r.text()||('Error '+r.status));
+    res=await r.json();
+  }catch(e){console.error(e);res={ok:false,msg:'Could not check the PIN. Check the internet and try again.'}}
+  if(spin!==s)return;
+  s.busy=false;
+  if(res&&res.ok){spin=null;document.getElementById('spinWrap')?.classList.remove('open');s.resolve({id:s.pick.id,name:res.name||s.pick.name});return}
+  s.pin='';s.msg=(res&&res.msg)||'Wrong PIN.';spinRender();
+}
+function spinRender(){
+  const b=document.getElementById('spinBox');if(!b||!spin)return;
+  const head=`<div class="spin-head"><div class="spin-title">${escapeHtml(spin.title)}</div><button class="spin-x" onclick="spinClose()" aria-label="Close">×</button></div>`;
+  const msg=spin.msg?`<div class="spin-msg">${escapeHtml(spin.msg)}</div>`:'';
+  if(!spin.pick){
+    let body;
+    if(spin.err)body=`<div class="spin-msg">${escapeHtml(spin.err)}</div><button class="spin-back" onclick="spin.err='';spinRender();spinLoad()">Try again</button>`;
+    else if(!spin.list)body=`<div class="spin-sub">Loading the staff list…</div>`;
+    else if(!spin.list.length)body=`<div class="spin-sub">No staff found.</div>`;
+    else body=`<div class="spin-sub">Tap your name.</div><div class="spin-names">${spin.list.map(p=>`<button class="spin-name${p.has_pin?'':' nopin'}" onclick="spinPick('${p.id}')">${escapeHtml(p.name||'')}${p.has_pin?'':'<small>No PIN yet</small>'}</button>`).join('')}</div>`;
+    b.innerHTML=head+body+msg+`<button class="spin-back" onclick="spinClose()">Cancel</button>`;
+    return;
+  }
+  const dots=[0,1,2,3].map(i=>`<span class="spin-dot${i<spin.pin.length?' on':''}"></span>`).join('');
+  b.innerHTML=head+`<div class="spin-sub">${escapeHtml(spin.pick.name)}, type your PIN.</div><div class="spin-dots">${dots}</div>${spin.busy?'<div class="spin-sub" style="text-align:center">Checking…</div>':''}${msg}<div class="spin-keys">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k===''?'<span></span>':`<button onclick="spinKey('${k}')" ${spin.busy?'disabled':''} aria-label="${k==='⌫'?'Delete':k}">${k}</button>`).join('')}</div><button class="spin-back" onclick="if(!spin.busy){spin.pick=null;spin.pin='';spin.msg='';spinRender()}">Not me, pick another name</button>`;
 }
 
 // ── Invoice: the same questions as the booking email's invoice form (invoice_request.html), filled in where we know ──
@@ -3935,8 +4130,9 @@ async function psaInvPrefill(){
 }
 function psaInvFormHTML(){
   const I=psaInv,f=(k,label,type)=>`<div class="psa-label">${label}</div><input class="psa-field" type="${type||'text'}" value="${escapeHtml(I[k])}" oninput="psaInv.${k}=this.value" autocomplete="off"${type==='email'?' autocapitalize="off"':''}>`;
-  const bk=prodSaleCart.find(i=>i.bookingLine),onlyBk=bk&&!prodSaleCart.some(i=>!i.bookingLine);
-  const whats=[...(onlyBk&&bk.bk.depositDue>0?[['deposit',`The deposit now (${psaMoney(bk.bk.depositDue)}), the rest on the day`]]:[]),['full_now','The full amount now'],['full_after','The full amount after they play (due within 4 days)']];
+  const bk=prodSaleCart.find(i=>i.bookingLine),onlyBk=bk&&!prodSaleCart.some(i=>!i.bookingLine&&!i.onBooking);
+  const depNow=bk?Math.min(bk.bk.depositDue,psaBkNet()):0;
+  const whats=[...(onlyBk&&depNow>0.004?[['deposit',`The deposit now (${psaMoney(depNow)}), the rest on the day`]]:[]),['full_now','The full amount now'],['full_after','The full amount after they play (due within 4 days)']];
   if(!whats.some(w=>w[0]===I.what))I.what='full_now';
   return`<div class="psa-invbox"><div class="psa-sh-sub" style="margin-top:0">Who should we invoice? These are the questions from the booking email's invoice form.</div>`
     +f('org','Name or company to invoice *')+f('contact','Contact person')+f('email','Email to send the invoice to *','email')+f('phone','Phone','tel')
@@ -4075,9 +4271,11 @@ async function psaPayMixed(method,rcptTo){
   const msg=document.getElementById('prodSaleMsg');
   const say=t=>{if(msg){msg.style.color='#fca5a5';msg.textContent=t}};
   const bk=prodSaleCart.find(i=>i.bookingLine);
-  const other=prodSaleCart.filter(i=>!i.bookingLine);
+  const other=prodSaleCart.filter(i=>!i.bookingLine&&!i.onBooking); // v1.9.55: money off / vouchers on the booking go on the booking
+  const bkAdj=prodSaleCart.filter(i=>i.onBooking);
   const prodNet=psaR2(other.reduce((s,i)=>s+i.price*i.qty,0));
-  if(bk&&prodNet<-0.004){say('The voucher or money off is more than the products. Take it out, and use the voucher on the Bookings screen for the booking.');return}
+  if(bk&&prodNet<-0.004){say('The money off or voucher on the products is more than the products. Take it out with ×, and add it again on the booking.');return}
+  if(bk&&psaBkNet()<-0.004){say('The money off or voucher on the booking is more than the booking still owes. Take it out with ×, and add a smaller amount.');return}
   const inv=method==='invoice';
   if(inv){
     if(!String(psaInv.org||'').trim()){say('Type the name or company to invoice.');return}
@@ -4094,7 +4292,12 @@ async function psaPayMixed(method,rcptTo){
   const warn=[];let bkDone=0,saleId=null;
   const hasProducts=other.length>0;
   if(bk){
-    const want=inv&&psaInv.what==='deposit'&&!hasProducts?Math.min(bk.bk.depositDue,bk.price):bk.price;
+    const bkNet=psaBkNet();
+    if(bkAdj.length){
+      try{await psaBkApplyAdj(bk,bkAdj)}
+      catch(e){psaBusy=false;document.querySelectorAll('#psaSheet button').forEach(b=>b.disabled=false);say('Not saved: '+e.message);return}
+    }
+    const want=inv&&psaInv.what==='deposit'&&!hasProducts?Math.min(bk.bk.depositDue,bkNet):bkNet;
     try{bkDone=await psaBkPay(bk,want,method,{invoiceEmail:inv?psaInv.email.trim():null,note:!hasProducts&&comment?comment:null})}
     catch(e){psaBusy=false;document.querySelectorAll('#psaSheet button').forEach(b=>b.disabled=false);say('Not saved: '+e.message);return}
     if(bkDone<want-0.004)warn.push(`The booking only had ${psaMoney(bkDone)} still owing, so that is what went on the booking.`);
@@ -4123,14 +4326,22 @@ async function psaPayMixed(method,rcptTo){
 // ── Split between people ──
 let psaSplit=null;
 function psaSplitNewCur(){return{way:'items',name:'',method:'',qty:{},players:0,cashGiven:null,rcpt:false,email:''}}
-function psaSplitOpen(){
+async function psaSplitOpen(){
   if(psaBusy||!prodSaleCart.length)return;
   if(psaSplit&&!psaSplit.done){psaOpen('split');return}
   const bk=prodSaleCart.find(i=>i.bookingLine);
+  if(bk&&psaProdNet()<-0.004){alert('The money off or voucher on the products is more than the products. Take it out with ×, and add it again on the booking.');return}
+  if(bk&&psaBkNet()<-0.004){alert('The money off or voucher on the booking is more than the booking still owes. Take it out with ×, and add a smaller amount.');return}
+  // v1.9.55: money off / vouchers on the booking are saved on the booking first, so each person's share is worked out from what is left
+  const bkAdj=prodSaleCart.filter(i=>i.onBooking);
+  if(bk&&bkAdj.length){
+    psaBusy=true;
+    try{await psaBkApplyAdj(bk,bkAdj)}catch(e){psaBusy=false;alert('Not saved: '+e.message);return}
+    psaBusy=false;
+  }
   const other=prodSaleCart.filter(i=>!i.bookingLine);
   const gross=psaR2(other.filter(i=>!i.extra).reduce((s,i)=>s+i.price*i.qty,0));
   const net=psaR2(other.reduce((s,i)=>s+i.price*i.qty,0));
-  if(bk&&net<-0.004){alert('The voucher or money off is more than the products. Take it out, and use the voucher on the Bookings screen for the booking.');return}
   if(psaPayTotal()<=0){alert('There is nothing to pay on this sale.');return}
   psaSplit={done:false,n:2,people:[],warn:[],bkLine:bk?JSON.parse(JSON.stringify(bk)):null,otherLines:other.map(i=>({...i})),
     lines:prodSaleCart.map((i,idx)=>({i,idx})).filter(x=>!x.i.extra).map(x=>({idx:x.idx,name:x.i.name,price:x.i.price,left:x.i.qty})),
@@ -4463,6 +4674,12 @@ async function applyProdSaleVoucher(){
     // Note: unlike bookings, the voucher isn't marked "used" here — that only
     // happens once the sale actually completes (see completeProdSale), so an
     // abandoned/back-buttoned sale never leaves a good voucher stuck as used.
+    if(psaMode==='voucher'&&psaTargetIsBooking()){ // v1.9.55: the voucher goes on the booking in This sale
+      const room=Math.max(0,psaBkNet());
+      if(room<=0.004){if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent='The booking has nothing left owing. Pick "The products" to use the voucher on them.'}return}
+      const use=Math.min(discount,room);
+      prodSaleCart.push({id:'voucher_'+v.id,name:label+(use<discount-0.004?` (${psaMoney(use)} of it used)`:''),price:-psaR2(use),qty:1,extra:true,voucherId:v.id,voucherCode:code,voucherLabel:label,onBooking:true});
+    }else
     prodSaleCart.push({id:'voucher_'+v.id,name:label,price:-discount,qty:1,extra:true,voucherId:v.id,voucherCode:code});
     if(input)input.value='';
     if(msgEl){msgEl.style.color='#15803d';msgEl.textContent=`✓ ${label} applied`}
@@ -4481,7 +4698,7 @@ function stepAmountField(fieldId,delta){
 }
 
 // ── Discount ("take money off") for Product Sale ───
-function applyProdSaleDiscount(){
+async function applyProdSaleDiscount(){
   const reasonEl=document.getElementById('posProdPayDiscReason');
   const amtEl=document.getElementById('posProdPayDiscAmt');
   const msgEl=document.getElementById('posProdPayDiscMsg');
@@ -4489,7 +4706,9 @@ function applyProdSaleDiscount(){
   const amt=parseFloat(amtEl?.value)||0;
   if(!reason){if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent='Please enter a reason.'}return}
   if(!amt||amt<=0){if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent='Enter an amount greater than $0.'}return}
-  prodSaleCart.push({id:'discount_'+Date.now(),name:`Discount: ${reason}`,price:-Math.abs(amt),qty:1,extra:true,discountReason:reason});
+  const who=await askStaffPin(`Who is giving $${amt.toFixed(2)} off?`); // v1.9.55
+  if(!who){if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent='Money off needs your name and PIN. Nothing was taken off.'}return}
+  prodSaleCart.push({id:'discount_'+Date.now(),name:`Discount: ${reason}`,price:-Math.abs(amt),qty:1,extra:true,discountReason:reason,discountBy:who.name,discountById:who.id});
   renderProdSaleCart();
   if(msgEl){msgEl.style.color='#15803d';msgEl.textContent=`✓ $${amt.toFixed(2)} taken off`}
   setTimeout(()=>closeProdSalePaySect(),600);
@@ -4527,7 +4746,7 @@ async function completeProdSale(){
   const discountLines=prodSaleCart.filter(i=>i.discountReason);
   const addMoneyLines=prodSaleCart.filter(i=>i.addMoneyReason);
   const saleComment=(typeof psaComment!=='undefined'?String(psaComment||''):'').trim(); // v1.9.50
-  const notesParts=[...(saleComment?[`Comment: ${saleComment}`]:[]),...voucherLines.map(i=>`Voucher used: ${i.voucherCode}`),...discountLines.map(i=>`Discount: ${i.discountReason} (-$${Math.abs(i.price).toFixed(2)})`),...addMoneyLines.map(i=>`Added: ${i.addMoneyReason} (+$${Math.abs(i.price).toFixed(2)})`)];
+  const notesParts=[...(saleComment?[`Comment: ${saleComment}`]:[]),...voucherLines.map(i=>`Voucher used: ${i.voucherCode}`),...discountLines.map(i=>`Discount: ${i.discountReason} (-$${Math.abs(i.price).toFixed(2)})${i.discountBy?' by '+i.discountBy:''}`),...addMoneyLines.map(i=>`Added: ${i.addMoneyReason} (+$${Math.abs(i.price).toFixed(2)})`)];
   msgEl.style.color='#4b5563';msgEl.textContent='Saving…';
   try{
     const r=await fetch(`${SB_URL}/rest/v1/quick_sales`,{method:'POST',headers:{...H(),'Prefer':'return=minimal'},body:JSON.stringify({items:JSON.stringify(prodSaleCart),total_amount:total,method:prodSaleMethod,invoice_email:invoiceEmail,customer_name:customer,status:prodSaleMethod==='invoice'?'invoice_pending':'paid',sold_at:new Date().toISOString(),sold_by:currentUser?.name||null,notes:notesParts.length?notesParts.join(' · '):null})});
