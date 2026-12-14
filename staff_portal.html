@@ -367,8 +367,45 @@ body{background:#f5f4fa;min-height:100vh;min-height:100dvh;font-family:-apple-sy
 .tg-cell-btn.train-none{background:#f9fafb;color:#4b5563}
 .tg-cell-btn.train-qualified{background:#dcfce7;color:#15803d}
 .tg-cell-btn.train-partial{background:#fef3c7;color:#d97706}
-.tg-reset-btn{display:block;width:100%;border:none;border-top:1px dashed #e5e7eb;background:#fff;cursor:pointer;font-family:inherit;font-size:11px;font-weight:600;padding:5px 6px;color:#4b5563}
-.tg-reset-btn.on{background:#e0f2fe;color:#0369a1}
+.training-grid-table tbody tr:nth-child(even) .tg-staff-name{background:#eef9fb}
+.training-grid-table tbody tr{border-bottom:3px solid #e5e7eb}
+.training-grid-table tbody tr:hover td{outline:0}
+.training-grid-table tbody tr:hover .tg-staff-name{background:#7dd8e3;color:#1a1035}
+.tg-cell-btn .tg-line{display:block;line-height:1.35}
+.tg-cell-btn .tg-reset{font-weight:600;color:#1f2937;margin-top:3px;font-size:11px}
+.tg-cell-btn.train-start{background:#ede9fe;color:#4c1d95}
+/* v2.9.0 training: by person */
+.tr-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.tr-who{font-size:13px;font-weight:700;color:#111827;display:flex;align-items:center;gap:6px}
+.tr-who select{font-family:inherit;font-size:14px;padding:7px 10px;border:1px solid #9ca3af;border-radius:8px;color:#111827;background:#fff}
+.tr-note{background:#fef3c7;border:1px solid #f59e0b;color:#78350f;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.tr-person{background:#fff;border:2px solid #07b4c5;border-radius:12px;margin-bottom:16px;overflow:hidden}
+.tr-person.flash{box-shadow:0 0 0 4px #fde68a}
+.tr-person-head{background:#7dd8e3;color:#1a1035;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tr-person-name{font-size:17px;font-weight:800}
+.tr-person-sum{font-size:12px;font-weight:700;color:#1a1035;margin-left:auto}
+.tr-game{display:grid;grid-template-columns:minmax(120px,1.1fr) 1fr 1fr;gap:10px 14px;align-items:start;padding:10px 14px;border-top:1px solid #d1d5db}
+.tr-game:nth-child(odd){background:#f8fafc}
+.tr-game.flash{background:#fef9c3}
+.tr-game-name{font-size:14px;font-weight:700;color:#111827;padding-top:6px}
+.tr-field label{display:block;font-size:11px;font-weight:800;color:#374151;text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px}
+.tr-field select{width:100%;font-family:inherit;font-size:13px;font-weight:600;padding:7px 8px;border:1px solid #9ca3af;border-radius:8px;color:#111827;background:#fff}
+.tr-field select.lv-ok{background:#dcfce7;border-color:#16a34a;color:#14532d}
+.tr-field select.lv-mid{background:#fef3c7;border-color:#d97706;color:#78350f}
+.tr-field select.lv-start{background:#ede9fe;border-color:#7c3aed;color:#4c1d95}
+.tr-by{font-size:11px;color:#374151;margin-top:3px}
+.tr-check{font-size:12px;font-weight:700;color:#92400e;margin-top:3px}
+.tr-key{margin-top:8px;font-size:13px;color:#111827}
+.tr-key summary{cursor:pointer;font-weight:700;color:#1a1035}
+.tr-key ul{margin:6px 0 10px 18px;padding:0}
+.tr-key li{margin:3px 0}
+@media (max-width:640px){
+  .tr-game{grid-template-columns:1fr}
+  .tr-game-name{padding-top:0}
+  .tr-person-sum{margin-left:0;width:100%}
+}
+/* My training (own) */
+.train-row .train-reset{display:block;font-size:12px;color:#374151;margin-top:2px}
 @media (min-width:900px){
   .tg-staff-head,.tg-game-head{font-size:14px;padding:12px 16px}
   .tg-staff-name{font-size:15px;padding:10px 16px}
@@ -1034,10 +1071,22 @@ document.addEventListener('DOMContentLoaded', () => {
     <div id="adminStaffList"></div>
   </div>
     <div class="subpane" data-group="staff" data-sub="training" style="display:none">
-    <p class="page-hint">Tap a box to change someone's training for that game. Tap <b>Can reset</b> to say who can reset that game.</p>
-    <div style="overflow-x:auto">
-      <table class="training-grid-table" id="trainingGridTable"></table>
+    <div class="tr-toolbar">
+      <div class="subtabs" style="margin-bottom:0">
+        <button type="button" class="subtab active" id="trViewPersonBtn" onclick="trSetView('person')"><i class="ti ti-user"></i> By person</button>
+        <button type="button" class="subtab" id="trViewGridBtn" onclick="trSetView('grid')"><i class="ti ti-table"></i> Everyone at a glance</button>
+      </div>
+      <label class="tr-who">Show <select id="trPersonPick" onchange="trPickPerson(this.value)"></select></label>
     </div>
+    <div id="trMigrationNote" class="tr-note" style="display:none"></div>
+    <div id="trPersonView"></div>
+    <div id="trGridView" style="display:none">
+      <p class="page-hint">Each row is one person. Tap a box to change that person's training for that game.</p>
+      <div style="overflow-x:auto">
+        <table class="training-grid-table" id="trainingGridTable"></table>
+      </div>
+    </div>
+    <details class="tr-key"><summary>What the levels mean</summary><div id="trKey"></div></details>
   </div>
     <div class="subpane" data-group="staff" data-sub="logins" style="display:none">
       <div class="card">
@@ -1273,7 +1322,7 @@ const H = (k) => {
 
 // BUILD VERSION — bump this every time this file is shipped, so you can confirm
 // in the header (and browser console) which copy you're actually looking at.
-const BUILD_VERSION = '2.8.1'; // v2.8.1: Contractors are paid their normal rate on public holidays (no time-and-a-half) in My hours, the export and Invoice check; other staff unchanged. New 'GST registered' tick for contractors (Staff details): their Invoice check shows subtotal, GST 15% and total incl. GST, and compares the invoice total with that; My hours shows them the same; the export has gst and total_incl_gst columns. Invoice check money for employees now includes time-and-a-half on public holidays, like the export. Needs SQL 2026-12-14_staff_gst_registered.sql. | v2.8.0: Timesheets page reworked for owners. 'On now' at the top: who is clocked in (change start, clock out), who is on the roster today and not clocked in yet (clock them in, or add their hours if the shift is over), who finished today; 'Someone not on the roster' adds anyone working. 'This week' grid: everyone x Mon-Sun with rostered shifts (R), timesheets coloured by where they are in approval (on now, not sent yet, sent to you, queried, approved), shifts with no clock-in in red (tap to add hours), + to add hours on any day, week totals and an Approve button per person; owners hidden unless ticked. Extra time after a shift must be decided (Pay or Don't pay) before a day can be approved, from anywhere. New 'Invoice check': pick a person and dates to see rostered vs clocked vs paid, flags (no clock-in, not rostered, extra time, public holiday, not approved), approved hours and $, compare with their invoice, CSV and print. Records where a clock-in came from (phone, front desk, owner, by hand) once SQL 2026-12-14_front_desk_clock.sql is run. | v2.7.1: Shift date headers are a lighter teal (#7dd8e3) so the dark text is easier to read. | v2.7.0: Shift date headers (Your shifts, roster, open shifts) are a solid teal block all the way across, with dark text; days with no shifts are pale teal; grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v2.6.2: 'Send a copy to me' tick under Ask them first (Create shift and Roster editor): you get a copy of the offer email; its buttons don't answer for them. | v2.6.1: Ask them first in Create shift shows that person's shifts from today up to the shift's day, so you can see their week before asking (the offer email and answer page show them the same list). Note boxes now say they're for the person to read before they answer. | v2.6.0: Ask someone first — when creating a shift (Shift list or Roster), choose a person and tick 'Ask them first': the shift is held for them (not open, not theirs yet) and they get an email with YES / NO / QUESTION buttons (shift_offer.html) plus a phone notification. They can also answer on Home ('Shifts offered to you'). YES makes it their shift; NO or a question alerts the owners (phone + email) and shows on the Roster ('Shift offers answered' box, coloured chip in their row), the Shift list ('Offered' filter) and a Home tile. Tap an offered shift to ask again with a note (answers their question), offer it to someone else, post it as open, or delete it. Uses the shift-offer edge function and SQL 2026-12-14_shift_offers.sql. | v2.5.2: Roster shift cards with a single spot get the same phone tidy-up — Unassign on the same line as the name, no green 'Assigned' tag, amber 'Not yet assigned' warning when empty. | v2.5.1: Roster shift cards on a phone — Unassign sits on the same line as the person's name, the green 'Assigned' tag is gone, and a spot with nobody in it shows an amber 'Not yet assigned' warning (the 'x of y filled' badge turns amber too). | v2.5.0: My profile has a new 'Phone calendar' box — private calendar links to see BtB bookings in your phone's own Calendar app: 'My games' for everyone, 'All bookings' for owners. Copy link, Add to iPhone (webcal) and simple steps; 'Make new links' if a link was shared by mistake. Uses the booking-calendar-feed edge function and the staff_calendar_feeds table (SQL 2026-12-08_calendar_feeds.sql). | v2.4.3: v2.4.3: My Week — everyone has their own colour (Keren purple and Joolz blue as before; everyone else gets their own from a fixed list, also on the Roster and in the legend); group requests and booking requests show in request orange on My Week, with an orange 'Request' key. New 'Resend availability email (updated)' button on My Week for owners — tick who gets it, preview, send; uses weekly-availability-email v1.2.0. | v2.4.2: Requests stand out in orange (like the calendar): days with a group request or booking request get an orange outline on the Roster, the folded line turns orange and leads with the request, a 'Waiting for you' box at the top of the Roster lists group requests with an 'Open in BtB App' button, and Home has a 'Group requests to confirm' tile for owners/admins. | v2.4.1: Group booking requests (not confirmed yet, rooms 'To be assigned') now show as '👥 Group request — not confirmed yet' on the Roster, My Week and Home instead of looking like a game with no GM, and no longer count as needing a game master. | v2.4.0: 'Add staff member' now also makes their login in one go (username from the first name, login email name@btbescaperooms.co.nz, temporary password to pass on) with job type, pay rate and hire date; an owners' to-do is added in Task Hub to set up the email forwarding; the separate 'Create a new login' card is gone. Job type 'Contractor' added. Example text that looked like real details removed. My profile: login email replaced by their username; staff can fill in their own birthday once. My hours: uses the pay rate set for them (no made-up $25), pay summary folded away by default, no automatic overtime, NZ public holidays (incl. Hawke's Bay Anniversary) paid at time-and-a-half with a day-in-lieu note; Mondayised days flagged to check. Export has a public holiday column. Cash-up is a page tick. | v2.3.0: New 'My documents' page for everyone — the staff manual, contracts and other documents (a file or a link such as a Google Doc), for everyone or for one person; 'I've read this' is recorded with the date; owners add, edit, replace, archive or delete documents, see who has and hasn't read each one, and can ask everyone to read one again; Home shows documents waiting to be read. Needs the staff documents SQL. | v2.2.0: Owners always see every page. New Staff › Logins & access (admins): 'Who sees what' grid — tick which Staff Portal pages each login sees (Home and My profile always on; Team pages only for Manager/Admin logins); each login's role and BtB page ticks; create a new login (moved here from BtB App › Settings › Logins & Roles). Page ticks are re-read every time the portal opens. | v2.1.0: Roster — each day's bookings fold into a one-line summary (tap a day, or Show all bookings). Timesheets — owners/managers can Void (with a reason, kept but not paid) or Delete for good; paid time worked out on the database from the rostered shift (paid from shift start or the later clock-in, to shift end or the earlier clock-out, to the minute); time after the shift end waits for an owner/manager to Pay or Don't pay, and staff are asked why they stayed; 'Manual Hours' is now an owners/managers-only 'Override paid hours'; CSV export has clocked and paid times. Needs SQL 2026-12-07_timesheets_void_and_paid_time.sql. | v2.0.0: Staff Portal overhaul — new look; menu grouped into Me / Shop / Team with a phone bottom bar; Home shows what needs you (tiles), your shifts and open shifts, and a 'Message the managers' box (replaces Request More Hours; owners get a phone alert; managers reply from Home); My Training moved into My profile; Roster now has Week plan + Shift list (old Shifts tab); Clock + Approve merged into Timesheets; Staff has People + Training; old hidden availability screens and their code removed. | v1.9.50: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.9.49: My Week for Gamemaster Own adds other bookings from the booking times list (they can only read their own bookings now); page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.9.48: 'Personal email' box on My Profile and in the admin staff details (Email renamed 'Login email'); no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out and a 'JWT expired' answer is renewed and retried once. | v1.9.47: Roster — each shift / free-time box grows to hold the games inside it, with start–finish times; a game outside all of the person's boxes shows in red ('⚠ … — outside free time/shift'). // v1.9.46: Roster 'Needs cover' treats a GM going out with a hire as away from drop-off to pick-up. // v1.9.45: GM ticks on booking requests (My Week, Roster) accept them properly; 'Accept for' lists people trained for the game first and asks before accepting for someone untrained; claiming a shift someone has just taken says so. // v1.9.44: Step 6 tidy-up (hidden, nothing deleted): Home 'My availability this week' card (old Morning/Midday/Evening routine), the Staff panel's old Availability grid, 'Fine-tune individual slots' and 'Recurring away blocks', and Roster's 'Old routine grid' button. Free times now live only in My Week. Previous build: 1.9.43 — v1.9.43: Booking requests — Home shows '🙋 Booking requests' for anyone asked to run a requested game (Accept / Decline; first to accept gets the shift and the customer gets their confirmation). Owners see every waiting request, who was asked and their answers, the answer-by time, and can accept for anyone. Roster: requested bookings show as 'Request' and Needs cover offers 'accept for' buttons. Previous build: 1.9.42 — v1.9.42: New Roster tab — whole week on a computer, one day on a phone: each person's free times (green, owners only) and shifts (blue), bookings and open shifts per day, 'Needs cover' list of bookings with no GM and who is free/on shift and trained; tap to give a shift (confirmed straight away, phone notification), tap a shift to change/unassign/delete; can also make someone the GM. Old Morning/Midday/Evening grid still available via 'Old routine grid'. Previous build: 1.9.41 — v1.9.41: Casual My Week shows only bookings they are running plus other bookings during their own shifts (grey); bookings outside their shifts are not shown. Previous build: 1.9.40 — v1.9.40: My Week for everyone — casual staff see their own week (own free times, own shifts, own calendar items) and can add/change free times and confirm their week; other bookings show as plain 'Booked' blocks (no customer details, no GM changes). Owners now see everyone (not just calendar-mode staff) and each person's shifts. Booking page unchanged — it does not use casual free times yet. Previous build: 1.9.39 — v1.9.39: Phone layout — menu opens from the ☰ button over the page and closes after choosing; compact header; Shifts admin stacks; timesheet and clock tables scroll sideways.
+const BUILD_VERSION = '2.9.1'; // v2.9.1: Contractors are paid their normal rate on public holidays (no time-and-a-half) in My hours, the export and Invoice check; other staff unchanged. New 'GST registered' tick for contractors (Staff details): their Invoice check shows subtotal, GST 15% and total incl. GST, and compares the invoice total with that; My hours shows them the same; the export has gst and total_incl_gst columns. Invoice check money for employees now includes time-and-a-half on public holidays, like the export. Needs SQL 2026-12-14_staff_gst_registered.sql. | v2.9.0: Staff › Training reworked. 'By person' (the new default): one card per person with their name on a teal bar and a summary (trained, resets alone, learning), each game on its own row with two pickers: Running the game (Played, In training, Supervised only, Trained, Can supervise and any other levels in Settings) and Resetting (Level 1 resets with a supervisor, Level 2 resets alone and is checked thoroughly after, Level 3 resets alone with spot checks, Signed off). Under each picker: who set it and when. 'Show' picks one person or everyone. 'Everyone at a glance' keeps the grid (one row per person, striped, row lights up) showing both levels; tapping a box opens that person's card at that game. 'What the levels mean' key. My profile › My training shows each game's reset level too. Old Can reset ticks became Signed off; the booking page's reset check counts Level 3 and Signed off. Needs SQL 2026-12-14_training_stages.sql for reset levels 1-3, who/when and Played; until then Resetting offers only Not resetting yet / Signed off. | v2.8.0: Timesheets page reworked for owners. 'On now' at the top: who is clocked in (change start, clock out), who is on the roster today and not clocked in yet (clock them in, or add their hours if the shift is over), who finished today; 'Someone not on the roster' adds anyone working. 'This week' grid: everyone x Mon-Sun with rostered shifts (R), timesheets coloured by where they are in approval (on now, not sent yet, sent to you, queried, approved), shifts with no clock-in in red (tap to add hours), + to add hours on any day, week totals and an Approve button per person; owners hidden unless ticked. Extra time after a shift must be decided (Pay or Don't pay) before a day can be approved, from anywhere. New 'Invoice check': pick a person and dates to see rostered vs clocked vs paid, flags (no clock-in, not rostered, extra time, public holiday, not approved), approved hours and $, compare with their invoice, CSV and print. Records where a clock-in came from (phone, front desk, owner, by hand) once SQL 2026-12-14_front_desk_clock.sql is run. | v2.7.1: Shift date headers are a lighter teal (#7dd8e3) so the dark text is easier to read. | v2.7.0: Shift date headers (Your shifts, roster, open shifts) are a solid teal block all the way across, with dark text; days with no shifts are pale teal; grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v2.6.2: 'Send a copy to me' tick under Ask them first (Create shift and Roster editor): you get a copy of the offer email; its buttons don't answer for them. | v2.6.1: Ask them first in Create shift shows that person's shifts from today up to the shift's day, so you can see their week before asking (the offer email and answer page show them the same list). Note boxes now say they're for the person to read before they answer. | v2.6.0: Ask someone first — when creating a shift (Shift list or Roster), choose a person and tick 'Ask them first': the shift is held for them (not open, not theirs yet) and they get an email with YES / NO / QUESTION buttons (shift_offer.html) plus a phone notification. They can also answer on Home ('Shifts offered to you'). YES makes it their shift; NO or a question alerts the owners (phone + email) and shows on the Roster ('Shift offers answered' box, coloured chip in their row), the Shift list ('Offered' filter) and a Home tile. Tap an offered shift to ask again with a note (answers their question), offer it to someone else, post it as open, or delete it. Uses the shift-offer edge function and SQL 2026-12-14_shift_offers.sql. | v2.5.2: Roster shift cards with a single spot get the same phone tidy-up — Unassign on the same line as the name, no green 'Assigned' tag, amber 'Not yet assigned' warning when empty. | v2.5.1: Roster shift cards on a phone — Unassign sits on the same line as the person's name, the green 'Assigned' tag is gone, and a spot with nobody in it shows an amber 'Not yet assigned' warning (the 'x of y filled' badge turns amber too). | v2.5.0: My profile has a new 'Phone calendar' box — private calendar links to see BtB bookings in your phone's own Calendar app: 'My games' for everyone, 'All bookings' for owners. Copy link, Add to iPhone (webcal) and simple steps; 'Make new links' if a link was shared by mistake. Uses the booking-calendar-feed edge function and the staff_calendar_feeds table (SQL 2026-12-08_calendar_feeds.sql). | v2.4.3: v2.4.3: My Week — everyone has their own colour (Keren purple and Joolz blue as before; everyone else gets their own from a fixed list, also on the Roster and in the legend); group requests and booking requests show in request orange on My Week, with an orange 'Request' key. New 'Resend availability email (updated)' button on My Week for owners — tick who gets it, preview, send; uses weekly-availability-email v1.2.0. | v2.4.2: Requests stand out in orange (like the calendar): days with a group request or booking request get an orange outline on the Roster, the folded line turns orange and leads with the request, a 'Waiting for you' box at the top of the Roster lists group requests with an 'Open in BtB App' button, and Home has a 'Group requests to confirm' tile for owners/admins. | v2.4.1: Group booking requests (not confirmed yet, rooms 'To be assigned') now show as '👥 Group request — not confirmed yet' on the Roster, My Week and Home instead of looking like a game with no GM, and no longer count as needing a game master. | v2.4.0: 'Add staff member' now also makes their login in one go (username from the first name, login email name@btbescaperooms.co.nz, temporary password to pass on) with job type, pay rate and hire date; an owners' to-do is added in Task Hub to set up the email forwarding; the separate 'Create a new login' card is gone. Job type 'Contractor' added. Example text that looked like real details removed. My profile: login email replaced by their username; staff can fill in their own birthday once. My hours: uses the pay rate set for them (no made-up $25), pay summary folded away by default, no automatic overtime, NZ public holidays (incl. Hawke's Bay Anniversary) paid at time-and-a-half with a day-in-lieu note; Mondayised days flagged to check. Export has a public holiday column. Cash-up is a page tick. | v2.3.0: New 'My documents' page for everyone — the staff manual, contracts and other documents (a file or a link such as a Google Doc), for everyone or for one person; 'I've read this' is recorded with the date; owners add, edit, replace, archive or delete documents, see who has and hasn't read each one, and can ask everyone to read one again; Home shows documents waiting to be read. Needs the staff documents SQL. | v2.2.0: Owners always see every page. New Staff › Logins & access (admins): 'Who sees what' grid — tick which Staff Portal pages each login sees (Home and My profile always on; Team pages only for Manager/Admin logins); each login's role and BtB page ticks; create a new login (moved here from BtB App › Settings › Logins & Roles). Page ticks are re-read every time the portal opens. | v2.1.0: Roster — each day's bookings fold into a one-line summary (tap a day, or Show all bookings). Timesheets — owners/managers can Void (with a reason, kept but not paid) or Delete for good; paid time worked out on the database from the rostered shift (paid from shift start or the later clock-in, to shift end or the earlier clock-out, to the minute); time after the shift end waits for an owner/manager to Pay or Don't pay, and staff are asked why they stayed; 'Manual Hours' is now an owners/managers-only 'Override paid hours'; CSV export has clocked and paid times. Needs SQL 2026-12-07_timesheets_void_and_paid_time.sql. | v2.0.0: Staff Portal overhaul — new look; menu grouped into Me / Shop / Team with a phone bottom bar; Home shows what needs you (tiles), your shifts and open shifts, and a 'Message the managers' box (replaces Request More Hours; owners get a phone alert; managers reply from Home); My Training moved into My profile; Roster now has Week plan + Shift list (old Shifts tab); Clock + Approve merged into Timesheets; Staff has People + Training; old hidden availability screens and their code removed. | v1.9.50: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.9.49: My Week for Gamemaster Own adds other bookings from the booking times list (they can only read their own bookings now); page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.9.48: 'Personal email' box on My Profile and in the admin staff details (Email renamed 'Login email'); no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out and a 'JWT expired' answer is renewed and retried once. | v1.9.47: Roster — each shift / free-time box grows to hold the games inside it, with start–finish times; a game outside all of the person's boxes shows in red ('⚠ … — outside free time/shift'). // v1.9.46: Roster 'Needs cover' treats a GM going out with a hire as away from drop-off to pick-up. // v1.9.45: GM ticks on booking requests (My Week, Roster) accept them properly; 'Accept for' lists people trained for the game first and asks before accepting for someone untrained; claiming a shift someone has just taken says so. // v1.9.44: Step 6 tidy-up (hidden, nothing deleted): Home 'My availability this week' card (old Morning/Midday/Evening routine), the Staff panel's old Availability grid, 'Fine-tune individual slots' and 'Recurring away blocks', and Roster's 'Old routine grid' button. Free times now live only in My Week. Previous build: 1.9.43 — v1.9.43: Booking requests — Home shows '🙋 Booking requests' for anyone asked to run a requested game (Accept / Decline; first to accept gets the shift and the customer gets their confirmation). Owners see every waiting request, who was asked and their answers, the answer-by time, and can accept for anyone. Roster: requested bookings show as 'Request' and Needs cover offers 'accept for' buttons. Previous build: 1.9.42 — v1.9.42: New Roster tab — whole week on a computer, one day on a phone: each person's free times (green, owners only) and shifts (blue), bookings and open shifts per day, 'Needs cover' list of bookings with no GM and who is free/on shift and trained; tap to give a shift (confirmed straight away, phone notification), tap a shift to change/unassign/delete; can also make someone the GM. Old Morning/Midday/Evening grid still available via 'Old routine grid'. Previous build: 1.9.41 — v1.9.41: Casual My Week shows only bookings they are running plus other bookings during their own shifts (grey); bookings outside their shifts are not shown. Previous build: 1.9.40 — v1.9.40: My Week for everyone — casual staff see their own week (own free times, own shifts, own calendar items) and can add/change free times and confirm their week; other bookings show as plain 'Booked' blocks (no customer details, no GM changes). Owners now see everyone (not just calendar-mode staff) and each person's shifts. Booking page unchanged — it does not use casual free times yet. Previous build: 1.9.39 — v1.9.39: Phone layout — menu opens from the ☰ button over the page and closes after choosing; compact header; Shifts admin stacks; timesheet and clock tables scroll sideways.
 
 // Previous build: 1.9.38 — // v1.9.38: My Week shows BtB meetings for the people going; new 'Jobs & problems' phone notification setting (My Profile).
 // Previous build: 1.9.37 — // v1.9.37: Timesheets — approvals, queries, admin time edits, "approve direct" and staff notes now check they really saved and show an error if not (before they could fail silently and still look approved). A session left clocked in from an earlier day now shows "Still clocked in from…" with a "Fix finish time" button (staff can put in the real finish time) instead of being invisible, and you can't clock in again on top of it. Clock-out before clock-in (negative hours) is refused. Timesheet CSV export shows clock times in NZ time (was UTC).
@@ -3043,7 +3092,14 @@ async function loadMyTraining() {
   try {
     const r = await fetch(`${SB_URL}/rest/v1/staff_game_training`, {headers:H()});
     staffTraining = await r.json();
+    if (!Array.isArray(staffTraining)) staffTraining = [];
   } catch(e) { staffTraining = []; }
+  // v2.9.0: are the reset levels in the database yet (SQL 2026-12-14_training_stages.sql)?
+  if (staffTraining.length) trHasLevels = ('reset_level' in staffTraining[0]);
+  else {
+    try { const p = await fetch(`${SB_URL}/rest/v1/staff_game_training?select=reset_level&limit=1`, {headers:H()}); trHasLevels = p.ok; }
+    catch(e) { trHasLevels = false; }
+  }
 }
 
 async function loadMyShifts() {
@@ -3549,7 +3605,8 @@ function renderMyTraining() {
     el.innerHTML = '<div style="font-size:12px;color:#4b5563">Staff record not found — contact admin.</div>';
     return;
   }
-  const myRecords = staffTraining.filter(t => t.staff_id === myStaffRecord.id);
+  // v2.9.0: show the game master level and the reset level for each game
+  const myRecords = staffTraining.filter(t => t.staff_id === myStaffRecord.id && ((t.status || '') !== '' || trLevel(t) > 0));
   if (!myRecords.length) {
     el.innerHTML = '<div style="font-size:12px;color:#4b5563">No training set yet.</div>';
     return;
@@ -3557,12 +3614,14 @@ function renderMyTraining() {
   el.innerHTML = myRecords.map(t => {
     const game = games.find(g => g.id === t.game_id);
     const status = trainingStatuses.find(s => s.id === t.status);
-    const isQualified = status?.qualifies;
+    const lv = trLevel(t);
+    const badge = status
+      ? `<span class="train-badge ${status.qualifies ? 'train-qualified' : 'train-partial'}">${status.emoji || ''} ${trEsc(status.label)}</span>`
+      : '';
     return `<div class="train-row">
-      <span class="train-game">${gameIconHtml(game?.icon)} ${game?.name || t.game_id}</span>
-      <span class="train-badge ${isQualified?'train-qualified':'train-partial'}">
-        ${status?.emoji||''} ${status?.label || t.status}
-      </span>
+      <span class="train-game">${gameIconHtml(game?.icon)} <b>${trEsc(game?.name || t.game_id)}</b>
+        <span class="train-reset">Resetting: ${trEsc(TR_RESET_LEVELS[lv].label)}</span></span>
+      ${badge}
     </div>`;
   }).join('');
 }
@@ -4401,88 +4460,196 @@ const activeEl = document.getElementById('adminStaffActive');
   openPanel('panelStaffDetail');
 }
 
-async function saveTraining(staffId, gameId, status) {
-  const ex = staffTraining.find(t => t.staff_id===staffId && t.game_id===gameId);
-  if (ex) ex.status = status; else staffTraining.push({staff_id:staffId,game_id:gameId,status});
+// ============================================================
+// ADMIN: STAFF TRAINING (v2.9.0)
+// Two things per person per game:
+//   status       = running the game (levels from Settings: Played, In training, Supervised only, Trained, Can supervise...)
+//   reset_level  = resetting: 0 not yet, 1 with a supervisor, 2 alone + checked thoroughly after,
+//                  3 alone + spot checks, 4 signed off. The database keeps the old can_reset tick in step
+//                  (levels 3 and 4 = can reset), which the booking page uses for its reset check.
+// Who set each one and when is stamped by the database (status_set_by/at, reset_set_by/at).
+// ============================================================
+const TR_RESET_LEVELS = [
+  { lv: 0, label: 'Not resetting yet', short: 'Not resetting' },
+  { lv: 1, label: 'Level 1: resets with a supervisor', short: 'Reset 1: with supervisor' },
+  { lv: 2, label: 'Level 2: resets alone, checked thoroughly after', short: 'Reset 2: check after' },
+  { lv: 3, label: 'Level 3: resets alone, spot checks', short: 'Reset 3: spot checks' },
+  { lv: 4, label: 'Signed off: resets alone, no checks', short: 'Reset signed off' }
+];
+const TR_ORDER = ['played', 'in_training', 'supervised', 'trained', 'can_supervise'];
+let trHasLevels = null;   // set in loadMyTraining
+let trView = 'person';
+let trPerson = 'all';
+
+function trEsc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function trLevel(rec) {
+  if (!rec) return 0;
+  if (typeof rec.reset_level === 'number') return Math.max(0, Math.min(4, rec.reset_level));
+  return rec.can_reset ? 4 : 0;
+}
+function trStatusList() {
+  return [...trainingStatuses].sort((a, b) => {
+    const ia = TR_ORDER.indexOf(a.id), ib = TR_ORDER.indexOf(b.id);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+}
+function trStatusCls(st) { return !st ? '' : st.qualifies ? 'lv-ok' : st.id === 'played' ? 'lv-start' : 'lv-mid'; }
+function trResetCls(lv) { return lv >= 3 ? 'lv-ok' : lv >= 1 ? 'lv-mid' : ''; }
+function trWhen(at) {
+  if (!at) return '';
+  const d = new Date(at); if (isNaN(d)) return '';
+  return d.toLocaleDateString('en-NZ', { timeZone: 'Pacific/Auckland', day: 'numeric', month: 'short', year: 'numeric' });
+}
+function trBy(byId, at) {
+  const when = trWhen(at);
+  const who = byId ? ((allStaff.find(s => s.id === byId) || {}).name || '') : '';
+  if (!when && !who) return '';
+  return 'Set' + (who ? ' by ' + trEsc(who) : '') + (when ? ', ' + when : '');
+}
+function trRec(sid, gid) { return staffTraining.find(t => t.staff_id === sid && t.game_id === gid); }
+
+async function trSave(staffId, gameId, patch) {
+  let rec = trRec(staffId, gameId);
+  const before = rec ? { ...rec } : null;
+  if (!rec) { rec = { staff_id: staffId, game_id: gameId, status: '', can_reset: false }; staffTraining.push(rec); }
+  Object.assign(rec, patch);
+  renderStaffTrainingGrid();
   try {
-    await fetch(`${SB_URL}/rest/v1/staff_game_training?on_conflict=staff_id,game_id`, {
-      method:'POST',
-      headers:{...H(),'Prefer':'resolution=merge-duplicates'},
-      body:JSON.stringify({staff_id:staffId,game_id:gameId,status,updated_at:new Date().toISOString()})
+    const body = { staff_id: staffId, game_id: gameId, status: rec.status || '', ...patch, updated_at: new Date().toISOString() };
+    const r = await fetch(`${SB_URL}/rest/v1/staff_game_training?on_conflict=staff_id,game_id`, {
+      method: 'POST',
+      headers: { ...H(), 'Prefer': 'resolution=merge-duplicates,return=representation' },
+      body: JSON.stringify(body)
     });
-  } catch(e) { console.error('Training save:', e); }
+    if (!r.ok) throw new Error('Save failed (' + r.status + ')');
+    const rows = await r.json().catch(() => null);
+    if (Array.isArray(rows) && rows[0]) Object.assign(rec, rows[0]);
+  } catch (e) {
+    console.error('Training save:', e);
+    const i = staffTraining.indexOf(rec);
+    if (before) Object.assign(rec, before); else if (i >= 0) staffTraining.splice(i, 1);
+    alert('Could not save the training change. Please try again.');
+  }
+  renderStaffTrainingGrid();
+}
+// kept for anything else that still calls it
+function saveTraining(staffId, gameId, status) { return trSave(staffId, gameId, { status }); }
+function trSetStatus(staffId, gameId, status) { return trSave(staffId, gameId, { status }); }
+function trSetReset(staffId, gameId, lv) {
+  lv = Number(lv) || 0;
+  return trSave(staffId, gameId, trHasLevels ? { reset_level: lv } : { can_reset: lv >= 3 });
 }
 
-// ============================================================
-// ADMIN: STAFF TRAINING GRID
-// ============================================================
+function trSetView(v) {
+  trView = v === 'grid' ? 'grid' : 'person';
+  renderStaffTrainingGrid();
+}
+function trPickPerson(v) { trPerson = v || 'all'; trView = 'person'; renderStaffTrainingGrid(); }
+function trJump(sid, gid) {
+  trPerson = sid; trView = 'person';
+  renderStaffTrainingGrid();
+  const row = document.getElementById('tr-' + sid + '-' + gid);
+  if (row) { row.scrollIntoView({ behavior: 'smooth', block: 'center' }); row.classList.add('flash'); setTimeout(() => row.classList.remove('flash'), 2500); }
+}
+
+function trGameRow(s, g) {
+  const rec = trRec(s.id, g.id);
+  const curId = rec?.status || '';
+  const st = trainingStatuses.find(x => x.id === curId);
+  const lv = trLevel(rec);
+  const statusOpts = '<option value="">Not started</option>' +
+    trStatusList().map(x => `<option value="${trEsc(x.id)}"${x.id === curId ? ' selected' : ''}>${x.emoji || ''} ${trEsc(x.label)}</option>`).join('') +
+    (curId && !st ? `<option value="${trEsc(curId)}" selected>${trEsc(curId)}</option>` : '');
+  const levels = trHasLevels ? TR_RESET_LEVELS : TR_RESET_LEVELS.filter(x => x.lv === 0 || x.lv === 4);
+  const resetOpts = levels.map(x => `<option value="${x.lv}"${x.lv === lv ? ' selected' : ''}>${trEsc(x.label)}</option>`).join('');
+  const sBy = curId ? trBy(rec?.status_set_by, rec?.status_set_at || rec?.updated_at) : '';
+  const rBy = lv > 0 ? trBy(rec?.reset_set_by, rec?.reset_set_at || (trHasLevels ? '' : rec?.updated_at)) : '';
+  return `<div class="tr-game" id="tr-${s.id}-${g.id}">
+    <div class="tr-game-name">${gameIconHtml(g.icon)} ${trEsc(g.name)}</div>
+    <div class="tr-field"><label>Running the game</label>
+      <select class="${trStatusCls(st)}" aria-label="${trEsc(s.name)}: running ${trEsc(g.name)}" onchange="trSetStatus('${s.id}','${g.id}',this.value)">${statusOpts}</select>
+      ${sBy ? `<div class="tr-by">${sBy}</div>` : ''}</div>
+    <div class="tr-field"><label>Resetting</label>
+      <select class="${trResetCls(lv)}" aria-label="${trEsc(s.name)}: resetting ${trEsc(g.name)}" onchange="trSetReset('${s.id}','${g.id}',this.value)">${resetOpts}</select>
+      ${rBy ? `<div class="tr-by">${rBy}</div>` : ''}</div>
+  </div>`;
+}
+
+function trPersonCard(s) {
+  let trained = 0, learning = 0, resets = 0;
+  games.forEach(g => {
+    const rec = trRec(s.id, g.id);
+    const st = rec ? trainingStatuses.find(x => x.id === rec.status) : null;
+    const lv = trLevel(rec);
+    if (st && st.qualifies) trained++;
+    if (lv >= 3) resets++;
+    if ((st && !st.qualifies) || lv === 1 || lv === 2) learning++;
+  });
+  const sum = `Trained: ${trained} · Resets alone: ${resets} · Learning: ${learning}`;
+  return `<div class="tr-person" id="trp-${s.id}">
+    <div class="tr-person-head"><span class="tr-person-name">${trEsc(s.name)}</span><span class="tr-person-sum">${sum}</span></div>
+    ${games.map(g => trGameRow(s, g)).join('')}
+  </div>`;
+}
+
 function renderStaffTrainingGrid() {
   const el = document.getElementById('trainingGridTable'); if (!el) return;
   const activeStaff = allStaff.filter(s => s.active !== false);
+  const personEl = document.getElementById('trPersonView');
+  const gridWrap = document.getElementById('trGridView');
+  const pick = document.getElementById('trPersonPick');
+  const note = document.getElementById('trMigrationNote');
+  const key = document.getElementById('trKey');
+
+  if (trPerson !== 'all' && !activeStaff.some(s => s.id === trPerson)) trPerson = 'all';
+  if (pick) pick.innerHTML = '<option value="all">Everyone</option>' +
+    activeStaff.map(s => `<option value="${s.id}"${s.id === trPerson ? ' selected' : ''}>${trEsc(s.name)}</option>`).join('');
+  const pb = document.getElementById('trViewPersonBtn'), gb = document.getElementById('trViewGridBtn');
+  if (pb) pb.classList.toggle('active', trView === 'person');
+  if (gb) gb.classList.toggle('active', trView === 'grid');
+  if (note) {
+    note.style.display = trHasLevels === false ? '' : 'none';
+    note.innerHTML = 'Reset levels 1 to 3, who set each level and when, and the Played level need a small database update (training stages). Until it is done, Resetting only has Not resetting yet or Signed off.';
+  }
+  if (key) key.innerHTML = '<b>Running the game</b><ul>' +
+      trStatusList().map(x => `<li>${x.emoji || ''} ${trEsc(x.label)}${x.qualifies ? ' (counts as trained for the roster)' : ''}</li>`).join('') +
+    '</ul><b>Resetting</b><ul>' +
+      TR_RESET_LEVELS.slice(1).map(x => `<li>${trEsc(x.label)}${x.lv >= 3 ? ' (booking page counts them as able to reset)' : ''}</li>`).join('') +
+    '</ul>';
 
   if (!activeStaff.length || !games.length) {
-    el.innerHTML = '<tr><td style="padding:16px;color:#4b5563;font-size:12px">No staff or games found.</td></tr>';
+    if (personEl) personEl.innerHTML = '<div class="card" style="color:#374151;font-size:13px">No staff or games found.</div>';
+    el.innerHTML = '';
     return;
   }
 
-  let html = '<thead><tr><th class="tg-staff-head">Staff</th>' +
-    games.map(g => `<th class="tg-game-head">${gameIconHtml(g.icon)} ${g.name}</th>`).join('') +
-    '</tr></thead><tbody>';
+  if (personEl) personEl.style.display = trView === 'person' ? '' : 'none';
+  if (gridWrap) gridWrap.style.display = trView === 'grid' ? '' : 'none';
 
+  if (trView === 'person' && personEl) {
+    const list = trPerson === 'all' ? activeStaff : activeStaff.filter(s => s.id === trPerson);
+    personEl.innerHTML = list.map(trPersonCard).join('');
+  }
+
+  // Everyone at a glance: one row per person, tap a box to open that person's training
+  let html = '<thead><tr><th class="tg-staff-head">Staff</th>' +
+    games.map(g => `<th class="tg-game-head">${gameIconHtml(g.icon)} ${trEsc(g.name)}</th>`).join('') +
+    '</tr></thead><tbody>';
   activeStaff.forEach(s => {
-    html += `<tr><td class="tg-staff-name">${s.name}</td>`;
+    html += `<tr><td class="tg-staff-name">${trEsc(s.name)}</td>`;
     games.forEach(g => {
-      const rec = staffTraining.find(t => t.staff_id === s.id && t.game_id === g.id);
-      const curId = rec?.status || '';
-      const status = trainingStatuses.find(x => x.id === curId);
-      const isQualified = status?.qualifies;
-      const label = status ? `${status.emoji||''} ${status.label}` : '— Not set';
-      const cls = status ? (isQualified ? 'train-qualified' : 'train-partial') : 'train-none';
-      const canReset = !!rec?.can_reset;
-      html += `<td class="tg-cell"><button type="button" class="tg-cell-btn ${cls}" onclick="cycleTraining('${s.id}','${g.id}')">${label}</button>` +
-        `<button type="button" class="tg-reset-btn${canReset ? ' on' : ''}" onclick="toggleCanReset('${s.id}','${g.id}')">${canReset ? '✓ Can reset' : 'Can reset'}</button></td>`;
+      const rec = trRec(s.id, g.id);
+      const st = rec ? trainingStatuses.find(x => x.id === rec.status) : null;
+      const lv = trLevel(rec);
+      const label = st ? `${st.emoji || ''} ${trEsc(st.label)}` : (rec && rec.status ? trEsc(rec.status) : 'Not started');
+      const cls = st ? (st.qualifies ? 'train-qualified' : st.id === 'played' ? 'train-start' : 'train-partial') : (lv ? 'train-partial' : 'train-none');
+      html += `<td class="tg-cell"><button type="button" class="tg-cell-btn ${cls}" title="${trEsc(s.name)} · ${trEsc(g.name)}" onclick="trJump('${s.id}','${g.id}')">` +
+        `<span class="tg-line">${label}</span><span class="tg-line tg-reset">${trEsc(TR_RESET_LEVELS[lv].short)}</span></button></td>`;
     });
     html += '</tr>';
   });
-
   html += '</tbody>';
   el.innerHTML = html;
-}
-
-async function toggleCanReset(staffId, gameId) {
-  const rec = staffTraining.find(t => t.staff_id === staffId && t.game_id === gameId);
-  const newVal = !(rec && rec.can_reset);
-  const prev = rec ? rec.can_reset : undefined;
-  if (rec) rec.can_reset = newVal; else staffTraining.push({staff_id:staffId, game_id:gameId, status:'', can_reset:newVal});
-  renderStaffTrainingGrid();
-  try {
-    const r = await fetch(`${SB_URL}/rest/v1/staff_game_training?on_conflict=staff_id,game_id`, {
-      method:'POST',
-      headers:{...H(),'Prefer':'resolution=merge-duplicates'},
-      body:JSON.stringify({staff_id:staffId, game_id:gameId, status:(rec && rec.status) || '', can_reset:newVal, updated_at:new Date().toISOString()})
-    });
-    if (!r.ok) throw new Error('Save failed (' + r.status + ')');
-  } catch(e) {
-    console.error('Can reset save:', e);
-    const cur = staffTraining.find(t => t.staff_id === staffId && t.game_id === gameId);
-    if (cur) cur.can_reset = (prev === undefined ? false : prev);
-    renderStaffTrainingGrid();
-    alert('Could not save "Can reset" — please try again.');
-  }
-}
-
-function cycleTraining(staffId, gameId) {
-  try {
-    const rec = staffTraining.find(t => t.staff_id === staffId && t.game_id === gameId);
-    const currentId = rec?.status || '';
-    const ids = ['', ...trainingStatuses.map(s => s.id)];
-    const idx = ids.indexOf(currentId);
-    const nextId = ids[(idx + 1) % ids.length];
-    saveTraining(staffId, gameId, nextId);
-    renderStaffTrainingGrid();
-  } catch(e) {
-    console.error('cycleTraining error:', e.message, e);
-  }
 }
 
 
