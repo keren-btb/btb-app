@@ -1,5 +1,7 @@
 // shift-offer
-// BUILD VERSION: v1.3.0 — 2026-12-14
+// BUILD VERSION: v1.4.0 — 2026-12-14
+// v1.4.0: a "no" is kept when the shift is offered to someone else or posted as open (the Roster shows it
+//         as 'Said no'); answering the same thing twice doesn't alert the owners again.
 // v1.3.0: shift requests go to the person's personal email; the work email is only used if there isn't one.
 // v1.2.0: buttons built as table cells with padding (Outlook dropped the link padding, so the words ran
 //         together); note on its own line; offer can send the person asking a copy (copy_to_me), whose
@@ -34,7 +36,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 
-const BUILD_VERSION = 'v1.3.0'
+const BUILD_VERSION = 'v1.4.0'
 const FROM = 'Beyond the Box <enquiries@mail.btbescaperooms.co.nz>'
 // Same folder as the other staff pages (see .cpanel.yml: public_html/test/). Change when the app moves.
 const SITE = 'https://www.btbescaperooms.co.nz/test/'
@@ -178,8 +180,9 @@ Deno.serve(async (req) => {
         return json({ ok: true, dry_run: true, version: BUILD_VERSION, would_email: to ? to.replace(/^(.).*(@.*)$/, '$1…$2') : null,
           html: offerEmail(person.name, sh, message, '00000000-0000-0000-0000-000000000000', again, mine) })
       }
-      // earlier asks for this shift are replaced by this one
-      if (prev && prev.length) await admin.from('shift_offers').update({ status: 'withdrawn' }).in('id', prev.map((o: any) => o.id))
+      // earlier asks for this shift are replaced by this one; another person's "no" is kept (Roster shows it)
+      const replace = (prev || []).filter((o: any) => o.staff_id === staffId || o.status === 'waiting' || o.status === 'query')
+      if (replace.length) await admin.from('shift_offers').update({ status: 'withdrawn' }).in('id', replace.map((o: any) => o.id))
       const { data: offer, error: insErr } = await admin.from('shift_offers').insert({ shift_id: shiftId, staff_id: staffId, message: message || null, created_by: me?.name || (isService ? 'system' : null) }).select('id, token').single()
       if (insErr) return json({ error: insErr.message }, 500)
       const { error: upErr } = await admin.from('assigned_shifts').update({ status: 'offered', offered_to: staffId }).eq('id', shiftId).is('staff_id', null)
@@ -244,7 +247,9 @@ Deno.serve(async (req) => {
       if (!sh) return json({ error: 'That shift no longer exists.' }, 404)
       if (sh.status !== 'offered') return json({ error: 'That shift isn’t waiting on an offer any more.' }, 409)
       const { data: prev } = await admin.from('shift_offers').select('id, staff_id, status').eq('shift_id', shiftId).neq('status', 'withdrawn')
-      if (prev && prev.length) await admin.from('shift_offers').update({ status: 'withdrawn' }).in('id', prev.map((o: any) => o.id))
+      // a "no" is kept (Roster shows it); only asks still waiting or with a question are taken back
+      const takeBack = (prev || []).filter((o: any) => o.status === 'waiting' || o.status === 'query')
+      if (takeBack.length) await admin.from('shift_offers').update({ status: 'withdrawn' }).in('id', takeBack.map((o: any) => o.id))
       const { error } = await admin.from('assigned_shifts').update({ status: 'open', offered_to: null }).eq('id', shiftId).eq('status', 'offered')
       if (error) return json({ error: error.message }, 500)
       for (const o of prev || []) if (o.status === 'waiting' || o.status === 'query') await pushTo(admin, [o.staff_id], '📅 Shift offer taken back', `${shortWhen(sh)} is no longer offered to you.`)
@@ -292,6 +297,10 @@ Deno.serve(async (req) => {
       if (answer === 'query' && !text) return json({ error: 'Please type your question.' }, 400)
       const nowIso = new Date().toISOString()
       const name = person?.name || 'Staff'
+      // the same answer again (e.g. pressed twice): nothing new to tell the owners
+      if (answer !== 'yes' && offer.status === answer && String(offer.query_text || '') === text) {
+        return json({ ok: true, already: true, offer: view })
+      }
 
       if (answer === 'yes') {
         const { data: theirs } = await admin.from('assigned_shifts').select('id, custom_start_time, custom_end_time').eq('staff_id', offer.staff_id).eq('shift_date', sh.shift_date).neq('status', 'open').neq('id', sh.id)
