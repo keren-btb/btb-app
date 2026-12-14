@@ -6,6 +6,9 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## staff_portal.html
+- v2.12.0 — 2026-12-14 — Staff › Logins & access is one grid: a row per login, a column per page (BtB App and Staff Portal side by side), grouped Owners, Contractors, Staff, Shared logins, with Archived folded away. New Roles box (Game master, Front desk, Manager, Admin, and any you add), kept in Settings as 'btb_login_roles'. Pick a role for someone and they get its boxes. Tapping a role's box changes it for everyone on that role, except boxes set just for one person (shown with an orange ring and a Reset to role link). Each role has a database level: Own games, All games, Manager or Admin. New password, Archive, Bring back, Block and Delete are behind the ⋯ button on each row. Nothing removed.
+
 ## gift_voucher_request.html
 - v1.1.13 — 2026-12-14 — 'Which game?' starts on 'Any game'.
 
