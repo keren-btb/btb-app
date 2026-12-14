@@ -36,7 +36,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 const BUILD_VERSION = 'v1.2.0'
 const NZ_TZ = 'Pacific/Auckland'
 const SEND_HOUR = 8
-const PORTAL_URL = 'https://www.btbescaperooms.co.nz/test/staff_portal.html'
+const PORTAL_URL = 'https://www.btbescaperooms.co.nz/app/staff_portal.html'
 const FROM = 'Beyond the Box <enquiries@mail.btbescaperooms.co.nz>'
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' }

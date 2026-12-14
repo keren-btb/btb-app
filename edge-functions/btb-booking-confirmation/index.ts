@@ -129,7 +129,7 @@ function utf8ToBase64(str: string): string {
 
 const VENUE_ADDRESS = 'Upstairs, 105 Market Street North, Hastings'
 // Where the customer pages live (change when the app moves from /test/ to the live site)
-const PUBLIC_BASE = 'https://btbescaperooms.co.nz/test/'
+const PUBLIC_BASE = 'https://www.btbescaperooms.co.nz/book/'
 function invoiceBox(url: string): string {
   return `<p style="margin:14px 0 0;font-size:14px;color:#374151">🧾 <strong>Need a tax invoice?</strong> <a href="${url}" style="color:#07b4c5">Fill in your invoice details</a> (company name, PO number, accounts email) and we'll email you an invoice.</p>`
 }

@@ -39,7 +39,7 @@ import webpush from 'npm:web-push@3.6.7'
 const BUILD_VERSION = 'v1.4.0'
 const FROM = 'Beyond the Box <enquiries@mail.btbescaperooms.co.nz>'
 // Same folder as the other staff pages (see .cpanel.yml: public_html/test/). Change when the app moves.
-const SITE = 'https://www.btbescaperooms.co.nz/test/'
+const SITE = 'https://www.btbescaperooms.co.nz/app/'
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' }
 const json = (d: unknown, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } })
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))

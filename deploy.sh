@@ -17,7 +17,7 @@ CUSTOMER_PAGES="booking_widget.html booking_widget_demo.html waiver.html invoice
 
 # off = old /test/ links still open the pages in /test/.
 # on  = old /test/ links forward to /app/ or /book/ (written into public_html/test/.htaccess below).
-TEST_REDIRECTS=off
+TEST_REDIRECTS=on
 
 mkdir -p "$APP" "$BOOK"
 
