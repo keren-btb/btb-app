@@ -1,0 +1,240 @@
+# BtB App — Staff guide
+
+Plain-words guide to every part of the BtB App. Who can see each part depends on your login (see "Logins, roles and PINs"). Last checked against the app on 14 Dec 2026 (BtB App 16.6.21, Staff Portal 2.12.1, POS 1.9.56, Task Hub 2.11.2, Front desk 1.8.0, Control Room v29).
+
+## Getting started
+
+### Where the app lives
+- Staff pages: btbescaperooms.co.nz/app/ (start at the BtB App, btb_app.html). Old /test/ links forward there by themselves.
+- Customer pages: btbescaperooms.co.nz/book/ (booking page, gift vouchers, waiver, invoices, game wishlist).
+- Add it to your phone's home screen to use it like an app. All the staff pages install together as "Beyond the Box Staff".
+
+### Signing in
+- Sign in once with your username and password; every staff page shares the same sign-in.
+- If an owner has set "New password at next login", you'll be asked to choose a new password first.
+- The app does not sign you out when the internet drops or the system is down; it tries again a minute later.
+- If you open a page your login isn't allowed to use, you see a "No access" screen with a button back to a page you can use.
+
+### The top menu (BtB App)
+- POS (green), Waiver (purple), Calendar, Clients, Task Hub, Settings.
+- Tap your initial (top right) for the profile menu: Staff Portal, Control Room, Front desk, Booking page, Gift voucher, Plugs & cameras (managers/admins), Sign out.
+
+### Help alerts
+- Ask for help sends an alert to staff phones and shows a banner on the BtB App, Control Room and the front desk screen. Tap Got it to clear it.
+
+### Phone notifications
+- Allow notifications when asked. You get alerts for help, shifts offered to you, new documents to read, Task Hub jobs handed to you and (owners) customer messages and requests.
+
+### The app keeps itself up to date
+- Some pages (Clients) show a Reload bar at the bottom when a newer version is live. Tap Reload when you're ready; it never reloads by itself.
+
+## Calendar and bookings (BtB App)
+
+### Calendar
+- Pick a day to see its bookings. Bookings at the same time are grouped under one time label.
+- Each day has a teal header; today has a dark bar on the left.
+- Booking cards show the game, time, customer first name, players, game master, tags (Birthday, Corporate…) and a payment badge.
+- Payment badge: "Paid", or a red "$X owing". Part-paid bookings also show "✓ $35 paid". Tap the red badge to open the POS on that booking, ready to pay.
+- Room tags on today's cards: red "Not reset" / green "✓ Reset", red "Not set up" / green "✓ Set up". Tap a red tag to open that room's checklist.
+- "▶ Run game" shows from 30 minutes before a game until it ends; it opens the game in Control Room.
+- Waitlist requests show yellow with a WAITLIST badge. Booking requests (waiting for a game master) show purple "🙋 REQUEST — finding a GM". Time requests show light blue "⏰ TIME REQUEST". Group requests show "👥 Group request — not confirmed yet".
+- Hired-out games show as one "HIRED OUT" card with venue, drop-off and pick-up.
+- Packages played here show as one PACKAGE card: customer details once at the top (tap "Customer details" to see phone, email and their note), then each game.
+- Meetings and appointments show on the calendar too; people in a meeting count as busy for online bookings.
+- Unfinished (abandoned) online checkouts are left off the calendar.
+
+### Quick book
+- Tap a game's icon on the calendar to see that day's open times. Each time has Walk in (book now) and 🔗 Link (email the customer a link locked to that game, day and time, or copy it to text them).
+- "Any other time" lets you book or send a link for a time that isn't on the usual list.
+
+### New booking (walk-in)
+- Asks what the online form asks: name, phone, email, game, time, players (big − / + buttons), occasion (birthday name and age, hen/stag name, company, school and age group), escape room experience and whether they've played before.
+- The heading shows the day it will be saved on, with "(today)" or a red "(past date!)" warning.
+- Links the booking to the customer's client record (finds them by email or phone, or adds them). A name with no phone or email still makes a name-only client.
+- Price is worked out for you and saved with the booking.
+- "Deposit to ask for": blank = the standard $35 per game, 0 = no deposit. A deposit only counts as paid once you pick how it was paid.
+- "Don't send confirmation email" tick.
+- Played here or Hired out (venue, venue phone, game master goes or drop-off, hire price, travel fee, game master fee, drop-off and pick-up by us or the customer).
+- A clash check warns you if the room (game plus reset time) is already taken. It's a warning, not a block.
+
+### Package booking
+- Package button: choose "Games going out (hire)" or "Here at BtB — rooms, VR, food & drink".
+- At-BtB packages: several rooms, VR or café, each with its own time and players. Start them all at once, or one after the other with a gap ("With above" starts a game with the one above it).
+- Add food, drink or extras (tick first): pick from Products like the POS; stock comes off.
+- Prices work themselves out; "Show / change prices" lets you type over them; a typed price stays fixed.
+- Hire packages: tick several hireable games, date, venue, game master and fee, drop-off and pick-up, travel. "Time not agreed yet" shows ⏰ CONFIRM TIME WITH CUSTOMER until you set it.
+- The whole package is one bill in the POS.
+- Can be started from a client (Package button on the client page).
+
+### The booking ⋯ menu
+- Call, Email, Customer details.
+- Reschedule (date and time, with the clash warning).
+- Cancel booking (optionally emails the customer, noted on their client record).
+- Change game / split rooms: change to another game (price recalculated), or split into two linked rooms with their own game, players and start time.
+- Edit details & prices (hire cards): each game's price, game master fee, travel, venue, drop-off/pick-up, extra charges.
+- Go to POS, Open in Control Room.
+- Confirmation email: preview, then Send (also re-sends).
+- Invoice: opens or makes the invoice for this booking.
+- Add to game wishlist (opens the wishlist form filled in with the customer's details).
+- Waitlist cards: Confirm booking, Remove from waitlist.
+- Time requests: Accept (checks the room is free, confirms and emails), Suggest a time (emails another time), Decline (cancels and emails). If no email was given, you're told to call or text them.
+- Booking requests: tick a game master to accept (confirms it, puts them on the roster and emails the customer).
+- Tags, game masters, notes, Done tick and No-show: each saves on its own, on top of the latest copy.
+
+## Clients
+
+### Clients list (computer: Clients; phone: Client Inbox)
+- Search and filter by status and source. Each client shows coloured status badges; a client can have several at once.
+- The app puts Booked, Awaiting payment, Deposit paid and Fully paid on clients by itself from their bookings, and takes them off after the booking day once paid. "from bookings" shows beside these. Statuses you tick by hand stay.
+- Clients with the same company are grouped.
+- New client form.
+
+### A client's page
+- Tappable phone and email, and buttons: Book, Package booking, Voucher, Profile.
+- To-dos at the top (with when and how they came in). Tick, assign or edit them; Clear to-dos.
+- History: emails, calls and notes, newest first, one line each; tap to open the full email. Booking emails, vouchers and invoices sent from the app are logged here too.
+- Quick-add a note.
+- Bookings card (every booking and total booked; tap to open that day). Invoices card for admins and managers (status, overdue, owing).
+- Customer emails that come in show here and alert the owners.
+
+### Sending an email to a client
+- Pick a template, or tick paragraphs to build a message. A ticked paragraph goes where your cursor is.
+- First name, game, date, time and players fill in from the client's next booking. It won't send while a field is still blank.
+- Save sets of ticks as ready-made emails. Owners and managers can edit the paragraphs.
+- Manage templates (computer Clients page).
+
+## POS (point of sale)
+
+### Selling (the sell screen)
+- Big category buttons, product tiles with price and stock, the sale on the right with − / + and a big total. On a phone, a teal bar at the bottom opens the sale.
+- Variable-price items ask for a price. Sold-out items are greyed (Hide sold out tick).
+- Under the total: Use voucher, Money off, Add money.
+- Money off asks "Who is giving this?": tap your name and type your 4-number PIN. It's recorded on the sale.
+- Pay: Eftpos, Cash (shows the change), Split between people, Other ways (Stripe, bank transfer, invoice).
+- Email a receipt (tick and type the email). Add comment (saved with the sale; tick "Put on receipt" to print it).
+- Booking payment: add a booking with money owing to the sale beside products.
+- Invoice asks the invoice questions (name or company, contact, email, phone, PO, what it should say, how they'll pay, billing address) and adds an invoice request to the Invoices page.
+- A double tap can't save a sale twice. A "Sale saved" screen confirms it.
+
+### Bookings in the POS
+- Bookings list (today first, search). Open one to see the price, deposit, payments and what's left.
+- Players − / + changes what's owed and saves straight away.
+- Record a payment, Deposit received (amount, date, method, bank reference), Give a refund (amount, how, reason).
+- Split: each person pays their share or an amount, by any method, with their own receipt. Earlier deposits count as players already paid.
+- Add a product, vouchers, money off (with your PIN), add money.
+- Group bookings and packages pay as one bill; "+ Add item" adds another room, VR or café.
+- When fully paid, a green box offers to email the receipt. Receipts list every way it was paid.
+
+### Gift vouchers (Vouchers tile)
+- Issue a new voucher (by amount or by players), Activate when paid (amount, how paid, date paid, statement ref/comment), Mark unpaid, Cancel, Reinstate.
+- Email the voucher; unpaid vouchers include a How to pay box. CC a second address.
+- Attach design & send (upload a Canva design and email it), Resend design, Preview email, View design.
+- Voucher codes only work once paid, and only once.
+
+### Other POS tiles
+- Waiver, Game Wishlist (QR code for customers, or fill it in on the tablet), Trade Show items.
+- Tap the clock for the Sales Snapshot: today, this week, this month or a date range, by category, with or without bookings.
+
+## Front desk screen (14" touch screen)
+- Big clock and today's games: on now (with timer), next up, later and done. Each shows time, game, first name and initial, players, game master and tags (Not reset, Not set up, Balance to pay, Birthday, Note). Paid badge on each.
+- Tap a game for details. Private details (phone, email, money, notes) only show in pop-ups that close after 30 seconds.
+- Count tiles: customer messages, booking requests, deposits not paid today, things to fix.
+- Shifts today: who's working, with a green dot for who's on now.
+- Staff jobs: today's checklists (opens Task Hub) and to-dos due (tick with who did it; Undo).
+- Quick book: open times for today or tomorrow; opens the New booking form and comes back.
+- Take payment (only when money is owing) and Sell shortcuts (VR casual, Voucher, Board game, General sale, Open full POS); they come back to the front desk.
+- Game lookup: search the shop's board games (price, RRP, stock, players, age, condition) and Sell.
+- Cash-up tile (for logins with Cash-up ticked).
+- Clock in / clock out.
+- Privacy button shows just the logo and clock. Leave it by tapping the privacy code an owner set (or tap anywhere if none).
+- Refreshes every 30 seconds. Has its own front desk login (owners can set it up from the banner).
+
+## Control Room (running a game)
+- Opens on your own game that's on now or next; "← Change Session" picks another.
+- Timer: Start, +/− a minute, Reset, End Game. ⏱️ All Timers shows every room at once.
+- Big NOT RESET warning if the room wasn't reset after its last game (any day), with the reason if it was sent back.
+- After the game: clues given (− / +), time taken, review status, group name for the photo, game master log and room notes. "Save & Complete Session" marks it done.
+- Then it asks who's resetting the room: "I'll reset it now" (opens the checklist), "Someone else" (a person or anyone, sends them a phone alert), or "Later".
+- Ask for help button.
+
+## Task Hub
+- Today: today's checklists and jobs, with the room board (each room's reset/set-up state, most urgent first: "Game at 7:22pm — reset first").
+- Start a checklist: today's games first (Set-up / Reset), then other games, Opening & closing, Health & safety, Maintenance, Other, Owners' jobs (owners only). Starting carries on with an open copy instead of making another.
+- Checklist items can be a tick, OK / Not OK, a choice, a number (big − / +), text or a photo. Some questions only show after a certain answer. A "Not OK" or low battery can raise an issue.
+- Finishing a checklist closes other open copies of it.
+- Room shut down checklists are due after each game unless the next game starts within the reset time. Room set-ups come one per game.
+- Mark room as not reset (what's wrong, who should do it).
+- History: every checklist done, who and when.
+- Issues: maintenance problems, steps to fix, "✓ Fixed" (what was done and cost).
+- Health & safety: incident register, hazard register, safety checks.
+- To-dos: one-off and repeating jobs, for a person, for everyone or owners only; tick with who did it; repeat makes the next one. App & computer to-dos fold into their own section.
+- Checklists: make and edit checklists (managers, admins and staff ticked "can edit task templates").
+- Settings: areas and rooms.
+- Cash-ups are recorded here too.
+- Photos are kept 90 days on checklists, a year after an issue is fixed; reference and incident photos are kept.
+
+## Staff Portal
+
+### Me
+- Home: what needs you (tiles), your next shift, shifts offered to you (Yes / No / Question), open shifts to take, today's bookings, documents to read, and Message the managers.
+- My week: your free times (add or change), your shifts and your games; Confirm my week. Owners see everyone's week, each in their own colour, and can resend the availability email.
+- My hours: clock in and out, your timesheets, paid time (worked out from your rostered shift), pay summary; if you stay past your shift you're asked why.
+- My profile: details, birthday (once), personal email, My PIN, My training (each game's running and reset level), Phone calendar links (My games; All bookings for owners; Add to iPhone; Make new links).
+- My documents: staff manual, contract and other documents; tap "I've read and understood this".
+
+### Shop
+- Game wishlist: customers waiting for a game to come in.
+
+### Team (owners, managers, admins)
+- Roster: week view on a computer, one day on a phone. Free times (green), shifts (blue), bookings and open shifts per day. "Needs cover" lists bookings with no game master and who is free and trained. Groups: Owners, Contractors, Staff, Not rostered (tap a title to hide or show).
+- Create shift: give it to someone, post it as open, or Ask them first (they get an email and phone alert with Yes / No / Question; tick "Send a copy to me"). "✕ Said no" notes stay on the roster.
+- Tap an offered shift: Ask again with a note, Offer to someone else, Post as open, Delete.
+- Waiting for you: group requests to confirm.
+- Owners' own shifts are made from their game master bookings automatically (30 minutes either side).
+- Unfinished (abandoned) bookings never ask for a shift.
+- Timesheets: On now (who's clocked in, due, late, no clock-in, done), This week grid (approve per person, Pay or Don't pay extra time, add hours), Invoice check (rostered vs clocked vs paid, GST for registered contractors, CSV and print). Void or delete a timesheet, override paid hours.
+- Staff: People (Owners, Contractors, Staff), Add staff member (also makes their login), staff details (pay rate, job type, GST registered, hire date, PIN reset), Training (by person, or everyone at a glance; Running the game and Resetting levels).
+- Logins & access: one grid of every login and page; roles (Game master, Front desk, Manager, Admin and your own); ⋯ for New password, Archive, Bring back, Block, Delete.
+- Documents (owners): add, replace, archive, see who has read each one, ask to read again.
+
+## Reports (owners and managers)
+- Date buttons: Today, This week, This month, ranges.
+- Revenue Overview (bookings, shop sales and gift vouchers), Outstanding Balances, Payment Methods, Products Sold (with Sales with comments), Bookings List, By Day of Week, By Time Slot, Occasions, No-Shows, Customer List, Booking Sources, Bookings per GM, Voucher Summary.
+
+## Invoices (admins and managers)
+- To do (customer invoice requests and drafts), Unpaid (with overdue), Paid, All.
+- New invoice: find the customer, pick their booking or package, Deposit or Full, or other charges. Add items (games, hire, products).
+- Note on the invoice (customer sees it) and a private note.
+- Email, resend, edit, void. Record a payment received (statement ref/comment).
+- Booking invoices are due 4 days after playing. Payments taken in the POS update the invoice by themselves.
+- Customers get a link to view, print or save their invoice as a PDF.
+
+## Receipts (admins and managers)
+- New: photo or PDF of a receipt, date, shop, total, how paid and GST; what was bought (For resale / Props / Expense / Other); Split total evenly.
+- Receipts: list with All / Drafts / Void and search.
+- Check: price items bought for resale and add them to stock (or "Not selling").
+
+## Activity log (owners)
+- Settings › Activity log: every add, change and delete by everyone, who and when, old → new. Filter by person, time, what and kind of change.
+
+## Settings (BtB App)
+- Top cards: Staff Portal, Control Room, Errors, Activity log.
+- POS settings: Products (add, export/import CSV, search, edit, stock, track stock, variable price, trade show), POS Categories, Surcharge.
+- Booking & Enquiry: Tags, Statuses.
+- Initial Setup: Games (add, rename, price, players, icon, Live switch, hireable), Shift Times, Booking Config (hours, slot times, call-to-book cutoff, casual shift overrun, deposit), Pricing Presets, Page Text, Personalised, Logins & Roles, Training Levels, Email templates.
+- Public pages & inbox: links to the booking page, gift voucher, game wishlist, Client Inbox, Front Desk, Escape Room Portable.
+- Website: Reviews, Room pages, FAQs, Business details, Website photos, Website wording, Check booking slots.
+- Finance: Reports, Invoices, Receipts.
+- Errors: app problems from the last 14 days; Mark resolved.
+
+## Plugs & cameras (owners, admins, managers)
+- Turn smart plug sockets on and off; Watch live on a camera (stops after 10 minutes). Needs the Tuya cloud set up first.
+
+## Customer pages
+- Booking page (/book/booking_widget.html): by game or by date; Available, Request, Call us or Full; waitlist (Notify me); group booking request; enquiries; gift voucher code; booking policy tick; Invoice me.
+- Gift voucher request, Waiver (players sign before playing), Game wishlist, Invoice request and Invoice view (private links), Shift offer answer page (staff, from the email).
+
+## Logins, roles and PINs
+- Roles: Game master (own games), Front desk, Manager, Admin, Owner, and any role you add. Each role has page ticks and a database level (Own games, All games, Manager, Admin).
+- Game masters on "Own games" only see bookings they run, made or were asked to run, and those customers.
+- PINs: every staff member sets their own 4-number PIN in My profile; all PINs are different; 5 wrong tries locks it for 5 minutes. Used for money off in the POS.
