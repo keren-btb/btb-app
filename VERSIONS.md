@@ -64,6 +64,7 @@ Newest entry per file goes at the top of that file's list.
 - v2.7.0 — 2026-12-14 — Shift date headers (Your shifts, the roster, open shifts and my shifts) are a solid teal block all the way across with dark text; days with no shifts are pale teal. Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
 
 ## pos.html
+- v1.9.53 — 2026-12-14 — This sale can hold a booking: 'Booking payment' lists bookings with money owing (today first, search) and 'Add' puts what's owing into the sale beside products; 'Open the Bookings screen instead' keeps the old way. Paying saves the booking part on the booking (or across its package) and products as a product sale. New 'Split between people': each person pays their items and players, an equal share or an amount, by Eftpos, cash, Stripe or bank transfer, with an optional name and their own emailed receipt. Invoice asks the booking email's invoice questions, filled in where known, and saves an invoice request (Invoices page) plus a to-do note on the customer, linked to the sale. Database (Keren approved): staff logins can add invoice requests; invoice_requests.quick_sale_id. Nothing removed.
 - v1.9.52 — 2026-12-14 — This sale: Use voucher, Money off and Add money now sit under the total, above Eftpos and Cash. New 'Add comment' tick box on the same line as 'Email a receipt'; ticking it opens the comment box with the 'Put on receipt' choice. Comments still save with the sale as before. Nothing removed.
 - v1.9.51 — 2026-12-14 — Sale screen: '← Front desk' stands on its own on the left, with no category buttons under it. Category buttons are all about the same width (a long name goes onto two lines if needed; phones keep one row that slides sideways). Nothing removed.
 - v1.9.50 — 2026-12-14 — Smaller − / + circles on This sale (44px, phones 42px; still easy to tap). New 'Comment (optional)' box on This sale: always saved with the sale (in its notes), and printed on the emailed receipt when 'Put on receipt' is ticked.
@@ -91,6 +92,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.1.5 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
 
 ## invoices.html
+- v1.8.2 — 2026-12-14 — Invoice requests made on the POS sale screen show as 'From the POS'. Opening one puts the sale's products on the invoice as lines (plus the booking's lines if a booking was in the sale); a products-only request starts an 'other charges' invoice with their details filled in.
 - v1.8.1 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
 
 ## invoice_request.html
@@ -100,6 +102,7 @@ Newest entry per file goes at the top of that file's list.
 - v1.2.1 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
 
 ## reports.html
+- v1.0.24 — 2026-12-14 — 'Sales with comments' shows just the comment for a sale split between people on the POS.
 - v1.0.23 — 2026-12-14 — Products report has a 'Sales with comments' table: each POS sale with a comment (date, items, total, how paid, who sold it, the comment).
 - v1.0.22 — 2026-12-14 — Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
 
