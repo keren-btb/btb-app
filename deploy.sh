@@ -1,5 +1,5 @@
 #!/bin/sh
-# deploy.sh — copies the customer pages into public_html/book/ (and, later, the staff pages into public_html/app/).
+# deploy.sh — puts the app in its new home: staff pages in public_html/app/, customer pages in public_html/book/.
 # Added 2026-12-14 to move the app out of /test/ (Keren chose: staff pages in /app/, customer pages in /book/).
 #
 # The server's copy of this repo is public_html/test. After every 'git pull' the server's hook
@@ -9,10 +9,39 @@
 
 cd "$(dirname "$0")" || exit 1
 WEB="$(cd .. && pwd)"            # public_html (this repo lives in public_html/test)
+APP="$WEB/app"
 BOOK="$WEB/book"
 
-mkdir -p "$BOOK"
-# Customer pages
-cp book/gift_voucher_request.html "$BOOK/"
-# What those pages load
-cp btb_stepper.js manifest.json sw.js apple-touch-icon.png "$BOOK/"
+# Customer pages (no login). Everything else that is a page is a staff page.
+CUSTOMER_PAGES="booking_widget.html booking_widget_demo.html waiver.html invoice_view.html invoice_request.html game_wishlist_form.html"
+
+# off = old /test/ links still open the pages in /test/.
+# on  = old /test/ links forward to /app/ or /book/ (written into public_html/test/.htaccess below).
+TEST_REDIRECTS=off
+
+mkdir -p "$APP" "$BOOK"
+
+# ---- /book/: customer pages and what they load ----
+cp book/gift_voucher_request.html $CUSTOMER_PAGES "$BOOK/"
+cp btb_stepper.js btb_icon.js invoice_render.js manifest.json sw.js \
+   apple-touch-icon.png icon-32.png invoice_letterhead.png "$BOOK/"
+
+# ---- /app/: staff pages and everything they load ----
+for f in *.html; do
+  case " $CUSTOMER_PAGES gift_voucher_request.html " in
+    *" $f "*) ;;                 # customer page (or the old voucher forwarder): not in /app/
+    *) cp "$f" "$APP/" ;;
+  esac
+done
+cp *.css *.js *.json *.png *.svg *.otf "$APP/"
+
+# ---- old /test/ links ----
+if [ "$TEST_REDIRECTS" = "on" ]; then
+  cat > .htaccess <<'HT'
+# Written by deploy.sh (do not edit here; edit deploy.sh in GitHub). The app moved out of /test/ on 14 Dec 2026.
+# Old links forward to the new home, with anything after the ? kept. Not in GitHub on purpose.
+RedirectMatch 302 ^/test/?$ /app/btb_app.html
+RedirectMatch 302 ^/test/(booking_widget|booking_widget_demo|waiver|invoice_view|invoice_request|game_wishlist_form|gift_voucher_request)\.html$ /book/$1.html
+RedirectMatch 302 ^/test/([A-Za-z0-9_]+\.html)$ /app/$1
+HT
+fi
