@@ -64,6 +64,7 @@ Newest entry per file goes at the top of that file's list.
 - v2.7.0 — 2026-12-14 — Shift date headers (Your shifts, the roster, open shifts and my shifts) are a solid teal block all the way across with dark text; days with no shifts are pale teal. Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
 
 ## pos.html
+- v1.9.52 — 2026-12-14 — This sale: Use voucher, Money off and Add money now sit under the total, above Eftpos and Cash. New 'Add comment' tick box on the same line as 'Email a receipt'; ticking it opens the comment box with the 'Put on receipt' choice. Comments still save with the sale as before. Nothing removed.
 - v1.9.51 — 2026-12-14 — Sale screen: '← Front desk' stands on its own on the left, with no category buttons under it. Category buttons are all about the same width (a long name goes onto two lines if needed; phones keep one row that slides sideways). Nothing removed.
 - v1.9.50 — 2026-12-14 — Smaller − / + circles on This sale (44px, phones 42px; still easy to tap). New 'Comment (optional)' box on This sale: always saved with the sale (in its notes), and printed on the emailed receipt when 'Put on receipt' is ticked.
 - v1.9.49 — 2026-12-14 — The purple inside the sale panel's border is a little lighter (#2a1c56, was #1a1035).
