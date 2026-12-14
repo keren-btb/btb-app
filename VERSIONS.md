@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Moving the app out of /test/ — stage 3: copies in /app/ and /book/ (2026-12-14)
+- deploy.sh now also copies every staff page (and all .css .js .json .png .svg .otf) into public_html/app/, and the customer pages (booking_widget, booking_widget_demo, waiver, invoice_view, invoice_request, game_wishlist_form) with what they load into public_html/book/. /test/ keeps working as before until TEST_REDIRECTS is switched on in deploy.sh.
+- Links between staff and customer pages use ../book/ and ../app/, so they work from /test/ and from the new folders: btb_app v16.6.20 (booking page, waiver, wishlist), pos v1.9.56 (waiver), booking_widget v1.7.78 and booking_widget_demo v1.7.73-theme-demo ('Back to app'; demo pictures from /images/), invoices v1.8.3 (customer invoice links go to /book/invoice_view.html).
+- .cpanel.yml is not used (the server's post-merge hook runs deploy.sh).
+
 ## Moving the app out of /test/ — stage 2: the voucher page (2026-12-14)
 - The voucher page now lives at /book/gift_voucher_request.html (source: book/gift_voucher_request.html). deploy.sh and .cpanel.yml copy it, with btb_stepper.js, manifest.json, sw.js and apple-touch-icon.png, into public_html/book/.
 - gift_voucher_request.html at the top of the repo is now a forwarder: anyone opening /test/gift_voucher_request.html (links already sent) goes straight to /book/, with anything after the ? kept. It stays for good.
