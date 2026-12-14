@@ -5,7 +5,7 @@
 # The server's copy of this repo is public_html/test. After every 'git pull' the server's hook
 # (public_html/test/.git/hooks/post-merge) runs this file, with the line:
 #     if [ -f deploy.sh ]; then sh deploy.sh; fi
-# It only adds or replaces files, never deletes. If cPanel's own Deploy is used instead, .cpanel.yml does the same copy.
+# It only adds or replaces files, never deletes. (Hook line added on the server by Keren, 14 Dec 2026.) If cPanel's own Deploy is used instead, .cpanel.yml does the same copy.
 
 cd "$(dirname "$0")" || exit 1
 WEB="$(cd .. && pwd)"            # public_html (this repo lives in public_html/test)
