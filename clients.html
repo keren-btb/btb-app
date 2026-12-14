@@ -163,6 +163,17 @@ tr:last-child td{border-bottom:none}
 .cp-company-form{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .cp-company-form .form-input{font-size:13px}
 .cp-status{width:100%;font-size:12px;padding:6px 10px;margin-top:4px}
+/* v1.5.30: several statuses per client, each its own coloured badge */
+.st-badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid;white-space:nowrap;margin:2px 4px 2px 0;line-height:1.5}
+.st-cell{background:none;border:1px solid transparent;border-radius:8px;padding:1px 2px;cursor:pointer;text-align:left;font:inherit;display:inline-flex;flex-wrap:wrap;align-items:center;max-width:260px;color:#111827}
+.st-cell:hover{border-color:#d1d5db;background:#f9fafb}
+.st-cell .ti{font-size:13px;color:#374151;margin-left:2px}
+.st-panel{width:100%;max-width:none;margin-top:4px;padding:4px 6px;border-color:#d1d5db}
+.st-picker{position:fixed;z-index:3000;background:#fff;border:1px solid #9ca3af;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:10px 12px;width:280px;max-height:70vh;overflow:auto}
+.st-picker-title{font-size:13px;font-weight:700;color:#111827;margin-bottom:6px}
+.st-picker label{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer}
+.st-picker input{width:17px;height:17px;flex-shrink:0}
+.st-picker-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:#374151}
 .cp-actions{display:flex;flex-direction:column;gap:7px;margin-top:14px}
 .cp-btn{font-size:13px;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:7px;font-weight:500;white-space:nowrap}
 .cp-btn:hover{border-color:var(--teal);color:var(--teal)}
@@ -345,7 +356,7 @@ tr:last-child td{border-bottom:none}
           <div class="cp-contact" id="panelMeta"></div>
           <div class="cp-company" id="panelCompany"></div>
           <div class="form-label" style="margin-top:14px">Status</div>
-          <select class="status-select cp-status" id="panelStatusSelect" onchange="updateClientStatus(activeClientId,this.value)"></select>
+          <button type="button" class="st-cell st-panel" id="panelStatusBadges" onclick="event.stopPropagation();openStatusPicker(activeClientId,this)" title="Tick all the statuses that apply"></button>
           <div class="cp-actions">
             <button class="cp-btn primary" id="panelBookBtn" onclick="bookForClient()"><i class="ti ti-calendar-plus"></i> Book</button>
             <button class="cp-btn" id="panelPackageBtn" onclick="bookPackageForClient()"><i class="ti ti-package"></i> Hire package</button>
@@ -639,7 +650,7 @@ tr:last-child td{border-bottom:none}
 // individual checklist for that client's own open to-dos, above the message
 // thread. The bulk "Clear to-dos" button in the panel header is unchanged
 // and still available as a convenience for clearing everything at once.
-const BUILD_VERSION = '1.5.29'; // v1.5.29: emails you sent show in the client's history line by line exactly as you typed them (a list of short lines like '4 - Gregg in the Box ...' was being joined into one line on screen; the email itself was fine). Extra spaces you type in an email are kept when it sends. | v1.5.28: ticking an email paragraph puts it where your cursor is in the message (or at the end), without replacing a template or what you've typed; unticking takes it out again if unchanged (btb_email_blocks.js v1.0.5). | v1.5.27: Email template title bars are a lighter teal (#7dd8e3) so the dark text is easier to read. btb_email_blocks.js v1.0.4. | v1.5.26: Email templates: each template is its own outlined box with a solid teal name row; paragraph editor boxes (btb_email_blocks.js v1.0.3). | v1.5.25: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.5.24: the email paragraph tick boxes sit in columns (btb_email_blocks.js v1.0.1), and a bar offers Reload when a newer copy of this page has gone live (btb_update_check.js), so new features aren't missed on a page left open. | v1.5.23: the Email box can build a message from ticked paragraphs (btb_email_blocks.js) and fills in the booking's game, date, time and players; it won't send while anything is still unfilled. | v1.5.22: the ← Clients button now always returns to the list (it sometimes did nothing when a client had been opened from a link, or after coming back from Book or Profile). | v1.5.21: the installed app's icon shows the number of customer messages still waiting (open to-dos from customers). | v1.5.20: a Vouchers box on the client page lists every voucher linked to that client (code, value, paid / not paid yet / used, issued date) — tap one to open it in POS. | v1.5.19: new Voucher button on the client (under Hire package) — opens Vouchers in POS with this client's name, phone and email filled in as the purchaser. | v1.5.18: Players box on the new-booking form has big − / + buttons (btb_stepper.js). | v1.5.17: clients can be grouped under a company — the client page shows the company and everyone else at it (tap to open them), the company can be set or changed right there, '+ Add someone at this company' starts a new client with the company filled in, the New client form has a Company box, the list search finds companies, and the Email box has a 'To' picker so you can email this client or anyone else at the same company (the email is saved on the record of the person it went to).
+const BUILD_VERSION = '1.5.30'; // v1.5.30: a client can have several statuses at once (e.g. Booked and Player numbers to be confirmed). Each shows as its own coloured badge in the list and on the client page; click the badges to tick or untick statuses. The status filter finds clients with that status among any of theirs. New client form adds the chosen status to an existing client's statuses instead of replacing them. Needs sql/2026-12-14_client_statuses.sql (already applied). | v1.5.29: emails you sent show in the client's history line by line exactly as you typed them (a list of short lines like '4 - Gregg in the Box ...' was being joined into one line on screen; the email itself was fine). Extra spaces you type in an email are kept when it sends. | v1.5.28: ticking an email paragraph puts it where your cursor is in the message (or at the end), without replacing a template or what you've typed; unticking takes it out again if unchanged (btb_email_blocks.js v1.0.5). | v1.5.27: Email template title bars are a lighter teal (#7dd8e3) so the dark text is easier to read. btb_email_blocks.js v1.0.4. | v1.5.26: Email templates: each template is its own outlined box with a solid teal name row; paragraph editor boxes (btb_email_blocks.js v1.0.3). | v1.5.25: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.5.24: the email paragraph tick boxes sit in columns (btb_email_blocks.js v1.0.1), and a bar offers Reload when a newer copy of this page has gone live (btb_update_check.js), so new features aren't missed on a page left open. | v1.5.23: the Email box can build a message from ticked paragraphs (btb_email_blocks.js) and fills in the booking's game, date, time and players; it won't send while anything is still unfilled. | v1.5.22: the ← Clients button now always returns to the list (it sometimes did nothing when a client had been opened from a link, or after coming back from Book or Profile). | v1.5.21: the installed app's icon shows the number of customer messages still waiting (open to-dos from customers). | v1.5.20: a Vouchers box on the client page lists every voucher linked to that client (code, value, paid / not paid yet / used, issued date) — tap one to open it in POS. | v1.5.19: new Voucher button on the client (under Hire package) — opens Vouchers in POS with this client's name, phone and email filled in as the purchaser. | v1.5.18: Players box on the new-booking form has big − / + buttons (btb_stepper.js). | v1.5.17: clients can be grouped under a company — the client page shows the company and everyone else at it (tap to open them), the company can be set or changed right there, '+ Add someone at this company' starts a new client with the company filled in, the New client form has a Company box, the list search finds companies, and the Email box has a 'To' picker so you can email this client or anyone else at the same company (the email is saved on the record of the person it went to).
 // Previous build: 1.5.16 — // v1.5.16: an abandoned booking no longer makes a to-do — it is still noted in the client's history and the client is still tagged 'Incomplete booking'. | v1.5.15: a client now opens as a full page (← Clients / browser Back returns to the list) with details and Book/Package/Profile down the left. Emails, calls and notes are one-line rows (who, subject, preview, date), newest first — click one to read the whole email with its paragraphs, earlier quoted emails tucked behind 'Show earlier emails', and a Reply button. To-dos are a short line (e.g. 'Reply to email: subject') that jumps to the email. Email and Log call/note open from buttons. clients.html?client=ID opens a client directly. | v1.5.14: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). Gamemaster Own only see their own clients (database rule). | v1.5.13: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.5.12: 'Abandoned booking' to-dos can't be made twice when two Clients pages are open, and a to-do that fails to save is tried again next time; a new client's enquiry note says so if it couldn't be saved. // v1.5.11: Profile opens in its own tab (Profile & bookings). Open to-dos show once at the top (with when/how they came in) instead of also in the history. Saves are checked (to-do tick/edit/assign, status, log a call). clients.html?templates=1 opens Email templates. Email matching ignores capitals. Phone layout.
 
 // Previous build: 1.5.10 — // v1.5.10: The link back to the main app in the sidebar now says "BtB App" (was "Calendar"), the same as every other page.
@@ -740,6 +751,65 @@ async function loadStatusList(){
 function statusMeta(id){
   return statusList.find(s=>s.id===id)||{id,label:id||'No contact yet',emoji:'⚪'};
 }
+// v1.5.30: a client can have several statuses (clients.statuses). None = "No contact yet".
+const STATUS_EMOJI_COLOURS={'🔴':['#fee2e2','#991b1b'],'🟡':['#fef3c7','#92400e'],'🟢':['#dcfce7','#166534'],'🟠':['#ffedd5','#9a3412'],'✅':['#ccfbf1','#115e59'],'🎫':['#ede9fe','#5b21b6'],'💲':['#ecfccb','#3f6212'],'🔵':['#dbeafe','#1e40af'],'🟣':['#f3e8ff','#6b21a8'],'🟤':['#f5e6d8','#7c2d12']};
+const STATUS_SPARE_COLOURS=[['#dbeafe','#1e40af'],['#fce7f3','#9d174d'],['#e0e7ff','#3730a3'],['#cffafe','#155e75'],['#fae8ff','#86198f'],['#fef9c3','#713f12'],['#e7e5e4','#292524']];
+function statusColours(id){
+  if(!id||id==='no_contact')return ['#e5e7eb','#1f2937'];
+  const s=statusList.find(x=>x.id===id);
+  if(s&&STATUS_EMOJI_COLOURS[s.emoji])return STATUS_EMOJI_COLOURS[s.emoji];
+  const spare=statusList.filter(x=>x.id!=='no_contact'&&!STATUS_EMOJI_COLOURS[x.emoji]);
+  const i=Math.max(0,spare.findIndex(x=>x.id===id));
+  return STATUS_SPARE_COLOURS[i%STATUS_SPARE_COLOURS.length];
+}
+function clientStatusIds(c){
+  c=c||{};
+  const a=Array.isArray(c.statuses)?c.statuses.filter(x=>x&&x!=='no_contact'):[];
+  if(a.length)return a;
+  return c.status&&c.status!=='no_contact'?[c.status]:[];
+}
+function sortStatusIds(ids){
+  const pos=id=>{const i=statusList.findIndex(s=>s.id===id);return i<0?999:i};
+  return [...new Set(ids)].filter(x=>x&&x!=='no_contact').sort((a,b)=>pos(a)-pos(b));
+}
+function statusBadge(id){
+  const m=statusMeta(id||'no_contact');const [bg,fg]=statusColours(id);
+  return `<span class="st-badge" style="background:${bg};color:${fg};border-color:${fg}55">${m.emoji&&m.emoji!=='⚪'?escapeHtml(m.emoji)+' ':''}${escapeHtml(m.label)}</span>`;
+}
+function statusBadges(ids){return ids&&ids.length?ids.map(statusBadge).join(''):statusBadge('no_contact')}
+function closeStatusPicker(){const b=document.getElementById('statusPicker');if(b)b.remove()}
+function openStatusPicker(clientId,btn){
+  closeStatusPicker();
+  if(!clientId)return;
+  const c=allClients.find(x=>x.id===clientId)||(clientGroups.find(g=>g.clientId===clientId)||{}).client||{};
+  const cur=clientStatusIds(c);
+  const box=document.createElement('div');box.id='statusPicker';box.className='st-picker';
+  box.innerHTML=`<div class="st-picker-title">Tick all the statuses that apply</div>`
+    +statusList.filter(s=>s.id!=='no_contact').map(s=>`<label><input type="checkbox" value="${escapeHtml(s.id)}" ${cur.includes(s.id)?'checked':''}>${statusBadge(s.id)}</label>`).join('')
+    +`<div class="st-picker-foot"><span>None ticked = No contact yet</span><button type="button" class="cp-btn small primary">Done</button></div><div class="st-picker-msg" style="font-size:12px;color:#b91c1c"></div>`;
+  box.addEventListener('click',e=>e.stopPropagation());
+  box.querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{
+    const ids=[...box.querySelectorAll('input:checked')].map(x=>x.value);
+    setClientStatuses(clientId,ids).catch(e=>{const m=box.querySelector('.st-picker-msg');if(m)m.textContent='Not saved: '+e.message});
+  }));
+  box.querySelector('button').onclick=closeStatusPicker;
+  document.body.appendChild(box);
+  const r=btn.getBoundingClientRect();
+  const left=Math.max(8,Math.min(r.left,window.innerWidth-box.offsetWidth-8));
+  let top=r.bottom+4;if(top+box.offsetHeight>window.innerHeight-8)top=Math.max(8,r.top-box.offsetHeight-4);
+  box.style.left=left+'px';box.style.top=top+'px';
+  setTimeout(()=>document.addEventListener('click',closeStatusPicker,{once:true}),0);
+}
+let statusSaveSeq=0;
+async function setClientStatuses(clientId,ids){
+  ids=sortStatusIds(ids);const seq=++statusSaveSeq;
+  const r=await fetch(`${SB_URL}/rest/v1/clients?id=eq.${clientId}`,{method:'PATCH',headers:H(),body:JSON.stringify({statuses:ids})});
+  if(!r.ok)throw new Error(await r.text());
+  const c=allClients.find(x=>x.id===clientId);if(c){c.statuses=ids;c.status=ids[0]||'no_contact'}
+  if(seq!==statusSaveSeq)return; // a later tick is on its way; let that one redraw
+  buildClientGroups();renderTable();
+  if(activeClientId===clientId)renderPanel();
+}
 async function loadGames(){
   try{
     const r=await fetch(`${SB_URL}/rest/v1/settings?key=eq.btb_games&select=value`,{headers:H()});
@@ -756,7 +826,7 @@ async function loadInteractions(){
 }
 async function loadClients(){
   try{
-    const r=await fetch(`${SB_URL}/rest/v1/clients?select=id,first_name,last_name,email,phone,company,source,status,created_at&order=created_at.desc`,{headers:H()});
+    const r=await fetch(`${SB_URL}/rest/v1/clients?select=id,first_name,last_name,email,phone,company,source,status,statuses,created_at&order=created_at.desc`,{headers:H()});
     allClients=await r.json();
   }catch(e){console.error('Clients load:',e)}
 }
@@ -866,7 +936,8 @@ function buildClientGroups(){
     const last=g.interactions[0]||null;
     const openTodoCount=g.interactions.filter(i=>i.to_do&&!i.to_do_done).length;
     const status=g.client.status||'no_contact';
-    return {...g,last,openTodoCount,status};
+    const statusIds=clientStatusIds(g.client); // v1.5.30
+    return {...g,last,openTodoCount,status,statusIds};
   }).sort((a,b)=>{
     const at=new Date(a.last?a.last.created_at:a.client.created_at).getTime();
     const bt=new Date(b.last?b.last.created_at:b.client.created_at).getTime();
@@ -900,7 +971,7 @@ function renderTable(){
   const search=(document.getElementById('searchInput').value||'').trim().toLowerCase();
   const source=document.getElementById('sourceFilter').value;
   let filtered=clientGroups;
-  if(statusFilter!=='all')filtered=filtered.filter(g=>g.status===statusFilter);
+  if(statusFilter!=='all')filtered=filtered.filter(g=>statusFilter==='no_contact'?!g.statusIds.length:g.statusIds.includes(statusFilter)); // v1.5.30: matches any of the client's statuses
   if(source)filtered=filtered.filter(g=>(g.client.source||'')===source);
   if(search)filtered=filtered.filter(g=>{
     const name=[g.client.first_name,g.client.last_name].filter(Boolean).join(' ').toLowerCase();
@@ -918,7 +989,6 @@ function renderTable(){
     const name=[g.client.first_name,g.client.last_name].filter(Boolean).join(' ')||g.client.email||'Unknown';
     const src=g.client.source||'staff';
     const srcLabel=SOURCE_LABELS[src]||src;
-    const statusOptions=statusList.map(s=>`<option value="${s.id}" ${g.status===s.id?'selected':''}>${s.emoji||''} ${escapeHtml(s.label)}</option>`).join('');
     const todoBadge=g.openTodoCount>0?`<span class="todo-badge">${g.openTodoCount} to-do${g.openTodoCount>1?'s':''}</span>`:'';
     const lastLabel=g.last?`${relTime(g.last.created_at)}${g.last.type?' · '+g.last.type:''}`:'—';
     const enquiryBadge=openEnquiriesByClient[g.clientId]
@@ -927,7 +997,7 @@ function renderTable(){
     return `<tr class="client-row">
       <td class="name-cell" onclick="openPanel('${g.clientId}')">${escapeHtml(name)}${enquiryBadge}</td>
       <td onclick="openPanel('${g.clientId}')"><span class="source-badge source-${src}">${escapeHtml(srcLabel)}</span></td>
-      <td><select class="status-select" onclick="event.stopPropagation()" onchange="updateClientStatus('${g.clientId}',this.value)">${statusOptions}</select>${todoBadge}</td>
+      <td><button type="button" class="st-cell" onclick="event.stopPropagation();openStatusPicker('${g.clientId}',this)" title="Tick all the statuses that apply">${statusBadges(g.statusIds)}<i class="ti ti-chevron-down"></i></button>${todoBadge}</td>
       <td class="muted-cell" onclick="openPanel('${g.clientId}')">${escapeHtml(lastLabel)}</td>
       <td class="muted-cell" onclick="openPanel('${g.clientId}')">${escapeHtml(g.client.email||'—')}</td>
       <td class="muted-cell" onclick="openPanel('${g.clientId}')">${escapeHtml(g.client.phone||'—')}</td>
@@ -1034,18 +1104,22 @@ async function submitNewClient(){
     // for someone already in the system doesn't create a duplicate record.
     let newClientId=null;
     let newClientCompanyPatch=false;
+    let existingStatusIds=[]; // v1.5.30: an existing client keeps their statuses; the one chosen is added
     if(email||phone){
       // v1.5.11: email match ignores capitals (Sam@x.com and sam@x.com are the same person)
       const qParam=email?`email=ilike.${encodeURIComponent(email.replace(/[\\%_*]/g,'\\$&'))}`:`phone=eq.${encodeURIComponent(phone)}`;
-      const cr=await fetch(`${SB_URL}/rest/v1/clients?${qParam}&select=id,company`,{headers:H()});
+      const cr=await fetch(`${SB_URL}/rest/v1/clients?${qParam}&select=id,company,status,statuses`,{headers:H()});
       if(!cr.ok)throw new Error(await cr.text());
       const existing=await cr.json();
-      if(existing.length>0)newClientId=existing[0].id;
+      if(existing.length>0){newClientId=existing[0].id;existingStatusIds=clientStatusIds(existing[0])}
       // v1.5.16: an existing client with no company gets the one typed in (an existing company is never overwritten)
       if(existing.length>0&&company&&!(existing[0].company||'').trim())newClientCompanyPatch=true;
     }
     if(newClientId){
-      await fetch(`${SB_URL}/rest/v1/clients?id=eq.${newClientId}`,{method:'PATCH',headers:H(),body:JSON.stringify(newClientCompanyPatch?{status,company}:{status})});
+      const patch={};
+      if(status&&status!=='no_contact'&&!existingStatusIds.includes(status))patch.statuses=sortStatusIds([...existingStatusIds,status]);
+      if(newClientCompanyPatch)patch.company=company;
+      if(Object.keys(patch).length)await fetch(`${SB_URL}/rest/v1/clients?id=eq.${newClientId}`,{method:'PATCH',headers:H(),body:JSON.stringify(patch)});
     }else{
       const r=await fetch(`${SB_URL}/rest/v1/clients`,{
         method:'POST',headers:{...H(),'Prefer':'return=representation'},
@@ -1332,8 +1406,7 @@ function renderPanel(){
   document.getElementById('panelResolveBtn').style.display=g.openTodoCount>1?'':'none';
   renderPanelTodos(g);
   cpLoadVouchers(g.clientId); // v1.5.20
-  const statusSelect=document.getElementById('panelStatusSelect');
-  statusSelect.innerHTML=statusList.map(s=>`<option value="${s.id}" ${g.status===s.id?'selected':''}>${s.emoji||''} ${escapeHtml(s.label)}</option>`).join('');
+  document.getElementById('panelStatusBadges').innerHTML=statusBadges(g.statusIds)+'<i class="ti ti-pencil"></i>'; // v1.5.30
 
   const hasEmail=!!g.client.email;
   // v1.5.16: the Email box can go to this client or anyone else at the same company

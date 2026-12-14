@@ -6,6 +6,12 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## clients.html v1.5.30 / clients_mobile.html v1.3.23 (14 Dec 2026)
+- A client can have several statuses at once (for example Booked and Player numbers to be confirmed). Each shows as its own coloured badge in the Clients list and on the client page, on the computer and the phone. Click or tap the badges to tick or untick statuses. No statuses ticked shows as No contact yet.
+- The status filter on the computer finds clients who have that status among any of theirs.
+- The New client form adds the chosen status to an existing client's statuses instead of replacing them.
+- Database: new clients.statuses list (sql/2026-12-14_client_statuses.sql). Each client's old status was copied into it. The old status column is kept and stays in step automatically, so the automatic rules that set a status (a booking marked completed, an abandoned online booking) still work, and they replace the list with that one status as before.
+
 ## clients.html v1.5.29 / clients_mobile.html v1.3.22 (14 Dec 2026)
 - Emails sent from the app now show in the client's history line by line, exactly as typed. A list of short lines (like "4 - Gregg in the Box ...") was being joined into one line on screen. The email the customer received was fine.
 - Extra spaces typed in an email are kept when it sends (they used to shrink to one space).
