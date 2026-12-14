@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## pos.html v1.9.54 (14 Dec 2026)
+- Bookings screen in the POS: picking Invoice for one booking, for a whole package, or for a person in Split now asks the same questions as the booking email's invoice form: name or company to invoice, contact person, email, phone, PO number, what the invoice should say, how they'd like to pay, billing address and anything else.
+- It fills in what it knows from the customer and the booking (name, email, phone, company). Picking the deposit or the full amount fills in the amount to record, which staff can still change.
+- Saving records the invoice on the booking as before, and also adds an invoice request on the Invoices page (marked From the POS) and a to-do note on the customer, the same way as the customer's own form.
+
 ## staff_portal.html v2.9.0 + sql/2026-12-14_training_stages.sql (14 Dec 2026)
 - Staff › Training: new "By person" view (the default). Each person has their own card with their name on a teal bar, and every game is a row with two pickers: Running the game and Resetting. Under each picker it says who set it and when. "Show" picks one person or everyone.
 - Running the game levels come from Settings (Played is added: Played, In training, Supervised only, Trained, Can supervise).
