@@ -6,6 +6,9 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## staff_portal.html + staff-accounts (edge function) + btb_password.js
+- staff_portal v2.11.0, staff-accounts v1.0.0, btb_password.js v1.0.0 — 2026-12-14 — Logins & access: Archive / Bring back, Delete, 'New password at next login' (password screen added to every staff page). SQL 2026-12-14_delete_staff.sql (applied).
+
 ## pos.html v1.9.55 + staff_portal.html v2.10.0 + sql/2026-12-14_staff_pins.sql (14 Dec 2026)
 - This sale: the booking line shows the players for each game with − / +. Changing them changes what is owed and is saved on the booking straight away, the same as the Bookings screen. Hire bookings show the players without buttons.
 - Money off and Use voucher ask whether it comes off the booking or the products. Money off or a voucher on the booking is saved onto the booking when it is paid, or when Split between people starts. This fixes the warning that came up when a sale had only a booking.
