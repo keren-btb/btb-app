@@ -116,7 +116,12 @@ body.psa-on #fdBack{display:none}
 .psa-info{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.12);color:#f5f3ff;font-size:17px;cursor:pointer}
 .psa-badge{margin-left:auto;background:#07b4c5;color:#fff;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
 .psa-none,.psa-empty{grid-column:1/-1;color:#a79fc9;font-size:17px;text-align:center;padding:30px 10px}
-.psa-cart{flex:0 0 clamp(360px,36vw,560px);display:flex;flex-direction:column;background:#1a1035;border-radius:24px;overflow:hidden;border:1px solid rgba(167,139,250,.18)}
+.psa-cart{flex:0 0 clamp(360px,36vw,560px);display:flex;flex-direction:column;background:#1a1035;border-radius:24px;overflow:hidden;border:3px solid #22d3ee;box-shadow:0 0 0 1px rgba(34,211,238,.25),0 8px 28px rgba(0,0,0,.35)} /* v1.9.48: clear border round this sale */
+.psa-rcpt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px}
+.psa-rcpt label{display:flex;align-items:center;gap:10px;min-height:48px;font-size:17px;font-weight:800;color:#f5f3ff;cursor:pointer;user-select:none}
+.psa-rcpt input[type=checkbox]{width:26px;height:26px;accent-color:#22d3ee;flex-shrink:0}
+.psa-rcpt input[type=email]{flex:1 1 220px;min-width:0;height:50px;border-radius:12px;border:2px solid #22d3ee;background:#fff;color:#111827;font-size:17px;font-family:inherit;padding:0 12px;outline:none}
+.psa-rcpt-done{font-size:17px;font-weight:700;text-align:center;margin:6px 0 2px}
 .psa-cart-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid rgba(167,139,250,.18);flex-shrink:0}
 .psa-cart-title{flex:1;font-size:22px;font-weight:900;white-space:nowrap}
 .psa-cart-title span{font-size:16px;color:#a79fc9;font-weight:700;margin-left:6px}
@@ -347,7 +352,11 @@ body.psa-on #fdBack{display:none}
 .pos-action-tile:hover{opacity:.88}
 .pos-action-tile .tile-icon{font-size:24px}
 /* Always-visible cart summary */
-.pos-cart-summary{padding:12px 16px;border-bottom:2px solid #f3f4f6;background:#fff;flex-shrink:0}
+.pos-cart-summary{padding:12px 16px;margin:12px 14px 4px;border:2px solid #07b4c5;border-radius:14px;background:#fff;flex-shrink:0;box-shadow:0 2px 8px rgba(7,180,197,.12)} /* v1.9.48: the receipt part has a clear border */
+.pos-rcpt-tick{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#111827;cursor:pointer;user-select:none;min-height:36px}
+.pos-rcpt-tick input{width:20px;height:20px;accent-color:#07b4c5;flex-shrink:0}
+.pos-inv-box{margin-top:10px;border:1px solid #c4b5fd;background:#f5f3ff;border-radius:10px;padding:8px 10px;font-size:13px;color:#111827}
+.pos-inv-box a{color:#5b21b6;font-weight:700}
 /* Section back bar */
 .pos-section-back{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid #e5e7eb;background:#f8fafc;flex-shrink:0}
 .pos-section-back-btn{background:none;border:none;cursor:pointer;font-size:13px;font-weight:600;color:#07b4c5;font-family:inherit;display:flex;align-items:center;gap:4px;padding:0}
@@ -622,6 +631,7 @@ body.psa-on #fdBack{display:none}
           <button onclick="psaOpen('off')">Money off</button>
           <button onclick="psaOpen('add')">Add money</button>
         </div>
+        <div class="psa-rcpt"><label><input type="checkbox" id="psaRcptTick" onchange="psaRcptToggle(this.checked)">Email a receipt</label><input type="email" id="psaRcptEmail" placeholder="Customer's email" style="display:none" oninput="psaRcptEmail=this.value" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
         <div class="psa-total-row"><span>Total</span><span id="prodSaleTotal">$0.00</span></div>
         <div class="psa-pay">
           <button class="psa-eftpos" id="psaEftposBtn" disabled onclick="psaOpen('eftpos')">Eftpos</button>
@@ -976,7 +986,7 @@ async function callEdgeFunction(action,params={},token=null){
 
 // BUILD VERSION — bump this each time this file is shipped, so you can
 // confirm in the header (and browser console) which copy you're looking at.
-const BUILD_VERSION = '1.9.47'; // v1.9.47: 'Hide sold out' is now 'Show sold out': sold-out items are hidden unless it's ticked (sale screen and Quick Sale) | v1.9.46: POS product tiles never cut anything off: the full game name always shows (the tile grows to fit), stock sits small on the same line as the price | v1.9.45: POS sale screen: smaller category pills (still easy to tap); product tiles are compact and even with a coloured edge (no grey dot), names up to 2 lines, nothing cut off; 'Enter price' for type-your-price items and 'No price set' for $0 items instead of $0.00 | v1.9.44: Bookings list date headers are a lighter teal (#7dd8e3) so the dark text is easier to read. | v1.9.43: Bookings list date headers are a solid teal block (past days pale teal, today marked with a dark bar); grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.9.42: new sell screen for the 14" touch screen and phones (the 'split till' Keren picked): big category pills, big product tiles with the price and stock, this sale on the right with big − / + buttons and a big total, Eftpos and Cash buttons (Cash works out the change), Other ways for Stripe, bank transfer or invoice, big number pad for money off, add money and type-the-price items, a 'Sale saved' screen, and taps can't save a sale twice. Phones: two columns of tiles and a teal bar at the bottom that opens the sale. Sales save exactly as before. | v1.9.41: a booking whose total is $0 (e.g. fully paid by a voucher) now shows as Fully paid — before, a saved $0 total was read as 'no price' and the normal game price showed as owing. | v1.9.40: works with the front desk screen (?from=front_desk): a '← Front desk' button in the corner; ?cat= opens VR, Vouchers, Board games or General sale; ?product= puts that game in the cart; Take payment shows only that booking (or its package); after a booking is fully paid, a product sale or a voucher it goes back to the front desk. Nothing changes when POS is opened any other way. | v1.9.39: group bookings have an 'Add a product' button (drinks, VR casual, games).
+const BUILD_VERSION = '1.9.48'; // v1.9.48: the sale panel and the booking receipt have a clear border; 'Email a receipt' tick box with an email box on the sale screen (sent when the sale is saved), on bookings and on packages (was a link / button); emailed receipts now list every way it was paid — deposit (how, when, and the invoice number if paid on an invoice), cash (with change), Eftpos, Stripe, POLi, bank transfer, split between people, refunds, vouchers, invoices not paid yet — and what is still to pay; bookings show their invoices (paid / sent / draft) with a link to open them, and a reminder to record it on an open invoice if they pay here. | v1.9.47: 'Hide sold out' is now 'Show sold out': sold-out items are hidden unless it's ticked (sale screen and Quick Sale) | v1.9.46: POS product tiles never cut anything off: the full game name always shows (the tile grows to fit), stock sits small on the same line as the price | v1.9.45: POS sale screen: smaller category pills (still easy to tap); product tiles are compact and even with a coloured edge (no grey dot), names up to 2 lines, nothing cut off; 'Enter price' for type-your-price items and 'No price set' for $0 items instead of $0.00 | v1.9.44: Bookings list date headers are a lighter teal (#7dd8e3) so the dark text is easier to read. | v1.9.43: Bookings list date headers are a solid teal block (past days pale teal, today marked with a dark bar); grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.9.42: new sell screen for the 14" touch screen and phones (the 'split till' Keren picked): big category pills, big product tiles with the price and stock, this sale on the right with big − / + buttons and a big total, Eftpos and Cash buttons (Cash works out the change), Other ways for Stripe, bank transfer or invoice, big number pad for money off, add money and type-the-price items, a 'Sale saved' screen, and taps can't save a sale twice. Phones: two columns of tiles and a teal bar at the bottom that opens the sale. Sales save exactly as before. | v1.9.41: a booking whose total is $0 (e.g. fully paid by a voucher) now shows as Fully paid — before, a saved $0 total was read as 'no price' and the normal game price showed as owing. | v1.9.40: works with the front desk screen (?from=front_desk): a '← Front desk' button in the corner; ?cat= opens VR, Vouchers, Board games or General sale; ?product= puts that game in the cart; Take payment shows only that booking (or its package); after a booking is fully paid, a product sale or a voucher it goes back to the front desk. Nothing changes when POS is opened any other way. | v1.9.39: group bookings have an 'Add a product' button (drinks, VR casual, games).
 // Previous build: 1.9.37 — v1.9.37: Activate voucher has a 'Date paid' box (defaults to today), and the voucher card shows the date paid.
 // Previous build: 1.9.36 — // v1.9.36: pos.html?voucher_code=<code> opens Vouchers with that voucher found (from the Vouchers box on a client). | v1.9.35: pos.html?voucher_client=<id> (the Voucher button on a client) opens Vouchers with that client's name, phone and email filled in, links the voucher to that client, and shows a Back to client link. | v1.9.34: Players boxes (voucher by players, add a room to a group) have big − / + buttons (btb_stepper.js). | v1.9.33: every voucher email (quick send on issue, Activate, Attach/Resend design) now also logs to the linked client's Emails/Calls/Notes timeline, the same way enquiry emails do — it wasn't doing this before, so sent vouchers never showed up there.
 // Previous build: 1.9.32 — // v1.9.32: hover tooltip now shows above the cursor by default (falling back below only if there's no room above) instead of below-right, so a larger mouse pointer doesn't sit over/hide the text.
@@ -1295,7 +1305,7 @@ window.addEventListener('focus', checkTokenOnResume);
 // succeeds and after session restore succeeds — never before.
 async function loadAppData(){
   await loadSettings();
-  await Promise.all([loadStaff(),loadProducts()]);
+  await Promise.all([loadStaff(),loadProducts(),loadPosInvoices()]); // v1.9.48: invoices, to show them on the booking's receipt
 }
 
 // ── Auth ───────────────────────────────────────────
@@ -1331,7 +1341,7 @@ function doLogout(){clearTimeout(tokenRefreshTimer);currentUser=null;localStorag
 // voucher, it goes back to the front desk.
 const fromFrontDesk=new URLSearchParams(location.search).get('from')==='front_desk';
 let fdOnlyBooking=null; // the booking id the front desk asked for; the list shows only it (or its group)
-function backToFrontDesk(delay){setTimeout(()=>{location.href='front_desk.html?sold=1'},delay||0)}
+function backToFrontDesk(delay){setTimeout(function go(){if(typeof psaHoldNav!=='undefined'&&psaHoldNav){setTimeout(go,400);return}location.href='front_desk.html?sold=1'},delay||0)} // v1.9.48: waits while a receipt is sending
 function addFrontDeskButton(){
   if(!fromFrontDesk||document.getElementById('fdBack'))return;
   const a=document.createElement('a');a.id='fdBack';a.href='front_desk.html';a.textContent='← Front desk';
@@ -1914,7 +1924,7 @@ ${(()=>{
   if(!depPaid&&!payments.length) return '';
   return `<div style="margin-top:10px;border-top:1px solid #e5e7eb;padding-top:10px">
     ${depPaid?`<div class="pay-hist-row"><span class="pay-hist-label">Deposit${b.deposit_method?' · '+(methodLabels[b.deposit_method]||b.deposit_method):''}${b.deposit_paid_at?' · '+new Date(b.deposit_paid_at).toLocaleDateString('en-NZ',{timeZone:'Pacific/Auckland',day:'numeric',month:'short'}):''}${b.deposit_ref?' · ref '+escapeHtml(b.deposit_ref):''}</span><span class="pay-hist-amt collected">-$${dep.toFixed(0)}</span><button class="pay-undo-btn" onclick="depRefOpen.add('${b.id}');refreshPanel()" title="Edit deposit reference" aria-label="Edit deposit reference" style="margin-right:4px">✎</button><button class="pay-undo-btn" onclick="toggleDepositPaid('${b.id}',false)" title="Undo">↩</button></div>${depRefOpen.has(b.id)?depRefFormHtml(b):''}`:''}
-    ${payments.map((p,i)=>{const dateStr=fmtDate(p.at);return`<div class="pay-hist-row"><span class="pay-hist-label">${p.refund?'↩ Refund'+(p.reason?' ('+escapeHtml(p.reason)+')':'')+' · ':''}${methodLabels[p.method]||p.method}${dateStr?` · <span style="color:#4b5563">${dateStr}</span>`:''}${p.splitPerson?` <span style="color:#4b5563">(${p.splitPerson})</span>`:''}${p.invoice_email?`<span style="color:#4b5563;font-size:11px"> · ${p.invoice_email}</span>`:''}</span><span class="pay-hist-amt ${p.method==='invoice'&&p.status==='pending'?'pending':'collected'}">${p.method==='invoice'&&p.status==='pending'?'⏳ ':''}${parseFloat(p.amount)<0?'+$'+Math.abs(parseFloat(p.amount)).toFixed(2).replace(/\.00$/,''):'-$'+parseFloat(p.amount).toFixed(0)}</span><button class="pay-undo-btn" onclick="removePayment('${b.id}',${i})" title="Undo">↩</button></div>`}).join('')}
+    ${payments.map((p,i)=>{const dateStr=fmtDate(p.at);return`<div class="pay-hist-row"><span class="pay-hist-label">${p.refund?'↩ Refund'+(p.reason?' ('+escapeHtml(p.reason)+')':'')+' · ':''}${methodLabels[p.method]||p.method}${dateStr?` · <span style="color:#4b5563">${dateStr}</span>`:''}${p.splitPerson?` <span style="color:#4b5563">(${p.splitPerson})</span>`:''}${p.invoice_email?`<span style="color:#4b5563;font-size:11px"> · ${p.invoice_email}</span>`:''}${p.ref?`<span style="color:#4b5563;font-size:11px"> · ref ${escapeHtml(p.ref)}</span>`:''}</span><span class="pay-hist-amt ${p.method==='invoice'&&p.status==='pending'?'pending':'collected'}">${p.method==='invoice'&&p.status==='pending'?'⏳ ':''}${parseFloat(p.amount)<0?'+$'+Math.abs(parseFloat(p.amount)).toFixed(2).replace(/\.00$/,''):'-$'+parseFloat(p.amount).toFixed(0)}</span><button class="pay-undo-btn" onclick="removePayment('${b.id}',${i})" title="Undo">↩</button></div>`}).join('')}
   </div>`;
 })()}
 <div class="receipt-total-row" style="display: flex; justify-content: space-between; align-items: flex-start;">
@@ -1925,59 +1935,149 @@ ${(()=>{
   </div>
 </div>
 ${depPaid||payments.length?refundFormHtml(b):''}
-<div class="pos-receipt-email" style="margin-top:10px;border-top:1px solid #e5e7eb;padding-top:10px">
-  <button onclick="toggleReceiptEmailBox('${b.id}')" style="font-size:12px;color:#07b4c5;font-weight:600;background:none;border:none;cursor:pointer;padding:0">✉️ Email receipt</button>
+${posInvoiceNoticeHTML([b.id],balance)}
+<div class="pos-receipt-email" style="margin-top:10px;border-top:1px solid #e5e7eb;padding-top:8px">
+  <label class="pos-rcpt-tick"><input type="checkbox" onchange="toggleReceiptEmailBox('${b.id}',this.checked)">✉️ Email a receipt</label>
   <div id="receipt-email-wrap-${b.id}" style="display:none;margin-top:8px;gap:6px;flex-direction:column">
-    <input type="email" id="receipt-email-${b.id}" placeholder="Customer email…" value="${escapeHtml(b.customerEmail)||''}" style="width:100%;font-size:12px;font-family:inherit;border:1px solid #e5e7eb;border-radius:8px;padding:7px 10px;background:#f9fafb">
-    <button onclick="sendReceiptEmail('${b.id}')" style="font-size:12px;font-weight:600;color:#fff;background:#07b4c5;border:none;border-radius:8px;padding:7px 10px;cursor:pointer">Send</button>
+    <input type="email" id="receipt-email-${b.id}" placeholder="Customer's email" value="${escapeHtml(b.customerEmail)||''}" style="width:100%;font-size:14px;font-family:inherit;border:1px solid #9ca3af;border-radius:8px;padding:9px 10px;background:#fff;color:#111827">
+    <button onclick="sendReceiptEmail('${b.id}')" style="font-size:14px;font-weight:700;color:#fff;background:#07b4c5;border:none;border-radius:8px;padding:9px 10px;cursor:pointer">Send receipt</button>
     <div id="receipt-email-msg-${b.id}" style="font-size:12px"></div>
   </div>
 </div>
 </div>`
 }
 
-function toggleReceiptEmailBox(id){
-  const w=document.getElementById('receipt-email-wrap-'+id);
-  if(w)w.style.display=w.style.display==='none'?'flex':'none';
+// ── v1.9.48: RECEIPTS — every way it was paid ─────────────────────
+// Bookings, packages and product sales share one receipt layout: what was bought, the total, then
+// each way it was paid (deposit with how and when, and the invoice number when it was paid on an
+// invoice; cash, Eftpos, Stripe, POLi, bank transfer, split between people, refunds, vouchers,
+// invoices not paid yet) and what is still owing. Nothing is sent unless staff tick / tap to send.
+let posInvoices=[]; // the invoices table (admin / manager logins can read it; others get an empty list)
+async function loadPosInvoices(){
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/invoices?status=neq.void&select=id,invoice_number,kind,status,total,paid_amount,booking_ids&order=created_at.desc&limit=2000`,{headers:H()});
+    if(r.ok){const rows=await r.json();if(Array.isArray(rows))posInvoices=rows}
+  }catch(e){console.warn('invoices not loaded',e)}
+}
+const RCPT_METHODS={cash:'Cash',eftpos:'Eftpos',stripe:'Stripe (card)',poli:'POLi',bank_transfer:'Bank transfer',invoice:'Invoice',voucher:'Voucher',deposit:'Deposit'};
+function rcptMethod(m){return RCPT_METHODS[m]||(m?String(m).replace(/_/g,' '):'')}
+function rcptDay(ts){if(!ts)return'';const d=new Date(ts);if(isNaN(d))return'';return d.toLocaleDateString('en-NZ',{timeZone:'Pacific/Auckland',day:'numeric',month:'short',year:'numeric'})}
+function rcptMoney(n){n=Math.round((Number(n)||0)*100)/100;return(n<0?'−':'')+'$'+Math.abs(n).toFixed(2)}
+function rcptInvNo(s){const m=String(s||'').match(/\bINV-\d+\b/);return m?m[0]:''}
+function posInvoicesFor(ids){return posInvoices.filter(i=>i.status!=='void'&&(i.booking_ids||[]).some(x=>ids.includes(x)))}
+function depositInvoiceNo(m){
+  if(!m.deposit_paid)return'';
+  return rcptInvNo(m.deposit_ref)||(posInvoices.find(i=>i.kind==='deposit'&&i.status!=='draft'&&(i.booking_ids||[]).includes(m.id))||{}).invoice_number||'';
+}
+// One booking → {items:[[label,amount]], total, vouchers, pays:[{key,label,date,amount,pending}], collected}
+function rcptBookingParts(m){
+  const players=m.players_booked||parseInt((m.meta||'').split(' ')[0])||1;
+  const isHire=m.play_location==='hire';
+  const gamePrice=isHire?hireGamePrice(m):calcPrice(m.game_id,players);
+  const total=Number(m.total_amount??gamePrice)||0;
+  let addons=[],payments=[];
+  try{addons=m.addons?JSON.parse(m.addons):[]}catch(e){}
+  try{payments=m.payments?JSON.parse(m.payments):[]}catch(e){}
+  const items=[[`${m.name}${isHire?' (hire)':` (${players} player${players!==1?'s':''})`}`,gamePrice]];
+  if(isHire)hireFeeList(m).forEach(([l,v])=>items.push([l,parseFloat(v)||0]));
+  const pays=[];let vouchers=0;
+  addons.forEach(a=>{
+    const amt=parseFloat(a.amount||0)||0;
+    if(a.voucher){vouchers+=Math.abs(amt);pays.push({key:'v|'+a.voucher,label:a.label||('Voucher '+a.voucher),date:a.at,amount:Math.abs(amt),voucher:true})}
+    else items.push([a.label||'Extra',amt]);
+  });
+  const dep=Number(m.deposit_amount??calcDeposit(total))||0;
+  let collected=0;
+  if(m.deposit_paid){
+    const inv=depositInvoiceNo(m);
+    collected+=dep;
+    pays.push({key:['d',m.deposit_method||'',rcptDay(m.deposit_paid_at),inv].join('|'),label:'Deposit'+(m.deposit_method?' — '+rcptMethod(m.deposit_method):'')+(inv?' (paid on invoice '+inv+')':''),date:m.deposit_paid_at,amount:dep});
+  }
+  payments.forEach(p=>{
+    const amt=Number(p.amount)||0;
+    const pending=p.method==='invoice'&&p.status==='pending';
+    if(!pending)collected+=amt;
+    const inv=rcptInvNo(p.ref);
+    const label=(p.refund?'Refund'+(p.reason?' ('+p.reason+')':'')+' — ':'')
+      +(pending?'Invoice — not paid yet':rcptMethod(p.method))
+      +(p.splitPerson?' — paid by '+p.splitPerson:'')
+      +(inv?' (invoice '+inv+')':'');
+    pays.push({key:['p',p.method,p.at||'',p.splitPerson||'',p.refund?1:0,p.ref||''].join('|'),label,date:p.at,amount:amt,pending});
+  });
+  return{items,total,vouchers,pays,collected};
+}
+// Put several bookings (a package) together: the same payment split across games becomes one line
+function rcptCombine(partsList){
+  const out={items:[],total:0,vouchers:0,pays:[],collected:0};const byKey={};
+  partsList.forEach(pt=>{
+    out.items.push(...pt.items);out.total+=pt.total;out.vouchers+=pt.vouchers;out.collected+=pt.collected;
+    pt.pays.forEach(p=>{const k=byKey[p.key];if(k)k.amount=Math.round((k.amount+p.amount)*100)/100;else{const c={...p};byKey[p.key]=c;out.pays.push(c)}});
+  });
+  return out;
+}
+// The email itself (plain, dark text)
+function rcptEmailHTML({heading,customer,items,total,pays,balance,note}){
+  const td='padding:5px 0;color:#111827;vertical-align:top';
+  const rows=items.map(([l,a])=>`<tr><td style="${td}">${escapeHtml(l)}</td><td style="${td};text-align:right;white-space:nowrap">${rcptMoney(a)}</td></tr>`).join('');
+  const payRows=pays.filter(p=>Math.abs(Number(p.amount)||0)>0.004).map(p=>`<tr><td style="${td}">${escapeHtml(p.label)}${p.date?`<div style="font-size:12px;color:#4b5563">${rcptDay(p.date)}</div>`:''}</td><td style="${td};text-align:right;white-space:nowrap;${p.pending?'color:#b45309':''}">${rcptMoney(p.amount)}</td></tr>`).join('');
+  return `<div style="font-family:Arial,sans-serif;max-width:440px;margin:0 auto;color:#111827">
+    <h2 style="color:#07b4c5;margin:0 0 4px">Beyond the Box</h2>
+    <div style="color:#374151;font-size:13px;margin-bottom:16px">${escapeHtml(heading)}${customer?' — '+escapeHtml(customer):''}</div>
+    <table style="width:100%;border-collapse:collapse;font-size:14px">${rows}
+      <tr><td style="padding:8px 0 4px;border-top:2px solid #111827;font-weight:700;font-size:16px;color:#111827">Total</td><td style="padding:8px 0 4px;border-top:2px solid #111827;font-weight:700;font-size:16px;text-align:right;color:#111827">${rcptMoney(total)}</td></tr>
+    </table>
+    ${payRows?`<div style="font-weight:700;font-size:14px;margin:14px 0 2px;color:#111827">How it was paid</div><table style="width:100%;border-collapse:collapse;font-size:14px">${payRows}</table>`:''}
+    ${balance>0.004?`<div style="color:#b45309;font-weight:700;font-size:15px;margin-top:10px">Still to pay: ${rcptMoney(balance)}</div>`:`<div style="color:#15803d;font-weight:700;font-size:15px;margin-top:10px">✓ Paid in full</div>`}
+    ${note?`<div style="color:#374151;font-size:13px;margin-top:8px">${escapeHtml(note)}</div>`:''}
+    <div style="color:#374151;font-size:12px;margin-top:20px">Thanks for visiting Beyond the Box!</div>
+  </div>`;
+}
+function rcptForBookings(members,heading){
+  const c=rcptCombine(members.map(rcptBookingParts));
+  // vouchers were taken off the saved total, so add them back to show the full price, then list them as a way it was paid
+  let itemsSum=c.items.reduce((s,[,a])=>s+(Number(a)||0),0);
+  const shownTotal=c.total>0.004?c.total+c.vouchers:Math.max(itemsSum,0);
+  const voucherPaid=c.pays.filter(p=>p.voucher).reduce((s,p)=>s+p.amount,0);
+  const balance=Math.max(0,Math.round((shownTotal-voucherPaid-c.collected)*100)/100);
+  const first=[...members].sort((a,b)=>(a.time||'').localeCompare(b.time||''))[0]||{};
+  return rcptEmailHTML({heading:heading+(first.dateStr?' — '+first.dateStr:''),customer:first.customer||'',items:c.items,total:shownTotal,pays:c.pays,balance});
+}
+// Invoices linked to these bookings, shown in the POS receipt panel
+function posInvoiceNoticeHTML(ids,balance){
+  const invs=posInvoicesFor(ids);if(!invs.length)return'';
+  const kindL={deposit:'Deposit invoice',full:'Invoice',other:'Invoice'};
+  let open=false;
+  const rows=invs.map(i=>{
+    const tot=Number(i.total)||0,paid=Number(i.paid_amount)||0,left=Math.max(0,Math.round((tot-paid)*100)/100);
+    let st;
+    if(i.status==='paid'||left<=0.004)st=`<b style="color:#15803d">paid ${rcptMoney(paid||tot)}</b>`;
+    else if(i.status==='draft')st='draft, not sent yet';
+    else{open=true;st=`<b style="color:#b45309">sent, ${rcptMoney(left)} not paid yet</b>`}
+    return `<div>🧾 <a href="invoices.html?id=${encodeURIComponent(i.id)}" target="_blank" rel="noopener">${escapeHtml(i.invoice_number||'Invoice')}</a> · ${kindL[i.kind]||'Invoice'} · ${st}</div>`;
+  }).join('');
+  return `<div class="pos-inv-box">${rows}${open&&balance>0?'<div style="margin-top:6px;color:#111827">If they pay that invoice here, also record the payment on it in Invoices, so it isn\'t chased.</div>':''}</div>`;
+}
+
+function toggleReceiptEmailBox(id,on){
+  // v1.9.48: a tick box now (was a link); every copy on the page follows it
+  document.querySelectorAll('[id="receipt-email-wrap-'+id+'"]').forEach(w=>{w.style.display=(on===undefined?w.style.display==='none':on)?'flex':'none'});
 }
 
 async function sendReceiptEmail(id){
   const b=bookings.find(x=>x.id===id);if(!b)return;
-  const msgEl=document.getElementById('receipt-email-msg-'+id);
-  const emailInput=document.getElementById('receipt-email-'+id);
-  const to=emailInput?.value.trim();
-  if(!to){if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent='Enter an email address.'}return}
-  const players=b.players_booked||parseInt((b.meta||'').split(' ')[0])||1;
-  const addons=b.addons?JSON.parse(b.addons):[];
-  const total=b.total_amount??calcPrice(b.game_id,players);
-  const payments=b.payments?JSON.parse(b.payments):[];
-  const dep=b.deposit_amount??calcDeposit(total);
-  const collected=(b.deposit_paid?dep:0)+payments.filter(p=>p.method!=='invoice'||p.status!=='pending').reduce((s,p)=>s+p.amount,0);
-  const balance=Math.max(0,total-collected);
-  const gamePrice=b.play_location==='hire'?hireGamePrice(b):calcPrice(b.game_id,players);
-  const rows=[`<tr><td style="padding:4px 0">${escapeHtml(b.name)}${b.play_location==='hire'?' (hire)':` (${players} player${players!==1?'s':''})`}</td><td style="padding:4px 0;text-align:right">$${gamePrice.toFixed(2)}</td></tr>`];
-  if(b.play_location==='hire')hireFeeList(b).forEach(([l,v])=>rows.push(`<tr><td style="padding:4px 0">${escapeHtml(l)}</td><td style="padding:4px 0;text-align:right">$${(parseFloat(v)||0).toFixed(2)}</td></tr>`));
-  addons.forEach(a=>{
-    rows.push(`<tr><td style="padding:4px 0">${escapeHtml(a.label)}</td><td style="padding:4px 0;text-align:right">$${parseFloat(a.amount||0).toFixed(2)}</td></tr>`);
-  });
-  const htmlBody=`<div style="font-family:Arial,sans-serif;max-width:420px;margin:0 auto">
-    <h2 style="color:#07b4c5;margin-bottom:4px">Beyond the Box</h2>
-    <div style="color:#4b5563;font-size:13px;margin-bottom:16px">Receipt${b.dateStr?' — '+b.dateStr:''}</div>
-    <table style="width:100%;border-collapse:collapse;font-size:14px">${rows.join('')}</table>
-    <div style="display:flex;justify-content:space-between;font-weight:700;font-size:16px;border-top:2px solid #e5e7eb;padding-top:8px;margin-top:8px">
-      <span>Total</span><span>$${total.toFixed(2)}</span>
-    </div>
-    ${balance>0?`<div style="color:#ef9f27;font-weight:600;font-size:13px;margin-top:6px">Balance owing: $${balance.toFixed(2)}</div>`:`<div style="color:#1d9e75;font-weight:600;font-size:13px;margin-top:6px">✓ Fully paid</div>`}
-    <div style="color:#4b5563;font-size:12px;margin-top:20px">Thanks for visiting Beyond the Box!</div>
-  </div>`;
-  msgEl.style.color='#4b5563';msgEl.textContent='Sending…';
+  const msgEl=visibleById('receipt-email-msg-'+id);
+  const emailInput=visibleById('receipt-email-'+id);
+  const to=(emailInput?.value||'').trim();
+  if(!to){if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent='Enter an email address.'}return false}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)){if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent='That email address doesn\'t look right.'}return false}
+  const htmlBody=rcptForBookings([b],'Receipt'); // v1.9.48: lists every way it was paid
+  if(msgEl){msgEl.style.color='#4b5563';msgEl.textContent='Sending…'}
   try{
     await callEdgeFunction('send_pos_receipt_email',{to,subject:'Your Beyond the Box receipt',htmlBody},currentUser?.token);
-    msgEl.style.color='#1d9e75';msgEl.textContent=`✓ Sent to ${to}`;
-    setTimeout(()=>{msgEl.textContent=''},4000);
+    if(msgEl){msgEl.style.color='#15803d';msgEl.textContent=`✓ Sent to ${to}`;setTimeout(()=>{msgEl.textContent=''},4000)}
     return true;
   }catch(e){
-    msgEl.style.color='#dc2626';msgEl.textContent='Error: '+e.message;console.error(e);
+    if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent='Error: '+e.message}console.error(e);
     return false;
   }
 }
@@ -2273,6 +2373,7 @@ function buildGroupCartSummaryHTML(members){
     ${members.every(m=>m.play_location==='hire')?buildHireInfoHTML(hireFirst):''}
     ${memberRowsHTML}
     ${histHTML}
+    ${posInvoiceNoticeHTML(members.map(m=>m.id),balance)}
     <div class="receipt-total-row" style="display:flex;justify-content:space-between;align-items:flex-start">
       <span>${allPayments.length?'Total to pay':'Combined Total'}</span>
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">
@@ -2373,8 +2474,12 @@ function buildGroupSectionHTML(members,sect){
       ${payUI}
       <div id="gpaid-${gid}"></div>
       <div style="margin-top:12px;padding-top:10px;border-top:1px solid #f3f4f6">
-        <button onclick="sendGroupReceiptEmail('${gid}')" style="width:100%;font-size:12px;font-weight:600;color:#07b4c5;background:none;border:1px solid #07b4c5;border-radius:8px;padding:8px 10px;cursor:pointer;font-family:inherit">✉️ Email combined receipt</button>
-        <div id="greceipt-msg-${gid}" style="font-size:12px;margin-top:6px;text-align:center"></div>
+        <label class="pos-rcpt-tick"><input type="checkbox" onchange="document.querySelectorAll('[id=&quot;greceipt-wrap-${gid}&quot;]').forEach(w=>w.style.display=this.checked?'flex':'none')">✉️ Email a combined receipt</label>
+        <div id="greceipt-wrap-${gid}" style="display:none;margin-top:8px;gap:6px;flex-direction:column">
+          <input type="email" id="greceipt-email-${gid}" placeholder="Customer's email" value="${escapeHtml(members[0]?.customerEmail||'')}" style="width:100%;font-size:14px;font-family:inherit;border:1px solid #9ca3af;border-radius:8px;padding:9px 10px;background:#fff;color:#111827">
+          <button onclick="sendGroupReceiptEmail('${gid}')" style="width:100%;font-size:14px;font-weight:700;color:#fff;background:#07b4c5;border:none;border-radius:8px;padding:9px 10px;cursor:pointer;font-family:inherit">Send receipt</button>
+        </div>
+        <div id="greceipt-msg-${gid}" style="font-size:13px;margin-top:6px;text-align:center"></div>
       </div>
     </div>`;
   }
@@ -2481,45 +2586,19 @@ async function addItemToGroup(gid){
 
 async function sendGroupReceiptEmail(gid){
   const members=bookings.filter(m=>m.group_booking_id===gid);
-  if(!members.length)return;
-  const msgEl=document.getElementById('greceipt-msg-'+gid);
-  const to=members[0].customerEmail;
-  if(!to){if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent='No email on file — open an item individually to add one.'}return}
-  let combinedTotal=0,collected=0;
-  const rows=[];
-  members.forEach(m=>{
-    const players=m.players_booked||1;
-    const base=m.play_location==='hire'?hireGamePrice(m):calcPrice(m.game_id,players);
-    const total=m.total_amount??base;
-    const dep=m.deposit_amount??calcDeposit(total);
-    const addons=m.addons?JSON.parse(m.addons):[];
-    const payments=m.payments?JSON.parse(m.payments):[];
-    combinedTotal+=total;
-    collected+=(m.deposit_paid?dep:0)+payments.filter(p=>p.method!=='invoice'||p.status!=='pending').reduce((s,p)=>s+p.amount,0);
-    rows.push(`<tr><td style="padding:4px 0">${escapeHtml(m.name)}${m.play_location==='hire'?' (hire)':` (${players} player${players!==1?'s':''})`}</td><td style="padding:4px 0;text-align:right">$${base.toFixed(2)}</td></tr>`);
-    if(m.play_location==='hire')hireFeeList(m).forEach(([l,v])=>rows.push(`<tr><td style="padding:4px 0">${escapeHtml(l)}</td><td style="padding:4px 0;text-align:right">$${(parseFloat(v)||0).toFixed(2)}</td></tr>`));
-    addons.forEach(a=>{
-      rows.push(`<tr><td style="padding:4px 0">${escapeHtml(a.label)}</td><td style="padding:4px 0;text-align:right">$${parseFloat(a.amount||0).toFixed(2)}</td></tr>`);
-    });
-  });
-  const balance=Math.max(0,combinedTotal-collected);
-  const first=[...members].sort((a,b)=>(a.time||'').localeCompare(b.time||''))[0];
-  const htmlBody=`<div style="font-family:Arial,sans-serif;max-width:420px;margin:0 auto">
-    <h2 style="color:#07b4c5;margin-bottom:4px">Beyond the Box</h2>
-    <div style="color:#4b5563;font-size:13px;margin-bottom:16px">Group booking receipt${first.dateStr?' — '+first.dateStr:''}</div>
-    <table style="width:100%;border-collapse:collapse;font-size:14px">${rows.join('')}</table>
-    <div style="display:flex;justify-content:space-between;font-weight:700;font-size:16px;border-top:2px solid #e5e7eb;padding-top:8px;margin-top:8px">
-      <span>Total</span><span>$${combinedTotal.toFixed(2)}</span>
-    </div>
-    ${balance>0?`<div style="color:#ef9f27;font-weight:600;font-size:13px;margin-top:6px">Balance owing: $${balance.toFixed(2)}</div>`:`<div style="color:#1d9e75;font-weight:600;font-size:13px;margin-top:6px">✓ Fully paid</div>`}
-    <div style="color:#4b5563;font-size:12px;margin-top:20px">Thanks for visiting Beyond the Box!</div>
-  </div>`;
-  msgEl.style.color='#4b5563';msgEl.textContent='Sending…';
+  if(!members.length)return false;
+  const msgEl=visibleById('greceipt-msg-'+gid);
+  const inp=visibleById('greceipt-email-'+gid); // v1.9.48: the tick box's email field, if it is showing
+  const to=((inp&&inp.offsetParent!==null?inp.value:'')||members[0].customerEmail||'').trim();
+  if(!to){if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent='Type the email address for the receipt.'}return false}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)){if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent='That email address doesn\'t look right.'}return false}
+  const htmlBody=rcptForBookings(members,'Group booking receipt'); // v1.9.48: lists every way it was paid
+  if(msgEl){msgEl.style.color='#4b5563';msgEl.textContent='Sending…'}
   try{
     await callEdgeFunction('send_pos_receipt_email',{to,subject:'Your Beyond the Box receipt',htmlBody},currentUser?.token);
-    msgEl.style.color='#1d9e75';msgEl.textContent='✓ Sent to '+to;
+    if(msgEl){msgEl.style.color='#15803d';msgEl.textContent='✓ Sent to '+to}
     return true;
-  }catch(e){msgEl.style.color='#dc2626';msgEl.textContent='Error: '+e.message;console.error(e);return false}
+  }catch(e){if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent='Error: '+e.message}console.error(e);return false}
 }
 
 // ── Booking data mutations ──────────────────────────
@@ -3434,6 +3513,48 @@ const PSA_CATS=[['VR','VR'],['Food/Drink','Food/Drink'],['Other','Other'],['Book
 const PSA_METHOD_LABEL={cash:'Cash',eftpos:'Eftpos',stripe:'Stripe',bank_transfer:'Bank transfer',invoice:'Invoice'};
 const PSA_REASONS={off:['Price match','Goodwill','Trade show deal'],add:['Delivery fee','Top-up']};
 let psaMode=null,psaKey='',psaKeyFresh=false,psaReason='',psaCashGiven=null,psaOtherMethod='',psaBusy=false,psaDone=null,psaMsg='';
+// v1.9.48: 'Email a receipt' tick box on this sale. The receipt only goes when the tick is on and the sale is saved.
+let psaRcptOn=false,psaRcptEmail='',psaHoldNav=false;
+function psaEmailOK(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e||'').trim())}
+function psaRcptToggle(on){
+  psaRcptOn=!!on;
+  const t=document.getElementById('psaRcptTick');if(t)t.checked=psaRcptOn;
+  const inp=document.getElementById('psaRcptEmail');
+  if(inp){inp.style.display=psaRcptOn?'':'none';if(psaRcptOn&&!inp.value&&prodSaleInvoiceEmailVal){inp.value=prodSaleInvoiceEmailVal;psaRcptEmail=inp.value}if(psaRcptOn)setTimeout(()=>inp.focus(),30)}
+}
+function psaRcptReset(){psaRcptEmail='';const inp=document.getElementById('psaRcptEmail');if(inp)inp.value='';psaRcptToggle(false)}
+// The receipt for a product sale: the lines, money off / added, then how it was paid (vouchers, then the payment)
+function psaReceiptHTML(sale){
+  const items=[],pays=[];
+  sale.cart.forEach(i=>{
+    if(i.voucherId)pays.push({label:i.name||('Voucher '+(i.voucherCode||'')),amount:Math.abs(i.price*i.qty)});
+    else items.push([(i.qty>1?i.qty+' × ':'')+(i.name||'Item'),i.price*i.qty]);
+  });
+  const total=Math.round(items.reduce((s,[,a])=>s+a,0)*100)/100;
+  const vouch=pays.reduce((s,p)=>s+p.amount,0);
+  const toPay=Math.max(0,Math.round((total-vouch)*100)/100);
+  let balance=0,note='';
+  if(toPay>0){
+    if(sale.method==='invoice'){pays.push({label:'Invoice — not paid yet',amount:toPay,pending:true});balance=toPay;note='An invoice for '+rcptMoney(toPay)+' is on its way to you.'}
+    else{
+      let label=rcptMethod(sale.method);
+      if(sale.method==='cash'&&sale.cashGiven!=null&&sale.cashGiven>toPay+0.004)label+=` (given ${rcptMoney(sale.cashGiven)}, change ${rcptMoney(sale.cashGiven-toPay)})`;
+      pays.push({label,date:sale.at,amount:toPay});
+    }
+  }
+  return rcptEmailHTML({heading:'Receipt — '+rcptDay(sale.at),customer:sale.customer||'',items,total,pays,balance,note});
+}
+async function psaSendReceipt(){
+  if(!psaDone||!psaDone.rcpt)return;
+  const r=psaDone.rcpt;r.state='sending';r.err='';if(psaMode==='done')psaRender();
+  psaHoldNav=true;
+  try{
+    await callEdgeFunction('send_pos_receipt_email',{to:r.to,subject:'Your Beyond the Box receipt',htmlBody:r.html},currentUser?.token);
+    r.state='sent';
+  }catch(e){console.error(e);r.state='failed';r.err=e.message||'not sent'}
+  psaHoldNav=r.state==='failed'&&fromFrontDesk; // stay on this screen so they can try again
+  if(psaMode==='done')psaRender();
+}
 function psaPlain(html){try{return (new DOMParser().parseFromString(String(html||''),'text/html').body.textContent||'').replace(/\s+/g,' ').trim()}catch(e){return String(html||'')}} // product notes are saved as HTML (<p>…</p>)
 function psaMoney(n){return '$'+(Math.round((Number(n)||0)*100)/100).toFixed(2)}
 function psaTotal(){return prodSaleCart.reduce((s,i)=>s+(i.price*i.qty),0)}
@@ -3542,6 +3663,9 @@ function psaRender(){
     h=head(escapeHtml(p.name))+`<div class="psa-sh-sub">Type the price for this one.</div>${psaKeysHTML()}<button class="psa-go teal" onclick="psaPriceOK()">Add for ${psaMoney(psaKeyVal())}</button><button class="psa-back" onclick="psaClose()">Cancel</button>${psaMsgHTML()}`;
   }else if(psaMode==='done'&&psaDone){
     h=`<div class="psa-done-tick">✓</div><div class="psa-sh-title" style="text-align:center">${psaDone.invoice?'Invoice saved':'Sale saved'}</div><div class="psa-big" style="margin:6px 0 4px">${psaMoney(psaDone.total)}</div><div class="psa-sh-sub" style="text-align:center">${escapeHtml(psaDone.method)}${psaDone.invoice?' · waiting for payment':''}${psaDone.change>0?' · change '+psaMoney(psaDone.change):''}</div>${psaDone.warn?`<div class="psa-warn">${escapeHtml(psaDone.warn)}</div>`:''}`
+      +(psaDone.rcpt?(psaDone.rcpt.state==='sent'?`<div class="psa-rcpt-done" style="color:#86efac">✉️ Receipt emailed to ${escapeHtml(psaDone.rcpt.to)}</div>`
+        :psaDone.rcpt.state==='failed'?`<div class="psa-rcpt-done" style="color:#fca5a5">The receipt didn't send (${escapeHtml(psaDone.rcpt.err)}). The sale is saved.</div><button class="psa-back" onclick="psaSendReceipt()">Try sending the receipt again</button>`
+        :`<div class="psa-rcpt-done" style="color:#f5f3ff">Sending the receipt to ${escapeHtml(psaDone.rcpt.to)}…</div>`):'')
       +(fromFrontDesk?`<div class="psa-sh-sub" style="text-align:center">Going back to the front desk…</div><button class="psa-go teal" onclick="location.href='front_desk.html?sold=1'">Front desk now</button>`:`<button class="psa-go teal" onclick="psaClose()">New sale</button>`);
   }
   s.innerHTML=h;
@@ -3569,6 +3693,9 @@ async function psaPay(method){
   if(psaBusy||!prodSaleCart.length||!method)return;
   const msg=document.getElementById('prodSaleMsg');
   if(method==='invoice'&&!(prodSaleInvoiceEmailVal||'').trim()){if(msg){msg.style.color='#fca5a5';msg.textContent='Type the email for the invoice.'}return}
+  const rcptTo=psaRcptOn?(document.getElementById('psaRcptEmail')?.value||psaRcptEmail||'').trim():'';
+  if(psaRcptOn&&!psaEmailOK(rcptTo)){if(msg){msg.style.color='#fca5a5';msg.textContent=rcptTo?'The receipt email doesn\'t look right. Tap Back to the sale to fix it, or untick Email a receipt.':'Type the customer\'s email for the receipt (under This sale), or untick Email a receipt.'}return}
+  const saleSnap={cart:prodSaleCart.map(i=>({...i})),method,cashGiven:method==='cash'?psaCashGiven:null,customer:(prodSaleCustomerVal||'').trim(),at:new Date().toISOString()};
   const total=psaPayTotal();
   const change=method==='cash'&&psaCashGiven!=null?Math.max(0,Math.round((psaCashGiven-total)*100)/100):0;
   prodSaleMethod=method;
@@ -3580,7 +3707,10 @@ async function psaPay(method){
     const txt=document.getElementById('prodSaleMsg')?.textContent||'';
     const warn=(txt.match(/\((stock|voucher)[^)]*\)/g)||[]).map(x=>x.slice(1,-1)).join('. ');
     psaDone={total,method:PSA_METHOD_LABEL[method]||method,invoice:method==='invoice',warn,change};
+    if(rcptTo){psaDone.rcpt={to:rcptTo,html:psaReceiptHTML(saleSnap),state:'sending'};psaHoldNav=true}
+    psaRcptReset();
     psaMode='done';psaShowCart(false);psaRender();
+    if(psaDone.rcpt)psaSendReceipt();
   }else{
     // completeProdSale wrote what went wrong in the sheet; let them try again
     document.querySelectorAll('#psaSheet button').forEach(b=>b.disabled=false);
