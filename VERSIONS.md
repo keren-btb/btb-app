@@ -6,6 +6,14 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## clients.html v1.5.32 / clients_mobile.html v1.3.25 + sql/2026-12-14_client_auto_statuses.sql (14 Dec 2026)
+- The app now puts Booked, Awaiting payment, Deposit paid and Fully paid on clients by itself, from their confirmed bookings from today on. Paid so far is worked out the same way POS does (deposit if ticked paid, plus payments, leaving out invoices still pending). Nothing paid = Awaiting payment, some paid = Deposit paid, all paid = Fully paid.
+- They update whenever a booking is added, changed or deleted, and once a night, so they come off after the booking day.
+- The app only takes off badges it put on itself. Badges ticked by hand stay. On the first run, hand-ticked Booked or Awaiting payment badges that matched the client's bookings were handed over to the app.
+- New statuses in Settings: Deposit paid (💵) and Fully paid (💯).
+- A booking marked completed now adds Complete to the client's statuses instead of replacing them all.
+- The status picker shows "from bookings" beside badges the app put on.
+
 ## clients.html v1.5.31 / clients_mobile.html v1.3.24 (14 Dec 2026)
 - The Book, Package booking, Voucher and Profile buttons on the client page all look the same: a teal border with dark text, filling with teal when the mouse is over them (or when pressed on the phone).
 - "Hire package" on the client page is now called "Package booking".
