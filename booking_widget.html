@@ -4864,7 +4864,7 @@ m-418 -30 c0 -5 -5 -11 -11 -13 -6 -2 -11 4 -11 13 0 9 5 15 11 13 6 -2 11 -8
       <input class="field-input" type="text" id="enqNotes" placeholder="e.g. birthday group, accessibility needs…">
     </div>
     <div class="err-msg" id="enqErr"></div>
-    <button class="btn btn-primary" onclick="submitEnquiry()">Send enquiry →</button>
+    <button class="btn btn-primary" id="btnEnqSend" onclick="submitEnquiry()">Send enquiry →</button>
     <button class="btn btn-ghost" onclick="closeEnquiry()">Cancel</button>
   </div>
 </div>
@@ -4974,7 +4974,7 @@ m-418 -30 c0 -5 -5 -11 -11 -13 -6 -2 -11 4 -11 13 0 9 5 15 11 13 6 -2 11 -8
 
 // === CONFIG ===
 const SB_URL = 'https://dcksohetvlonijtcbjwe.supabase.co';
-const BUILD_VERSION = '1.8.0'; // v1.8.0: the new look (from booking_widget_demo v1.7.73-theme-demo) is now the main booking page, with everything below: picture game icons, everything typed saved on the client record, 'Anything we should know?' box, booking policy tick box, By game / By date fix. | v1.7.78: Staff 'Back to app' link goes to /app/btb_app.html (moving the app out of /test/). | v1.7.77: switching 'By game' / 'By date' and back no longer leaves the last game's dates showing with no game picked (tapping next week there did nothing). | v1.7.76: 'I've read and agree to the booking policy' tick box (with a 'Read the booking policy' drop-down: cancellation/deposit rules and the fewer-people minimums) on the booking review screen and the group request form — must be ticked to send. | v1.7.75: new optional 'Anything we should know?' box on the booking form (fears, access needs, surprises…). It shows on the review screen, is saved with the booking (Customer notes: … — seen on the calendar card and in Control Room), and goes in full on the client's record with an alert to the owners. | v1.7.74: group requests, enquiries, contact-form messages, waitlist and time-for-today requests now put EVERYTHING the customer typed on their client record (one item per line: name, phone, email, date, time, players, occasion, company/school, message, reference…), not just a short summary. | v1.7.73: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.7.72: error logger ignores search-engine bots (Googlebot, Bingbot etc.) so their failed loads don't fill Settings > Errors.
+const BUILD_VERSION = '1.8.1'; // v1.8.1: 'By game' (and ?game= links) now shows the enquiry box for enquiry-only games and '🙋 Request' times, like 'By date'. Enquiry form says if it didn't send and can't be sent twice. Confirm booking can't be pressed twice. If bookings can't be loaded, a 'please refresh' banner shows and times show 'Call us' instead of free. Prices show as $52.50; the confirmation shows the voucher amount actually taken off. Call-to-book cutoff / request hours of 0 are respected. Special person's name is cleared when the occasion changes to one that doesn't ask for it. No 'abandoned' draft is saved once the booking is saved. | v1.8.0: the new look (from booking_widget_demo v1.7.73-theme-demo) is now the main booking page, with everything below: picture game icons, everything typed saved on the client record, 'Anything we should know?' box, booking policy tick box, By game / By date fix. | v1.7.78: Staff 'Back to app' link goes to /app/btb_app.html (moving the app out of /test/). | v1.7.77: switching 'By game' / 'By date' and back no longer leaves the last game's dates showing with no game picked (tapping next week there did nothing). | v1.7.76: 'I've read and agree to the booking policy' tick box (with a 'Read the booking policy' drop-down: cancellation/deposit rules and the fewer-people minimums) on the booking review screen and the group request form — must be ticked to send. | v1.7.75: new optional 'Anything we should know?' box on the booking form (fears, access needs, surprises…). It shows on the review screen, is saved with the booking (Customer notes: … — seen on the calendar card and in Control Room), and goes in full on the client's record with an alert to the owners. | v1.7.74: group requests, enquiries, contact-form messages, waitlist and time-for-today requests now put EVERYTHING the customer typed on their client record (one item per line: name, phone, email, date, time, players, occasion, company/school, message, reference…), not just a short summary. | v1.7.73: Game icons can be a picture as well as an emoji (btb_icon.js). | v1.7.72: error logger ignores search-engine bots (Googlebot, Bingbot etc.) so their failed loads don't fill Settings > Errors.
 // Previous build: 1.7.71 — // v1.7.71: player limits from Settings > Games (Min/Max players) only — the old hidden gamePlayerLimits setting is no longer used; no built-in fallback prices. // v1.7.70: games booked by enquiry only (booking config enquiryOnlyGames; The Cube by default) show 'Ask about this game' instead of times and open the enquiry form for that game. | v1.7.69: // v1.7.69: today's box no longer says 'not bookable online'; times start at opening + 30 min (booking config openPrepMinutes); new 'Ask for a time today' form (status time_request, owners notified). | v1.7.67: // v1.7.67: customer lookup uses public_get_client_id (one find-or-add step) so the page can no longer be used to test whether an email or phone belongs to a customer. Nothing visible changes. // v1.7.66: a game with max players 50+ shows its players as "3+" (no top limit) instead of "3–99". Previous build: 1.7.65 — v1.7.65: today box wording 'may be able to start' (was 'can start').
 // v1.7.70: games booked by enquiry only (booking config enquiryOnlyGames; The Cube by default) show 'Ask about this game' instead of times and open the enquiry form for that game. | v1.7.69: // v1.7.69: today's box no longer says 'not bookable online'; times start at opening + 30 min (booking config openPrepMinutes); new 'Ask for a time today' form (status time_request, owners notified). | v1.7.67: // v1.7.67: customer lookup uses public_get_client_id (one find-or-add step) so the page can no longer be used to test whether an email or phone belongs to a customer. Nothing visible changes. // v1.7.66: a game with max players 50+ shows its players as "3+" (no top limit) instead of "3–99". Previous build: 1.7.65 — v1.7.65: today box wording 'may be able to start' (was 'can start').
 // Previous build: 1.7.64 — v1.7.64: optional per-game note above a game's times (booking config gameNotes — used for the Mini Escape Room); the 'today' call-to-book box never goes past a game's last start time that day.
@@ -5233,7 +5233,7 @@ function renderCafeInfoPanel() {
   el.innerHTML = items.map(item => {
     const title = escapeHtml(item.title || '');
     const body = item.kind === 'pricing'
-      ? `$${rate} per person per hour · Minimum ${minPlayers} player${minPlayers !== 1 ? 's' : ''}`
+      ? `${money(rate)} per person per hour · Minimum ${minPlayers} player${minPlayers !== 1 ? 's' : ''}`
       : escapeHtml(item.body || '');
     return `<strong>${title}</strong> ${body}`;
   }).join('<br><br>');
@@ -5320,6 +5320,9 @@ async function loadStaffData() {
     futureDate.setDate(futureDate.getDate() + 90);
     const future = toDateStr(futureDate);
 
+    // Note (v1.8.1, no change): this asks only for rows that are NOT 'unavailable', so the time-off check in
+    // getQualifiedStaffPool (staffAvailStatus ... === 'unavailable') never finds anything and isn't used at the moment.
+    // Left as it is on purpose — changing it would change which times show as free.
     const sr = await fetch(
       `${SB_URL}/rest/v1/public_staff_availability?specific_date=gte.${today}&specific_date=lte.${future}&available=neq.unavailable&select=staff_id,specific_date,start_time,available`, { headers: SB_H }
     );
@@ -5424,6 +5427,23 @@ function getSlotsForDay(dayIdx) {
 // v1.7.51: requests (waiting for a GM) and games already finished today count too, so a request keeps holding
 // its slot after the page is reloaded (matches the database's double-booking check).
 // keepOnFail: used for the re-check just before booking — if the reload fails, keep what we had.
+// v1.8.1: if the bookings can't be loaded, the page no longer shows every time as free: a banner asks them to
+// refresh, and times show 'Call us' (can't be booked online) until a load works.
+let bookingsLoadFailed = false;
+function showBookingsLoadBanner(show) {
+  let b = document.getElementById('bookingsLoadBanner');
+  if (!show) { if (b) b.remove(); return; }
+  if (b) return;
+  const host = document.querySelector('.screens');
+  if (!host) return;
+  b = document.createElement('div');
+  b.id = 'bookingsLoadBanner';
+  b.setAttribute('role', 'alert');
+  b.style.cssText = 'background:#fef2f2;border:2px solid #dc2626;border-radius:12px;padding:12px 14px;margin:0 0 14px;color:#111827;line-height:1.45;font-size:14px';
+  b.innerHTML = "⚠️ <b>We couldn't check which times are free.</b> Please refresh the page. If it keeps happening, call us on <a href=\"tel:0220537365\" style=\"color:#991b1b;font-weight:700;white-space:nowrap\">022 053 7365</a>."
+    + '<div style="margin-top:10px"><button type="button" class="btn btn-primary" style="width:auto;padding:10px 18px;margin:0" onclick="location.reload()">Try again</button></div>';
+  host.prepend(b);
+}
 async function loadExistingBookings(keepOnFail) {
   try {
     const today = nzToday();
@@ -5434,7 +5454,11 @@ async function loadExistingBookings(keepOnFail) {
     const rows = await r.json();
     if (!Array.isArray(rows)) throw new Error('bad data');
     existingBookings = rows;
-  } catch (e) { if (!keepOnFail) existingBookings = []; }
+    if (bookingsLoadFailed) { bookingsLoadFailed = false; showBookingsLoadBanner(false); }
+  } catch (e) {
+    console.error('Bookings load error:', e);
+    if (!keepOnFail) { existingBookings = []; bookingsLoadFailed = true; showBookingsLoadBanner(true); }
+  }
 }
 
 // v1.7.71: the pricing preset picked for a game in Settings > Games
@@ -5662,18 +5686,23 @@ function isRequestOnlyTime(dateStr, slotTime) {
   const list = ro[dow] || ro[String(dow)] || [];
   return Array.isArray(list) && list.includes(slotTime);
 }
+// v1.8.1: a setting of 0 is respected (was treated as 'not set' and the default used). Blank or missing still uses the default.
+function cfgHours(v, dflt) { if (v === null || v === undefined || v === '') return dflt; const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : dflt; }
+function callToBookCutoffHrs() { return cfgHours(bookingConfig.callToBookCutoffHours, 3); }
+function requestMinHrsAhead() { return cfgHours(bookingConfig.requestMinHoursAhead, 24); }
 function getSlotStatus(gameId, dateStr, slotTime) {
   const st = getSlotStatusBase(gameId, dateStr, slotTime);
   if (st === 'past' || st === 'booked' || st === 'request' || !isRequestOnlyTime(dateStr, slotTime)) return st;
   const d = new Date(dateStr + 'T' + slotTime + ':00');
-  const minAhead = (Number(bookingConfig.requestMinHoursAhead ?? 24) || 24) * 3600000;
+  const minAhead = requestMinHrsAhead() * 3600000;
   return (d - nzNow()) >= minAhead ? 'request' : 'call';
 }
 function getSlotStatusBase(gameId, dateStr, slotTime) {
   const d = new Date(dateStr + 'T' + slotTime + ':00');
   const now = nzNow();
-  const cut = (bookingConfig.callToBookCutoffHours || 3) * 3600000;
+  const cut = callToBookCutoffHrs() * 3600000;
   if (d < now) return 'past';
+  if (bookingsLoadFailed) return 'call'; // v1.8.1: we don't know what's booked — never show it as free
   const thisGame = games.find(g => g.id === gameId);
   const alreadyBooked = isCafeGame(gameId)
     ? existingBookings.filter(b => b.game_id === gameId && bookingGameOverlap(b, gameId, dateStr, slotTime)).length >= cafeMaxTables() // v1.7.54
@@ -5691,7 +5720,7 @@ function getSlotStatusBase(gameId, dateStr, slotTime) {
 
   const pool = getQualifiedStaffPool(gameId, dateStr, slotTime);
   // v1.7.49: nobody free/rostered for the whole game, but a trained casual has marked themselves free -> 'Request'
-  if (pool.fullyAvailable.length === 0 && (d - now) >= (Number(bookingConfig.requestMinHoursAhead ?? 24) || 24) * 3600000 &&
+  if (pool.fullyAvailable.length === 0 && (d - now) >= requestMinHrsAhead() * 3600000 &&
       requestCandidateCount(gameId, dateStr, slotTime, pool.noGmLeft) > 0) return 'request';
   // ...but within the request window (too soon for someone to accept) a free casual means 'Call us'
   if (pool.fullyAvailable.length === 0 && requestCandidateCount(gameId, dateStr, slotTime, pool.noGmLeft) > 0) return 'call';
@@ -5742,6 +5771,7 @@ function getQualifiedStaffPool(gameId, dateStr, slotTime) {
     if (!statusObj || !statusObj.qualifies) return;
 
     // Manual time-off override (Book Time Off tab) applies regardless of mode
+    // (v1.8.1 note: not used at the moment — loadStaffData leaves 'unavailable' rows out, so this is never true)
     const blocked = (staffAvailStatus[sid] || {})[dateStr + '_' + slotTime] === 'unavailable';
     if (blocked) return;
     // v1.7.45: in a BtB meeting during the game
@@ -5983,7 +6013,7 @@ function chkDetail(gameId, ds, t) {
   lines.push('Free for the whole game: ' + (pool.fullyAvailable.length ? pool.fullyAvailable.map(i => escapeHtml(chkName(i)) + (staffFlags[i] === true ? ' (trusted opener)' : '')).join(', ') : '<span style="color:#dc2626">nobody</span>'));
   if (pool.maybeAvailable.length) lines.push('Shift ends during the game (gives Call us): ' + pool.maybeAvailable.map(i => escapeHtml(chkName(i))).join(', '));
   if (st === 'booked' && !roomBks.length) lines.push('Why: no trained game master is free for the whole game (free times, calendar, other bookings, meetings), or nobody could do a room reset in time.');
-  if (st === 'call') lines.push('Why "Call us": either it starts within ' + (bookingConfig.callToBookCutoffHours || 3) + ' hours (always Call us then), someone is only partly free, or a casual could take it but it is too soon for a request.');
+  if (st === 'call') lines.push('Why "Call us": either it starts within ' + callToBookCutoffHrs() + ' hours (always Call us then), someone is only partly free, or a casual could take it but it is too soon for a request.');
   if (st === 'request') lines.push(isRequestOnlyTime(ds, t) ? 'Why "Request": this is a request-only time — someone could run it, but you or a casual must accept it first.' : 'Why "Request": nobody is rostered/free for sure, but a trained casual has marked themselves free — they would have to accept.');
   box.innerHTML = `<div style="margin-top:6px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:8px 10px;line-height:1.5">${lines.map(l => `<div>${l}</div>`).join('')}</div>`;
 }
@@ -6276,6 +6306,9 @@ function renderGameDates() {
   if (prevBtn) { prevBtn.style.opacity = gameWeekOffset > 0 ? '1' : '0.35'; prevBtn.style.cursor = gameWeekOffset > 0 ? 'pointer' : 'default'; }
   const strip = document.getElementById('gameDateStrip');
   document.getElementById('gameSlotsWrap').style.display = 'none';
+  // v1.8.1: enquiry-only games (e.g. The Cube) show the 'Ask about this game' box here too, the same as 'By date'
+  // (was: their times showed as Full / Notify me)
+  if (isEnquiryOnly(selGame.id)) { strip.innerHTML = '<div class="slot-grid">' + gameNoteHtml(selGame.id) + enquiryOnlyBoxHtml(selGame.id) + '</div>'; return; }
   let html = '';
   for (let i = 0; i < 7; i++) {
     const d = new Date(weekStart);
@@ -6292,18 +6325,9 @@ function renderGameDates() {
     html += 'color:' + (isPast ? 'var(--text-muted)' : 'var(--text-primary)') + ';margin-bottom:8px;padding-bottom:6px;';
     html += 'border-bottom:1px solid var(--border-color)">' + dayName + '</div>';
     html += '<div class="slot-grid">' + gameNoteHtml(selGame.id) + tBoxW; // v1.7.62/64
+    // v1.8.1: same slot buttons as 'By date' (slotBtnHtml), so '🙋 Request' times show and can be tapped here too
     [...slots].sort().forEach(function(t) {
-      const status = isPast ? 'past' : getSlotStatus(selGame.id, ds, t);
-      const statusLabels = { available: 'Available', call: 'Call us', booked: 'Full', past: 'Past' };
-      const clickable = status === 'available';
-      const notify = (status === 'call' || status === 'booked')
-        ? '<div class="slot-notify" onclick="event.stopPropagation();openWaitlist(\'' + selGame.id + '\',\'' + ds + '\',\'' + t + '\')">🔔 Notify me</div>'
-        : '';
-      html += '<div class="slot-btn ' + status + '"' + (clickable ? ' onclick="selectSlot(\'' + selGame.id + '\',\'' + ds + '\',\'' + t + '\')"' : '') + ' >';
-      html += '<div class="slot-time">' + fmt12(t) + '</div>';
-      html += '<div class="slot-status">' + (statusLabels[status] || '') + '</div>';
-      html += notify;
-      html += '</div>';
+      html += slotBtnHtml(selGame.id, ds, t);
     });
     html += '</div></div>';
   }
@@ -6678,7 +6702,7 @@ function setDepositPref(val) {
 // Wording shown in the price box and on the thank-you screen. Matches the
 // confirmation email: card and cash ask the customer to call and pop in.
 function depositPayText(pref, dep) {
-  const base = `Your booking is made when you confirm. Please pay your $${dep} deposit as soon as you can.`;
+  const base = `Your booking is made when you confirm. Please pay your ${money(dep)} deposit as soon as you can.`; // v1.8.1: money() so $52.50 not $52.5
   const end = ' The remaining balance is due on the day.';
   if (pref === 'invoice') return `We'll email you an invoice for the deposit — please pay it as soon as you can.${end}`;
   if (pref === 'stripe') return `${base} Please call us to see when you can pop in and pay by eftpos or credit card (we're always open Saturdays 10am to 2pm).${end}`;
@@ -6694,14 +6718,14 @@ function updatePriceDisplay() {
   const expTotal = getSelectedExpTotal();
   const voucherDiscount = appliedVoucher ? Math.min(appliedVoucher.discount, p.total + expTotal) : 0;
   const grandTotal = Math.max(0, p.total + expTotal - voucherDiscount);
-  document.getElementById('priceBig').textContent = `$${grandTotal}`;
+  document.getElementById('priceBig').textContent = money(grandTotal); // v1.8.1: $52.50 not $52.5
   document.getElementById('priceSmall').textContent = p.breakdown;
   const dep = calcDeposit(grandTotal);
-  const expRowsHtml = expRows.map(e => `<div class="price-row"><span class="price-lbl">${e.label}</span><span class="price-val">+$${e.price}</span></div>`).join('');
-  const voucherRowHtml = appliedVoucher ? `<div class="price-row"><span class="price-lbl">Voucher ${appliedVoucher.code}</span><span class="price-val">-$${voucherDiscount}</span></div>` : '';
+  const expRowsHtml = expRows.map(e => `<div class="price-row"><span class="price-lbl">${e.label}</span><span class="price-val">+${money(e.price)}</span></div>`).join('');
+  const voucherRowHtml = appliedVoucher ? `<div class="price-row"><span class="price-lbl">Voucher ${appliedVoucher.code}</span><span class="price-val">-${money(voucherDiscount)}</span></div>` : '';
   const depositNote = depositPayText(depositPref, dep);
   const tickText = document.getElementById('depositTickText');
-  if (tickText) tickText.textContent = `I will pay the $${dep} deposit as soon as I can`;
+  if (tickText) tickText.textContent = `I will pay the ${money(dep)} deposit as soon as I can`;
   const tickWrap = document.getElementById('depositTickWrap');
   if (tickWrap) tickWrap.style.display = (dep > 0 && !selIsRequest) ? 'flex' : 'none'; // v1.7.49: no deposit promise for requests
   document.getElementById('priceBox').innerHTML = `
@@ -6709,8 +6733,8 @@ function updatePriceDisplay() {
       ${expRowsHtml}
       ${voucherRowHtml}
       <div class="price-divider"></div>
-      <div class="price-row"><span class="price-total-lbl">Total</span><span class="price-total-val">$${grandTotal} NZD</span></div>
-      <div class="deposit-note"><strong style="display:block;margin-bottom:4px">💳 Please pay a $${dep} deposit</strong>${depositNote}</div>`;
+      <div class="price-row"><span class="price-total-lbl">Total</span><span class="price-total-val">${money(grandTotal)} NZD</span></div>
+      <div class="deposit-note"><strong style="display:block;margin-bottom:4px">💳 Please pay a ${money(dep)} deposit</strong>${depositNote}</div>`;
 }
 
 // ── VOUCHER CODE (checkout) ─────────────────────────
@@ -6744,7 +6768,7 @@ async function applyVoucherCode() {
     let discount = 0, label = '';
     if (v.type === 'amount') {
       discount = parseFloat(v.value) || 0;
-      label = `$${discount} off`;
+      label = `${money(discount)} off`; // v1.8.1
     } else {
       const pl = parseInt(v.players) || 1;
       discount = parseFloat(v.value) || calcPrice(v.game_id, pl).total || 0;
@@ -6895,6 +6919,7 @@ function enhanceSelect(sel) {
 document.getElementById('fOccasion').addEventListener('change', function() {
   const show = ['Birthday', 'Hen/Stag do'].includes(this.value);
   document.getElementById('specialPersonWrap').style.display = show ? '' : 'none';
+  if (!show) { const spn = document.getElementById('fSpecialName'); if (spn) spn.value = ''; } // v1.8.1: not sent for occasions that don't ask for it (age is cleared below)
   const companyWrap = document.getElementById('companyNameWrap');
   const isCompany = ['Company team building', 'Company fun event'].includes(this.value);
   if (companyWrap) companyWrap.style.display = isCompany ? '' : 'none';
@@ -7099,7 +7124,19 @@ function playTicketHighlight() {
   });
 }
 
+// v1.8.1: the Confirm button is switched off and a 'submitting' flag set before anything else (before any wait),
+// so a double tap can't make two bookings. Both are cleared when it finishes, so after a failure they can try again.
+let bookingSubmitting = false;
+let bookingConfirmed = false; // v1.8.1: set once the booking is saved — no 'abandoned' draft is saved after that
 async function submitBooking() {
+  if (bookingSubmitting) return;
+  bookingSubmitting = true;
+  const sbBtn = document.getElementById('btnFinalConfirm');
+  if (sbBtn) sbBtn.disabled = true;
+  try { await submitBookingInner(); }
+  finally { bookingSubmitting = false; if (sbBtn) sbBtn.disabled = false; }
+}
+async function submitBookingInner() {
   const errEl = document.getElementById('reviewErr');
   const btn = document.getElementById('btnFinalConfirm');
   errEl.classList.remove('show');
@@ -7229,6 +7266,7 @@ assigned_staff_ids: isRequest ? JSON.stringify([]) : JSON.stringify(avail.slice(
       body: JSON.stringify(bookingData),
     });
     if (!br.ok) throw new Error('Booking save failed: ' + await br.text());
+    bookingConfirmed = true; // v1.8.1: saved — leaving the page from here on is not an abandoned booking
 
     // v1.7.75: a note from the customer goes on their client record in full (and the owners are alerted)
     if (custNotes) logClientContact(clientId, detailText(`📝 Note with ${isRequest ? 'booking request' : 'booking'} — ${selGame.name}, ${fmtDateLong(selDate)} at ${fmt12(selSlot)}`, [
@@ -7307,9 +7345,11 @@ function showConfirmation(first, last, email, grandTotal, dep, ref, expRows, dep
     ['Email', escapeHtml(email)],
   ];
   if (expRows && expRows.length) rows.push(['Add-ons', expRows.map(e => e.label).join(', ')]);
-  if (appliedVoucher) rows.push(['Voucher', `${appliedVoucher.code} (-$${appliedVoucher.discount})`]);
-  rows.push(['Total', `$${grandTotal} NZD`]);
-  if (!selIsRequest) rows.push(['Deposit due', `$${dep} NZD`]); // v1.7.49: no deposit until a request is confirmed
+  // v1.8.1: shows the amount actually taken off this booking (not the voucher's full value) and money as $52.50
+  if (appliedVoucher) { const vTaken = Math.min(Number(appliedVoucher.discount) || 0, (calcPrice(selGame.id, playerCount).total || 0) + getSelectedExpTotal());
+    rows.push(['Voucher', `${escapeHtml(appliedVoucher.code)} (-${money(vTaken)})`]); }
+  rows.push(['Total', `${money(grandTotal)} NZD`]);
+  if (!selIsRequest) rows.push(['Deposit due', `${money(dep)} NZD`]); // v1.7.49: no deposit until a request is confirmed
   if (depositPref) rows.push(['Deposit payment', depositLabels[depositPref] || depositPref]);
   { const ttl = document.querySelector('#s4 .confirm-title'), ic = document.querySelector('#s4 .confirm-icon');
     if (ttl) ttl.textContent = selIsRequest ? 'Request sent!' : "You're booked in!";
@@ -7321,7 +7361,7 @@ function showConfirmation(first, last, email, grandTotal, dep, ref, expRows, dep
     cs.textContent = `Thanks! We've got your request and we're checking game master availability for this time. We'll email you to confirm, usually within a day. No deposit is needed until your booking is confirmed.`;
   } else if (cs) {
     if (dep > 0) {
-      let t = `Your booking is made. Please pay your $${dep} deposit as soon as you can.`;
+      let t = `Your booking is made. Please pay your ${money(dep)} deposit as soon as you can.`;
       if (depositPref === 'stripe' || depositPref === 'cash') t += ` Please call us to see when you can pop in and pay (we're always open Saturdays 10am to 2pm).`;
       else if (depositPref === 'invoice') t += ` Please fill in your invoice details below and we'll email you an invoice.`;
       else t += ` Payment details are in your confirmation email.`;
@@ -7347,6 +7387,7 @@ function showConfirmation(first, last, email, grandTotal, dep, ref, expRows, dep
 }
 
 function startOver() {
+  bookingConfirmed = false; // v1.8.1: a new booking starts — leaving part-way through it counts as abandoned again
   selCategory = null;
   selGame = null;
   selDate = null;
@@ -7688,6 +7729,11 @@ function closeEnquiry() {
 }
 
 async function submitEnquiry() {
+  // v1.8.1: the button is switched off straight away so a double tap can't send two enquiries
+  const enqBtn = document.getElementById('btnEnqSend');
+  if (enqBtn && enqBtn.disabled) return;
+  if (enqBtn) enqBtn.disabled = true;
+  const enqBtnOn = () => { if (enqBtn) enqBtn.disabled = false; };
   const name = document.getElementById('enqName').value.trim();
   const contact = document.getElementById('enqContact').value.trim();
   const date = document.getElementById('enqDate').value;
@@ -7699,8 +7745,10 @@ async function submitEnquiry() {
   if (!name || !contact) {
     errEl.textContent = 'Please enter your name and contact details.';
     errEl.classList.add('show');
+    enqBtnOn();
     return;
   }
+  errEl.classList.remove('show');
 
   const d = date ? new Date(date + 'T12:00') : nzNow();
   const typeLabels = { 'casual-vr': 'Casual VR', 'cafe': 'Cafe table hire', 'general': 'General' };
@@ -7764,8 +7812,16 @@ try {
         ['Date', date ? fmtDateLong(date) : ''], ['Time', time], ['Players', players], ['Message', notes],
       ]), 'Enquiry');
     }
-  } catch (e) { console.error('Enquiry save error:', e); }
-  
+  } catch (e) {
+    // v1.8.1: was 'Enquiry sent!' even when it failed — now says it didn't send and lets them try again
+    console.error('Enquiry save error:', e);
+    errEl.textContent = "Sorry, your enquiry didn't send. Please try again or call us on 022 053 7365.";
+    errEl.classList.add('show');
+    enqBtnOn();
+    return;
+  }
+  enqBtnOn(); // ready for the next enquiry
+
   closeEnquiry();
 
   const thanks = document.createElement('div');
@@ -8055,7 +8111,7 @@ try {
 }
 
 function saveAbandonedDraft() {
-  if (draftSaved) return;
+  if (draftSaved || bookingConfirmed) return; // v1.8.1: never after the booking has been saved
   const s3active = document.getElementById('s3')?.classList.contains('active');
   const s3rActive = document.getElementById('s3review')?.classList.contains('active');
   if (!s3active && !s3rActive) return;

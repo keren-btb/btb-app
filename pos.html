@@ -830,7 +830,7 @@ textarea.psa-field{height:84px;padding:10px 14px;resize:vertical}
         <div><div style="font-size:11px;font-weight:600;color:#4b5563;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Personal message</div><textarea style="width:100%;font-size:13px;font-family:inherit;color:#374151;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:7px 10px;min-height:56px;resize:vertical" id="vIssueMessage" placeholder="e.g. Thanks for your visit today!"></textarea></div>
       </div>
 
-      <button onclick="issueVoucher()" style="width:100%;background:#07b4c5;color:#fff;border:none;border-radius:10px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px"><i class="ti ti-ticket"></i> Issue voucher</button>
+      <button id="vIssueBtn" onclick="issueVoucher()" style="width:100%;background:#07b4c5;color:#fff;border:none;border-radius:10px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px"><i class="ti ti-ticket"></i> Issue voucher</button>
       <div id="vIssueMsg" style="font-size:12px;margin-top:6px;text-align:center;min-height:18px"></div>
     </div>
 
@@ -1047,7 +1047,7 @@ async function callEdgeFunction(action,params={},token=null){
 
 // BUILD VERSION — bump this each time this file is shipped, so you can
 // confirm in the header (and browser console) which copy you're looking at.
-const BUILD_VERSION = '1.9.56'; // v1.9.56: Waiver button opens the waiver in /book/ (moving the app out of /test/). | v1.9.55: This sale: a booking line shows its players with − / + (per game) and changing them changes what is owed, saved on the booking straight away like the Bookings screen. Money off and vouchers can come off the booking or the products ('Take it off'); on the booking they are saved onto the booking when it is paid or Split starts. Money off now asks 'Who is giving this?': pick your name, type your own 4-number PIN (Staff Portal › My profile); the line, the sale notes and the booking show who gave it. The Bookings screen's Take money off asks the same. Eftpos, Cash and Split between people sit on one row; Split has a border, no fill. Needs SQL 2026-12-14_staff_pins.sql (applied). | v1.9.54: v1.9.54: On the Bookings screen, Invoice (one booking, a whole package, and a person in Split) now asks the same questions as the booking email's invoice form (name or company, contact, email, phone, PO, what the invoice should say, how they'd like to pay, billing address, anything else), filled in from the customer and the booking. Picking deposit or full amount fills in the amount. Saving records the invoice on the booking as before and also adds an invoice request (Invoices page, 'From the POS') and a to-do note on the customer, the same way as the customer's own form. | v1.9.53: This sale can hold a booking: 'Booking payment' now lists bookings with money owing (today first, with search) and 'Add' puts what is still owing into the sale next to any products (the old Bookings screen is one tap away: 'Open the Bookings screen instead'); paying saves the booking part on the booking (or across its package) like Take payment, and the products as a product sale. New 'Split between people': each person pays their own part (their items and players, an equal share, or an amount) by Eftpos, cash, Stripe or bank transfer, with an optional name and their own emailed receipt; stopping part way keeps what's paid. Invoice now asks the booking email's invoice questions (name or company, contact, email, phone, PO, what it should say, how they'll pay, billing address, anything else), filled in where known, and saves an invoice request on the Invoices page plus a to-do note on the customer, linked to the sale. | v1.9.52: v1.9.52: This sale: Use voucher, Money off and Add money now sit under the total, just above Eftpos and Cash; 'Add comment' tick box on the same line as 'Email a receipt' — ticking it opens the comment box with 'Put on receipt' (comments save with the sale as before). | v1.9.51: sale screen: '← Front desk' stands on its own on the left, with no category buttons under it; category buttons are all about the same width (long names go onto two lines on bigger screens; phones keep one row that slides sideways). | v1.9.50: smaller − / + circles on This sale (44px, still easy to tap; phones 42px) and smaller × ; new 'Comment (optional)' box on This sale — saved with the sale's notes, and printed on the emailed receipt when 'Put on receipt' is ticked. | v1.9.49: the purple inside the sale panel's border is a little lighter (#2a1c56, was #1a1035). | v1.9.48: the sale panel and the booking receipt have a clear border; 'Email a receipt' tick box with an email box on the sale screen (sent when the sale is saved), on bookings and on packages (was a link / button); emailed receipts now list every way it was paid — deposit (how, when, and the invoice number if paid on an invoice), cash (with change), Eftpos, Stripe, POLi, bank transfer, split between people, refunds, vouchers, invoices not paid yet — and what is still to pay; bookings show their invoices (paid / sent / draft) with a link to open them, and a reminder to record it on an open invoice if they pay here. | v1.9.47: 'Hide sold out' is now 'Show sold out': sold-out items are hidden unless it's ticked (sale screen and Quick Sale) | v1.9.46: POS product tiles never cut anything off: the full game name always shows (the tile grows to fit), stock sits small on the same line as the price | v1.9.45: POS sale screen: smaller category pills (still easy to tap); product tiles are compact and even with a coloured edge (no grey dot), names up to 2 lines, nothing cut off; 'Enter price' for type-your-price items and 'No price set' for $0 items instead of $0.00 | v1.9.44: Bookings list date headers are a lighter teal (#7dd8e3) so the dark text is easier to read. | v1.9.43: Bookings list date headers are a solid teal block (past days pale teal, today marked with a dark bar); grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.9.42: new sell screen for the 14" touch screen and phones (the 'split till' Keren picked): big category pills, big product tiles with the price and stock, this sale on the right with big − / + buttons and a big total, Eftpos and Cash buttons (Cash works out the change), Other ways for Stripe, bank transfer or invoice, big number pad for money off, add money and type-the-price items, a 'Sale saved' screen, and taps can't save a sale twice. Phones: two columns of tiles and a teal bar at the bottom that opens the sale. Sales save exactly as before. | v1.9.41: a booking whose total is $0 (e.g. fully paid by a voucher) now shows as Fully paid — before, a saved $0 total was read as 'no price' and the normal game price showed as owing. | v1.9.40: works with the front desk screen (?from=front_desk): a '← Front desk' button in the corner; ?cat= opens VR, Vouchers, Board games or General sale; ?product= puts that game in the cart; Take payment shows only that booking (or its package); after a booking is fully paid, a product sale or a voucher it goes back to the front desk. Nothing changes when POS is opened any other way. | v1.9.39: group bookings have an 'Add a product' button (drinks, VR casual, games).
+const BUILD_VERSION = '1.9.57'; // v1.9.57: Vouchers: a voucher only takes off what is owing, and if it is worth more, staff are asked first ('This voucher is worth $X but only $Y is owing. The rest ($Z) will be lost. Use it anyway?'); taking a voucher or money off a booking again puts back only what it took off (older ones never push the price above what the game and its lines come to). Product sales mark the voucher used before saving the sale, so one voucher can't be used twice (put back if the sale doesn't save). Reinstate and Cancel voucher ask first, check it saved, and warn when the voucher's booking still has its discount. A custom item with a minus amount needs the staff PIN, like Take money off. Record payment, a package's Record and Issue voucher can't save twice from a double tap. Amounts owing show cents ($52.40 fills in $52.40, not $52), and under half a cent counts as Paid. Undo payment (↩) and Full balance via bank ask first, showing the amount. Sales summary leaves out cancelled, unfinished, enquiry and request bookings and uses each sale's saved total. The Bookings list leaves out enquiries, requests, time requests and the waitlist (a booking opened from a link still shows). Deposit received checks it really saved. Opening POS from a client's Voucher button or ?cat= no longer jumps back to POS home. Game Wishlist QR code and button open the form in /book/. Stock counts down from the number on the database, so two tills don't overwrite each other. | v1.9.56: Waiver button opens the waiver in /book/ (moving the app out of /test/). | v1.9.55: This sale: a booking line shows its players with − / + (per game) and changing them changes what is owed, saved on the booking straight away like the Bookings screen. Money off and vouchers can come off the booking or the products ('Take it off'); on the booking they are saved onto the booking when it is paid or Split starts. Money off now asks 'Who is giving this?': pick your name, type your own 4-number PIN (Staff Portal › My profile); the line, the sale notes and the booking show who gave it. The Bookings screen's Take money off asks the same. Eftpos, Cash and Split between people sit on one row; Split has a border, no fill. Needs SQL 2026-12-14_staff_pins.sql (applied). | v1.9.54: v1.9.54: On the Bookings screen, Invoice (one booking, a whole package, and a person in Split) now asks the same questions as the booking email's invoice form (name or company, contact, email, phone, PO, what the invoice should say, how they'd like to pay, billing address, anything else), filled in from the customer and the booking. Picking deposit or full amount fills in the amount. Saving records the invoice on the booking as before and also adds an invoice request (Invoices page, 'From the POS') and a to-do note on the customer, the same way as the customer's own form. | v1.9.53: This sale can hold a booking: 'Booking payment' now lists bookings with money owing (today first, with search) and 'Add' puts what is still owing into the sale next to any products (the old Bookings screen is one tap away: 'Open the Bookings screen instead'); paying saves the booking part on the booking (or across its package) like Take payment, and the products as a product sale. New 'Split between people': each person pays their own part (their items and players, an equal share, or an amount) by Eftpos, cash, Stripe or bank transfer, with an optional name and their own emailed receipt; stopping part way keeps what's paid. Invoice now asks the booking email's invoice questions (name or company, contact, email, phone, PO, what it should say, how they'll pay, billing address, anything else), filled in where known, and saves an invoice request on the Invoices page plus a to-do note on the customer, linked to the sale. | v1.9.52: v1.9.52: This sale: Use voucher, Money off and Add money now sit under the total, just above Eftpos and Cash; 'Add comment' tick box on the same line as 'Email a receipt' — ticking it opens the comment box with 'Put on receipt' (comments save with the sale as before). | v1.9.51: sale screen: '← Front desk' stands on its own on the left, with no category buttons under it; category buttons are all about the same width (long names go onto two lines on bigger screens; phones keep one row that slides sideways). | v1.9.50: smaller − / + circles on This sale (44px, still easy to tap; phones 42px) and smaller × ; new 'Comment (optional)' box on This sale — saved with the sale's notes, and printed on the emailed receipt when 'Put on receipt' is ticked. | v1.9.49: the purple inside the sale panel's border is a little lighter (#2a1c56, was #1a1035). | v1.9.48: the sale panel and the booking receipt have a clear border; 'Email a receipt' tick box with an email box on the sale screen (sent when the sale is saved), on bookings and on packages (was a link / button); emailed receipts now list every way it was paid — deposit (how, when, and the invoice number if paid on an invoice), cash (with change), Eftpos, Stripe, POLi, bank transfer, split between people, refunds, vouchers, invoices not paid yet — and what is still to pay; bookings show their invoices (paid / sent / draft) with a link to open them, and a reminder to record it on an open invoice if they pay here. | v1.9.47: 'Hide sold out' is now 'Show sold out': sold-out items are hidden unless it's ticked (sale screen and Quick Sale) | v1.9.46: POS product tiles never cut anything off: the full game name always shows (the tile grows to fit), stock sits small on the same line as the price | v1.9.45: POS sale screen: smaller category pills (still easy to tap); product tiles are compact and even with a coloured edge (no grey dot), names up to 2 lines, nothing cut off; 'Enter price' for type-your-price items and 'No price set' for $0 items instead of $0.00 | v1.9.44: Bookings list date headers are a lighter teal (#7dd8e3) so the dark text is easier to read. | v1.9.43: Bookings list date headers are a solid teal block (past days pale teal, today marked with a dark bar); grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.9.42: new sell screen for the 14" touch screen and phones (the 'split till' Keren picked): big category pills, big product tiles with the price and stock, this sale on the right with big − / + buttons and a big total, Eftpos and Cash buttons (Cash works out the change), Other ways for Stripe, bank transfer or invoice, big number pad for money off, add money and type-the-price items, a 'Sale saved' screen, and taps can't save a sale twice. Phones: two columns of tiles and a teal bar at the bottom that opens the sale. Sales save exactly as before. | v1.9.41: a booking whose total is $0 (e.g. fully paid by a voucher) now shows as Fully paid — before, a saved $0 total was read as 'no price' and the normal game price showed as owing. | v1.9.40: works with the front desk screen (?from=front_desk): a '← Front desk' button in the corner; ?cat= opens VR, Vouchers, Board games or General sale; ?product= puts that game in the cart; Take payment shows only that booking (or its package); after a booking is fully paid, a product sale or a voucher it goes back to the front desk. Nothing changes when POS is opened any other way. | v1.9.39: group bookings have an 'Add a product' button (drinks, VR casual, games).
 // Previous build: 1.9.37 — v1.9.37: Activate voucher has a 'Date paid' box (defaults to today), and the voucher card shows the date paid.
 // Previous build: 1.9.36 — // v1.9.36: pos.html?voucher_code=<code> opens Vouchers with that voucher found (from the Vouchers box on a client). | v1.9.35: pos.html?voucher_client=<id> (the Voucher button on a client) opens Vouchers with that client's name, phone and email filled in, links the voucher to that client, and shows a Back to client link. | v1.9.34: Players boxes (voucher by players, add a room to a group) have big − / + buttons (btb_stepper.js). | v1.9.33: every voucher email (quick send on issue, Activate, Attach/Resend design) now also logs to the linked client's Emails/Calls/Notes timeline, the same way enquiry emails do — it wasn't doing this before, so sent vouchers never showed up there.
 // Previous build: 1.9.32 — // v1.9.32: hover tooltip now shows above the cursor by default (falling back below only if there's no room above) instead of below-right, so a larger mouse pointer doesn't sit over/hide the text.
@@ -1245,13 +1245,19 @@ async function loadTraining(){
 // Waiver lookup: booking_id → true/false
 let waiverBookingIds=new Set();
 
+// v1.9.57: the Bookings list leaves out what isn't a real game yet, the same as Booking payment (psaBkLoad) does:
+// enquiries, booking requests, time requests and the waitlist (cancelled, unfinished and package requests were already left out).
+// A booking opened from a link (?booking=) still shows, so 'Go to POS' on a request keeps working.
+const POS_NOT_GAME_STATUSES=['enquiry','waitlist','requested','time_request'];
+function posKeepBookingRow(row,keepId){return !POS_NOT_GAME_STATUSES.includes(row.status)||(!!keepId&&row.id===keepId)}
 async function loadBookingsForRange(fromDateStr, toDateStr){
   try{
     const [bookR, waiverR] = await Promise.all([
       fetch(`${SB_URL}/rest/v1/game_bookings?booking_date=gte.${fromDateStr}&booking_date=lte.${toDateStr}&status=not.in.(cancelled,abandoned,group_request)&order=booking_date,slot_time&select=*,clients(first_name,last_name,phone,email)`,{headers:H()}),
       fetch(`${SB_URL}/rest/v1/waivers?select=booking_id&booking_id=not.is.null`,{headers:H()})
     ]);
-    const rows=await bookR.json();
+    const keepId=new URLSearchParams(location.search).get('booking');
+    const rows=(await bookR.json()).filter(row=>posKeepBookingRow(row,keepId));
     const waivers=await waiverR.json().catch(()=>[]);
     waiverBookingIds=new Set((waivers||[]).map(w=>w.booking_id).filter(Boolean));
     bookings=rows.map(row=>{
@@ -1394,7 +1400,7 @@ function parseAllowedTabs(raw){
   if(!raw)return['calendar'];if(Array.isArray(raw))return raw;
   try{const p=JSON.parse(raw);return Array.isArray(p)?p:['calendar']}catch(e){return['calendar']}
 }
-function doLogout(){clearTimeout(tokenRefreshTimer);currentUser=null;localStorage.removeItem('btb_staff_session');document.getElementById('mainApp').style.display='none';document.getElementById('loginScreen').classList.add('active');document.getElementById('loginPass').value=''}
+function doLogout(){clearTimeout(tokenRefreshTimer);currentUser=null;posRouted=false;localStorage.removeItem('btb_staff_session');document.getElementById('mainApp').style.display='none';document.getElementById('loginScreen').classList.add('active');document.getElementById('loginPass').value=''}
 // v1.9.40: arriving from the front desk screen (front_desk.html) as ?from=front_desk.
 // A '← Front desk' button stays in the corner; ?cat=<POS category id or 'vouchers'> opens that
 // section, ?product=<id> opens its category with the product in the cart, and ?booking=<id>
@@ -1425,12 +1431,22 @@ function openFromFrontDeskParams(){
   if(cat&&posCategories.some(x=>x.id===cat)){showProductCat(cat);return}
   showPOSHome();
 }
+// v1.9.57: showApp runs twice when the page opens (once straight away, again when the login check comes back).
+// Where to go (a booking, a category, Vouchers for a client…) is decided once, on the first run; the second run only
+// refreshes the parts that depend on the person's role, so it no longer bounces back to POS home or empties the sale.
+let posRouted=false;
 function showApp(){
   addFrontDeskButton();
   document.getElementById('loginScreen').classList.remove('active');
   document.getElementById('mainApp').style.display='flex';
   document.getElementById('authName').textContent=currentUser.name;
   const vTag=document.getElementById('buildVersionTag');if(vTag)vTag.textContent='v'+BUILD_VERSION;
+  if(posRouted){
+    const totals=document.getElementById('posTotals');
+    if(totals&&document.getElementById('posSection')?.style.display==='flex')totals.style.display=currentUser?.role==='admin'?'':'none';
+    return;
+  }
+  posRouted=true;
   const urlBookingId=new URLSearchParams(location.search).get('booking');
   const urlVoucherClient=new URLSearchParams(location.search).get('voucher_client');
   if(urlBookingId){if(fromFrontDesk)fdOnlyBooking=urlBookingId;jumpToBookingFromURL(urlBookingId)}
@@ -1530,14 +1546,16 @@ function renderPOSHome(){
       <span class="tile-icon">🎮</span><span>Game Wishlist</span>
     </button>`;
 }
+// v1.9.57: the wishlist form lives in /book/ (next to this app's folder), like the waiver
+function posBookUrl(page,base){return new URL('../book/'+page,base||window.location.href).href}
 function openWishlistPanel(){
-  const url=new URL('game_wishlist_form.html',window.location.href).href;
+  const url=posBookUrl('game_wishlist_form.html');
   const qrImg=document.getElementById('wishlistQrImg');
   if(qrImg)qrImg.src=`https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(url)}`;
   document.getElementById('wishlistOverlay').classList.add('open');
 }
 function closeWishlistPanel(){document.getElementById('wishlistOverlay').classList.remove('open')}
-function openWishlistForm(){window.open('game_wishlist_form.html','_blank')}
+function openWishlistForm(){window.open('../book/game_wishlist_form.html','_blank')}
 
 // ============================================================
 // SALES SNAPSHOT (header clock popup) — NZ timezone helpers
@@ -1621,15 +1639,25 @@ async function loadSalesSnapshot(){
     qs.forEach(sale=>{
       let items=[];
       try{items=typeof sale.items==='string'?JSON.parse(sale.items):(sale.items||[])}catch(e){items=[]}
+      let itemSum=0;
       items.forEach(it=>{
         const amt=(parseFloat(it.price)||0)*(it.qty||1);
-        grandTotal+=amt;
+        itemSum+=amt;
         const cat=it.extra?'Discounts/Vouchers':(it.category||'Other');
         catTotals[cat]=(catTotals[cat]||0)+amt;
       });
+      // v1.9.57: the sale's own saved total is what was really taken (a voucher bigger than the sale, or one person's part
+      // of a split sale, makes it differ from the items); the difference shows on its own line so the lines still add up
+      const saved=sale.total_amount!=null&&!isNaN(parseFloat(sale.total_amount))?parseFloat(sale.total_amount):null;
+      const saleTotal=saved!=null?saved:itemSum;
+      grandTotal+=saleTotal;
+      const diff=Math.round((saleTotal-itemSum)*100)/100;
+      if(Math.abs(diff)>=0.005)catTotals['Other (unused voucher, split sale)']=(catTotals['Other (unused voucher, split sale)']||0)+diff;
     });
     if(includeBookings){
-      const bRes=await fetch(`${SB_URL}/rest/v1/game_bookings?booking_date=gte.${from}&booking_date=lte.${to}&select=payments,deposit_paid,deposit_amount`,{headers:H()});
+      // v1.9.57: leaves out bookings that aren't real games (cancelled, unfinished, enquiries, requests, waitlist).
+      // Still counted by the game's date, not the day the money came in (left as it was for now).
+      const bRes=await fetch(`${SB_URL}/rest/v1/game_bookings?booking_date=gte.${from}&booking_date=lte.${to}&status=not.in.(cancelled,abandoned,enquiry,group_request,waitlist,requested,time_request)&select=payments,deposit_paid,deposit_amount`,{headers:H()});
       const bookings=bRes.ok?await bRes.json():[];
       let bookingTotal=0;
       bookings.forEach(b=>{
@@ -1642,6 +1670,7 @@ async function loadSalesSnapshot(){
       if(bookingTotal>0){catTotals['Escape Room Bookings']=(catTotals['Escape Room Bookings']||0)+bookingTotal;grandTotal+=bookingTotal}
     }
     document.getElementById('snapTotalValue').textContent='$'+grandTotal.toFixed(2);
+    {const k='Other (unused voucher, split sale)';if(k in catTotals&&Math.abs(catTotals[k])<0.005)delete catTotals[k]} // v1.9.57: no $0.00 line when split parts cancel out
     const sorted=Object.entries(catTotals).sort((a,b)=>b[1]-a[1]);
     document.getElementById('snapCatBreakdown').innerHTML=sorted.length?sorted.map(([cat,val])=>`<div class="snap-cat-row"><span class="snap-cat-name">${cat}</span><span class="snap-cat-value">$${val.toFixed(2)}</span></div>`).join(''):'<div style="font-size:12px;color:#4b5563;text-align:center;padding:10px 0">No sales in this range</div>';
     msgEl.textContent='';
@@ -1717,7 +1746,7 @@ async function loadEarlier(){
   // Fetch earlier bookings and prepend
   try{
     const r=await fetch(`${SB_URL}/rest/v1/game_bookings?booking_date=gte.${fromStr}&booking_date=lte.${toStr}&status=not.in.(cancelled,abandoned,group_request)&order=booking_date,slot_time&select=*,clients(first_name,last_name,phone,email)`,{headers:H()});
-    const rows=await r.json();
+    const rows=(await r.json()).filter(row=>posKeepBookingRow(row,new URLSearchParams(location.search).get('booking'))); // v1.9.57
     const earlier=rows.map(row=>{
       const d=new Date(row.booking_date+'T12:00');
       return{id:row.id,date:d.getDate(),month:d.getMonth()+1,year:d.getFullYear(),dateStr:row.booking_date,name:row.game_name,game_id:row.game_id,clientId:row.client_id||null,customer:(()=>{if(row.clients){const c=row.clients;return[c.first_name,c.last_name].filter(Boolean).join(' ')}return row.notes_when_booked?.split('·')[0]?.trim()||''})(),customerPhone:row.clients?.phone||'',customerEmail:row.clients?.email||'',time:(row.slot_time||'').slice(0,5),duration:games.find(g=>g.id===row.game_id)?.duration||60,meta:`${row.players_booked} player${row.players_booked!==1?'s':''}`,players_booked:row.players_booked,play_location:row.play_location||'in_house',venue_address:row.venue_address||'',venue_contact_phone:row.venue_contact_phone||'',gm_attends:row.gm_attends,gm_fee:parseFloat(row.gm_fee)||0,travel_fee:parseFloat(row.travel_fee)||0,hire_extras:Array.isArray(row.hire_extras)?row.hire_extras:[],dropoff_method:row.dropoff_method||null,dropoff_time:(row.dropoff_time||'').slice(0,5),pickup_method:row.pickup_method||null,pickup_time:(row.pickup_time||'').slice(0,5),status:row.status,source:row.source||'',total_amount:row.total_amount??null,deposit_amount:row.deposit_amount||null,deposit_paid:row.deposit_paid||false,deposit_method:row.deposit_method||null,deposit_paid_at:row.deposit_paid_at||null,deposit_ref:row.deposit_ref||null,payments:row.payments||null,addons:row.addons||null,group_booking_id:row.group_booking_id||null,isEnquiry:row.status==='enquiry',splitMode:false,splitPersons:null,_currentMethod:''};
@@ -1776,7 +1805,7 @@ function buildGroupDisplayRow(members){
     const mCollected=(m.deposit_paid?dep:0)+payments.filter(p=>p.method!=='invoice'||p.status!=='pending').reduce((s,p)=>s+p.amount,0);
     total+=mTotal;collected+=mCollected;
   });
-  const balance=Math.max(0,total-collected);
+  const balance=posBal(total-collected); // v1.9.57: to the cent; under half a cent is paid
   const waiverCount=members.filter(m=>waiverBookingIds.has(m.id)).length;
   const first=[...members].sort((a,b)=>(a.time||'').localeCompare(b.time||''))[0];
   const gameNames=members.map(m=>m.name).join(', ');
@@ -1845,7 +1874,7 @@ html+=`<div class="brow-date-header ${headerClass}">${isToday?'Today · ':''}${d
         const dep=b.deposit_amount??calcDeposit(total);
         const payments=b.payments?JSON.parse(b.payments):[];
         const collected=(b.deposit_paid?dep:0)+payments.filter(p=>p.method!=='invoice'||p.status!=='pending').reduce((s,p)=>s+p.amount,0);
-        balance=Math.max(0,total-collected);
+        balance=posBal(total-collected);
         metaLine=b.play_location==='hire'?`🚚 Hired out · ${escapeHtml(b.name)}${b.venue_address?' · '+escapeHtml(b.venue_address):''}`:`${escapeHtml(b.name)} · ${players}p`;
         hasWaiver=waiverBookingIds.has(b.id);
         waiverLabel=hasWaiver?'✓ Waiver':'No waiver';
@@ -1861,7 +1890,7 @@ html+=`<div class="brow-date-header ${headerClass}">${isToday?'Today · ':''}${d
           <div class="brow-meta">${metaLine}</div>
         </div>
         <div class="brow-right">
-          <div class="brow-status ${balance===0?'full':'owing'}">${balance===0?'✓ Paid':'$'+balance.toFixed(0)+' owing'}</div>
+          <div class="brow-status ${balance===0?'full':'owing'}">${balance===0?'✓ Paid':'$'+posAmt(balance)+' owing'}</div>
           <div class="brow-waiver ${hasWaiver?'done':'missing'}">${waiverLabel}</div>
         </div>
       </div>`;
@@ -1928,7 +1957,7 @@ function buildCartSummaryHTML(b){
   const depPaid=b.deposit_paid||false;
   const payments=b.payments?JSON.parse(b.payments):[];
   const collected=(depPaid?dep:0)+payments.filter(p=>p.method!=='invoice'||p.status!=='pending').reduce((s,p)=>s+p.amount,0);
-  const balance=Math.max(0,total-collected);
+  const balance=posBal(total-collected);
   const isHire=b.play_location==='hire';
   const gamePrice=isHire?hireGamePrice(b):calcPrice(b.game_id,players);
   // When splitting between people, the split view below already lists the
@@ -1984,8 +2013,8 @@ ${(()=>{
   const fmtDate=ts=>{if(!ts)return'';const d=new Date(ts);return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]};
   if(!depPaid&&!payments.length) return '';
   return `<div style="margin-top:10px;border-top:1px solid #e5e7eb;padding-top:10px">
-    ${depPaid?`<div class="pay-hist-row"><span class="pay-hist-label">Deposit${b.deposit_method?' · '+(methodLabels[b.deposit_method]||b.deposit_method):''}${b.deposit_paid_at?' · '+new Date(b.deposit_paid_at).toLocaleDateString('en-NZ',{timeZone:'Pacific/Auckland',day:'numeric',month:'short'}):''}${b.deposit_ref?' · ref '+escapeHtml(b.deposit_ref):''}</span><span class="pay-hist-amt collected">-$${dep.toFixed(0)}</span><button class="pay-undo-btn" onclick="depRefOpen.add('${b.id}');refreshPanel()" title="Edit deposit reference" aria-label="Edit deposit reference" style="margin-right:4px">✎</button><button class="pay-undo-btn" onclick="toggleDepositPaid('${b.id}',false)" title="Undo">↩</button></div>${depRefOpen.has(b.id)?depRefFormHtml(b):''}`:''}
-    ${payments.map((p,i)=>{const dateStr=fmtDate(p.at);return`<div class="pay-hist-row"><span class="pay-hist-label">${p.refund?'↩ Refund'+(p.reason?' ('+escapeHtml(p.reason)+')':'')+' · ':''}${methodLabels[p.method]||p.method}${dateStr?` · <span style="color:#4b5563">${dateStr}</span>`:''}${p.splitPerson?` <span style="color:#4b5563">(${p.splitPerson})</span>`:''}${p.invoice_email?`<span style="color:#4b5563;font-size:11px"> · ${p.invoice_email}</span>`:''}${p.ref?`<span style="color:#4b5563;font-size:11px"> · ref ${escapeHtml(p.ref)}</span>`:''}${p.note?`<span style="color:#4b5563;font-size:11px"> · ${escapeHtml(p.note)}</span>`:''}</span><span class="pay-hist-amt ${p.method==='invoice'&&p.status==='pending'?'pending':'collected'}">${p.method==='invoice'&&p.status==='pending'?'⏳ ':''}${parseFloat(p.amount)<0?'+$'+Math.abs(parseFloat(p.amount)).toFixed(2).replace(/\.00$/,''):'-$'+parseFloat(p.amount).toFixed(0)}</span><button class="pay-undo-btn" onclick="removePayment('${b.id}',${i})" title="Undo">↩</button></div>`}).join('')}
+    ${depPaid?`<div class="pay-hist-row"><span class="pay-hist-label">Deposit${b.deposit_method?' · '+(methodLabels[b.deposit_method]||b.deposit_method):''}${b.deposit_paid_at?' · '+new Date(b.deposit_paid_at).toLocaleDateString('en-NZ',{timeZone:'Pacific/Auckland',day:'numeric',month:'short'}):''}${b.deposit_ref?' · ref '+escapeHtml(b.deposit_ref):''}</span><span class="pay-hist-amt collected">-$${posAmt(dep)}</span><button class="pay-undo-btn" onclick="depRefOpen.add('${b.id}');refreshPanel()" title="Edit deposit reference" aria-label="Edit deposit reference" style="margin-right:4px">✎</button><button class="pay-undo-btn" onclick="toggleDepositPaid('${b.id}',false)" title="Undo">↩</button></div>${depRefOpen.has(b.id)?depRefFormHtml(b):''}`:''}
+    ${payments.map((p,i)=>{const dateStr=fmtDate(p.at);return`<div class="pay-hist-row"><span class="pay-hist-label">${p.refund?'↩ Refund'+(p.reason?' ('+escapeHtml(p.reason)+')':'')+' · ':''}${methodLabels[p.method]||p.method}${dateStr?` · <span style="color:#4b5563">${dateStr}</span>`:''}${p.splitPerson?` <span style="color:#4b5563">(${p.splitPerson})</span>`:''}${p.invoice_email?`<span style="color:#4b5563;font-size:11px"> · ${p.invoice_email}</span>`:''}${p.ref?`<span style="color:#4b5563;font-size:11px"> · ref ${escapeHtml(p.ref)}</span>`:''}${p.note?`<span style="color:#4b5563;font-size:11px"> · ${escapeHtml(p.note)}</span>`:''}</span><span class="pay-hist-amt ${p.method==='invoice'&&p.status==='pending'?'pending':'collected'}">${p.method==='invoice'&&p.status==='pending'?'⏳ ':''}${parseFloat(p.amount)<0?'+$'+Math.abs(parseFloat(p.amount)).toFixed(2).replace(/\.00$/,''):'-$'+posAmt(p.amount)}</span><button class="pay-undo-btn" onclick="removePayment('${b.id}',${i})" title="Undo">↩</button></div>`}).join('')}
   </div>`;
 })()}
 <div class="receipt-total-row" style="display: flex; justify-content: space-between; align-items: flex-start;">
@@ -2171,7 +2200,7 @@ function buildSectionHTML(b,sect){
   const depPaid=b.deposit_paid||false;
   const payments=b.payments?JSON.parse(b.payments):[];
   const collected=(depPaid?dep:0)+payments.filter(p=>p.method!=='invoice'||p.status!=='pending').reduce((s,p)=>s+p.amount,0);
-  const balance=Math.max(0,total-collected);
+  const balance=posBal(total-collected);
   const methodLabels={cash:'Cash',eftpos:'Eftpos',stripe:'Stripe',poli:'PoLi',bank_transfer:'Bank',invoice:'Invoice'};
   const showHistory=openPOSHistory.has(b.id);
 
@@ -2228,8 +2257,8 @@ function buildSectionHTML(b,sect){
 if(sect==='pay'){
     const quickChecks=(!depPaid||balance>0)?`
       <div style="margin-bottom:8px">
-        ${!depPaid?(depFormOpen.has(b.id)?depositFormHtml(b,dep):`<label class="quick-pay-label"><input type="checkbox" onchange="if(this.checked){depFormOpen.add('${b.id}');refreshPanel()}"> Deposit received <span style="color:#4b5563">($${dep.toFixed(0)} — enter date &amp; amount)</span></label>`):''}
-        ${balance>0?`<label class="quick-pay-label"><input type="checkbox" onchange="if(this.checked)markFullBank('${b.id}')"> Full balance via bank <span style="color:#4b5563">($${balance.toFixed(0)})</span></label>`:''}
+        ${!depPaid?(depFormOpen.has(b.id)?depositFormHtml(b,dep):`<label class="quick-pay-label"><input type="checkbox" onchange="if(this.checked){depFormOpen.add('${b.id}');refreshPanel()}"> Deposit received <span style="color:#4b5563">($${posAmt(dep)} — enter date &amp; amount)</span></label>`):''}
+        ${balance>0?`<label class="quick-pay-label"><input type="checkbox" onchange="if(this.checked)markFullBank('${b.id}')"> Full balance via bank <span style="color:#4b5563">($${posAmt(balance)})</span></label>`:''}
       </div>`:'';
     const splitMode=b.splitMode||false;
     const currentMethod=b._currentMethod||'';
@@ -2240,7 +2269,7 @@ if(sect==='pay'){
     const singlePaymentUI = splitMode ? '' : `
       <div style="margin-bottom:10px">
         <label style="font-size:10px;font-weight:700;color:#07b4c5;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px">Amount to record ($)</label>
-        <input type="number" id="pay-amt-${b.id}" class="pay-input" value="${balance>0?balance.toFixed(0):''}" min="0"
+        <input type="number" id="pay-amt-${b.id}" class="pay-input" value="${balance>0?balance.toFixed(2):''}" min="0"
           style="width:100%;box-sizing:border-box;font-size:22px;padding:10px 12px;border:2px solid #07b4c5;border-radius:10px;font-weight:700;background:#f0fafb;color:#0e7490;outline:none;"
           placeholder="0">
       </div>
@@ -2269,7 +2298,7 @@ if(sect==='pay'){
 
     return backBar('Ready to pay') + `
     <div class="action-panel-scroll" style="padding:14px 16px">
-      <div style="font-size:15px;font-weight:700;color:${balance===0?'#1d9e75':'#ef9f27'};margin-bottom:10px">${balance===0?'✓ Fully paid':'$'+balance.toFixed(0)+' owing'}</div>
+      <div style="font-size:15px;font-weight:700;color:${balance===0?'#1d9e75':'#ef9f27'};margin-bottom:10px">${balance===0?'✓ Fully paid':'$'+posAmt(balance)+' owing'}</div>
 
       ${singlePaymentUI}
 
@@ -2419,14 +2448,14 @@ function buildGroupCartSummaryHTML(members){
         <span class="receipt-amount">$${base.toFixed(2)}</span>
       </div>${m.play_location==='hire'?hireFeeRowsHTML(m):''}${addonRows}`;
   }).join('');
-  const balance=Math.max(0,combinedTotal-collected);
+  const balance=posBal(combinedTotal-collected);
   const methodLabels={cash:'Cash',eftpos:'Eftpos',stripe:'Stripe',poli:'PoLi',bank_transfer:'Bank',invoice:'Invoice',deposit:'Deposit'};
   const fmtDate=ts=>{if(!ts)return'';const d=new Date(ts);return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]};
   const histHTML=allPayments.length?`<div style="margin-top:10px;border-top:1px solid #e5e7eb;padding-top:10px">
     ${allPayments.map(p=>{
       const dateStr=fmtDate(p.at);
       const undo=p.isDeposit?`toggleDepositPaid('${p.memberId}',false)`:`removePayment('${p.memberId}',${p.idx})`;
-      return`<div class="pay-hist-row"><span class="pay-hist-label">${methodLabels[p.method]||p.method}${dateStr?` · <span style="color:#4b5563">${dateStr}</span>`:''}</span><span class="pay-hist-amt ${p.method==='invoice'&&p.status==='pending'?'pending':'collected'}">${p.method==='invoice'&&p.status==='pending'?'⏳ ':''}${parseFloat(p.amount)<0?'+$'+Math.abs(parseFloat(p.amount)).toFixed(2).replace(/\.00$/,''):'-$'+parseFloat(p.amount).toFixed(0)}</span><button class="pay-undo-btn" onclick="${undo}" title="Undo">↩</button></div>`;
+      return`<div class="pay-hist-row"><span class="pay-hist-label">${methodLabels[p.method]||p.method}${dateStr?` · <span style="color:#4b5563">${dateStr}</span>`:''}</span><span class="pay-hist-amt ${p.method==='invoice'&&p.status==='pending'?'pending':'collected'}">${p.method==='invoice'&&p.status==='pending'?'⏳ ':''}${parseFloat(p.amount)<0?'+$'+Math.abs(parseFloat(p.amount)).toFixed(2).replace(/\.00$/,''):'-$'+posAmt(p.amount)}</span><button class="pay-undo-btn" onclick="${undo}" title="Undo">↩</button></div>`;
     }).join('')}
   </div>`:'';
   const hireFirst=[...members].sort((a,b)=>(a.time||'').localeCompare(b.time||''))[0];
@@ -2507,12 +2536,12 @@ function buildGroupSectionHTML(members,sect){
       combinedTotal+=total;
       collected+=(m.deposit_paid?dep:0)+payments.filter(p=>p.method!=='invoice'||p.status!=='pending').reduce((s,p)=>s+p.amount,0);
     });
-    const balance=Math.max(0,combinedTotal-collected);
+    const balance=posBal(combinedTotal-collected);
     const currentMethod=groupPayMethod[gid]||'';
     const payUI=balance>0?`
       <div style="margin-bottom:10px">
         <label style="font-size:10px;font-weight:700;color:#07b4c5;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px">Amount to record ($)</label>
-        <input type="number" id="gpay-amt-${gid}" value="${balance.toFixed(0)}" min="0"
+        <input type="number" id="gpay-amt-${gid}" value="${balance.toFixed(2)}" min="0"
           style="width:100%;box-sizing:border-box;font-size:22px;padding:10px 12px;border:2px solid #07b4c5;border-radius:10px;font-weight:700;background:#f0fafb;color:#0e7490;outline:none">
       </div>
       <div id="gmethod-btns-${gid}" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px">
@@ -2531,7 +2560,7 @@ function buildGroupSectionHTML(members,sect){
 
     return backBar('Ready to pay (combined)')+`
     <div class="action-panel-scroll" style="padding:14px 16px">
-      <div style="font-size:15px;font-weight:700;color:${balance===0?'#1d9e75':'#ef9f27'};margin-bottom:10px">${balance===0?'✓ Fully paid':'$'+balance.toFixed(0)+' owing'}</div>
+      <div style="font-size:15px;font-weight:700;color:${balance===0?'#1d9e75':'#ef9f27'};margin-bottom:10px">${balance===0?'✓ Fully paid':'$'+posAmt(balance)+' owing'}</div>
       ${payUI}
       <div id="gpaid-${gid}"></div>
       <div style="margin-top:12px;padding-top:10px;border-top:1px solid #f3f4f6">
@@ -2566,7 +2595,16 @@ function selectGroupPayMethod(gid,method){
 // each game's own total_amount/payments (and therefore reports.html's
 // per-game revenue) stays accurate. The last item absorbs any rounding
 // remainder so the split always sums exactly to the recorded amount.
+// v1.9.57: one tap = one payment for a package too
 async function recordGroupPayment(gid){
+  if(payBusy.has('G:'+gid))return;
+  payBusy.add('G:'+gid);
+  const btns=[...document.querySelectorAll(`button[onclick="recordGroupPayment('${gid}')"]`)];
+  btns.forEach(x=>x.disabled=true);
+  try{await recordGroupPaymentNow(gid)}
+  finally{payBusy.delete('G:'+gid);btns.forEach(x=>x.disabled=false)}
+}
+async function recordGroupPaymentNow(gid){
   const members=bookings.filter(m=>m.group_booking_id===gid);
   if(!members.length)return;
   const amtEl=document.getElementById('gpay-amt-'+gid);
@@ -2587,7 +2625,7 @@ async function recordGroupPayment(gid){
     const dep=m.deposit_amount??calcDeposit(total);
     const payments=m.payments?JSON.parse(m.payments):[];
     const collected=(m.deposit_paid?dep:0)+payments.filter(p=>p.method!=='invoice'||p.status!=='pending').reduce((s,p)=>s+p.amount,0);
-    const balance=Math.max(0,total-collected);
+    const balance=posBal(total-collected);
     return{m,payments,balance};
   });
   const groupBalance=details.reduce((s,d)=>s+d.balance,0);
@@ -2611,8 +2649,8 @@ async function recordGroupPayment(gid){
     }
   }
   const invWarn=method==='invoice'?await bpInvSave('g_'+gid,toRecord,null):''; // v1.9.54
-  if(msgEl){msgEl.style.color=invWarn?'#dc2626':method==='invoice'?'#d97706':'#1d9e75';msgEl.textContent=method==='invoice'?`⏳ Invoice $${toRecord.toFixed(0)} recorded`+(invWarn?' — '+invWarn:' and the invoice request saved'):`✓ $${toRecord.toFixed(0)} recorded`}
-  if(invWarn){await renderPOS();refreshGroupPanel(gid);const m2=document.getElementById('gpay-msg-'+gid);if(m2){m2.style.color='#dc2626';m2.textContent=`⏳ Invoice $${toRecord.toFixed(0)} recorded — ${invWarn}`}return}
+  if(msgEl){msgEl.style.color=invWarn?'#dc2626':method==='invoice'?'#d97706':'#1d9e75';msgEl.textContent=method==='invoice'?`⏳ Invoice $${posAmt(toRecord)} recorded`+(invWarn?' — '+invWarn:' and the invoice request saved'):`✓ $${posAmt(toRecord)} recorded`}
+  if(invWarn){await renderPOS();refreshGroupPanel(gid);const m2=document.getElementById('gpay-msg-'+gid);if(m2){m2.style.color='#dc2626';m2.textContent=`⏳ Invoice $${posAmt(toRecord)} recorded — ${invWarn}`}return}
   if(toRecord>=groupBalance-0.005){await renderPOS();refreshGroupPanel(gid);backAfterPaid(gid,null,true);return} // v1.9.19/1.9.20
   await renderPOS();
 }
@@ -2687,6 +2725,61 @@ function calcPriceNum(gameId,players){return calcPrice(gameId,players);}
 // b._srv = the booking as it was last loaded/saved; anything different in b is "our change".
 function posArr(v){if(Array.isArray(v))return v;if(typeof v==='string'&&v.trim()){try{const p=JSON.parse(v);return typeof p==='string'?posArr(p):(Array.isArray(p)?p:[])}catch(e){return[]}}return[]}
 function posSrvOf(row){return{payments:row.payments??null,addons:row.addons??null,total_amount:row.total_amount??null,players_booked:row.players_booked??null}}
+// v1.9.57: what is still owing, to the cent — anything under half a cent counts as paid
+function posBal(n){n=Number(n)||0;return n<0.005?0:Math.round(n*100)/100}
+// v1.9.57: money for the screen: $52 stays $52, $52.4 shows as $52.40
+function posAmt(n){return(Math.round((Number(n)||0)*100)/100).toFixed(2).replace(/\.00$/,'')}
+// v1.9.57: what is owing on one booking (total less the deposit and payments; an invoice not paid yet doesn't count)
+function posOwingOf(b){
+  const players=b.players_booked||parseInt((b.meta||'').split(' ')[0])||1;
+  const total=b.total_amount??calcPrice(b.game_id,players);
+  const dep=b.deposit_amount??calcDeposit(total);
+  const pays=posArr(b.payments);
+  const coll=(b.deposit_paid?Number(dep)||0:0)+pays.filter(p=>!(p.method==='invoice'&&p.status==='pending')).reduce((s,p)=>s+(Number(p.amount)||0),0);
+  return posBal(Number(total)-coll);
+}
+// v1.9.57: the total after a line is taken off a booking. A charge comes off as before. A minus line (voucher / money off)
+// puts back only what it really took off: new lines keep that as 'applied'. Older lines don't have it, so they put back
+// their full amount, but never more than the price can be worked out to be without them (estimate) — that is only
+// used when the total had been pushed down to $0 (the voucher was worth more than the booking). No estimate → as before.
+function posTotalAfterRemove(curTotal,removed,estimate){
+  curTotal=Number(curTotal)||0;
+  const amt=Number(removed&&removed.amount)||0;
+  if(amt>=0)return psaR2(curTotal-amt);
+  if(removed.applied!=null&&!isNaN(Number(removed.applied)))return psaR2(curTotal+Math.abs(Number(removed.applied)));
+  const full=psaR2(curTotal+Math.abs(amt));
+  if(curTotal>0.005||estimate==null||!(Number(estimate)>0))return full;
+  return Math.max(curTotal,Math.min(full,psaR2(estimate)));
+}
+// v1.9.57: the booking's price worked out from the game price and its other lines (null when it can't be worked out safely, e.g. hire)
+function posPriceEstimate(b,otherAddons){
+  if(!b||b.play_location==='hire')return null;
+  const players=b.players_booked||parseInt((b.meta||'').split(' ')[0])||1;
+  const base=Number(calcPrice(b.game_id,players))||0;
+  if(!(base>0))return null;
+  return psaR2(base+(otherAddons||[]).reduce((s,a)=>s+(Number(a.amount)||0),0));
+}
+// v1.9.57: the plain words staff see when a voucher is worth more than what is owing
+function posVoucherTooBigMsg(value,owing){
+  return `This voucher is worth $${posAmt(value)} but only $${posAmt(owing)} is owing. The rest ($${posAmt(Math.max(0,value-owing))}) will be lost. Use it anyway?`;
+}
+// v1.9.57: takes qty off a product's stock, counting down from the number on the database right now (not the one
+// this screen loaded earlier), so two tills selling at once don't overwrite each other. Only changes it if nobody
+// else changed it in between (tries again if they did).
+async function posStockTake(p,qty){
+  for(let tries=0;tries<3;tries++){
+    const r=await fetch(`${SB_URL}/rest/v1/products?id=eq.${p.id}&select=stock_qty`,{headers:H()});
+    if(!r.ok)throw new Error(await r.text());
+    const cur=((await r.json())||[])[0]?.stock_qty;
+    if(cur==null){p.stock_qty=null;return}
+    if(cur<=0){p.stock_qty=cur;return}
+    const nq=Math.max(0,cur-qty);
+    const u=await fetch(`${SB_URL}/rest/v1/products?id=eq.${p.id}&stock_qty=eq.${cur}`,{method:'PATCH',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify({stock_qty:nq})});
+    if(!u.ok)throw new Error(await u.text());
+    if(((await u.json())||[]).length){p.stock_qty=nq;return}
+  }
+  throw new Error('the stock count kept changing — please check it');
+}
 // apply what changed between base and mine (items added / removed) onto latest
 function posMergeList(base,mine,latest){
   const k=e=>JSON.stringify(e),cnt=a=>{const m=new Map();a.forEach(e=>m.set(k(e),(m.get(k(e))||0)+1));return m};
@@ -2749,7 +2842,7 @@ async function addProductToBooking(bookingId,productId){
   b.addons=JSON.stringify(addons);
   b.total_amount=(b.total_amount??calcPrice(b.game_id,players))+parseFloat(p.sell_price||0);
   await savePOSData(bookingId);
-  if(p.stock_qty!=null&&p.stock_qty>0){const prevQty=p.stock_qty;p.stock_qty--;try{const r=await fetch(`${SB_URL}/rest/v1/products?id=eq.${productId}`,{method:'PATCH',headers:H(),body:JSON.stringify({stock_qty:p.stock_qty})});if(!r.ok)throw new Error(await r.text())}catch(e){p.stock_qty=prevQty;alert('Added to booking, but stock count could not be updated: '+e.message)}}
+  if(p.stock_qty!=null){try{await posStockTake(p,1)}catch(e){alert('Added to booking, but stock count could not be updated: '+e.message)}} // v1.9.57: counts down from the database's number
   refreshPanel();
 }
 
@@ -2758,7 +2851,9 @@ async function removeAddon(bookingId,idx){
   const players=b.players_booked||parseInt((b.meta||'').split(' ')[0])||1;
   const addons=b.addons?JSON.parse(b.addons):[];
   const removed=addons.splice(idx,1)[0];
-  if(removed.amount)b.total_amount=(b.total_amount??calcPrice(b.game_id,players))-removed.amount;
+  if(!removed)return;
+  // v1.9.57: a voucher / money off puts back only what it took off (see posTotalAfterRemove)
+  if(removed.amount)b.total_amount=posTotalAfterRemove(b.total_amount??calcPrice(b.game_id,players),removed,posPriceEstimate(b,addons));
   b.addons=JSON.stringify(addons);
   if(!(await savePOSData(bookingId))){refreshPanel();return}
   // v1.9.16: a product taken off the booking goes back into stock; a voucher taken off can be used again
@@ -2799,7 +2894,17 @@ function selectPayMethod(bookingId,method){
   if(method==='invoice')bpInvRedraw('b_'+bookingId); // v1.9.54: the invoice questions
 }
 
+// v1.9.57: one tap = one payment — a second tap while the first is saving does nothing (like psaPay's psaBusy)
+const payBusy=new Set();
 async function recordPayment(id){
+  if(payBusy.has(id))return;
+  payBusy.add(id);
+  const btns=[...document.querySelectorAll(`button[onclick="recordPayment('${id}')"]`)];
+  btns.forEach(x=>x.disabled=true);
+  try{await recordPaymentNow(id)}
+  finally{payBusy.delete(id);btns.forEach(x=>x.disabled=false)}
+}
+async function recordPaymentNow(id){
   const b=bookings.find(x=>x.id===id);if(!b)return;
   const amtEl=document.getElementById('pay-amt-'+id);
   const amt=parseFloat(amtEl?.value)||0;
@@ -2814,7 +2919,7 @@ async function recordPayment(id){
   const dep=b.deposit_amount??calcDeposit(total);
   const payments=b.payments?JSON.parse(b.payments):[];
   const alreadyCollected=(b.deposit_paid?dep:0)+payments.reduce((s,p)=>s+p.amount,0);
-  const maxAllowed=Math.max(0,total-alreadyCollected);
+  const maxAllowed=posBal(total-alreadyCollected); // v1.9.57: to the cent
   if(maxAllowed===0){if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent='Already paid in full.'}return}
   const toRecord=Math.min(amt,maxAllowed);
   const payEntry={amount:toRecord,method,at:new Date().toISOString()};
@@ -2825,8 +2930,8 @@ async function recordPayment(id){
   if(!(await savePOSData(id))){refreshPanel();return}
   if(amtEl)amtEl.value='';
   const invWarn=method==='invoice'?await bpInvSave('b_'+id,toRecord,null):''; // v1.9.54
-  if(msgEl){msgEl.style.color=invWarn?'#dc2626':method==='invoice'?'#d97706':'#1d9e75';msgEl.textContent=method==='invoice'?`⏳ Invoice $${toRecord.toFixed(0)} recorded`+(invWarn?' — '+invWarn:' and the invoice request saved'):`✓ $${toRecord.toFixed(0)} recorded`}
-  if(invWarn){refreshPanel();const m2=document.getElementById('pay-msg-'+id);if(m2){m2.style.color='#dc2626';m2.textContent=`⏳ Invoice $${toRecord.toFixed(0)} recorded — ${invWarn}`}return}
+  if(msgEl){msgEl.style.color=invWarn?'#dc2626':method==='invoice'?'#d97706':'#1d9e75';msgEl.textContent=method==='invoice'?`⏳ Invoice $${posAmt(toRecord)} recorded`+(invWarn?' — '+invWarn:' and the invoice request saved'):`✓ $${posAmt(toRecord)} recorded`}
+  if(invWarn){refreshPanel();const m2=document.getElementById('pay-msg-'+id);if(m2){m2.style.color='#dc2626';m2.textContent=`⏳ Invoice $${posAmt(toRecord)} recorded — ${invWarn}`}return}
   if(toRecord>=maxAllowed){refreshPanel();backAfterPaid(id,null);return} // v1.9.20
   setTimeout(()=>refreshPanel(),600);
 }
@@ -2948,7 +3053,13 @@ async function recordRefund(id){
 
 async function removePayment(id,idx){
   const b=bookings.find(x=>x.id===id);if(!b)return;
-  const payments=b.payments?JSON.parse(b.payments):[];payments.splice(idx,1);b.payments=JSON.stringify(payments);
+  const payments=b.payments?JSON.parse(b.payments):[];
+  const p=payments[idx];if(!p)return;
+  // v1.9.57: ask first, showing the amount and how it was paid
+  const how={cash:'cash',eftpos:'eftpos',stripe:'Stripe',poli:'POLi',bank_transfer:'bank transfer',invoice:'invoice'}[p.method]||String(p.method||'');
+  const amt=Number(p.amount)||0;
+  if(!confirm(amt<0?`Undo the $${posAmt(Math.abs(amt))} ${how} refund?`:`Undo the $${posAmt(amt)} ${how} payment?`))return;
+  payments.splice(idx,1);b.payments=JSON.stringify(payments);
   await savePOSData(id);refreshPanel();
 }
 
@@ -3005,8 +3116,9 @@ async function saveDepositReceived(id){
     deposit_paid_at:new Date(date+'T12:00:00').toISOString(),deposit_ref:document.getElementById('depRef-'+id).value.trim()||null,
     deposit_recorded_by:currentUser?.name||null,updated_at:new Date().toISOString()};
   try{
-    const r=await fetch(`${SB_URL}/rest/v1/game_bookings?id=eq.${id}`,{method:'PATCH',headers:H(),body:JSON.stringify(body)});
+    const r=await fetch(`${SB_URL}/rest/v1/game_bookings?id=eq.${id}`,{method:'PATCH',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify(body)});
     if(!r.ok)throw new Error(await r.text());
+    if(!((await r.json())||[])[0])throw new Error('the booking did not change (no permission, or log in again?)'); // v1.9.57: check it really saved
     Object.assign(b,body);depFormOpen.delete(id);refreshPanel();
   }catch(e){msg.textContent='Not saved: '+e.message}
 }
@@ -3017,7 +3129,8 @@ async function markFullBank(id){
   const total=b.total_amount??calcPrice(b.game_id,players);const dep=b.deposit_amount??calcDeposit(total);
   const payments=b.payments?JSON.parse(b.payments):[];
   const alreadyCollected=(b.deposit_paid?dep:0)+payments.reduce((s,p)=>s+p.amount,0);
-  const remaining=Math.max(0,total-alreadyCollected);if(remaining<=0){refreshPanel();return}
+  const remaining=posBal(total-alreadyCollected);if(remaining<=0){refreshPanel();return}
+  if(!confirm(`Record $${posAmt(remaining)} paid in full by bank transfer?`)){refreshPanel();return} // v1.9.57: ask first
   payments.push({amount:remaining,method:'bank_transfer',at:new Date().toISOString()});b.payments=JSON.stringify(payments);
   if(!(await savePOSData(id))){refreshPanel();return}
   refreshPanel();backAfterPaid(id,document.getElementById('pay-msg-'+id)); // v1.9.19
@@ -3042,9 +3155,9 @@ function refreshPanel(){
   const players=b.players_booked||1;const total=b.total_amount??calcPrice(b.game_id,players);const dep=b.deposit_amount??calcDeposit(total);
   const payments=b.payments?JSON.parse(b.payments):[];
   const collected=(b.deposit_paid?dep:0)+payments.filter(p=>p.method!=='invoice'||p.status!=='pending').reduce((s,p)=>s+p.amount,0);
-  const balance=Math.max(0,total-collected);
+  const balance=posBal(total-collected);
   const row=document.querySelector(`.brow[data-bid="${selectedBookingId}"] .brow-status`);
-  if(row){row.className=`brow-status ${balance===0?'full':'owing'}`;row.textContent=balance===0?'✓ Paid':'$'+balance.toFixed(0)+' owing'}
+  if(row){row.className=`brow-status ${balance===0?'full':'owing'}`;row.textContent=balance===0?'✓ Paid':'$'+posAmt(balance)+' owing'}
   updatePOSTotals(bookings.filter(b=>!b.isEnquiry&&b.status!=='cancelled'));
 }
 
@@ -3333,10 +3446,16 @@ async function applyVoucher(bookingId){
     if(v.type==='amount'){discount=parseFloat(v.value)||0;label=`Voucher ${code} ($${discount} off)`}
     else{const pl=parseInt(v.players)||1;discount=parseFloat(v.value)||calcPrice(v.game_id,pl)||0;label=`Voucher ${code} (${pl}p${v.game_name?' — '+v.game_name:''})`}
     if(discount<=0){if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent='Could not calculate value.'}return}
-    addons.push({label,amount:-discount,voucher:code,voucherId:v.id,at:new Date().toISOString()});
+    // v1.9.57: the voucher only takes off what is owing; staff are told first if some of it will be lost
+    const owing=posOwingOf(b);
+    if(owing<=0){if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent='Nothing is owing on this booking, so the voucher was not used.'}return}
+    const applied=psaR2(Math.min(discount,owing));
+    if(discount>owing+0.004&&!confirm(posVoucherTooBigMsg(discount,owing))){if(msgEl){msgEl.style.color='#4b5563';msgEl.textContent='Voucher not used.'}return}
+    if(applied<discount-0.004)label+=` — $${posAmt(applied)} of it used`;
+    addons.push({label,amount:-applied,applied,voucherValue:discount,voucher:code,voucherId:v.id,at:new Date().toISOString()});
     b.addons=JSON.stringify(addons);
     const curPlayers=b.players_booked||parseInt((b.meta||'').split(' ')[0])||1;
-    b.total_amount=Math.max(0,(b.total_amount??calcPrice(b.game_id,curPlayers))-discount);
+    b.total_amount=Math.max(0,psaR2((b.total_amount??calcPrice(b.game_id,curPlayers))-applied));
     if(input)input.value='';
     const vr=await fetch(`${SB_URL}/rest/v1/vouchers?id=eq.${v.id}&status=eq.active`,{method:'PATCH',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify({status:'used',used_at:new Date().toISOString(),used_on_booking:bookingId})});
     if(!vr.ok)throw new Error(await vr.text());
@@ -3355,10 +3474,21 @@ async function addCustomAddon(id){
   const amtStr=prompt('Amount ($) — 0 for no charge, negative to discount:');const amount=parseFloat(amtStr)||0;
   const b=bookings.find(x=>x.id===id);if(!b)return;
   const players=b.players_booked||parseInt((b.meta||'').split(' ')[0])||1;
+  const curTotal=b.total_amount??calcPrice(b.game_id,players);
+  const entry={label,amount:amount||null,at:new Date().toISOString()};
+  if(amount<0){
+    // v1.9.57: money off needs the person's own PIN, the same as Take money off; it can't take off more than the total
+    const off=psaR2(Math.min(Math.abs(amount),Math.max(0,Number(curTotal)||0)));
+    if(off<=0){alert('This booking\'s total is already $0, so nothing can come off.');return}
+    if(off<Math.abs(amount)-0.004&&!confirm(`Only $${posAmt(off)} can come off (that is the booking's total). Take $${posAmt(off)} off?`))return;
+    const who=await askStaffPin(`Who is giving $${posAmt(off)} off?`);
+    if(!who){alert('Money off needs your name and PIN. Nothing was taken off.');return}
+    entry.amount=-off;entry.applied=off;entry.by=who.name;entry.byStaffId=who.id;
+  }
   const addons=b.addons?JSON.parse(b.addons):[];
-  addons.push({label,amount:amount||null,at:new Date().toISOString()});
+  addons.push(entry);
   b.addons=JSON.stringify(addons);
-  if(amount)b.total_amount=Math.max(0,(b.total_amount??calcPrice(b.game_id,players))+amount);
+  if(entry.amount)b.total_amount=Math.max(0,psaR2(curTotal+entry.amount));
   await savePOSData(id);refreshPanel();
 }
 
@@ -3374,7 +3504,7 @@ function updatePOSTotals(dayBookings){
     totalDue+=total;totalCollected+=collected;
   });
   const outstanding=Math.max(0,totalDue-totalCollected);
-  const fmt=v=>'$'+Math.round(v);
+  const fmt=v=>'$'+posAmt(v); // v1.9.57: shows cents when there are some
   const e1=document.getElementById('posTotalDue');if(e1)e1.textContent=fmt(totalDue);
   const e2=document.getElementById('posTotalCollected');if(e2)e2.textContent=fmt(totalCollected);
   const e3=document.getElementById('posTotalOutstanding');if(e3)e3.textContent=fmt(outstanding);
@@ -3920,14 +4050,41 @@ async function psaBkPay(line,amt,method,o){
   }
   return done;
 }
+// v1.9.57: vouchers in a product sale are claimed (marked used) BEFORE the sale is saved, so one voucher can't be
+// used twice. If one has already been used, nothing is saved. posVoucherRelease puts them back if the sale then fails.
+async function posVoucherClaim(lines){
+  const done=[];
+  for(const item of lines){
+    let ok=false,err='';
+    try{
+      const vr=await fetch(`${SB_URL}/rest/v1/vouchers?id=eq.${item.voucherId}&status=eq.active`,{method:'PATCH',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify({status:'used',used_at:new Date().toISOString()})});
+      if(!vr.ok)err=await vr.text();else ok=((await vr.json())||[]).length>0;
+    }catch(e){err=e.message||String(e)}
+    if(!ok){
+      await posVoucherRelease(done);
+      throw new Error(err?`voucher ${item.voucherCode} could not be marked used (${err}), so the sale was not saved`:`voucher ${item.voucherCode} has already been used, so the sale was not saved. Take it out with × and try again`);
+    }
+    done.push(item);
+  }
+  return done;
+}
+async function posVoucherRelease(lines){
+  for(const item of lines){
+    try{await fetch(`${SB_URL}/rest/v1/vouchers?id=eq.${item.voucherId}&status=eq.used&used_on_booking=is.null`,{method:'PATCH',headers:H(),body:JSON.stringify({status:'active',used_at:null})})}catch(e){console.error('voucher put back failed',e)}
+  }
+}
 // Saves a product sale row (like completeProdSale, which is still used for a sale with no booking that isn't an invoice)
 async function psaSaveProducts(o){
   const lines=o.lines||[];const first=o.stock!==false;
   const v=first?lines.filter(i=>i.voucherId):[],dl=first?lines.filter(i=>i.discountReason):[],al=first?lines.filter(i=>i.addMoneyReason):[];
   const notesParts=[...(o.comment?[`Comment: ${o.comment}`]:[]),...v.map(i=>`Voucher used: ${i.voucherCode}`),...dl.map(i=>`Discount: ${i.discountReason} (-$${Math.abs(i.price).toFixed(2)})${i.discountBy?' by '+i.discountBy:''}`),...al.map(i=>`Added: ${i.addMoneyReason} (+$${Math.abs(i.price).toFixed(2)})`),...(o.notesExtra||[])];
   const notes=notesParts.length?notesParts.join(' · '):null;
-  const r=await fetch(`${SB_URL}/rest/v1/quick_sales`,{method:'POST',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify({items:JSON.stringify(first?lines:[]),total_amount:psaR2(o.total),method:o.method,invoice_email:o.invoiceEmail||null,customer_name:o.customer||null,status:o.method==='invoice'?'invoice_pending':'paid',sold_at:new Date().toISOString(),sold_by:currentUser?.name||null,notes})});
-  if(!r.ok)throw new Error(await r.text());
+  const claimed=await posVoucherClaim(v); // v1.9.57: vouchers first — stops here if one has already been used
+  let r;
+  try{
+    r=await fetch(`${SB_URL}/rest/v1/quick_sales`,{method:'POST',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify({items:JSON.stringify(first?lines:[]),total_amount:psaR2(o.total),method:o.method,invoice_email:o.invoiceEmail||null,customer_name:o.customer||null,status:o.method==='invoice'?'invoice_pending':'paid',sold_at:new Date().toISOString(),sold_by:currentUser?.name||null,notes})});
+    if(!r.ok)throw new Error(await r.text());
+  }catch(e){await posVoucherRelease(claimed);throw e} // the sale didn't save, so the vouchers can be used again
   const row=((await r.json().catch(()=>[]))||[])[0]||{};
   const warn=[];
   if(first){
@@ -3935,12 +4092,9 @@ async function psaSaveProducts(o){
     for(const item of lines){
       if(item.extra)continue;
       const p=products.find(x=>x.id===(item.variablePriceProductId||item.id));
-      if(p&&p.stock_qty!=null&&p.stock_qty>0){const nq=Math.max(0,p.stock_qty-item.qty);try{const sr=await fetch(`${SB_URL}/rest/v1/products?id=eq.${p.id}`,{method:'PATCH',headers:H(),body:JSON.stringify({stock_qty:nq})});if(!sr.ok)throw new Error(await sr.text());p.stock_qty=nq}catch(e){sf.push(p.name)}}
+      if(p&&p.stock_qty!=null){try{await posStockTake(p,item.qty)}catch(e){sf.push(p.name)}} // v1.9.57: counts down from the database's number
     }
-    const vf=[];
-    for(const item of v){try{const vr=await fetch(`${SB_URL}/rest/v1/vouchers?id=eq.${item.voucherId}&status=eq.active`,{method:'PATCH',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify({status:'used',used_at:new Date().toISOString()})});if(!vr.ok)throw new Error(await vr.text());if(!(await vr.json()).length)throw new Error('already used')}catch(e){vf.push(item.voucherCode)}}
     if(sf.length)warn.push('stock not updated for: '+sf.join(', '));
-    if(vf.length)warn.push('voucher not marked used: '+vf.join(', '));
   }
   return{id:row.id||null,notes,warn};
 }
@@ -4016,7 +4170,7 @@ async function psaBkApplyAdj(line,adj){
       const share=psaR2(Math.min(d.owing,amt));
       const m=d.m,players=m.players_booked||1;
       const addons=posArr(m.addons);
-      const e=a.voucherId?{label:a.voucherLabel||a.name,amount:-share,at,...(first?{voucher:a.voucherCode,voucherId:a.voucherId}:{})}:{label:`Discount: ${a.discountReason}`,amount:-share,at};
+      const e=a.voucherId?{label:a.voucherLabel||a.name,amount:-share,applied:share,at,...(first?{voucher:a.voucherCode,voucherId:a.voucherId}:{})}:{label:`Discount: ${a.discountReason}`,amount:-share,applied:share,at}; // v1.9.57: 'applied' = what it really took off
       if(a.discountBy){e.by=a.discountBy;if(a.discountById)e.byStaffId=a.discountById} // v1.9.55: who gave it (their PIN)
       else if(currentUser?.name)e.by=currentUser.name;
       addons.push(e);m.addons=JSON.stringify(addons);
@@ -4678,9 +4832,16 @@ async function applyProdSaleVoucher(){
       const room=Math.max(0,psaBkNet());
       if(room<=0.004){if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent='The booking has nothing left owing. Pick "The products" to use the voucher on them.'}return}
       const use=Math.min(discount,room);
+      if(discount>room+0.004&&!confirm(posVoucherTooBigMsg(discount,room))){if(msgEl){msgEl.style.color='#4b5563';msgEl.textContent='Voucher not used.'}return} // v1.9.57
       prodSaleCart.push({id:'voucher_'+v.id,name:label+(use<discount-0.004?` (${psaMoney(use)} of it used)`:''),price:-psaR2(use),qty:1,extra:true,voucherId:v.id,voucherCode:code,voucherLabel:label,onBooking:true});
-    }else
-    prodSaleCart.push({id:'voucher_'+v.id,name:label,price:-discount,qty:1,extra:true,voucherId:v.id,voucherCode:code});
+    }else{
+      // v1.9.57: on the products it only takes off what the products come to; staff are told first if some of it will be lost
+      const room=Math.max(0,psaProdNet());
+      if(room<=0.004){if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent='There is nothing left to pay on the products, so the voucher was not used.'}return}
+      const use=psaR2(Math.min(discount,room));
+      if(discount>room+0.004&&!confirm(posVoucherTooBigMsg(discount,room))){if(msgEl){msgEl.style.color='#4b5563';msgEl.textContent='Voucher not used.'}return}
+      prodSaleCart.push({id:'voucher_'+v.id,name:label+(use<discount-0.004?` (${psaMoney(use)} of it used)`:''),price:-use,qty:1,extra:true,voucherId:v.id,voucherCode:code});
+    }
     if(input)input.value='';
     if(msgEl){msgEl.style.color='#15803d';msgEl.textContent=`✓ ${label} applied`}
     renderProdSaleCart();
@@ -4749,20 +4910,19 @@ async function completeProdSale(){
   const notesParts=[...(saleComment?[`Comment: ${saleComment}`]:[]),...voucherLines.map(i=>`Voucher used: ${i.voucherCode}`),...discountLines.map(i=>`Discount: ${i.discountReason} (-$${Math.abs(i.price).toFixed(2)})${i.discountBy?' by '+i.discountBy:''}`),...addMoneyLines.map(i=>`Added: ${i.addMoneyReason} (+$${Math.abs(i.price).toFixed(2)})`)];
   msgEl.style.color='#4b5563';msgEl.textContent='Saving…';
   try{
-    const r=await fetch(`${SB_URL}/rest/v1/quick_sales`,{method:'POST',headers:{...H(),'Prefer':'return=minimal'},body:JSON.stringify({items:JSON.stringify(prodSaleCart),total_amount:total,method:prodSaleMethod,invoice_email:invoiceEmail,customer_name:customer,status:prodSaleMethod==='invoice'?'invoice_pending':'paid',sold_at:new Date().toISOString(),sold_by:currentUser?.name||null,notes:notesParts.length?notesParts.join(' · '):null})});
-    if(!r.ok)throw new Error(await r.text());
+    const claimed=await posVoucherClaim(voucherLines); // v1.9.57: vouchers first — stops here (nothing saved) if one has already been used
+    try{
+      const r=await fetch(`${SB_URL}/rest/v1/quick_sales`,{method:'POST',headers:{...H(),'Prefer':'return=minimal'},body:JSON.stringify({items:JSON.stringify(prodSaleCart),total_amount:total,method:prodSaleMethod,invoice_email:invoiceEmail,customer_name:customer,status:prodSaleMethod==='invoice'?'invoice_pending':'paid',sold_at:new Date().toISOString(),sold_by:currentUser?.name||null,notes:notesParts.length?notesParts.join(' · '):null})});
+      if(!r.ok)throw new Error(await r.text());
+    }catch(e){await posVoucherRelease(claimed);throw e} // the sale didn't save, so the vouchers can be used again
     const stockFailures=[];
     for(const item of prodSaleCart){
       const p=products.find(x=>x.id===(item.variablePriceProductId||item.id));
-      if(p&&p.stock_qty!=null&&p.stock_qty>0){
-        const newQty=Math.max(0,p.stock_qty-item.qty);
-        try{const sr=await fetch(`${SB_URL}/rest/v1/products?id=eq.${p.id}`,{method:'PATCH',headers:H(),body:JSON.stringify({stock_qty:newQty})});if(!sr.ok)throw new Error(await sr.text());p.stock_qty=newQty}catch(e){stockFailures.push(p.name)}
+      if(p&&p.stock_qty!=null){
+        try{await posStockTake(p,item.qty)}catch(e){stockFailures.push(p.name)} // v1.9.57: counts down from the database's number
       }
     }
-    const voucherFailures=[];
-    for(const item of voucherLines){
-      try{const vr=await fetch(`${SB_URL}/rest/v1/vouchers?id=eq.${item.voucherId}&status=eq.active`,{method:'PATCH',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify({status:'used',used_at:new Date().toISOString()})});if(!vr.ok)throw new Error(await vr.text());if(!(await vr.json()).length)throw new Error('already used')}catch(e){voucherFailures.push(item.voucherCode)}
-    }
+    const voucherFailures=[]; // v1.9.57: vouchers are now marked used before the sale is saved
     msgEl.style.color=(stockFailures.length||voucherFailures.length)?'#d97706':'#1d9e75';
     msgEl.textContent=(prodSaleMethod==='invoice'?`✓ Invoice recorded — $${total.toFixed(2)} awaiting payment`:`✓ Sale complete — $${total.toFixed(2)}`)
       +(stockFailures.length?` (stock not updated for: ${stockFailures.join(', ')})`:'')
@@ -4864,7 +5024,17 @@ function toggleVoucherEmailOnIssue() {
   if (dot) dot.style.left = voucherEmailOnIssue ? '18px' : '2px';
 }
 
+// v1.9.57: one tap = one voucher (and one email) — a second tap while it is saving does nothing
+let voucherIssueBusy=false;
 async function issueVoucher(){
+  if(voucherIssueBusy)return;
+  voucherIssueBusy=true;
+  const btn=document.getElementById('vIssueBtn');
+  if(btn){btn.disabled=true;btn.style.opacity='.6'}
+  try{await issueVoucherNow()}
+  finally{voucherIssueBusy=false;if(btn){btn.disabled=false;btn.style.opacity=''}}
+}
+async function issueVoucherNow(){
   const msgEl=document.getElementById('vIssueMsg');
   msgEl.style.color='#4b5563';msgEl.textContent='Saving…';
   const code=generateVoucherCode();
@@ -5047,8 +5217,31 @@ async function unpayVoucher(id){
     renderVoucherList();
   }catch(e){alert('Failed to mark as unpaid: '+e.message)}
 }
-async function cancelVoucher(id){if(!confirm('Cancel this voucher?'))return;await fetch(`${SB_URL}/rest/v1/vouchers?id=eq.${id}`,{method:'PATCH',headers:H(),body:JSON.stringify({status:'cancelled'})});const v=vouchers.find(x=>x.id===id);if(v)v.status='cancelled';renderVoucherList()}
-async function reinstateVoucher(id){await fetch(`${SB_URL}/rest/v1/vouchers?id=eq.${id}`,{method:'PATCH',headers:H(),body:JSON.stringify({status:'active',used_at:null,used_on_booking:null})});const v=vouchers.find(x=>x.id===id);if(v){v.status='active';v.used_at=null}renderVoucherList()}
+// v1.9.57: Cancel and Reinstate ask first, check the change really saved, and warn when the voucher is on a booking
+const POS_VOUCHER_ON_BOOKING_NOTE='\n\nHeads up: this voucher was used on a booking, and that booking still has the voucher\'s discount. Please check that booking.';
+async function posVoucherStatusSave(id,body){
+  const r=await fetch(`${SB_URL}/rest/v1/vouchers?id=eq.${id}`,{method:'PATCH',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error(await r.text());
+  const row=((await r.json())||[])[0];
+  if(!row)throw new Error('the voucher did not change (no permission, or log in again?)');
+  return row;
+}
+async function cancelVoucher(id){
+  const v=vouchers.find(x=>x.id===id);const code=v?.code||'this voucher';
+  if(!confirm(`Cancel voucher ${code}? It can't be used after this.`+(v?.used_on_booking?POS_VOUCHER_ON_BOOKING_NOTE:'')))return;
+  try{const row=await posVoucherStatusSave(id,{status:'cancelled'});if(v)Object.assign(v,{status:row.status||'cancelled'})}
+  catch(e){alert('Not saved — voucher '+code+' was not cancelled: '+(e.message||e));return}
+  renderVoucherList();
+}
+async function reinstateVoucher(id){
+  const v=vouchers.find(x=>x.id===id);const code=v?.code||'this voucher';
+  const onBooking=v?.used_on_booking||null;
+  if(!confirm(`Put voucher ${code} back so it can be used again?`+(onBooking?POS_VOUCHER_ON_BOOKING_NOTE:'')))return;
+  try{await posVoucherStatusSave(id,{status:'active',used_at:null,used_on_booking:null});if(v){v.status='active';v.used_at=null;v.used_on_booking=null}}
+  catch(e){alert('Not saved — voucher '+code+' was not put back: '+(e.message||e));return}
+  renderVoucherList();
+  if(onBooking)alert(`Voucher ${code} can be used again.\n\nThe booking it was used on still has the voucher's discount — please check that booking.`);
+}
 
 // v1.9.26: Attach design & send — upload a finished voucher design image (e.g. made in
 // Canva) against a specific voucher, then email it as an attachment. The upload goes to

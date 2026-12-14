@@ -110,7 +110,7 @@ label.f{display:block;font-size:11px;font-weight:700;color:var(--muted);text-tra
 // activity_log.html v1.0.0 — 2026-12-14: everything added, changed or deleted in the app, with who and when.
 // Reads public.activity_log (sql/2026-12-14_activity_log.sql), written by a database trigger on every app table.
 // Owners only (the database only lets owners read it). Keren asked for it so she can see what Glenn changes while testing.
-const BUILD_VERSION = '1.0.0'; // v1.0.0: first version — filters by person, when, what and kind of change; changes show old → new.
+const BUILD_VERSION = '1.0.1'; // v1.0.1: "Load more" no longer skips entries saved at exactly the same time as the last one shown, and never shows an entry twice. | v1.0.0: first version — filters by person, when, what and kind of change; changes show old → new.
 const SB_URL='https://dcksohetvlonijtcbjwe.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRja3NvaGV0dmxvbmlqdGNiandlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NTQ1NzgsImV4cCI6MjA5NjQzMDU3OH0.M_oDB2e0upZUYZijNmigsmXtcKaAFx8iF-nn5FZUkzk';
 const SB_AUTH=`${SB_URL}/auth/v1`;
@@ -192,12 +192,22 @@ function sinceIso(){
   const tz=(new Intl.DateTimeFormat('en-US',{timeZone:'Pacific/Auckland',timeZoneName:'longOffset'}).formatToParts(d).find(p=>p.type==='timeZoneName')||{}).value||'GMT+13:00';
   return new Date(`${ymd}T00:00:00${tz.replace('GMT','')||'+00:00'}`).toISOString(); // midnight NZ time
 }
-async function fetchPage(before){
+// v1.0.1: "Load more" carries on from the last entry shown by its time AND its number, so entries saved at
+// exactly the same time aren't skipped (it used to ask only for entries older than the last time shown)
+function pageAfterFilter(last){
+  if(!last)return '';
+  const at=String(last.at).replace(/"/g,''),id=Number(last.id);
+  if(!Number.isFinite(id))return `&at=lte.${encodeURIComponent(at)}`; // no number to go by: same time included, repeats dropped below
+  return `&or=${encodeURIComponent(`(at.lt."${at}",and(at.eq."${at}",id.lt.${id}))`)}`;
+}
+async function fetchPage(last){
   let q=`activity_log?select=*&order=at.desc,id.desc&limit=${PAGE_SIZE}`;
   const since=sinceIso();if(since)q+=`&at=gte.${encodeURIComponent(since)}`;
-  if(before)q+=`&at=lt.${encodeURIComponent(before)}`;
+  q+=pageAfterFilter(last);
   const page=await api(q)||[];moreLeft=page.length===PAGE_SIZE;await loadClients(page);return page;
 }
+// v1.0.1: never show the same entry twice
+function addNewRows(have,page){const seen=new Set(have.map(r=>String(r.id)));return have.concat(page.filter(r=>!seen.has(String(r.id))))}
 async function load(){
   document.getElementById('list').innerHTML='<div class="empty">Loading…</div>';
   try{rows=await fetchPage(null);fillFilters();render()}
@@ -205,7 +215,7 @@ async function load(){
 }
 async function loadMore(){
   if(!rows.length)return;const b=document.getElementById('btnMore');b.disabled=true;
-  try{rows=rows.concat(await fetchPage(rows[rows.length-1].at));fillFilters();render()}
+  try{rows=addNewRows(rows,await fetchPage(rows[rows.length-1]));fillFilters();render()}
   catch(e){alert("Couldn't load more: "+e.message);btbLogError('load more activity',e)}finally{b.disabled=false}
 }
 function fillFilters(){

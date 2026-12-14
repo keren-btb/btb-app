@@ -268,6 +268,7 @@ tr:hover td{background:#fafafa}
         </div>
         <div class="table-card">
           <div class="table-header"><span class="table-title">All payment transactions</span></div>
+          <div style="font-size:12px;color:#374151;padding:8px 18px">Payments and refunds are shown on the date of the game they're for, not the day the money came in. Deposits show the day they came in when that was recorded.</div>
           <div class="table-wrap"><table><thead><tr><th>Date</th><th>Booking</th><th>Game</th><th>Customer</th><th>Method</th><th>Amount</th><th>Type</th></tr></thead><tbody id="pay-tbody"></tbody></table></div>
         </div>
       </div>
@@ -471,9 +472,10 @@ const H = (k) => {
 // confirm in the header (and browser console) which copy you're looking at.
 // v1.0.19: only real bookings count — requests still waiting for a GM, waitlist entries and group placeholders are left out
 // (like cancelled/enquiry/abandoned); a no-show is the no-show tick (the status 'no_show' is still honoured too).
-function isRealBooking(b){return !['cancelled','enquiry','abandoned','waitlist','requested','group_request'].includes(b.status)}
+// v1.0.25: time requests (asked-for times not yet confirmed) are left out too
+function isRealBooking(b){return !['cancelled','enquiry','abandoned','waitlist','requested','group_request','time_request'].includes(b.status)}
 function isNoShow(b){return !!b.no_show||b.status==='no_show'}
-const BUILD_VERSION = '1.0.24'; // v1.0.24: 'Sales with comments' shows just the comment for a sale split between people on the POS (the split details aren't shown as part of the comment). | v1.0.23: v1.0.23: Products report has a 'Sales with comments' table — each POS sale with a comment (date, items, total, how paid, who sold it, the comment). | v1.0.22: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.0.21: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.0.20: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.0.19: requests (not yet confirmed), waitlist entries and group placeholders no longer count as revenue or bookings; no-shows are recognised by the no-show tick. // v1.0.18: Payments list shows a deposit on the date it was received (and its bank reference) when that was recorded.
+const BUILD_VERSION = '1.0.25'; // v1.0.25: Time requests no longer count as bookings or revenue. Bookings list leaves out unfinished online bookings, requests and waitlist entries (cancelled ones are still listed, marked Cancelled), and Total bookings / Total players count real bookings only. Customers counts (bookings, total spent, last booking, returning clients) use real bookings only, and 'New this period' uses the NZ date the client was added. Payments: money given back shows as Refund, and a note says payments are shown on the game's date. | v1.0.24: 'Sales with comments' shows just the comment for a sale split between people on the POS (the split details aren't shown as part of the comment). | v1.0.23: v1.0.23: Products report has a 'Sales with comments' table — each POS sale with a comment (date, items, total, how paid, who sold it, the comment). | v1.0.22: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.0.21: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.0.20: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.0.19: requests (not yet confirmed), waitlist entries and group placeholders no longer count as revenue or bookings; no-shows are recognised by the no-show tick. // v1.0.18: Payments list shows a deposit on the date it was received (and its bank reference) when that was recorded.
 
 // Previous build: 1.0.17 — // v1.0.17: Phone layout — menu is a slim icon bar that opens over the page.
 
@@ -941,7 +943,9 @@ function renderPayments(){
     }
     const payments=safeJSON(b.payments)||[];
     payments.forEach(p=>{
-      txns.push({date:b.booking_date,booking:b.id,game:b.game_name,customer:customerName(b),method:p.method||'unknown',amount:parseFloat(p.amount)||0,type:p.method==='invoice'&&p.status==='pending'?'Invoice (pending)':'Payment'});
+      // v1.0.25: money given back (refund tick or a minus amount) is labelled Refund, not Payment
+      const amt=parseFloat(p.amount)||0;
+      txns.push({date:b.booking_date,booking:b.id,game:b.game_name,customer:customerName(b),method:p.method||'unknown',amount:amt,type:p.method==='invoice'&&p.status==='pending'?'Invoice (pending)':(p.refund||amt<0)?'Refund':'Payment'});
     });
   });
   // v1.0.15: gift voucher sales are money collected too
@@ -974,7 +978,7 @@ function renderPayments(){
 <td>${escapeHtml(t.customer)}</td>
 <td><span class="method-pill mp-${t.method}">${METHOD_LABELS[t.method]||t.method}</span></td>
     <td>${fmtMoney(t.amount)}</td>
-    <td><span class="badge ${t.type==='Invoice (pending)'?'badge-amber':'badge-green'}">${t.type}</span></td>
+    <td><span class="badge ${t.type==='Invoice (pending)'?'badge-amber':t.type==='Refund'?'badge-red':'badge-green'}">${t.type}</span></td>
   </tr>`).join(''):'<tr><td colspan="7" style="text-align:center;color:#4b5563;padding:24px">No transactions in this period.</td></tr>';
 
   lastCSVData=txns.map(t=>({Date:t.date,Game:t.game,Customer:t.customer,Method:METHOD_LABELS[t.method]||t.method,Amount:t.amount.toFixed(2),Type:t.type}));
@@ -984,17 +988,20 @@ function renderPayments(){
 // ── BOOKINGS LIST ─────────────────────────────────────────────
 let _bookingsData=[];
 function renderBookings(){
-  const confirmed=allBookings.filter(b=>b.status!=='enquiry');
-  _bookingsData=confirmed;
+  // v1.0.25: the list shows real bookings plus cancelled ones (marked Cancelled); unfinished online bookings,
+  // enquiries, requests, time requests and waitlist entries are left out. Total and players count real bookings only.
+  const listed=allBookings.filter(b=>isRealBooking(b)||b.status==='cancelled');
+  const confirmed=listed.filter(b=>isRealBooking(b));
+  _bookingsData=listed;
 
   const sel=document.getElementById('bk-game-filter');
-  const games=[...new Set(confirmed.map(b=>b.game_name))].sort();
+  const games=[...new Set(listed.map(b=>b.game_name))].sort();
   sel.innerHTML='<option value="">All games</option>'+games.map(g=>`<option value="${g}">${g}</option>`).join('');
 
   const total=confirmed.length;
   const completed=confirmed.filter(b=>b.status==='completed'||b.done).length;
-  const cancelled=confirmed.filter(b=>b.status==='cancelled').length;
-  const totalPlayers=confirmed.filter(b=>b.status!=='cancelled').reduce((s,b)=>s+(b.players_booked||0),0);
+  const cancelled=listed.filter(b=>b.status==='cancelled').length;
+  const totalPlayers=confirmed.reduce((s,b)=>s+(b.players_booked||0),0);
 
   document.getElementById('bk-stats').innerHTML=`
     <div class="stat-card teal"><div class="stat-label">Total bookings</div><div class="stat-value">${total}</div></div>
@@ -1169,7 +1176,8 @@ let _customersData=[];
 function renderCustomers(){
   // Build per-client stats from allBookings
   const byClient={};
-  allBookings.filter(b=>b.client_id&&b.status!=='enquiry').forEach(b=>{
+  // v1.0.25: only real bookings count (not cancelled, unfinished online bookings, enquiries, requests or waitlist)
+  allBookings.filter(b=>b.client_id&&isRealBooking(b)).forEach(b=>{
     if(!byClient[b.client_id])byClient[b.client_id]={count:0,total:0,lastDate:''};
     byClient[b.client_id].count++;
     byClient[b.client_id].total+=(parseFloat(b.total_amount)||0);
@@ -1180,7 +1188,7 @@ function renderCustomers(){
   document.getElementById('cust-stats').innerHTML=`
     <div class="stat-card teal"><div class="stat-label">Total clients</div><div class="stat-value">${allClients.length}</div></div>
     <div class="stat-card green"><div class="stat-label">Returning clients</div><div class="stat-value">${returning}</div><div class="stat-sub">2+ bookings</div></div>
-    <div class="stat-card"><div class="stat-label">New this period</div><div class="stat-value">${allClients.filter(c=>c.created_at>=dateFrom&&c.created_at<=dateTo+'T23:59').length}</div></div>
+    <div class="stat-card"><div class="stat-label">New this period</div><div class="stat-value">${allClients.filter(c=>{const d=toNzDateStr(c.created_at);return d&&d>=dateFrom&&d<=dateTo}).length}</div></div>
   `;
 
   _customersData=allClients.map(c=>({...c,...(byClient[c.id]||{count:0,total:0,lastDate:''})}));

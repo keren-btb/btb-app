@@ -74,7 +74,7 @@ body.fd-form-only #walkinForm{position:fixed;inset:0;z-index:950;margin:0;border
   <div class="timer-banner" id="timerBanner"></div>
   <nav class="nav">
     <a href="pos.html" class="nav-btn" data-tab="pos" style="flex:0 1 auto;align-self:center;padding:8px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;border-radius:12px;background:linear-gradient(135deg,#059669 0%,#047857 100%);margin:0 3px;transition:all .25s ease;box-shadow:0 2px 12px rgba(5,150,105,.3)"><span style="font-size:15px;font-weight:850;color:#fff;padding:2px 8px;display:inline-block;letter-spacing:0.5px">POS</span></a>
-    <a href="waiver.html" target="_blank" class="nav-btn" data-tab="waiver" style="flex:0 1 auto;align-self:center;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;border-radius:12px;background:linear-gradient(135deg,#7c3aed 0%,#6d28d9 100%);margin:0 3px;transition:all .25s ease;box-shadow:0 2px 12px rgba(124,58,237,.3)"><span style="font-size:14px;font-weight:700;color:#fff">Waiver</span></a>
+    <a href="../book/waiver.html" target="_blank" class="nav-btn" data-tab="waiver" style="flex:0 1 auto;align-self:center;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;border-radius:12px;background:linear-gradient(135deg,#7c3aed 0%,#6d28d9 100%);margin:0 3px;transition:all .25s ease;box-shadow:0 2px 12px rgba(124,58,237,.3)"><span style="font-size:14px;font-weight:700;color:#fff">Waiver</span></a>
     <button class="nav-btn active" data-tab="calendar" onclick="showTab('calendar',this)"><i class="ti ti-calendar"></i>Calendar</button>
 <a href="clients.html" class="nav-btn" data-tab="leads" style="text-decoration:none;position:relative"><span style="position:relative;display:inline-block"><i class="ti ti-users"></i><span id="clientsBadge" style="display:none;position:absolute;top:-6px;right:-12px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#dc2626;color:#fff;font-size:10px;font-weight:800;line-height:17px;text-align:center;box-shadow:0 0 0 2px #fff"></span></span>Clients</a>
     <a href="task_hub.html" target="_blank" class="nav-btn" data-tab="task_hub" style="text-decoration:none"><i class="ti ti-checklist"></i>Task Hub</a>
@@ -182,7 +182,7 @@ body.fd-form-only #walkinForm{position:fixed;inset:0;z-index:950;margin:0;border
         <div class="form-row"><label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#4b5563;cursor:pointer"><input type="checkbox" id="wSkipEmail"> Don't send confirmation email</label></div>
         <div class="form-btns">
           <button class="form-cancel" onclick="toggleWalkin()">Cancel</button>
-          <button class="form-submit" onclick="submitWalkin()">Add booking</button>
+          <button class="form-submit" id="wSubmitBtn" onclick="submitWalkin()">Add booking</button>
         </div>
       </div>
       <div class="form-wrap" id="pkgForm" style="display:none">
@@ -729,8 +729,26 @@ var meetings=[],resetInfo={templateByGame:{},runsByBooking:{}},setupInfo={templa
 let openTrainingPanels=new Set(),openPanels=new Set();
 let openActionsId=null,rescheduleOpenIds=new Set(),cancelOpenIds=new Set(),changeGameOpenIds=new Set();
 const _n=nzNow();
-const TODAY=_n.getDate(),TODAY_M=_n.getMonth()+1,TODAY_Y=_n.getFullYear();
+let TODAY=_n.getDate(),TODAY_M=_n.getMonth()+1,TODAY_Y=_n.getFullYear(); // v16.6.22: 'let' so it can move on past midnight
 let viewMonth=TODAY_M,viewYear=TODAY_Y,selectedDate=TODAY;
+// v16.6.22: a tablet left open overnight kept using yesterday as 'today'. When the app is shown again and the date
+// has changed, move 'today' on; if you were looking at the old today, jump to the new today.
+async function refreshTodayIfChanged(){
+  const n=nzNow(),d=n.getDate(),m=n.getMonth()+1,y=n.getFullYear();
+  if(d===TODAY&&m===TODAY_M&&y===TODAY_Y)return;
+  const wasOnToday=selectedDate===TODAY&&viewMonth===TODAY_M&&viewYear===TODAY_Y;
+  TODAY=d;TODAY_M=m;TODAY_Y=y;
+  if(!currentUser)return;
+  try{
+    if(wasOnToday){
+      const newMonth=viewMonth!==m||viewYear!==y;
+      viewMonth=m;viewYear=y;selectedDate=d;
+      if(newMonth)await loadBookings(viewMonth,viewYear);
+    }
+    buildCalendar();renderActiveView();updateHeader();
+  }catch(e){console.error('Today refresh:',e)}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshTodayIfChanged()});
 let activeTagFilter=null,activeEnqStatus=null,calView='cal';
 let selectedColorIdx=0,walkinOpen=false,enqOpen=false,walkinGMs=[];
 let pkOpen=false,pkGMs=[],pkClientId=null,pkClientOrig=null,pkExtras=[];
@@ -759,6 +777,8 @@ function fmt12(t){const[h,m]=t.split(':').map(Number);return`${h%12||12}:${Strin
 function fmtTimer(s){const a=Math.abs(s);return(s<0?'-':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0')}
 function tagStyle(ci){const c=COLORS[ci];return`background:${c.bg};color:${c.text};border-color:${c.border}`}
 function dayLbl(d){return DAYS[new Date(viewYear,viewMonth-1,d).getDay()]}
+// v16.6.22: a text value made safe to put inside an onclick="…" as a JS string (names with an apostrophe broke the Help button)
+function jsArg(s){return escapeHtml(JSON.stringify(String(s??'')))}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const TIMER_WARNING_THRESHOLD_SEC = 300; // seconds remaining at which the timer turns to "warning" colour — keep in sync with control_room.html's copy of this constant
 function getElapsed(b){if(b.timerRunning&&b.timerStartedAt)return b.timerSec+Math.floor((Date.now()-b.timerStartedAt)/1000);return b.timerSec}
@@ -800,6 +820,8 @@ async function saveSetting(key,data){
   const r=await fetch(`${SB_URL}/rest/v1/settings`,{method:'POST',headers:{...H(),'Prefer':'resolution=merge-duplicates'},body:JSON.stringify({key,value:JSON.stringify(data),updated_at:new Date().toISOString()})}).catch(e=>null);
   if(r&&!r.ok&&['admin','manager'].includes(currentUser?.role))alert('That setting did not save: '+(await r.text().catch(()=>r.status)));
   else if(r&&!r.ok)console.warn('Setting not saved (admin/manager only):',key);
+  else if(!r&&['admin','manager'].includes(currentUser?.role))alert('That setting did not save — check the internet connection and try again.');
+  return !!(r&&r.ok); // v16.6.22: tells the caller whether it saved
 }
 function gameFromRow(r){
   return {id:r.id,name:r.name,duration:r.duration,bufferMinutes:r.buffer_minutes,icon:r.icon,photoUrl:r.photo_url,thumbnailUrl:r.thumbnail_url,category:r.category,pricingType:r.pricing_type,pricingPresetId:r.pricing_preset_id,maxPlayers:r.max_players,minPlayers:r.min_players,bookable:r.bookable,showOnQuickBook:r.show_on_quick_book,trackPlayers:r.track_players,active:r.active,sortOrder:r.sort_order,tooltip:r.tooltip,hireable:r.hireable===true,hirePrice:r.hire_price,hirePeriodHours:r.hire_period_hours,playTimeMin:r.play_time_min,playTimeMax:r.play_time_max};
@@ -838,10 +860,15 @@ async function fetchLatestSetting(key,fallback)
 // different price than the till. If this ever needs fixing properly, the
 // real answer is to stop mirroring and have every app read `games` directly.
 async function saveGames(){
-      saveSetting('btb_games',games);
+      // v16.6.22: check both saves worked and say so if not (saveSetting shows its own message)
+      const okSetting=await saveSetting('btb_games',games);
+      let okTable=false;
       try{
-        await fetch(`${SB_URL}/rest/v1/games`,{method:'POST',headers:{...H(),'Prefer':'resolution=merge-duplicates'},body:JSON.stringify(games.map(rowFromGame))});
-      }catch(e){console.error('Games save:',e)}
+        const r=await fetch(`${SB_URL}/rest/v1/games`,{method:'POST',headers:{...H(),'Prefer':'resolution=merge-duplicates'},body:JSON.stringify(games.map(rowFromGame))});
+        okTable=r.ok;
+        if(!r.ok)alert('The games list did not save: '+(await r.text().catch(()=>r.status)));
+      }catch(e){console.error('Games save:',e);alert('The games list did not save — check the internet connection and try again.')}
+      return okSetting&&okTable;
     }
   const saveTags=()=>saveSetting('btb_tags',tags);
 const saveStatuses=()=>saveSetting('btb_statuses',statuses);
@@ -920,6 +947,19 @@ async function loadStaff(){
     const rows=await r.json();
     if(rows&&rows.length>0)staff=rows;
   }catch(e){console.error('Staff load:',e)}
+  // v16.6.22: Gamemaster / Gamemaster Own logins can only read their own staff row, so other GMs showed as '?'.
+  // Fill in everyone else's name (names only) from the staff_names() lookup. (The staff_directory view follows the
+  // same 'own row only' rule, so it can't be used for this.)
+  if(!['admin','manager','owner'].includes(currentUser?.role)||!Array.isArray(staff)||staff.length<=1){
+    try{
+      const dr=await fetch(`${SB_URL}/rest/v1/rpc/staff_names`,{method:'POST',headers:H(),body:'{}'});
+      if(dr.ok){const dir=await dr.json();
+        if(Array.isArray(dir)&&dir.length){
+          const have=new Set((Array.isArray(staff)?staff:[]).map(p=>p.id));
+          staff=[...(Array.isArray(staff)?staff:[]),...dir.filter(d=>d&&d.id&&!have.has(d.id))].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+        }}
+    }catch(e){console.error('Staff directory load:',e)}
+  }
   await loadTraining();
   renderPersonList();
 }
@@ -932,7 +972,10 @@ async function saveTrainRecord(sid,gid,status){
   const ex=staffTraining.find(t=>t.staff_id===sid&&t.game_id===gid);
   if(ex)ex.status=status;else staffTraining.push({staff_id:sid,game_id:gid,status});
   renderPersonList();
-  await fetch(`${SB_URL}/rest/v1/staff_game_training?on_conflict=staff_id,game_id`,{method:'POST',headers:{...H(),'Prefer':'resolution=merge-duplicates'},body:JSON.stringify({staff_id:sid,game_id:gid,status,updated_at:new Date().toISOString()})});
+  // v16.6.22: say so if the training didn't save
+  try{const r=await fetch(`${SB_URL}/rest/v1/staff_game_training?on_conflict=staff_id,game_id`,{method:'POST',headers:{...H(),'Prefer':'resolution=merge-duplicates'},body:JSON.stringify({staff_id:sid,game_id:gid,status,updated_at:new Date().toISOString()})});
+    if(!r.ok)throw new Error(await r.text().catch(()=>String(r.status)));
+  }catch(e){console.error('Training save failed:',e);alert('Training not saved: '+e.message);await loadTraining();renderPersonList()}
 }
 
 // BOOKINGS
@@ -1046,6 +1089,8 @@ async function updateBooking(id,change){
 function setInList(list,item,add){const out=list.filter(x=>x!==item);if(add)out.push(item);return out}
 
 // WALK-IN FORM
+// v16.6.22: now's time rounded to 5 minutes; 2:58pm rounds up to 3:00pm (it used to show 2:00pm)
+function roundTo5Min(h,m){const t=(h*60+Math.round(m/5)*5)%1440;return `${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`}
 function toggleWalkin(){
   if(walkinOpen&&document.body.classList.contains('fd-form-only')){location.href='front_desk.html';return} // v16.6.12: Cancel goes back to the front desk
   walkinOpen=!walkinOpen;
@@ -1055,7 +1100,7 @@ function toggleWalkin(){
   form.style.display=walkinOpen?'':'none';
   if(walkinOpen){
     const n=nzNow();
-    document.getElementById('wTime').value=`${String(n.getHours()).padStart(2,'0')}:${String(Math.round(n.getMinutes()/5)*5%60).padStart(2,'0')}`;
+    document.getElementById('wTime').value=roundTo5Min(n.getHours(),n.getMinutes());
     document.getElementById('wGame').innerHTML=games.map(g=>`<option value="${g.id}">${g.name} (${g.duration}min)</option>`).join('');
     walkinGMs=[];renderWalkinGMChips();document.getElementById('wNote').value='';
     ['wVenueAddress','wVenuePhone','wTravelFee','wHirePrice','wGmFee','wDropoffTime','wPickupTime'].forEach(i=>{const e=document.getElementById(i);if(e)e.value=''});
@@ -1271,7 +1316,7 @@ function renderPkgProducts(){
   const cats=[...new Set(pkProductList().map(p=>p.category||'Other'))].sort((a,b)=>(a==='Food/Drink'?-1:b==='Food/Drink'?1:a.localeCompare(b)));
   if(!pkProdCat||!cats.includes(pkProdCat))pkProdCat=cats[0]||'';
   const ce=document.getElementById('pkProdCats'),ge=document.getElementById('pkProdGrid');if(!ce||!ge)return;
-  ce.innerHTML=cats.map(c=>`<button type="button" class="${c===pkProdCat?'on':''}" onclick="pkProdCat=decodeURIComponent('${encodeURIComponent(c)}');renderPkgProducts()">${escapeHtml(c)}</button>`).join('');
+  ce.innerHTML=cats.map(c=>`<button type="button" class="${c===pkProdCat?'on':''}" onclick="pkProdCat=${jsArg(c)};renderPkgProducts()">${escapeHtml(c)}</button>`).join('');
   const list=pkProductList().filter(p=>(p.category||'Other')===pkProdCat).sort((a,b)=>String(a.name).localeCompare(b.name));
   ge.innerHTML=list.map(p=>{const q=(pkExtras.find(x=>x.productId===p.id)||{}).qty||0;
     return`<button type="button" onclick="addPkProduct('${p.id}')" class="${q?'on':''}">${q?`<span class="pk-q">${q}</span>`:''}<b>${escapeHtml(p.name)}</b><span>$${(parseFloat(p.sell_price)||0).toFixed(2)}</span></button>`}).join('')
@@ -1300,7 +1345,7 @@ function pkExtrasClean(){return pkExtras.filter(x=>x.productId?(x.qty||0)>0:(Str
   ?{label:(x.qty>1?`${x.qty} × `:'')+x.label,amount:Math.round(x.qty*(parseFloat(x.amount)||0)*100)/100,productId:x.productId,qty:x.qty}
   :{label:String(x.label||'').trim()||'Extra',amount:parseFloat(x.amount)||0})}
 function renderPkgGMChips(){
-  document.getElementById('pkGMChips').innerHTML=staff.map(p=>`<button type="button" class="gm-chip ${pkGMs.includes(p.id)?'assigned':''}" onclick="togglePkGM('${p.id}')">${pkGMs.includes(p.id)?'✓ ':''}${p.name}</button>`).join('');
+  document.getElementById('pkGMChips').innerHTML=staff.map(p=>`<button type="button" class="gm-chip ${pkGMs.includes(p.id)?'assigned':''}" onclick="togglePkGM('${p.id}')">${pkGMs.includes(p.id)?'✓ ':''}${escapeHtml(p.name)}</button>`).join('');
 }
 function togglePkGM(id){const i=pkGMs.indexOf(id);if(i===-1)pkGMs.push(id);else pkGMs.splice(i,1);renderPkgGMChips()}
 function pkgSelected(){
@@ -1310,10 +1355,13 @@ function pkgSelected(){
 // standard deposit per game (Settings > Booking config). It's saved on the first game of the package (the others
 // get 0) and only counts as paid when 'Deposit paid?' says how it was paid.
 function stdDepositPerGame(){return bookingConfig.depositType==='percent'?35:(bookingConfig.depositAmount??35)}
+// v16.6.22: 'Invoice' in 'Deposit paid?' means the deposit will be asked for on an invoice — it is NOT paid yet.
+// how_paid still saves 'invoice' so the booking shows it's to be invoiced.
+function depositCountsPaid(howPaid){return !!howPaid&&howPaid!=='invoice'}
 function pkDepositRows(n){
   const typed=document.getElementById('pkDeposit').value.trim(),howPaid=document.getElementById('pkHowPaid').value||null;
-  const paid=!!howPaid;let amt=typed===''?null:Math.max(0,parseFloat(typed)||0);
-  if(amt===null&&!paid)return Array.from({length:n},()=>({deposit_amount:null,deposit_paid:false,how_paid:null})); // standard per game
+  const paid=depositCountsPaid(howPaid);let amt=typed===''?null:Math.max(0,parseFloat(typed)||0);
+  if(amt===null&&!howPaid)return Array.from({length:n},()=>({deposit_amount:null,deposit_paid:false,how_paid:null})); // standard per game
   if(amt===null)amt=stdDepositPerGame()*n;
   const at=new Date().toISOString();
   return Array.from({length:n},(_,i)=>i===0
@@ -1322,11 +1370,12 @@ function pkDepositRows(n){
 }
 function pkDepositHint(n){
   const el=document.getElementById('pkDepInfo');if(!el)return;
-  const typed=document.getElementById('pkDeposit').value.trim(),paid=!!document.getElementById('pkHowPaid').value;
+  const hp=document.getElementById('pkHowPaid').value,typed=document.getElementById('pkDeposit').value.trim(),paid=depositCountsPaid(hp);
   const std=stdDepositPerGame()*Math.max(1,n);
   document.getElementById('pkDeposit').placeholder=String(std);
   const amt=typed===''?std:(parseFloat(typed)||0);
   el.textContent=amt<=0?'No deposit will be asked for.':paid?`$${amt.toFixed(2)} deposit recorded as paid.`
+    :hp==='invoice'?`Not paid yet — a $${amt.toFixed(2)} deposit will be asked for on an invoice.`
     :`Not paid yet — the confirmation email (and any invoice) will ask for a $${amt.toFixed(2)} deposit.${typed===''?' Leave blank for the standard $'+stdDepositPerGame()+' per game, or type your own amount.':''}`;
 }
 function updatePkgTotal(){
@@ -1412,7 +1461,19 @@ async function sendConfirmEmail(bookingId){
   if(!confirm('Send this confirmation email to the customer now?'))return;
   s.disabled=true;s.textContent='Sending…';
   try{
-    await callEdgeFunction('confirmation_email',{bookingId,send:true},currentUser.token);
+    const res=await callEdgeFunction('confirmation_email',{bookingId,send:true},currentUser.token);
+    // v16.6.22: the email system can skip sending (e.g. the booking isn't confirmed) — say so, don't show ✓ Sent
+    if(res&&res.skipped){
+      const why=String(res.skipped);
+      const plain=why.startsWith('status_')?`this booking's status is '${why.slice(7).replace(/_/g,' ')}' — only confirmed bookings get a confirmation email`
+        :why==='already_sent'?'a confirmation email has already been sent for this booking'
+        :why==='flagged_no_email'?"this booking is set to 'Don't send confirmation email'"
+        :why==='package_member_sent_by_first_game'?'for a package, the email is sent from the first game of the package'
+        :why.replace(/_/g,' ');
+      s.disabled=false;s.textContent='Send it';
+      m.innerHTML=`<span style="color:#92400e;font-weight:700">Not sent: ${escapeHtml(plain)}.</span>`;
+      return;
+    }
     const now=new Date().toISOString();const b=bookings.find(x=>x.id===bookingId);
     bookings.filter(x=>x.id===bookingId||(b?.groupId&&x.groupId===b.groupId)).forEach(x=>x.confirmationSentAt=now);
     m.innerHTML='<span style="color:#15803d;font-weight:700">✓ Sent</span>';s.textContent='Sent';
@@ -1481,7 +1542,11 @@ async function submitInhousePkg(){
   buildCalendar();renderActiveView();updateHeader();
 }
 async function submitPkg(){
-  if(pkIsInhouse())return submitInhousePkg();
+  // v16.6.22: the Add package button is greyed out from the first tap until saving ends, so a double tap can't make the package twice
+  const btn=document.getElementById('pkSubmitBtn');if(btn&&btn.disabled)return;if(btn)btn.disabled=true;
+  try{return pkIsInhouse()?await submitInhousePkg():await submitHirePkg()}finally{if(btn)btn.disabled=false}
+}
+async function submitHirePkg(){
   const date=document.getElementById('pkDate').value;
   const timeTbc=document.getElementById('pkTbc').checked&&!document.getElementById('pkTime').value;
   const time=document.getElementById('pkTime').value||'09:00';
@@ -1544,7 +1609,7 @@ async function submitPkg(){
   buildCalendar();renderActiveView();updateHeader();
 }
 function renderWalkinGMChips(){
-  document.getElementById('wGMChips').innerHTML=staff.map(p=>`<button type="button" class="gm-chip ${walkinGMs.includes(p.id)?'assigned':''}" onclick="toggleWGM('${p.id}')">${walkinGMs.includes(p.id)?'✓ ':''}${p.name}</button>`).join('');
+  document.getElementById('wGMChips').innerHTML=staff.map(p=>`<button type="button" class="gm-chip ${walkinGMs.includes(p.id)?'assigned':''}" onclick="toggleWGM('${p.id}')">${walkinGMs.includes(p.id)?'✓ ':''}${escapeHtml(p.name)}</button>`).join('');
 }
 // v16.4.52: BOOK FROM CLIENT PROFILE — clients.html / clients_mobile.html link here with ?book_client=<id>
 let walkinClientId=null,walkinClientOrig=null;
@@ -1651,7 +1716,12 @@ function walkinExtrasReset(){
   ['wOccasion','wPlayedBefore','wPrevGame'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=''});
   document.querySelectorAll('.wExpChk').forEach(c=>c.checked=false);walkinOccasionUI();
 }
+// v16.6.22: the Add booking button is greyed out while saving, so a double tap can't make two bookings (and two emails)
 async function submitWalkin(){
+  const btn=document.getElementById('wSubmitBtn');if(btn&&btn.disabled)return;if(btn)btn.disabled=true;
+  try{return await submitWalkinSave()}finally{if(btn)btn.disabled=false}
+}
+async function submitWalkinSave(){
   const time=document.getElementById('wTime').value;if(!time){document.getElementById('wTime').focus();return}
   const players=parseInt(document.getElementById('wPlayers').value)||1;
   const gameId=document.getElementById('wGame').value;
@@ -1672,7 +1742,7 @@ async function submitWalkin(){
   const depTyped=(document.getElementById('wDeposit')?.value||'').trim();
   const howPaid=document.getElementById('wHowPaid')?.value||null;
   const deposit=depTyped===''?(howPaid?stdDepositPerGame():null):Math.max(0,parseFloat(depTyped)||0);
-  const depPaid=!!(howPaid&&deposit>0);
+  const depPaid=!!(depositCountsPaid(howPaid)&&deposit>0); // v16.6.22: 'Invoice' = to be invoiced, not paid
   const game=games.find(g=>g.id===gameId);if(!game)return;
   const isHire=walkinIsHire();
   const gmAttends=isHire?document.getElementById('wGmAttends').value==='yes':null;
@@ -1707,6 +1777,8 @@ async function submitWalkin(){
     if(!clientId&&(email||phone)){
       const qParam=email?`email=ilike.${encodeURIComponent(email.replace(/[\\%_*]/g,'\\$&'))}`:`phone=eq.${encodeURIComponent(phone)}`;
       const cr=await fetch(`${SB_URL}/rest/v1/clients?${qParam}&select=id`,{headers:H()});
+      // v16.6.22: if the lookup fails, stop — don't make a second client record for someone who may already be in Clients
+      if(!cr.ok)throw new Error("Couldn't check Clients for this customer, so the booking was not added. Please try again.");
       const ex=await cr.json();
       if(ex.length>0){clientId=ex[0].id}
       else{
@@ -1810,9 +1882,14 @@ async function navigateMonth(delta){
   selectedDate=(viewMonth===TODAY_M&&viewYear===TODAY_Y)?TODAY:1;
   await loadBookings(viewMonth,viewYear);buildCalendar();renderActiveView();updateHeader();
 }
+// v16.6.22: only confirmed and completed bookings count as bookings in the day counts; requests, waitlist and
+// time requests still show on the day, but are counted separately as 'not booked yet'
+function isRealBooking(b){return !b.status||b.status==='confirmed'||b.status==='completed'}
+function notBookedText(n){return n?` · ${n} not booked yet`:''}
 function updateHeader(){
-  const count=bookings.filter(b=>b.date===selectedDate&&b.month===viewMonth&&b.year===viewYear&&!b.isEnquiry).length;
-  document.getElementById('headerSub').textContent=`${dayLbl(selectedDate)} ${selectedDate} ${MONTHS[viewMonth-1]} · ${count} booking${count!==1?'s':''}`;
+  const day=bookings.filter(b=>b.date===selectedDate&&b.month===viewMonth&&b.year===viewYear&&!b.isEnquiry);
+  const count=day.filter(isRealBooking).length;
+  document.getElementById('headerSub').textContent=`${dayLbl(selectedDate)} ${selectedDate} ${MONTHS[viewMonth-1]} · ${count} booking${count!==1?'s':''}${notBookedText(day.length-count)}`;
 }
 // BOOKING CARD
 function getGameColor(name) {
@@ -1865,10 +1942,10 @@ function getPaymentStatus(b){
 function buildCard(b,hideTime,pkg){
   const isOpen=openPanels.has(b.id);
   const gmName=b.gms?.length>0?b.gms.map(id=>{const p=staff.find(x=>x.id===id);return p?p.name:'?'}).join(', '):'Unassigned';
-  const tagHtml=(b.tags||[]).filter(tid=>!(pkg&&pkg.sharedTags.includes(tid))).map(tid=>{const t=tags.find(x=>x.id===tid);return t?`<span class="tag-pill" style="${tagStyle(t.colorIdx)}">${t.label}</span>`:''}).join('');
-  const chipHtml=tags.map(t=>`<button class="chip-btn ${(b.tags||[]).includes(t.id)?'selected':''}" onclick="toggleTag('${b.id}','${t.id}')" style="${(b.tags||[]).includes(t.id)?tagStyle(t.colorIdx):''}">${t.label}</button>`).join('');
+  const tagHtml=(b.tags||[]).filter(tid=>!(pkg&&pkg.sharedTags.includes(tid))).map(tid=>{const t=tags.find(x=>x.id===tid);return t?`<span class="tag-pill" style="${tagStyle(t.colorIdx)}">${escapeHtml(t.label)}</span>`:''}).join('');
+  const chipHtml=tags.map(t=>`<button class="chip-btn ${(b.tags||[]).includes(t.id)?'selected':''}" onclick="toggleTag('${b.id}','${t.id}')" style="${(b.tags||[]).includes(t.id)?tagStyle(t.colorIdx):''}">${escapeHtml(t.label)}</button>`).join('');
   const notesHtml=(b.notes||[]).map((n,i)=>`<div class="saved-note"><span>${escapeHtml(n)}</span><button class="del-btn" onclick="deleteNote('${b.id}',${i})"><i class="ti ti-x"></i></button></div>`).join('');
-  const gmChipHtml=staff.map(p=>`<button class="gm-chip ${(b.gms||[]).includes(p.id)?'assigned':''}" onclick="toggleGM('${b.id}','${p.id}')">${(b.gms||[]).includes(p.id)?'✓ ':''}${p.name}</button>`).join('');
+  const gmChipHtml=staff.map(p=>`<button class="gm-chip ${(b.gms||[]).includes(p.id)?'assigned':''}" onclick="toggleGM('${b.id}','${p.id}')">${(b.gms||[]).includes(p.id)?'✓ ':''}${escapeHtml(p.name)}</button>`).join('');
   const card=document.createElement('div');
   const isDone = b.status==='completed';
   card.className = 'booking-card'+(isDone?' done':'')+(isOpen?' expanded':'')+(b.isWaitlist?' waitlist':'');
@@ -2066,9 +2143,14 @@ function renderQuickBookPopup(gameId){
 }
 // Builds a link to the public booking widget that lands the customer straight on
 // this exact game/date/time, locked so they can't change it.
+// v16.6.22: the customer pages live in /book/ (a sibling of /app/ and /test/), so the link points there.
+function customerPagesDir(pathname){
+  const dir=String(pathname||'/').replace(/[^/]*$/,''); // e.g. /app/
+  return /[^/]+\/$/.test(dir)?dir.replace(/[^/]+\/$/,'book/'):dir+'book/'; // /app/ -> /book/, /test/ -> /book/, / -> /book/
+}
 function buildBookingLinkUrl(gameId,timeStr){
   const ds=`${viewYear}-${String(viewMonth).padStart(2,'0')}-${String(selectedDate).padStart(2,'0')}`;
-  return `${location.origin}${location.pathname.replace(/[^/]*$/,'')}booking_widget.html?game=${encodeURIComponent(gameId)}&date=${ds}&time=${encodeURIComponent(timeStr)}&locked=1`;
+  return `${location.origin}${customerPagesDir(location.pathname)}booking_widget.html?game=${encodeURIComponent(gameId)}&date=${ds}&time=${encodeURIComponent(timeStr)}&locked=1`;
 }
 function copyBookingLink(gameId,timeStr){
   const url=buildBookingLinkUrl(gameId,timeStr);
@@ -2216,7 +2298,7 @@ function pkgCustomerHtml(members,sharedTags){
   if(members.some(m=>m.played_before)){const pg=uniq(m=>m.previous_game);out.push(row('👋',pg.length?'Played: '+pg.map(escapeHtml).join(', '):'Returning'))}
   const notes=uniq(m=>m.customerNote);
   const noteHtml=notes.map(n=>`<div style="margin:4px 0 2px;padding:6px 9px;background:#fef9c3;border:1px solid #facc15;border-radius:8px;font-size:13px;color:#713f12;line-height:1.4"><strong>📝 Customer says:</strong> ${escapeHtml(n)}</div>`).join('');
-  const tagHtml=(sharedTags||[]).map(tid=>{const t=tags.find(x=>x.id===tid);return t?`<span class="tag-pill" style="${tagStyle(t.colorIdx)}">${t.label}</span>`:''}).join('');
+  const tagHtml=(sharedTags||[]).map(tid=>{const t=tags.find(x=>x.id===tid);return t?`<span class="tag-pill" style="${tagStyle(t.colorIdx)}">${escapeHtml(t.label)}</span>`:''}).join('');
   if(!out.length&&!noteHtml&&!tagHtml)return'<div style="height:4px"></div>';
   // v16.6.18: the customer's details are hidden until you tap 'Customer details'; tags (e.g. Corporate) always show
   const key=String(b.groupId||b.id||'');
@@ -2254,7 +2336,7 @@ function buildHireCard(members){
   const dropTxt=b.dropoffMethod==='we_drop_off'?'We drop off'+t(b.dropoffTime):(b.dropoffMethod?'They collect from us'+t(b.dropoffTime):'');
   const pickTxt=b.pickupMethod==='we_pick_up'?'We pick up'+t(b.pickupTime):(b.pickupMethod?'They return to us'+t(b.pickupTime):'');
   const gmLine=b.gmAttends===false?'No GM — they run it themselves':(gmNames?('GM goes: '+escapeHtml(gmNames)):'<span style="color:#dc2626;font-weight:600">⚠ GM goes — not assigned yet</span>');
-  const gmChips=b.gmAttends===false?'':staff.map(p=>`<button class="gm-chip ${gmIds.includes(p.id)?'assigned':''}" onclick="toggleHireGM('${b.id}','${p.id}')">${gmIds.includes(p.id)?'✓ ':''}${p.name}</button>`).join('');
+  const gmChips=b.gmAttends===false?'':staff.map(p=>`<button class="gm-chip ${gmIds.includes(p.id)?'assigned':''}" onclick="toggleHireGM('${b.id}','${p.id}')">${gmIds.includes(p.id)?'✓ ':''}${escapeHtml(p.name)}</button>`).join('');
   const row=(icon,html)=>html?`<div style="display:flex;gap:8px;font-size:13px;color:#374151;margin-top:4px"><span style="width:18px;flex-shrink:0">${icon}</span><span>${html}</span></div>`:'';
   const extraLines=members.flatMap(m=>m.hireExtras||[]);
   const breakdown=[gmFee?['Game master fee',gmFee]:null,travel?['Travel',travel]:null,...extraLines.map(x=>[x.label||'Extra',parseFloat(x.amount)||0])].filter(Boolean)
@@ -2495,7 +2577,8 @@ function renderEvents(){
   if(currentUser?.role==='gamemaster_own')filtered=filtered.filter(b=>(b.gms||[]).includes(currentUser.staffId||currentUser.id));
   const dayMeets=meetingsOn(selectedDate,viewMonth,viewYear).filter(m=>currentUser?.role!=='gamemaster_own'||(m.attendee_staff_ids||[]).includes(currentUser.staffId||currentUser.id));
   const dayGreqs=groupReqsOn(selectedDate,viewMonth,viewYear); // v16.6.6
-  document.getElementById('bookingListTitle').textContent=`${dayLbl(selectedDate)} ${selectedDate} ${MONTHS[viewMonth-1]} — ${filtered.length} booking${filtered.length!==1?'s':''}${dayMeets.length?` · ${dayMeets.length} meeting${dayMeets.length!==1?'s':''}`:''}${dayGreqs.length?` · ${dayGreqs.length} group request${dayGreqs.length!==1?'s':''}`:''}`;
+  const nBooked=filtered.filter(isRealBooking).length; // v16.6.22: requests / waitlist aren't counted as bookings
+  document.getElementById('bookingListTitle').textContent=`${dayLbl(selectedDate)} ${selectedDate} ${MONTHS[viewMonth-1]} — ${nBooked} booking${nBooked!==1?'s':''}${notBookedText(filtered.length-nBooked)}${dayMeets.length?` · ${dayMeets.length} meeting${dayMeets.length!==1?'s':''}`:''}${dayGreqs.length?` · ${dayGreqs.length} group request${dayGreqs.length!==1?'s':''}`:''}`;
   renderQuickBookRow();
   if(!filtered.length&&!dayMeets.length&&!dayGreqs.length){list.innerHTML='<div class="empty-state">No bookings for this day.</div>';return}
 const sorted=filtered.sort((a,b)=>(a.time||'').localeCompare(b.time||''));
@@ -2935,7 +3018,7 @@ function openWishlistForm(id){
   if(b.customer)params.set('name',b.customer);
   if(b.customerPhone)params.set('phone',b.customerPhone);
   if(b.customerEmail)params.set('email',b.customerEmail);
-  window.open(`game_wishlist_form.html?${params.toString()}`,'_blank');
+  window.open(`../book/game_wishlist_form.html?${params.toString()}`,'_blank'); // v16.6.22: customer page lives in /book/
 }
 // v16.4.67: after opening the Cancel / Reschedule box, scroll it into view so the confirm buttons are on screen
 function scrollBoxIntoView(elId){requestAnimationFrame(()=>{const el=document.getElementById(elId);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})})}
@@ -3088,7 +3171,9 @@ async function confirmReschedule(id){
   b.date=nd;b.month=nm;b.year=ny;b.time=timeVal;
   rescheduleOpenIds.delete(id);
   // Jump the calendar view to wherever the booking landed so it's visible right away
+  const otherMonth=viewMonth!==nm||viewYear!==ny;
   viewMonth=nm;viewYear=ny;selectedDate=nd;
+  if(otherMonth)await loadBookings(nm,ny); // v16.6.22: load that month's bookings (it showed empty until a reload)
   buildCalendar();renderActiveView();updateHeader();
 }
 async function confirmCancelBooking(id){
@@ -3203,7 +3288,7 @@ function renderTimerBanner(){
   banner.className='timer-banner has-timers';
   banner.innerHTML=running.map(b=>{
     const rem=b.duration*60-getElapsed(b);const cls=rem<0?'over':rem<TIMER_WARNING_THRESHOLD_SEC?'warning':'';
-    return`<div class="timer-item"><div class="timer-countdown ${cls}" id="banner-timer-${b.id}">${fmtTimer(rem)}</div><div style="flex:1"><div class="timer-game">${escapeHtml(b.name)}</div><div class="timer-meta">${b.meta||''}</div></div><div class="timer-banner-btns"><button class="timer-help-btn" onclick="triggerHelp('${b.name}')">🚨 Help</button></div></div>`;
+    return`<div class="timer-item"><div class="timer-countdown ${cls}" id="banner-timer-${b.id}">${fmtTimer(rem)}</div><div style="flex:1"><div class="timer-game">${escapeHtml(b.name)}</div><div class="timer-meta">${b.meta||''}</div></div><div class="timer-banner-btns"><button class="timer-help-btn" onclick="triggerHelp(${jsArg(b.name)})">🚨 Help</button></div></div>`;
   }).join('');
 }
 
@@ -3268,7 +3353,7 @@ function renderSchedule(){
 // TAG FILTERS
 function renderTagFilters(){
   const row=document.getElementById('tagFilterRow');
-  row.innerHTML=`<button class="filter-chip ${!activeTagFilter?'active':''}" onclick="setTagFilter(null)">All</button>`+tags.map(t=>`<button class="filter-chip ${activeTagFilter===t.id?'active':''}" onclick="setTagFilter('${t.id}')">${t.label}</button>`).join('');
+  row.innerHTML=`<button class="filter-chip ${!activeTagFilter?'active':''}" onclick="setTagFilter(null)">All</button>`+tags.map(t=>`<button class="filter-chip ${activeTagFilter===t.id?'active':''}" onclick="setTagFilter('${t.id}')">${escapeHtml(t.label)}</button>`).join('');
 }
 function setTagFilter(id){activeTagFilter=id;renderTagFilters();renderSchedule()}
 function setView(v){
@@ -3662,10 +3747,23 @@ async function deleteGame(id){
   const msg=`Are you sure you want to delete ${g.name}?\n\nThis can't be undone.`+
     (used?`\n\n${used} booking${used===1?' uses':'s use'} this game. Turning it Off instead keeps those bookings linked to it.`:'');
   if(!confirm(msg))return;
+  // v16.6.22: delete from the database FIRST; only take it off the list (and settings) if that worked.
+  // Before, it came off the list straight away and came back later if the database refused.
+  let r=null;
+  try{r=await fetch(`${SB_URL}/rest/v1/games?id=eq.${encodeURIComponent(id)}`,{method:'DELETE',headers:{...H(),'Prefer':'return=representation'}})}
+  catch(e){console.error('Delete game:',e);alert(`${g.name} was not deleted — check the internet connection and try again.`);return}
+  let gone=false;
+  if(r.ok){try{gone=(await r.json()).length>0}catch(e){gone=false}}
+  if(!gone){
+    const txt=r.ok?'':await r.text().catch(()=>'');
+    if(r.status===409||/foreign key|23503/i.test(txt))
+      alert(`${g.name} can't be deleted because it's used by products or checklists.\n\nTo stop it being booked, tap its '🌐 Live' button to turn it Off instead.`);
+    else alert(`${g.name} was not deleted.`+(r.ok?' You may not have permission to delete games.':' '+(txt||r.status))+`\n\nTo stop it being booked, tap its '🌐 Live' button to turn it Off instead.`);
+    return;
+  }
   if(bookingConfig.gameOwnPrice&&bookingConfig.gameOwnPrice[id]){delete bookingConfig.gameOwnPrice[id];saveBookingConfigSetting()}
   games=games.filter(x=>x.id!==id);
   renderGamesList();saveGames();
-  fetch(`${SB_URL}/rest/v1/games?id=eq.${id}`,{method:'DELETE',headers:H()}).catch(e=>console.error('Delete game:',e));
 }
 function toggleBookable(id){const g=games.find(x=>x.id===id);if(g)g.bookable=g.bookable===false?true:false;renderGamesList();saveGames()}
 async function uploadGamePhoto(id,file,field){
@@ -3675,11 +3773,12 @@ async function uploadGamePhoto(id,file,field){
   const path=`${id}/${field}_${Date.now()}.${ext}`;
   try{
     const auth=H();
-    await fetch(`${SB_URL}/storage/v1/object/game-photos/${path}`,{method:'POST',headers:{'Authorization':auth.Authorization,'apikey':SB_ANON,'Content-Type':file.type||'application/octet-stream','x-upsert':'true'},body:file});
+    const r=await fetch(`${SB_URL}/storage/v1/object/game-photos/${path}`,{method:'POST',headers:{'Authorization':auth.Authorization,'apikey':SB_ANON,'Content-Type':file.type||'application/octet-stream','x-upsert':'true'},body:file});
+    if(!r.ok)throw new Error(await r.text().catch(()=>String(r.status))); // v16.6.22: say so if the upload failed
     const url=`${SB_URL}/storage/v1/object/public/game-photos/${path}`;
     if(field==='photo')g.photoUrl=url;else g.thumbnailUrl=url;
     renderGamesList();saveGames();
-  }catch(e){console.error('Photo upload:',e)}
+  }catch(e){console.error('Photo upload:',e);alert('Photo not saved: '+e.message)}
 }
 // SETTINGS — STAFF
 function renderPersonList(){
@@ -3691,7 +3790,7 @@ function renderPersonList(){
     const badges=trainedGames.map(g=>{const sid=getTrainStatus(p.id,g.id);const sobj=trainingStatuses.find(s=>s.id===sid);const style=sobj?.qualifies?'background:#dcfce7;color:#15803d;border:1px solid #4ade80':'background:#f3f4f6;color:#4b5563;border:1px solid #e5e7eb';return`<span class="train-badge" style="${style}">${sobj?.emoji||''} ${g.name}</span>`}).join('');
     const trainingRows=games.map(g=>{const cur=getTrainStatus(p.id,g.id)||'';return`<div class="training-row"><span class="training-game">${g.name}</span><select class="training-select" onchange="saveTrainRecord('${p.id}','${g.id}',this.value)"><option value="">— Not set</option>${trainingStatuses.map(s=>`<option value="${s.id}" ${cur===s.id?'selected':''}>${s.emoji} ${s.label}</option>`).join('')}</select></div>`}).join('');
     const isTrusted=p.trusted_opener===true;
-    return`<div style="border-bottom:1px solid #f3f4f6"><div class="manage-row" style="border-bottom:none"><div class="person-avatar">${ini}</div><div style="flex:1"><div class="row-label">${p.name}</div>${badges?`<div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:3px">${badges}</div>`:''}</div><button class="avail-toggle ${isTrusted?'on':'off'}" style="white-space:nowrap" onclick="toggleTrustedOpener('${p.id}')" title="Trusted opener — bookings show as instantly available (no call-to-confirm) when only this person is free">🔑 ${isTrusted?'Trusted':'Standard'}</button><button class="icon-btn" onclick="toggleTrainPanel('${p.id}')"><i class="ti ti-certificate" style="${isOpen?'color:#07b4c5':''}"></i></button><button class="icon-btn danger" onclick="deletePerson('${p.id}')"><i class="ti ti-trash"></i></button></div><div class="training-panel ${isOpen?'open':''}"><div style="font-size:11px;font-weight:600;color:#4b5563;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Game training</div>${trainingRows}</div></div>`;
+    return`<div style="border-bottom:1px solid #f3f4f6"><div class="manage-row" style="border-bottom:none"><div class="person-avatar">${ini}</div><div style="flex:1"><div class="row-label">${escapeHtml(p.name)}</div>${badges?`<div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:3px">${badges}</div>`:''}</div><button class="avail-toggle ${isTrusted?'on':'off'}" style="white-space:nowrap" onclick="toggleTrustedOpener('${p.id}')" title="Trusted opener — bookings show as instantly available (no call-to-confirm) when only this person is free">🔑 ${isTrusted?'Trusted':'Standard'}</button><button class="icon-btn" onclick="toggleTrainPanel('${p.id}')"><i class="ti ti-certificate" style="${isOpen?'color:#07b4c5':''}"></i></button><button class="icon-btn danger" onclick="deletePerson('${p.id}')"><i class="ti ti-trash"></i></button></div><div class="training-panel ${isOpen?'open':''}"><div style="font-size:11px;font-weight:600;color:#4b5563;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Game training</div>${trainingRows}</div></div>`;
   }).join('');
 }
 function toggleTrainPanel(id){if(openTrainingPanels.has(id))openTrainingPanels.delete(id);else openTrainingPanels.add(id);renderPersonList()}
@@ -3707,14 +3806,24 @@ async function toggleTrustedOpener(id){
   }catch(e){console.error('Trusted opener save failed:',e);p.trusted_opener=!next;renderPersonList();alert('Trusted opener not saved: '+e.message)}
 }
 async function addPerson(){
-  const input=document.getElementById('newPersonInput');const val=input.value.trim();if(!val)return;input.value='';
-  try{const r=await fetch(`${SB_URL}/rest/v1/staff`,{method:'POST',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify({name:val,active:true})});const rows=await r.json();if(rows[0])staff.push(rows[0])}
-  catch(e){staff.push({id:'p_'+Date.now(),name:val})}
+  const input=document.getElementById('newPersonInput');const val=input.value.trim();if(!val)return;
+  // v16.6.22: only add them to the list if the database saved them (before, a failed save added a pretend entry)
+  try{const r=await fetch(`${SB_URL}/rest/v1/staff`,{method:'POST',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify({name:val,active:true})});
+    if(!r.ok)throw new Error(await r.text().catch(()=>String(r.status)));
+    const rows=await r.json();if(!rows[0])throw new Error('you may not have permission to add staff');
+    staff.push(rows[0]);input.value='';
+  }catch(e){console.error('Add person failed:',e);alert(`${val} was not added: `+e.message)}
   renderPersonList();
 }
 async function deletePerson(id){
-  staff=staff.filter(p=>p.id!==id);
-  try{await fetch(`${SB_URL}/rest/v1/staff?id=eq.${id}`,{method:'PATCH',headers:H(),body:JSON.stringify({active:false})})}catch(e){}
+  const p=staff.find(x=>x.id===id);if(!p)return;
+  // v16.6.22: ask first, and only take them off the list if the save worked
+  if(!confirm(`Remove ${p.name} from the staff list?`))return;
+  try{const r=await fetch(`${SB_URL}/rest/v1/staff?id=eq.${encodeURIComponent(id)}`,{method:'PATCH',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify({active:false})});
+    if(!r.ok)throw new Error(await r.text().catch(()=>String(r.status)));
+    if(!(await r.json()).length)throw new Error('you may not have permission to change staff');
+    staff=staff.filter(x=>x.id!==id);
+  }catch(e){console.error('Remove person failed:',e);alert(`${p.name} was not removed: `+e.message)}
   renderPersonList();
 }
 
@@ -3725,8 +3834,8 @@ function renderTagList(){
   el.innerHTML=tags.map(t=>{const c=COLORS[t.colorIdx];return`<div class="manage-row" style="flex-direction:column;align-items:flex-start;gap:6px">
     <div style="display:flex;align-items:center;gap:8px;width:100%">
       <div style="width:28px;height:28px;border-radius:50%;background:${c.bg};border:1px solid ${c.border};display:flex;align-items:center;justify-content:center;font-size:9px;color:${c.text};font-weight:700">${t.label.slice(0,2).toUpperCase()}</div>
-      <span class="row-label">${t.label}</span>
-      <span class="tag-pill" style="${tagStyle(t.colorIdx)}">${t.label}</span>
+      <span class="row-label">${escapeHtml(t.label)}</span>
+      <span class="tag-pill" style="${tagStyle(t.colorIdx)}">${escapeHtml(t.label)}</span>
       <button class="icon-btn danger" onclick="deleteTag('${t.id}')"><i class="ti ti-trash"></i></button>
     </div>
     <div style="display:flex;gap:5px;flex-wrap:wrap;padding-left:36px">
@@ -4008,7 +4117,9 @@ async function saveBusinessDetails(){
   if(!b.phone&&!b.email){msgEl.style.color='#dc2626';msgEl.textContent='Please add at least a phone number or email.';return}
   bookingConfig.business=b;
   msgEl.style.color='#4b5563';msgEl.textContent='Saving…';
-  await saveBookingConfigSetting();msgEl.style.color='#15803d';msgEl.textContent='✓ Saved — the website shows it next time it loads';setTimeout(()=>{msgEl.textContent=''},4000);
+  // v16.6.22: only say Saved if it really saved
+  if(!(await saveBookingConfigSetting())){msgEl.style.color='#dc2626';msgEl.textContent='Not saved — please try again.';return}
+  msgEl.style.color='#15803d';msgEl.textContent='✓ Saved — the website shows it next time it loads';setTimeout(()=>{msgEl.textContent=''},4000);
 }
 // v16.5.4: Website photos — uploaded to the public 'site-photos' storage (owners/managers can upload there),
 // saved as web addresses in bookingConfig.sitePhotos. The website uses them in place of its built-in photos.
@@ -4168,24 +4279,28 @@ async function saveSiteText(){
   const st=siteTextCollect();if(!st)return;
   bookingConfig.siteText=st;siteTextDraft=null;
   msg.style.color='#4b5563';msg.textContent='Saving…';
-  await saveBookingConfigSetting();
+  const ok=await saveBookingConfigSetting(); // v16.6.22: only say Saved if it really saved
   renderSiteText();
+  if(!ok){msg.style.color='#dc2626';msg.textContent='Not saved — please try again.';return}
   msg.style.color='#15803d';msg.textContent='✓ Saved — the website shows it next time it loads';setTimeout(()=>{if(msg.textContent.startsWith('✓'))msg.textContent=''},5000);
 }
 async function saveConfig(){
   const msgEl=document.getElementById('configMsg');
-  const c=document.getElementById('cutoffHours');if(c)bookingConfig.callToBookCutoffHours=parseInt(c.value)||3;
+  // v16.6.22: 0 is allowed for the cut-off and the deposit (blank or not a number still uses the default)
+  const c=document.getElementById('cutoffHours');if(c){const v=parseInt(c.value,10);bookingConfig.callToBookCutoffHours=(isNaN(v)||v<0)?3:v;}
   const so=document.getElementById('shiftOverrunMins');if(so){const v=parseInt(so.value,10);bookingConfig.shiftOverrunCallMinutes=(isNaN(v)||v<0)?60:v;}
-  const d=document.getElementById('depositAmt');if(d)bookingConfig.depositAmount=parseFloat(d.value)||35;
+  const d=document.getElementById('depositAmt');if(d){const v=parseFloat(d.value);bookingConfig.depositAmount=(isNaN(v)||v<0)?35:v;}
   const dt=document.getElementById('depositType');if(dt)bookingConfig.depositType=dt.value||'fixed';
   msgEl.style.color='#4b5563';msgEl.textContent='Saving…';
-  await saveBookingConfigSetting();msgEl.style.color='#15803d';msgEl.textContent='✓ Saved!';setTimeout(()=>{msgEl.textContent=''},3000);
+  if(!(await saveBookingConfigSetting())){msgEl.style.color='#dc2626';msgEl.textContent='Not saved — please try again.';return} // v16.6.22
+  msgEl.style.color='#15803d';msgEl.textContent='✓ Saved!';setTimeout(()=>{msgEl.textContent=''},3000);
 }
 async function saveSurcharge(){
   const msgEl=document.getElementById('surchargeMsg');
   const cs=document.getElementById('cardSurcharge');if(cs)bookingConfig.cardSurchargePercent=parseFloat(cs.value)||0;
   msgEl.style.color='#4b5563';msgEl.textContent='Saving…';
-  await saveBookingConfigSetting();msgEl.style.color='#15803d';msgEl.textContent='✓ Saved!';setTimeout(()=>{msgEl.textContent=''},3000);
+  if(!(await saveBookingConfigSetting())){msgEl.style.color='#dc2626';msgEl.textContent='Not saved — please try again.';return} // v16.6.22
+  msgEl.style.color='#15803d';msgEl.textContent='✓ Saved!';setTimeout(()=>{msgEl.textContent=''},3000);
 }
 
 // ROLES
@@ -4520,7 +4635,7 @@ async function doLogin(){
   try{ const p=JSON.parse(raw); return Array.isArray(p)?p:['calendar']; }
   catch(e){ return ['calendar']; }
 }
-function doLogout(){clearTimeout(tokenRefreshTimer);currentUser=null;localStorage.removeItem('btb_staff_session');document.getElementById('mainApp').style.display='none';document.getElementById('loginScreen').classList.add('active');document.getElementById('loginPass').value='';closeProfileMenu()}
+function doLogout(){clearTimeout(tokenRefreshTimer);currentUser=null;localStorage.removeItem('btb_staff_session');document.getElementById('mainApp').style.display='none';document.getElementById('loginScreen').classList.add('active');document.getElementById('loginPass').value='';closeProfileMenu();location.reload()} // v16.6.22: reload so the next person doesn't see the previous person's bookings, meetings or group requests
 function toggleProfileMenu(e){
   e.stopPropagation();
   const dd=document.getElementById('profileMenuDropdown');
@@ -5217,23 +5332,28 @@ async function saveShiftTimes() {
   try {
     const existing = await fetch(`${SB_URL}/rest/v1/settings?key=eq.btb_shift_times`, {headers:H()});
     const rows = await existing.json();
+    if (!existing.ok || !Array.isArray(rows)) throw new Error('could not read the saved shift times');
+    let r;
     if (rows.length > 0) {
-      await fetch(`${SB_URL}/rest/v1/settings?key=eq.btb_shift_times`, {
+      r = await fetch(`${SB_URL}/rest/v1/settings?key=eq.btb_shift_times`, {
         method: 'PATCH',
-        headers: H(),
+        headers: {...H(),'Prefer':'return=representation'},
         body: JSON.stringify({ value: JSON.stringify(shiftTimes) })
       });
+      if (r.ok && !(await r.json()).length) throw new Error('you may not have permission to change this');
     } else {
-      await fetch(`${SB_URL}/rest/v1/settings`, {
+      r = await fetch(`${SB_URL}/rest/v1/settings`, {
         method: 'POST',
         headers: H(),
         body: JSON.stringify({ key: 'btb_shift_times', value: JSON.stringify(shiftTimes) })
       });
     }
-  } catch(e) { console.error('Error saving shift times:', e); }
+    if (!r.ok) throw new Error(await r.text().catch(()=>String(r.status)));
+    return true;
+  } catch(e) { console.error('Error saving shift times:', e); alert('Shift times not saved: ' + e.message); return false; } // v16.6.22: say so if it didn't save
 }
 
-const BUILD_VERSION = '16.6.21'; // v16.6.21: Settings has an 'Activity log' card (owners only) opening activity_log.html: who added, changed or deleted what, and when. | v16.6.20: Booking page, waiver and game wishlist links open the customer pages in /book/ (moving the app out of /test/; works from /test/ and /app/). | v16.6.19: 'Gift voucher' (profile menu and Settings) opens the voucher page at its new home, /book/gift_voucher_request.html. | v16.6.18: Package cards: the customer's details (phone, email, occasion, their note) are hidden until you tap 'Customer details' (it says if there's a note); tags like Corporate always show. Teal date headers and edit-list title bars are a lighter teal (#7dd8e3) so the dark text is easier to read. | v16.6.17: Settings > Board game cafe info: each line is its own box with a teal title bar, so one item is clearly separate from the next. | v16.6.16: Package cards show the customer once at the top (phone, email, occasion, experience, their note, tags every game shares); each game keeps its players, own tags, staff, game notes and menu. A booking's tags are only what's saved: the occasion no longer puts its tag back every time the calendar loads (a Birthday tag could never be taken off). Date headers on the list view and the day title are a solid teal block; game names darker teal; grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v16.6.15: 'Plugs & cameras' in the profile menu (owners, admins and managers) opens the new smart_devices.html page for the Grid Connect plugs and cameras. | v16.6.14: Settings > Public pages has Front Desk and Escape Room Portable links. | v16.6.13: a booking whose total is $0 (e.g. fully paid by a voucher) shows as Paid on the calendar instead of the normal game price as owing. | v16.6.12: The front desk login only sees the New booking form: Quick book from the front desk shows the form on its own (the calendar is covered), Cancel goes back to the front desk, and opening the app any other way goes to the front desk. | v16.6.11: v16.6.11: 'Front desk' in the profile menu (owners, managers and logins with the front desk ticked) opens the front desk screen. The front desk login goes straight to the front desk screen when it opens the app. Staff Portal (profile menu and Settings card) only shows for logins with Staff Portal ticked, so the front desk login doesn't see it. | v16.6.10: v16.6.10: Front desk Quick book — the new front desk screen opens the New booking form here with the game, day and time filled in (?quick=&time=&from=front_desk), shows a 'Back to the front desk' button, and goes back to the front desk after saving. | v16.6.9: Settings › Logins & Roles now opens Staff Portal › Staff › Logins & access (moved there in staff_portal v2.2.0, with the 'Who sees what' grid). The old panel's code is left in place, unused. | v16.6.8: Package form (and New booking form): 'Deposit to ask for ($)' + 'Deposit paid?' — set how much deposit to ask the customer for (blank = standard $35 per game, 0 = none); it only counts as paid when you pick how it was paid. The confirmation email and invoices ask for that amount. Package form: the start time now sits under the date, and the list of games with start times only shows for 'One after the other'. | v16.6.7: (1) a customer's 'Anything we should know?' note from the booking page shows on the booking card in a yellow '📝 Customer says:' box. (2) Red number on the Clients tab — customer messages still waiting (open to-dos from customers) — also shown on the installed app's icon; checked every 2 minutes and when you come back to the app. | v16.6.6: Group requests from the booking page (several rooms at once) now show on the calendar as an orange '👥 GROUP REQUEST — not booked yet' card with the customer, contact details and everything they wrote, plus Book the rooms (opens the package form filled in; saving it closes the request), Open client and Close request. The day also gets a dot on the month calendar. Before, they never appeared on the calendar at all. | v16.6.5: A game's icon can be a picture (e.g. made in Canva): 'Upload a picture instead' in the icon picker (Settings > Games & activities) — shrunk to 128 × 128 PNG, saved in game-photos storage. Every page shows it the size of an emoji (new btb_icon.js); dropdown lists show just the name. | v16.6.4: Settings > Games & activities — tap a game's emoji to change it (pick from a list, or type / paste any emoji). | v16.6.3: Number of players has big − / + buttons (btb_stepper.js) on the New booking form and the Change game / split boxes; the package form's − / + buttons are bigger. | v16.6.2: A walk-in booked with a name but no phone or email now still adds the customer to Clients (name only) and links the booking — before, no client was made unless there was a phone or email. | v16.6.1: Walk-in / new booking form asks the same questions as the online booking form — occasion list matches it (Just for fun, Birthday, Date night, Family outing, School group, Hen/Stag do, Company team building, Company fun event, Other); Birthday asks the birthday person's name and age, Hen/Stag the hen/stag's name, company occasions the company name, School group the school and age group; escape room experience (tick all that apply) and 'Played with us before?' + which game. Birthday bookings get the birthday tag automatically, like online ones. | v16.6.0: NEW 'Change game / split rooms' in a booking's ⋮ menu (in-house bookings). Change game: same time and players, new game, total worked out again from that game's price (plus any extras already on it) and can be changed. Split into 2 rooms: this booking keeps room 1 (game + players), a new linked booking is made for room 2 (game, players, start time — same customer, same group so POS shows one bill); deposit and payments stay with room 1. Clash check as Reschedule; a note is added saying what changed and who did it. | v16.5.9: Booking cards — room status is now short tags under the player line: red 'Not reset' / green '✓ Reset' and, for rooms with a Task Hub set-up checklist, red 'Not set up' / green '✓ Set up' on the room's next game today (tap a red tag to open that checklist; hover for the details, e.g. which game it wasn't reset since). The long 'Room not reset since…' banner is gone. A part-paid booking shows '✓ $35 paid' under the '$… owing' badge. | v16.5.8: Room reset warning — a reset ticked while a game was still on no longer counts for that game.
+const BUILD_VERSION = '16.6.22'; // v16.6.22: Fixes from the 14 Dec app test — 'Invoice' in 'Deposit paid?' no longer marks the deposit paid (it's saved as to be invoiced); Waiver button, 'Copy booking link' and wishlist open the customer pages in /book/; Add booking / Add package can't be double-tapped; a failed client lookup stops the booking instead of making a second client; deleting a game only takes it off the list if the database deleted it (says why if it can't); booking settings can be 0 and only say Saved when saved (also business details, website wording, card surcharge); 'Send it' says when the email was not sent and why; removing staff asks first; adding staff, training, game photos, games list and shift times say if they didn't save; walk-in time 2:58pm rounds to 3:00pm; names with an apostrophe no longer break the Help button; Gamemaster logins see other staff names; logging out reloads the app; 'today' moves on after midnight; day counts only count confirmed/completed bookings (requests shown as 'not booked yet'); rescheduling to another month loads that month. | v16.6.21: Settings has an 'Activity log' card (owners only) opening activity_log.html: who added, changed or deleted what, and when. | v16.6.20: Booking page, waiver and game wishlist links open the customer pages in /book/ (moving the app out of /test/; works from /test/ and /app/). | v16.6.19: 'Gift voucher' (profile menu and Settings) opens the voucher page at its new home, /book/gift_voucher_request.html. | v16.6.18: Package cards: the customer's details (phone, email, occasion, their note) are hidden until you tap 'Customer details' (it says if there's a note); tags like Corporate always show. Teal date headers and edit-list title bars are a lighter teal (#7dd8e3) so the dark text is easier to read. | v16.6.17: Settings > Board game cafe info: each line is its own box with a teal title bar, so one item is clearly separate from the next. | v16.6.16: Package cards show the customer once at the top (phone, email, occasion, experience, their note, tags every game shares); each game keeps its players, own tags, staff, game notes and menu. A booking's tags are only what's saved: the occasion no longer puts its tag back every time the calendar loads (a Birthday tag could never be taken off). Date headers on the list view and the day title are a solid teal block; game names darker teal; grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v16.6.15: 'Plugs & cameras' in the profile menu (owners, admins and managers) opens the new smart_devices.html page for the Grid Connect plugs and cameras. | v16.6.14: Settings > Public pages has Front Desk and Escape Room Portable links. | v16.6.13: a booking whose total is $0 (e.g. fully paid by a voucher) shows as Paid on the calendar instead of the normal game price as owing. | v16.6.12: The front desk login only sees the New booking form: Quick book from the front desk shows the form on its own (the calendar is covered), Cancel goes back to the front desk, and opening the app any other way goes to the front desk. | v16.6.11: v16.6.11: 'Front desk' in the profile menu (owners, managers and logins with the front desk ticked) opens the front desk screen. The front desk login goes straight to the front desk screen when it opens the app. Staff Portal (profile menu and Settings card) only shows for logins with Staff Portal ticked, so the front desk login doesn't see it. | v16.6.10: v16.6.10: Front desk Quick book — the new front desk screen opens the New booking form here with the game, day and time filled in (?quick=&time=&from=front_desk), shows a 'Back to the front desk' button, and goes back to the front desk after saving. | v16.6.9: Settings › Logins & Roles now opens Staff Portal › Staff › Logins & access (moved there in staff_portal v2.2.0, with the 'Who sees what' grid). The old panel's code is left in place, unused. | v16.6.8: Package form (and New booking form): 'Deposit to ask for ($)' + 'Deposit paid?' — set how much deposit to ask the customer for (blank = standard $35 per game, 0 = none); it only counts as paid when you pick how it was paid. The confirmation email and invoices ask for that amount. Package form: the start time now sits under the date, and the list of games with start times only shows for 'One after the other'. | v16.6.7: (1) a customer's 'Anything we should know?' note from the booking page shows on the booking card in a yellow '📝 Customer says:' box. (2) Red number on the Clients tab — customer messages still waiting (open to-dos from customers) — also shown on the installed app's icon; checked every 2 minutes and when you come back to the app. | v16.6.6: Group requests from the booking page (several rooms at once) now show on the calendar as an orange '👥 GROUP REQUEST — not booked yet' card with the customer, contact details and everything they wrote, plus Book the rooms (opens the package form filled in; saving it closes the request), Open client and Close request. The day also gets a dot on the month calendar. Before, they never appeared on the calendar at all. | v16.6.5: A game's icon can be a picture (e.g. made in Canva): 'Upload a picture instead' in the icon picker (Settings > Games & activities) — shrunk to 128 × 128 PNG, saved in game-photos storage. Every page shows it the size of an emoji (new btb_icon.js); dropdown lists show just the name. | v16.6.4: Settings > Games & activities — tap a game's emoji to change it (pick from a list, or type / paste any emoji). | v16.6.3: Number of players has big − / + buttons (btb_stepper.js) on the New booking form and the Change game / split boxes; the package form's − / + buttons are bigger. | v16.6.2: A walk-in booked with a name but no phone or email now still adds the customer to Clients (name only) and links the booking — before, no client was made unless there was a phone or email. | v16.6.1: Walk-in / new booking form asks the same questions as the online booking form — occasion list matches it (Just for fun, Birthday, Date night, Family outing, School group, Hen/Stag do, Company team building, Company fun event, Other); Birthday asks the birthday person's name and age, Hen/Stag the hen/stag's name, company occasions the company name, School group the school and age group; escape room experience (tick all that apply) and 'Played with us before?' + which game. Birthday bookings get the birthday tag automatically, like online ones. | v16.6.0: NEW 'Change game / split rooms' in a booking's ⋮ menu (in-house bookings). Change game: same time and players, new game, total worked out again from that game's price (plus any extras already on it) and can be changed. Split into 2 rooms: this booking keeps room 1 (game + players), a new linked booking is made for room 2 (game, players, start time — same customer, same group so POS shows one bill); deposit and payments stay with room 1. Clash check as Reschedule; a note is added saying what changed and who did it. | v16.5.9: Booking cards — room status is now short tags under the player line: red 'Not reset' / green '✓ Reset' and, for rooms with a Task Hub set-up checklist, red 'Not set up' / green '✓ Set up' on the room's next game today (tap a red tag to open that checklist; hover for the details, e.g. which game it wasn't reset since). The long 'Room not reset since…' banner is gone. A part-paid booking shows '✓ $35 paid' under the '$… owing' badge. | v16.5.8: Room reset warning — a reset ticked while a game was still on no longer counts for that game.
 // Previous build: 16.5.7 — // v16.5.7: Settings > Website > Website wording — change any heading, paragraph, button or label on the website (original words from new-site/site-text.json, changes saved in bookingConfig.siteText); v16.5.6: Website photos — thumbnails of the original and every uploaded photo; tap one to show it on the website (e.g. for a promotion), ✕ takes one off the list; v16.5.5: Website photos upload fixed (storage refused 'replace if exists'; each photo now uploads as a new file); v16.5.4: Settings > Website > Website photos — upload a new logo, top picture, VR chairs, brain buzz and board games photo for the website (shrunk in the browser, stored in site-photos), or go back to the original; v16.5.3: v16.5.3: Settings > Games > Add activity — Type first, then Price with the same choices as the game cards (own price per person / per session / per person per hour / set on each booking, or a shared preset) and a $ box; a new game is fully priced in one go.
 // v16.5.2: Settings > Games — game name in a header bar on each card; delete asks first (and warns if bookings use the game); a game can have its own price ($ per person / per session / per person per hour / set on each booking) instead of a shared preset (bookingConfig.gameOwnPrice).
 // v16.5.1: Settings > Website > Business details (phone, email, address, map, Facebook/Instagram, holiday hours, hours note) saved in the booking config for the new website.
