@@ -6,6 +6,14 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## staff_portal.html v2.9.0 + sql/2026-12-14_training_stages.sql (14 Dec 2026)
+- Staff › Training: new "By person" view (the default). Each person has their own card with their name on a teal bar, and every game is a row with two pickers: Running the game and Resetting. Under each picker it says who set it and when. "Show" picks one person or everyone.
+- Running the game levels come from Settings (Played is added: Played, In training, Supervised only, Trained, Can supervise).
+- Resetting levels: Level 1 resets with a supervisor, Level 2 resets alone and is checked thoroughly after, Level 3 resets alone with spot checks, Signed off.
+- "Everyone at a glance" keeps the grid, now striped with the row lighting up, showing both levels in each box. Tapping a box opens that person's card at that game.
+- My profile › My training shows each game's reset level too.
+- Database: staff_game_training gets reset_level and who/when columns, stamped automatically. Every old "Can reset" tick became Signed off. The old can_reset column stays and is kept in step (Level 3 and Signed off = can reset), so the booking page's reset check keeps working.
+
 ## sql/2026-12-14_client_auto_statuses_past_owing.sql (14 Dec 2026)
 - A booking whose day has passed (confirmed or completed) but isn't fully paid now keeps the client's Awaiting payment or Deposit paid badge until it is fully paid. Booked still comes off after the booking day. 11 clients with unpaid bookings from August to October 2026 gained Awaiting payment.
 
@@ -50,6 +58,7 @@ Newest entry per file goes at the top of that file's list.
 - 16.6.16 — 2026-12-14 — Teal date headers (.schedule-day-header, #bookingListTitle; today has a dark bar on the left), darker teal game names, past calendar days #6b7280. Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
 
 ## staff_portal.html
+- v2.9.0 — 2026-12-14 — Training by person, Running the game and Resetting levels, who set each and when (needs sql/2026-12-14_training_stages.sql).
 - v2.7.1 — 2026-12-14 — Shift date headers are a lighter teal (#7dd8e3) so the dark text is easier to read.
 - v2.7.0 — 2026-12-14 — Shift date headers (Your shifts, the roster, open shifts and my shifts) are a solid teal block all the way across with dark text; days with no shifts are pale teal. Grey text darkened for easier reading: light grey (#9ca3af, #6b7280) is now dark grey #4b5563, still a little lighter than main text.
 
