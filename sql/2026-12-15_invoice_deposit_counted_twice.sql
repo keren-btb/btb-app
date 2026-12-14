@@ -22,7 +22,7 @@ with inv_t as (
     and j.booking_ids && (select booking_ids from invoices where id = p_inv)),
 bk_t as (
   select b.id, b.deposit_paid, b.deposit_amount, b.payments
-  from game_bookings b where b.id = any((select booking_ids from invoices where id = p_inv))),
+  from game_bookings b where b.id in (select unnest(booking_ids) from invoices where id = p_inv)),
 money as (
   select b.id,
     (case when b.deposit_paid then coalesce(b.deposit_amount,0) else 0 end)
