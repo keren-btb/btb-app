@@ -6,6 +6,15 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Moving the app out of /test/ — stage 2: the voucher page (2026-12-14)
+- The voucher page now lives at /book/gift_voucher_request.html (source: book/gift_voucher_request.html). deploy.sh and .cpanel.yml copy it, with btb_stepper.js, manifest.json, sw.js and apple-touch-icon.png, into public_html/book/.
+- gift_voucher_request.html at the top of the repo is now a forwarder: anyone opening /test/gift_voucher_request.html (links already sent) goes straight to /book/, with anything after the ? kept. It stays for good.
+- btb_app v16.6.19: 'Gift voucher' in the profile menu and Settings opens /book/.
+- Live website (live-site/assets/routes-WawdxrL4.js): the 'Gift vouchers' button and footer link go to /book/gift_voucher_request.html. The same change is needed in the website source (BtB-code/website files) before the next rebuild, or it goes back to /test/.
+
+## Moving the app out of /test/ — stage 1 (2026-12-14)
+- New deploy.sh: run by the server's post-merge hook after each pull; copies the customer pages into public_html/book/. Only adds or replaces files. .cpanel.yml has the same copy.
+
 ## gift_voucher_request.html
 - v1.1.13 — 2026-12-14 — 'Which game?' starts on 'Any game'.
 

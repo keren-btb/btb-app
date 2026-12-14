@@ -13,6 +13,6 @@ BOOK="$WEB/book"
 
 mkdir -p "$BOOK"
 # Customer pages
-cp gift_voucher_request.html "$BOOK/"
+cp book/gift_voucher_request.html "$BOOK/"
 # What those pages load
 cp btb_stepper.js manifest.json sw.js apple-touch-icon.png "$BOOK/"
