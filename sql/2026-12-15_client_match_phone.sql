@@ -1,4 +1,4 @@
--- App test fix B4 (finding #19). NOT APPLIED. Waiting for Keren's yes.
+-- App test fix B4 (finding #19). APPLIED 15 Dec 2026 on Keren's yes (migration client_match_phone).
 -- Before: when a customer booked (or asked for a voucher) online with a new email but a phone number already on
 -- file (a shared family or work phone), the booking went onto the other person's client record, and the
 -- confirmation email went to that other person.
