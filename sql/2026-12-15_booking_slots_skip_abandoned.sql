@@ -1,4 +1,4 @@
--- App test fix B3 (finding #50). NOT APPLIED. Waiting for Keren's yes.
+-- App test fix B3 (finding #50). APPLIED 15 Dec 2026 on Keren's yes (migration booking_slots_skip_abandoned).
 -- Before: Gamemaster Own logins saw unfinished (abandoned) online bookings on My Week as "Booked", because the booking
 -- times list (staff_booking_slots) only left out cancelled ones. Same problem as Keren's roster fix of 14 Dec.
 -- After: the list leaves out abandoned bookings too. Every other page that uses this list already skips them,
