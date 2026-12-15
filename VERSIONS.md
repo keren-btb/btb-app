@@ -7,6 +7,7 @@ Newest entry per file goes at the top of that file's list.
 ---
 
 ## BtB Android app with home screen widgets (2026-12-15)
+- android/ v1.0.4 (build 6): Today at BtB says 'Loading…' before its first update, instead of 'No shifts today' and 'No games booked today'.
 - android/ v1.0.3 (build 5): money worked out like the front desk (new Money.kt): booking chips are Paid / Deposit paid / Not paid from payments, deposit and total (invoices still pending don't count; usual deposit from Settings > Booking config, else $35); 'Deposits due' counts only confirmed games owing a deposit (not when no deposit is asked, something is already paid, or a walk-in today). More checks added for this.
 - android/ checks (no version change): app/src/test LogicTest checks sign-in name, times, game masters, jobs' remind days and saved data; GitHub runs them before each build and stops if one fails.
 - android/ v1.0.2 (build 3): game masters' names show on the widgets (assigned_staff_ids is a text list; names come from staff_names() first, like the front desk); 'Staff jobs' for non-owners counts the open staff jobs given to them or to nobody (as on the front desk). GitHub also runs Android's checker (lint) and prints what it finds.

@@ -132,7 +132,9 @@ class TodayWidget : GlanceAppWidget() {
             Header("TODAY AT BtB", home, snap)
             if (!snap.signedIn) { SignInPrompt(context); return@Card }
             val rows = ArrayList<TodayRow>()
-            if (snap.updatedAt != 0L && !snap.isToday) {
+            if (snap.updatedAt == 0L) {
+                rows.add(TodayRow.Note(snap.error ?: "Loading…"))
+            } else if (!snap.isToday) {
                 rows.add(TodayRow.Note("Waiting for today's update…"))
             } else {
                 rows.add(TodayRow.Label("SHIFTS"))

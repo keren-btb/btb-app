@@ -12,8 +12,8 @@ android {
         applicationId = "nz.co.btbescaperooms.widgets"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.0.3"
+        versionCode = 5
+        versionName = "1.0.4"
     }
 
     // Signing: if a keystore is given (BTB_KEYSTORE_FILE etc.), release builds use it, so every
