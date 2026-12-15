@@ -1,5 +1,5 @@
 -- App test fix B1 (finding #1): invoices counted the deposit twice.
--- NOT APPLIED. Waiting for Keren's yes.
+-- APPLIED 15 Dec 2026 on Keren's yes (migration invoice_deposit_counted_twice). Checked after: all 4 invoices unchanged.
 --
 -- Before: a full invoice that already takes the deposit off ("Less deposit" line, because the deposit had its own
 -- deposit invoice) still counted the deposit as paid again. Example: $140 game, $35 deposit invoice paid,
