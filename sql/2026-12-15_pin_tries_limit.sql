@@ -1,4 +1,4 @@
--- App test fix B5 (finding #41). NOT APPLIED. Waiting for Keren's yes.
+-- App test fix B5 (finding #41). APPLIED 16 Dec 2026 as migration pin_tries_limit, on Keren's yes.
 -- Before: because every PIN must be different (Keren's choice, 14 Dec), Staff Portal > My profile answers
 -- "That PIN is taken" with no limit on tries. A staff member could try all 10,000 PINs to list everyone's PINs,
 -- then match each one to a person with the money-off PIN check.
