@@ -40,11 +40,14 @@ object Api {
 
     /** Signs in and saves the session. Throws with a plain message if it fails. */
     fun signIn(context: Context, email: String, password: String) {
-        val body = JSONObject().put("email", email.trim()).put("password", password).toString()
+        // Same as the BtB web app: a first name on its own becomes name@btbescaperooms.co.nz.
+        var login = email.trim().lowercase()
+        if (login.isNotEmpty() && !login.contains("@")) login += "@btbescaperooms.co.nz"
+        val body = JSONObject().put("email", login).put("password", password).toString()
         val res = try {
             request("POST", "${Btb.SUPABASE_URL}/auth/v1/token?grant_type=password", body, null)
         } catch (e: ApiException) {
-            if (e.status == 400 || e.status == 401) throw IOException("That email or password didn't work.")
+            if (e.status == 400 || e.status == 401) throw IOException("That name or password didn't work.")
             throw e
         }
         val json = JSONObject(res.body)

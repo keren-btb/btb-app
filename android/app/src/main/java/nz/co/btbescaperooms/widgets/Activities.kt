@@ -88,7 +88,7 @@ class SettingsActivity : Activity() {
         setTextColor(ink)
         setHintTextColor(sec)
         inputType = if (password) InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-        else InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+        else InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PERSON_NAME
         layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) }
     }
 
@@ -99,8 +99,8 @@ class SettingsActivity : Activity() {
     }
 
     private fun renderSignIn() {
-        root.addView(text("Sign in with your BtB app email and password. The widgets then show what your login can see.", 16f, ink))
-        val email = field("Email", false)
+        root.addView(text("Sign in the same way as the BtB app: your first name (or login email) and your password. The widgets then show what your login can see.", 16f, ink))
+        val email = field("First name", false)
         val pass = field("Password", true)
         val msg = text("", 15f, 0xFF991B1B.toInt(), true).apply { visibility = View.GONE }
         root.addView(email)
@@ -111,7 +111,7 @@ class SettingsActivity : Activity() {
             val e = email.text.toString()
             val p = pass.text.toString()
             if (e.isBlank() || p.isBlank()) {
-                msg.text = "Please enter your email and password."
+                msg.text = "Please enter your first name and password."
                 msg.visibility = View.VISIBLE
                 return@button
             }

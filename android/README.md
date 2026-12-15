@@ -5,7 +5,7 @@ A small Android app for BtB staff phones:
 - The app icon opens the BtB web app (btb_app.html).
 - Four home screen widgets: **Today at BtB** (shifts and bookings), **Needs you** (deposits due,
   booking requests, customer messages, jobs), **Next game**, and **Quick open** (one tap to a page).
-- Staff sign in once with their BtB app email and password. Only the login session is kept on the
+- Staff sign in once the same way as the BtB web app: first name (or login email) and password. Only the login session is kept on the
   phone, never the password. The widgets only show what that login is allowed to see.
 - Widgets update about every 15 minutes (Android's shortest), or straight away with the ↻ button.
 
