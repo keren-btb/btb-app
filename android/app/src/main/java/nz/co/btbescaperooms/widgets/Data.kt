@@ -181,11 +181,7 @@ object Loader {
                 it.optString("last_name").takeIf { s -> s.isNotBlank() && s != "null" }
                     ?: it.optString("first_name").takeIf { s -> s.isNotBlank() && s != "null" }
             } ?: ""
-            // assigned_staff_ids is saved as text holding a JSON list, e.g. ["uuid"].
-            val gmIds: JSONArray = b.optJSONArray("assigned_staff_ids") ?: try {
-                JSONArray(b.optString("assigned_staff_ids").takeIf { it.startsWith("[") } ?: "[]")
-            } catch (_: Exception) { JSONArray() }
-            val gms = (0 until gmIds.length()).joinToString(", ") { nameOf(gmIds.optString(it)) }
+            val gms = staffIds(b).joinToString(", ") { nameOf(it) }
             Booking(
                 time = if (b.optBoolean("time_tbc")) null else Btb.parseTime(b.optString("slot_time")),
                 game = b.optString("game_name", "Game"),
@@ -220,9 +216,7 @@ object Loader {
             val d = LocalDate.parse(today)
             (0 until rows.length()).count { i ->
                 val r = rows.getJSONObject(i)
-                val due = r.optString("due_date")
-                if (due.isBlank() || due == "null") true
-                else !LocalDate.parse(due).minusDays(r.optLong("remind_days", 0)).isAfter(d)
+                jobShowsToday(r.optString("due_date"), r.optLong("remind_days", 0), d)
             }
         } catch (e: ApiException) {
             if (e.status == 401) throw e else -1
@@ -243,10 +237,23 @@ object Loader {
         )
     }
 
+    /** A booking's game masters. assigned_staff_ids is saved as text holding a JSON list, e.g. ["uuid"]. */
+    fun staffIds(b: JSONObject): List<String> {
+        val arr: JSONArray = b.optJSONArray("assigned_staff_ids") ?: try {
+            JSONArray(b.optString("assigned_staff_ids").trim().takeIf { it.startsWith("[") } ?: "[]")
+        } catch (_: Exception) { JSONArray() }
+        return (0 until arr.length()).map { arr.optString(it) }.filter { it.isNotBlank() && it != "null" }
+    }
+
+    /** A job counts from (due date minus its remind days), or straight away when it has no due date. */
+    fun jobShowsToday(due: String?, remindDays: Long, today: LocalDate): Boolean {
+        if (due.isNullOrBlank() || due == "null") return true
+        return try { !LocalDate.parse(due).minusDays(remindDays).isAfter(today) } catch (_: Exception) { true }
+    }
+
     /** "in 1 hr 25 min" until a time today. */
-    fun untilText(t: LocalTime): String {
-        val now = ZonedDateTime.now(Btb.NZ)
-        val mins = java.time.Duration.between(now.toLocalTime(), t).toMinutes()
+    fun untilText(t: LocalTime, now: LocalTime = ZonedDateTime.now(Btb.NZ).toLocalTime()): String {
+        val mins = java.time.Duration.between(now, t).toMinutes()
         return when {
             mins <= 0 -> "starting now"
             mins < 60 -> "in $mins min"

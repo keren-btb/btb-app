@@ -50,10 +50,16 @@ jobs:
             echo "BTB_BUILD=debug" >> "$GITHUB_ENV"
           fi
 
-      - name: Build
+      # The app's own checks (sign-in name, times, game masters, saved data). A failed check stops the build.
+      - name: Run the app's checks
         working-directory: android
         run: |
           chmod +x gradlew
+          ./gradlew --no-daemon testDebugUnitTest
+
+      - name: Build
+        working-directory: android
+        run: |
           if [ "$BTB_BUILD" = release ]; then ./gradlew --no-daemon assembleRelease; else ./gradlew --no-daemon assembleDebug; fi
           mkdir -p ../out
           if [ "$BTB_BUILD" = release ]; then

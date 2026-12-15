@@ -38,12 +38,15 @@ object Api {
         Store.clear(context)
     }
 
+    /** Same as the BtB web app: a first name on its own becomes name@btbescaperooms.co.nz. */
+    fun loginEmail(typed: String): String {
+        val login = typed.trim().lowercase()
+        return if (login.isNotEmpty() && !login.contains("@")) "$login@btbescaperooms.co.nz" else login
+    }
+
     /** Signs in and saves the session. Throws with a plain message if it fails. */
     fun signIn(context: Context, email: String, password: String) {
-        // Same as the BtB web app: a first name on its own becomes name@btbescaperooms.co.nz.
-        var login = email.trim().lowercase()
-        if (login.isNotEmpty() && !login.contains("@")) login += "@btbescaperooms.co.nz"
-        val body = JSONObject().put("email", login).put("password", password).toString()
+        val body = JSONObject().put("email", loginEmail(email)).put("password", password).toString()
         val res = try {
             request("POST", "${Btb.SUPABASE_URL}/auth/v1/token?grant_type=password", body, null)
         } catch (e: ApiException) {

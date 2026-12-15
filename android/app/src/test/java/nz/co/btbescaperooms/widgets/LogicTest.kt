@@ -1,0 +1,95 @@
+package nz.co.btbescaperooms.widgets
+
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+import java.time.LocalTime
+
+/** Checks the parts of the app that don't need a phone. GitHub runs these before every build. */
+class LogicTest {
+
+    @Test fun signInWithFirstName() {
+        assertEquals("keren@btbescaperooms.co.nz", Api.loginEmail("Keren"))
+        assertEquals("keren@btbescaperooms.co.nz", Api.loginEmail("  keren "))
+        assertEquals("someone@gmail.com", Api.loginEmail("Someone@Gmail.com"))
+        assertEquals("", Api.loginEmail("   "))
+    }
+
+    @Test fun times() {
+        assertEquals(LocalTime.of(14, 30), Btb.parseTime("14:30:00"))
+        assertEquals(LocalTime.of(9, 0), Btb.parseTime("09:00"))
+        assertNull(Btb.parseTime(null))
+        assertNull(Btb.parseTime("null"))
+        assertNull(Btb.parseTime("rubbish"))
+        assertEquals("10:00", Btb.shiftTime(LocalTime.of(10, 0)))
+        assertEquals("4:30", Btb.shiftTime(LocalTime.of(16, 30)))
+        assertEquals("12:00", Btb.shiftTime(LocalTime.of(12, 0)))
+        assertEquals("10:00am", Btb.bookingTime(LocalTime.of(10, 0)))
+        assertEquals("2:30pm", Btb.bookingTime(LocalTime.of(14, 30)))
+        assertEquals("12:15pm", Btb.bookingTime(LocalTime.of(12, 15)))
+        assertEquals("Time TBC", Btb.bookingTime(null))
+    }
+
+    @Test fun timeUntilGame() {
+        val now = LocalTime.of(13, 5)
+        assertEquals("in 25 min", Loader.untilText(LocalTime.of(13, 30), now))
+        assertEquals("in 1 hr", Loader.untilText(LocalTime.of(14, 5), now))
+        assertEquals("in 1 hr 25 min", Loader.untilText(LocalTime.of(14, 30), now))
+        assertEquals("starting now", Loader.untilText(LocalTime.of(13, 0), now))
+    }
+
+    @Test fun gameMastersFromTextOrList() {
+        assertEquals(listOf("a", "b"), Loader.staffIds(JSONObject().put("assigned_staff_ids", "[\"a\",\"b\"]")))
+        assertEquals(listOf("a"), Loader.staffIds(JSONObject().put("assigned_staff_ids", JSONArray().put("a"))))
+        assertEquals(emptyList<String>(), Loader.staffIds(JSONObject().put("assigned_staff_ids", "[]")))
+        assertEquals(emptyList<String>(), Loader.staffIds(JSONObject().put("assigned_staff_ids", JSONObject.NULL)))
+        assertEquals(emptyList<String>(), Loader.staffIds(JSONObject()))
+        assertEquals(emptyList<String>(), Loader.staffIds(JSONObject().put("assigned_staff_ids", "not a list")))
+    }
+
+    @Test fun jobsCountFromTheirRemindDay() {
+        val today = LocalDate.of(2026, 12, 16)
+        assertTrue(Loader.jobShowsToday(null, 0, today))
+        assertTrue(Loader.jobShowsToday("null", 0, today))
+        assertTrue(Loader.jobShowsToday("2026-12-16", 0, today))
+        assertTrue(Loader.jobShowsToday("2026-12-10", 0, today))
+        assertFalse(Loader.jobShowsToday("2026-12-17", 0, today))
+        assertTrue(Loader.jobShowsToday("2026-12-19", 3, today))
+        assertFalse(Loader.jobShowsToday("2026-12-20", 3, today))
+    }
+
+    private fun booking(h: Int, m: Int, done: Boolean = false) =
+        Booking(LocalTime.of(h, m), "Sherlock", "Smith", 4, "Jorja", false, done)
+
+    @Test fun savedDataComesBackTheSame() {
+        val today = LocalDate.now(Btb.NZ).toString()
+        val snap = Snapshot(
+            true, 123L, today, true,
+            listOf(Shift(LocalTime.of(10, 0), LocalTime.of(16, 30), "You at BtB", false),
+                Shift(LocalTime.of(10, 0), null, "James", true)),
+            listOf(booking(11, 0), Booking(null, "Gregg in the Box", "", 0, "", true, false)),
+            2, 1, 0, -1, null,
+        )
+        assertEquals(snap, Snapshot.fromJson(snap.toJson()))
+        val withError = snap.copy(error = "Couldn't update")
+        assertEquals(withError, Snapshot.fromJson(withError.toJson()))
+    }
+
+    @Test fun nextGameSkipsFinishedAndPastGames() {
+        val today = LocalDate.now(Btb.NZ).toString()
+        val snap = Snapshot.empty(true).copy(
+            date = today,
+            bookings = listOf(booking(10, 0, done = true), booking(11, 0), booking(14, 30)),
+        )
+        assertEquals(LocalTime.of(11, 0), snap.nextGame(LocalTime.of(10, 50))?.time)
+        assertEquals(LocalTime.of(11, 0), snap.nextGame(LocalTime.of(11, 4))?.time)
+        assertEquals(LocalTime.of(14, 30), snap.nextGame(LocalTime.of(11, 6))?.time)
+        assertNull(snap.nextGame(LocalTime.of(15, 0)))
+        assertNull(snap.copy(date = "2000-01-01").nextGame(LocalTime.of(9, 0)))
+    }
+}

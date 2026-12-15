@@ -7,6 +7,7 @@ Newest entry per file goes at the top of that file's list.
 ---
 
 ## BtB Android app with home screen widgets (2026-12-15)
+- android/ checks (no version change): app/src/test LogicTest checks sign-in name, times, game masters, jobs' remind days and saved data; GitHub runs them before each build and stops if one fails.
 - android/ v1.0.2 (build 3): game masters' names show on the widgets (assigned_staff_ids is a text list; names come from staff_names() first, like the front desk); 'Staff jobs' for non-owners counts the open staff jobs given to them or to nobody (as on the front desk). GitHub also runs Android's checker (lint) and prints what it finds.
 - android/ v1.0.1 (build 2): sign in with your first name, like the BtB web app (a name with no @ becomes name@btbescaperooms.co.nz; capitals don't matter).
 New, in its own folder; no web page, database or website file changed.
