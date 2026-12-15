@@ -9,6 +9,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
@@ -66,16 +68,16 @@ private fun Card(open: Intent, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Header(title: String, open: Intent, snap: Snapshot?) {
+private fun Header(title: String, open: Intent, snap: Snapshot?, showUpdated: Boolean = true) {
     Row(
-        GlanceModifier.fillMaxWidth().background(Btb.TEAL).padding(horizontal = 14.dp, vertical = 9.dp),
+        GlanceModifier.fillMaxWidth().background(Btb.TEAL).padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             title, GlanceModifier.defaultWeight().clickable(actionStartActivity(open)),
             style = style(15.sp, Btb.NAVY, FontWeight.Bold), maxLines = 1
         )
-        if (snap != null && snap.signedIn) {
+        if (showUpdated && snap != null && snap.signedIn) {
             Text(updatedText(snap), style = style(12.sp, Btb.NAVY, FontWeight.Medium), maxLines = 1)
             Box(
                 GlanceModifier.padding(start = 8.dp).clickable(actionRunCallback<RefreshCallback>()),
@@ -221,19 +223,21 @@ class NeedsYouWidget : GlanceAppWidget() {
     private fun NeedsContent(context: Context, snap: Snapshot) {
         val home = Btb.pageIntent(Btb.PAGE_HOME)
         Card(home) {
-            Header("NEEDS YOU", home, snap)
+            Header("NEEDS YOU", home, snap, showUpdated = false)
             if (!snap.signedIn) { SignInPrompt(context); return@Card }
-            val big = LocalSize.current.height > 170.dp
-            Column(GlanceModifier.fillMaxSize().padding(8.dp)) {
+            // Room for each tile, so the number and both label lines fit (2x2 widgets are small on many phones).
+            val tileHeight = (LocalSize.current.height - 36.dp - 18.dp) / 2
+            val big = tileHeight >= 84.dp
+            Column(GlanceModifier.fillMaxSize().padding(6.dp)) {
                 Row(GlanceModifier.fillMaxWidth().defaultWeight()) {
                     Tile(num(snap.depositsDue), "Deposits", "due", Btb.AMBER_BG, Btb.AMBER_TX, Btb.PAGE_FRONT_DESK, big)
-                    Spacer(GlanceModifier.width(6.dp))
+                    Spacer(GlanceModifier.width(5.dp))
                     Tile(num(snap.requests), "Booking", "requests", Btb.RED_BG, Btb.RED_TX, Btb.PAGE_HOME, big)
                 }
-                Spacer(GlanceModifier.height(6.dp))
+                Spacer(GlanceModifier.height(5.dp))
                 Row(GlanceModifier.fillMaxWidth().defaultWeight()) {
                     Tile(num(snap.messages), "Customer", "messages", Btb.CYAN_BG, Btb.NAVY, Btb.PAGE_MESSAGES, big)
-                    Spacer(GlanceModifier.width(6.dp))
+                    Spacer(GlanceModifier.width(5.dp))
                     Tile(num(snap.jobs), if (snap.isOwner) "Owner" else "Staff", "jobs", Btb.PURPLE_BG, Btb.PURPLE_TX, Btb.PAGE_TASK_HUB, big)
                 }
             }
@@ -246,13 +250,13 @@ class NeedsYouWidget : GlanceAppWidget() {
     ) {
         Column(
             GlanceModifier.defaultWeight().fillMaxHeight().background(bg).cornerRadius(14.dp)
-                .padding(horizontal = 10.dp, vertical = 6.dp)
-                .clickable(actionStartActivity(Btb.pageIntent(page)))
+                .padding(horizontal = 8.dp, vertical = if (big) 6.dp else 3.dp)
+                .clickable(actionStartActivity(Btb.pageIntent(page))),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(n, style = style(if (big) 30.sp else 22.sp, fg, FontWeight.Bold), maxLines = 1)
-            Spacer(GlanceModifier.defaultWeight())
-            Text(a, style = style(12.sp, fg, FontWeight.Bold), maxLines = 1)
-            Text(b, style = style(12.sp, fg, FontWeight.Medium), maxLines = 1)
+            Text(n, style = style(if (big) 30.sp else 20.sp, fg, FontWeight.Bold), maxLines = 1)
+            Text(a, style = style(if (big) 12.sp else 11.sp, fg, FontWeight.Bold), maxLines = 1)
+            Text(b, style = style(if (big) 12.sp else 11.sp, fg, FontWeight.Medium), maxLines = 1)
         }
     }
 }
@@ -271,7 +275,7 @@ class NextGameWidget : GlanceAppWidget() {
     private fun NextContent(context: Context, snap: Snapshot) {
         val home = Btb.pageIntent(Btb.PAGE_HOME)
         Card(home) {
-            Header("NEXT GAME", home, snap)
+            Header("NEXT GAME", home, snap, showUpdated = false)
             if (!snap.signedIn) { SignInPrompt(context); return@Card }
             val next = snap.nextGame()
             Column(
@@ -319,11 +323,11 @@ class QuickOpenWidget : GlanceAppWidget() {
     @Composable
     private fun QuickContent() {
         val items = listOf(
-            Triple("📅", "Bookings", Btb.PAGE_HOME),
-            Triple("🧾", "POS", Btb.PAGE_POS),
-            Triple("🖥️", "Front desk", Btb.PAGE_FRONT_DESK),
-            Triple("✅", "Task Hub", Btb.PAGE_TASK_HUB),
-            Triple("⏱️", "Timesheets", Btb.PAGE_STAFF_PORTAL),
+            Triple(R.drawable.ic_bookings, "Bookings", Btb.PAGE_HOME),
+            Triple(R.drawable.ic_pos, "POS", Btb.PAGE_POS),
+            Triple(R.drawable.ic_front_desk, "Front desk", Btb.PAGE_FRONT_DESK),
+            Triple(R.drawable.ic_task_hub, "Task Hub", Btb.PAGE_TASK_HUB),
+            Triple(R.drawable.ic_timesheets, "Timesheets", Btb.PAGE_STAFF_PORTAL),
         )
         Row(
             GlanceModifier.fillMaxSize().appWidgetBackground().cornerRadius(22.dp).background(Btb.WHITE)
@@ -339,7 +343,7 @@ class QuickOpenWidget : GlanceAppWidget() {
                         GlanceModifier.size(42.dp).background(Btb.TEAL).cornerRadius(21.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(icon, style = style(20.sp, Btb.NAVY))
+                        Image(ImageProvider(icon), contentDescription = label, modifier = GlanceModifier.size(24.dp))
                     }
                     Spacer(GlanceModifier.height(4.dp))
                     Text(label, style = style(11.sp, Btb.INK, FontWeight.Bold), maxLines = 1)
