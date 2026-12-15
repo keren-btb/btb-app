@@ -1,0 +1,76 @@
+# Builds the BtB Android app (android/ folder) and puts the install file on the repo's Releases page.
+# Runs only when something in android/ (or this file) changes, or when started by hand.
+name: BtB Android app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # The signing key is made from the BTB_SIGNING_SEED secret, so new versions install over old ones.
+      # Without the secret, a test build is made instead (each test build needs the old one uninstalled first).
+      - name: Signing key
+        env:
+          BTB_SIGNING_SEED: ${{ secrets.BTB_SIGNING_SEED }}
+        run: |
+          if [ -n "$BTB_SIGNING_SEED" ]; then
+            pip install --quiet "cryptography>=42"
+            python3 -I android/tools/make_signing_key.py "$RUNNER_TEMP/btb.p12" btb-store
+            {
+              echo "BTB_KEYSTORE_FILE=$RUNNER_TEMP/btb.p12"
+              echo "BTB_KEYSTORE_PASSWORD=btb-store"
+              echo "BTB_KEY_ALIAS=btb"
+              echo "BTB_KEY_PASSWORD=btb-store"
+              echo "BTB_BUILD=release"
+            } >> "$GITHUB_ENV"
+          else
+            echo "BTB_BUILD=debug" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          if [ "$BTB_BUILD" = release ]; then ./gradlew --no-daemon assembleRelease; else ./gradlew --no-daemon assembleDebug; fi
+          mkdir -p ../out
+          if [ "$BTB_BUILD" = release ]; then
+            cp app/build/outputs/apk/release/app-release.apk "../out/BtB-app-build-${{ github.run_number }}.apk"
+          else
+            cp app/build/outputs/apk/debug/app-debug.apk "../out/BtB-app-test-build-${{ github.run_number }}.apk"
+          fi
+
+      - name: Put the install file on the Releases page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$BTB_BUILD" = release ]; then
+            NOTE="Install on an Android phone: download the .apk file below on the phone and open it."
+          else
+            NOTE="Test build. Install on an Android phone: download the .apk file below on the phone and open it. Before installing a newer test build, uninstall the old BtB app first."
+          fi
+          gh release create "android-build-${{ github.run_number }}" out/*.apk \
+            --title "BtB Android app, build ${{ github.run_number }}" \
+            --notes "$NOTE" --target "${{ github.sha }}"

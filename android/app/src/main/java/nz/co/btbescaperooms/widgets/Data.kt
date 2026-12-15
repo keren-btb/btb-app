@@ -1,0 +1,246 @@
+package nz.co.btbescaperooms.widgets
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZonedDateTime
+
+data class Shift(val start: LocalTime?, val end: LocalTime?, val name: String, val standby: Boolean)
+
+data class Booking(
+    val time: LocalTime?,
+    val game: String,
+    val who: String,
+    val players: Int,
+    val gms: String,
+    val depositPaid: Boolean,
+    val done: Boolean,
+)
+
+/** What the widgets show. Saved on the phone, so widgets draw at once and still show something offline. */
+data class Snapshot(
+    val signedIn: Boolean,
+    val updatedAt: Long,
+    val date: String,
+    val isOwner: Boolean,
+    val shifts: List<Shift>,
+    val bookings: List<Booking>,
+    val depositsDue: Int,
+    val requests: Int,
+    val messages: Int,
+    val jobs: Int,
+    val error: String?,
+) {
+    val isToday: Boolean get() = date == LocalDate.now(Btb.NZ).toString()
+
+    /** The next game today that hasn't started (or finished) yet. */
+    fun nextGame(now: LocalTime = LocalTime.now(Btb.NZ)): Booking? =
+        if (!isToday) null
+        else bookings.firstOrNull { !it.done && it.time != null && !it.time.isBefore(now.minusMinutes(5)) }
+
+    fun toJson(): String = JSONObject()
+        .put("updatedAt", updatedAt).put("date", date).put("isOwner", isOwner)
+        .put("depositsDue", depositsDue).put("requests", requests)
+        .put("messages", messages).put("jobs", jobs).put("error", error ?: JSONObject.NULL)
+        .put("shifts", JSONArray().apply {
+            shifts.forEach {
+                put(JSONObject().put("start", it.start?.toString() ?: JSONObject.NULL)
+                    .put("end", it.end?.toString() ?: JSONObject.NULL)
+                    .put("name", it.name).put("standby", it.standby))
+            }
+        })
+        .put("bookings", JSONArray().apply {
+            bookings.forEach {
+                put(JSONObject().put("time", it.time?.toString() ?: JSONObject.NULL)
+                    .put("game", it.game).put("who", it.who).put("players", it.players)
+                    .put("gms", it.gms).put("depositPaid", it.depositPaid).put("done", it.done))
+            }
+        })
+        .toString()
+
+    companion object {
+        fun empty(signedIn: Boolean, error: String? = null) = Snapshot(
+            signedIn, 0, "", false, emptyList(), emptyList(), -1, -1, -1, -1, error
+        )
+
+        fun fromJson(s: String): Snapshot {
+            val o = JSONObject(s)
+            val sh = o.optJSONArray("shifts") ?: JSONArray()
+            val bk = o.optJSONArray("bookings") ?: JSONArray()
+            return Snapshot(
+                signedIn = true,
+                updatedAt = o.optLong("updatedAt"),
+                date = o.optString("date"),
+                isOwner = o.optBoolean("isOwner"),
+                shifts = (0 until sh.length()).map { i ->
+                    val x = sh.getJSONObject(i)
+                    Shift(Btb.parseTime(x.optString("start")), Btb.parseTime(x.optString("end")),
+                        x.optString("name"), x.optBoolean("standby"))
+                },
+                bookings = (0 until bk.length()).map { i ->
+                    val x = bk.getJSONObject(i)
+                    Booking(Btb.parseTime(x.optString("time")), x.optString("game"), x.optString("who"),
+                        x.optInt("players"), x.optString("gms"), x.optBoolean("depositPaid"), x.optBoolean("done"))
+                },
+                depositsDue = o.optInt("depositsDue", -1),
+                requests = o.optInt("requests", -1),
+                messages = o.optInt("messages", -1),
+                jobs = o.optInt("jobs", -1),
+                error = if (o.isNull("error")) null else o.optString("error"),
+            )
+        }
+    }
+}
+
+object Store {
+    private const val PREFS = "btb_widgets"
+
+    fun load(context: Context): Snapshot {
+        if (!Api.isSignedIn(context)) return Snapshot.empty(false)
+        val s = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("snapshot", null)
+            ?: return Snapshot.empty(true)
+        return try { Snapshot.fromJson(s) } catch (e: Exception) { Snapshot.empty(true) }
+    }
+
+    fun save(context: Context, snap: Snapshot) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString("snapshot", snap.toJson()).apply()
+    }
+
+    /** Keep the last good data, but note that this update failed. */
+    fun saveError(context: Context, message: String) {
+        val old = load(context)
+        save(context, old.copy(error = message))
+    }
+
+    fun clear(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
+    }
+}
+
+/** Reads today's BtB information, using the same filters as the front desk screen. */
+object Loader {
+    private val NOT_A_GAME = "cancelled,abandoned,group_request,enquiry,waitlist,requested,time_request"
+
+    fun load(context: Context): Snapshot {
+        val today = LocalDate.now(Btb.NZ).toString()
+        val me = Api.staffId(context)
+        val owner = Api.isOwner(context)
+
+        // Staff names, for shifts and GMs.
+        val names = HashMap<String, String>()
+        try {
+            val staff = Api.getJson(context, "staff?select=id,name") as JSONArray
+            for (i in 0 until staff.length()) {
+                val s = staff.getJSONObject(i)
+                names[s.getString("id")] = s.optString("name", "")
+            }
+        } catch (_: Exception) { }
+        fun nameOf(id: String) = if (id == me) "You" else names[id]?.takeIf { it.isNotBlank() } ?: "Staff"
+
+        // Shifts today (joined up when one runs straight into the next, like the front desk does).
+        val rawShifts = Api.getJson(
+            context,
+            "assigned_shifts?shift_date=eq.$today&status=neq.open&staff_id=not.is.null" +
+                "&order=custom_start_time&select=staff_id,custom_start_time,custom_end_time,is_standby"
+        ) as JSONArray
+        data class S(val id: String, val start: LocalTime, var end: LocalTime?, val standby: Boolean)
+        val merged = ArrayList<S>()
+        for (i in 0 until rawShifts.length()) {
+            val r = rawShifts.getJSONObject(i)
+            val start = Btb.parseTime(r.optString("custom_start_time")) ?: continue
+            val end = Btb.parseTime(r.optString("custom_end_time"))
+            val id = r.optString("staff_id")
+            val standby = r.optBoolean("is_standby", false)
+            val prev = merged.find { it.id == id && it.standby == standby && it.end == start }
+            if (prev != null) prev.end = end else merged.add(S(id, start, end, standby))
+        }
+        merged.sortBy { it.start }
+        val shifts = merged.map {
+            Shift(it.start, it.end, if (it.id == me) "You at BtB" else nameOf(it.id), it.standby)
+        }
+
+        // Today's games.
+        val raw = Api.getJson(
+            context,
+            "game_bookings?booking_date=eq.$today&status=not.in.($NOT_A_GAME)&order=slot_time" +
+                "&select=game_name,slot_time,time_tbc,players_booked,assigned_staff_ids,deposit_paid,done," +
+                "clients(first_name,last_name)"
+        ) as JSONArray
+        val bookings = (0 until raw.length()).map { i ->
+            val b = raw.getJSONObject(i)
+            val c = b.optJSONObject("clients")
+            val who = c?.let {
+                it.optString("last_name").takeIf { s -> s.isNotBlank() && s != "null" }
+                    ?: it.optString("first_name").takeIf { s -> s.isNotBlank() && s != "null" }
+            } ?: ""
+            val gmIds = b.optJSONArray("assigned_staff_ids")
+            val gms = if (gmIds == null) "" else (0 until gmIds.length()).joinToString(", ") { nameOf(gmIds.getString(it)) }
+            Booking(
+                time = if (b.optBoolean("time_tbc")) null else Btb.parseTime(b.optString("slot_time")),
+                game = b.optString("game_name", "Game"),
+                who = who,
+                players = b.optInt("players_booked", 0),
+                gms = gms,
+                depositPaid = b.optBoolean("deposit_paid", false),
+                done = b.optBoolean("done", false),
+            )
+        }
+
+        // The "Needs you" numbers. Each is read on its own: if one isn't allowed for this login it shows "–".
+        fun safeCount(path: String) = try { Api.count(context, path) } catch (e: ApiException) {
+            if (e.status == 401) throw e else -1
+        }
+        val depositsDue = safeCount(
+            "game_bookings?booking_date=eq.$today&status=eq.confirmed&deposit_paid=eq.false&select=id"
+        )
+        val requests = safeCount(
+            "game_bookings?booking_date=gte.$today&status=in.(requested,time_request,group_request)&select=id"
+        )
+        val messages = safeCount(
+            "client_interactions?direction=eq.inbound&to_do=eq.true&to_do_done=eq.false&select=id"
+        )
+        val jobs = try {
+            val path = if (owner) "cl_todos?status=eq.open&owners_only=eq.true&select=due_date,remind_days"
+            else "cl_todos?status=eq.open&assigned_staff_id=eq.$me&select=due_date,remind_days"
+            val rows = Api.getJson(context, path) as JSONArray
+            val d = LocalDate.parse(today)
+            (0 until rows.length()).count { i ->
+                val r = rows.getJSONObject(i)
+                val due = r.optString("due_date")
+                if (due.isBlank() || due == "null") true
+                else !LocalDate.parse(due).minusDays(r.optLong("remind_days", 0)).isAfter(d)
+            }
+        } catch (e: ApiException) {
+            if (e.status == 401) throw e else -1
+        }
+
+        return Snapshot(
+            signedIn = true,
+            updatedAt = System.currentTimeMillis(),
+            date = today,
+            isOwner = owner,
+            shifts = shifts,
+            bookings = bookings,
+            depositsDue = depositsDue,
+            requests = requests,
+            messages = messages,
+            jobs = jobs,
+            error = null,
+        )
+    }
+
+    /** "in 1 hr 25 min" until a time today. */
+    fun untilText(t: LocalTime): String {
+        val now = ZonedDateTime.now(Btb.NZ)
+        val mins = java.time.Duration.between(now.toLocalTime(), t).toMinutes()
+        return when {
+            mins <= 0 -> "starting now"
+            mins < 60 -> "in $mins min"
+            mins % 60 == 0L -> "in ${mins / 60} hr"
+            else -> "in ${mins / 60} hr ${mins % 60} min"
+        }
+    }
+}

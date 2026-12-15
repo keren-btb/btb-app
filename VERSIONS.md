@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## BtB Android app with home screen widgets (2026-12-15)
+New, in its own folder; no web page, database or website file changed.
+- android/ v1.0.0 (build 1): small Android app. The icon opens the BtB web app; four home screen widgets: Today at BtB (shifts and bookings), Needs you (deposits due, booking requests, customer messages, jobs), Next game, Quick open. Staff sign in with their BtB app email and password (only the session is kept on the phone). Reads only, as the signed-in person; widgets update about every 15 minutes or with ↻.
+- .github/workflows/android.yml: GitHub builds the app whenever android/ changes and puts the install file (.apk) on the repo's Releases page. Signing key made from the BTB_SIGNING_SEED secret (android/tools/make_signing_key.py); without it, a test build.
+
 ## App test fixes, Option A: page fixes only (2026-12-14)
 From the full app test (findings in the project files, app-test/2026-12-14_app_test_findings.md). No database, data or email changes.
 - btb_app.html v16.6.22 — 'Invoice' in 'Deposit paid?' no longer marks the deposit paid (saved as to be invoiced); Waiver button, 'Copy booking link' and the wishlist open the customer pages in /book/; Add booking / Add package can't be double-tapped; a failed client lookup stops the booking instead of making a duplicate client; deleting a game only takes it off the list if the database deleted it (and says why if it can't); booking settings can be 0 and only say Saved when saved (also business details, website wording, card surcharge); 'Send it' says when the email wasn't sent and why; removing staff asks first; adding staff, training, game photos, the games list and shift times say if they didn't save; walk-in time 2:58pm rounds to 3:00pm; names with an apostrophe no longer break the Help button; Gamemaster logins see other staff names (staff_names()); logging out reloads the app; 'today' moves on after midnight; day counts only count confirmed/completed bookings (requests shown as 'not booked yet'); rescheduling to another month loads that month.
