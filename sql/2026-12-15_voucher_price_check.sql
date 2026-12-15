@@ -1,4 +1,4 @@
--- App test fix B2 (finding #45, voucher money). NOT APPLIED. Waiting for Keren's yes.
+-- App test fix B2 (finding #45, voucher money). APPLIED 15 Dec 2026 on Keren's yes (migration voucher_price_check; btb-public v7 deployed, checked same as this repo file).
 -- Goes with the btb-public v7 change (edge-functions/btb-public/index.ts): both go on together.
 --
 -- Before: the online price check accepted a voucher code that was already used on another booking, and never
