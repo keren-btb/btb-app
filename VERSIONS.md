@@ -7,6 +7,7 @@ Newest entry per file goes at the top of that file's list.
 ---
 
 ## BtB Android app with home screen widgets (2026-12-15)
+- android/ v1.2.0 (build 8): its own app icon, Keren's pick Option C (white, navy BtB, teal and orange tiles), so it looks different from the teal BtB Staff web app icon. Name under the icon stays 'BtB'.
 - android/ v1.1.0 (build 7): looks closer to the mockup after Keren tried build 6. Quick open has drawn navy line icons (res/drawable) instead of emoji. Needs you and Next game headers show just the title (no time or ↻; Today at BtB keeps them). Needs you tiles size their text to the room they have, so 'due', 'requests', 'messages' and 'jobs' aren't cut off on small widgets.
 - android/ v1.0.4 (build 6): Today at BtB says 'Loading…' before its first update, instead of 'No shifts today' and 'No games booked today'.
 - android/ v1.0.3 (build 5): money worked out like the front desk (new Money.kt): booking chips are Paid / Deposit paid / Not paid from payments, deposit and total (invoices still pending don't count; usual deposit from Settings > Booking config, else $35); 'Deposits due' counts only confirmed games owing a deposit (not when no deposit is asked, something is already paid, or a walk-in today). More checks added for this.
