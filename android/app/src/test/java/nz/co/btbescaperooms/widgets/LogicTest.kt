@@ -64,7 +64,7 @@ class LogicTest {
     }
 
     private fun booking(h: Int, m: Int, done: Boolean = false) =
-        Booking(LocalTime.of(h, m), "Sherlock", "Smith", 4, "Jorja", false, done)
+        Booking(LocalTime.of(h, m), "Sherlock", "Smith", 4, "Jorja", Money.NOT_PAID, done)
 
     @Test fun savedDataComesBackTheSame() {
         val today = LocalDate.now(Btb.NZ).toString()
@@ -72,7 +72,7 @@ class LogicTest {
             true, 123L, today, true,
             listOf(Shift(LocalTime.of(10, 0), LocalTime.of(16, 30), "You at BtB", false),
                 Shift(LocalTime.of(10, 0), null, "James", true)),
-            listOf(booking(11, 0), Booking(null, "Gregg in the Box", "", 0, "", true, false)),
+            listOf(booking(11, 0), Booking(null, "Gregg in the Box", "", 0, "", "", false)),
             2, 1, 0, -1, null,
         )
         assertEquals(snap, Snapshot.fromJson(snap.toJson()))
@@ -91,5 +91,35 @@ class LogicTest {
         assertEquals(LocalTime.of(14, 30), snap.nextGame(LocalTime.of(11, 6))?.time)
         assertNull(snap.nextGame(LocalTime.of(15, 0)))
         assertNull(snap.copy(date = "2000-01-01").nextGame(LocalTime.of(9, 0)))
+    }
+
+    private fun b(vararg pairs: Pair<String, Any?>) = JSONObject().apply {
+        put("status", "confirmed"); put("booking_date", "2026-12-16"); put("total_amount", 105)
+        pairs.forEach { (k, v) -> put(k, v ?: JSONObject.NULL) }
+    }
+
+    @Test fun moneyLikeTheFrontDesk() {
+        // Badge
+        assertEquals(Money.NOT_PAID, Money.badge(b(), 35.0))
+        assertEquals(Money.DEPOSIT_PAID, Money.badge(b("deposit_paid" to true), 35.0))
+        assertEquals(Money.DEPOSIT_PAID, Money.badge(b("deposit_paid" to true, "deposit_amount" to "50.00"), 35.0))
+        assertEquals(Money.PAID, Money.badge(b("payments" to "[{\"amount\":105,\"method\":\"eftpos\"}]"), 35.0))
+        assertEquals(Money.PAID, Money.badge(b("deposit_paid" to true, "payments" to "[{\"amount\":70}]"), 35.0))
+        assertEquals(Money.NOT_PAID, Money.badge(b("payments" to "[{\"amount\":105,\"method\":\"invoice\",\"status\":\"pending\"}]"), 35.0))
+        assertEquals("", Money.badge(b("total_amount" to null), 35.0))
+        // Deposit owed
+        assertTrue(Money.depositIsOwed(b(), "2026-12-16"))
+        assertFalse(Money.depositIsOwed(b("deposit_paid" to true), "2026-12-16"))
+        assertFalse(Money.depositIsOwed(b("deposit_amount" to 0), "2026-12-16"))
+        assertFalse(Money.depositIsOwed(b("payments" to "[{\"amount\":20}]"), "2026-12-16"))
+        assertFalse(Money.depositIsOwed(b("source" to "walkin"), "2026-12-16"))
+        assertTrue(Money.depositIsOwed(b("source" to "walkin"), "2026-12-15"))
+        assertFalse(Money.depositIsOwed(b("status" to "requested"), "2026-12-16"))
+        assertFalse(Money.depositIsOwed(b("total_amount" to null), "2026-12-16"))
+        // Usual deposit from Settings
+        assertEquals(40.0, Money.defaultDeposit("{\"depositAmount\":40}"), 0.001)
+        assertEquals(40.0, Money.defaultDeposit(JSONObject().put("depositAmount", "40")), 0.001)
+        assertEquals(35.0, Money.defaultDeposit(null), 0.001)
+        assertEquals(35.0, Money.defaultDeposit("{}"), 0.001)
     }
 }

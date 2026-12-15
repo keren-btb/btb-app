@@ -191,9 +191,14 @@ class TodayWidget : GlanceAppWidget() {
                         if (bits.isNotEmpty()) Text(bits.joinToString(" · "), style = style(12.sp, Btb.SEC), maxLines = 1)
                     }
                     Spacer(GlanceModifier.width(6.dp))
-                    if (b.done) Chip("Done", Btb.CYAN_BG, Btb.NAVY)
-                    else if (b.depositPaid) Chip("Deposit paid", Btb.GREEN_BG, Btb.GREEN_TX)
-                    else Chip("Deposit due", Btb.AMBER_BG, Btb.AMBER_TX)
+                    // Same badges as the front desk: Paid / Deposit paid / Not paid.
+                    when {
+                        b.done -> Chip("Done", Btb.CYAN_BG, Btb.NAVY)
+                        b.pay == Money.PAID -> Chip("Paid", Btb.GREEN_BG, Btb.GREEN_TX)
+                        b.pay == Money.DEPOSIT_PAID -> Chip("Deposit paid", Btb.CYAN_BG, Btb.NAVY)
+                        b.pay == Money.NOT_PAID -> Chip("Not paid", Btb.AMBER_BG, Btb.AMBER_TX)
+                        else -> {}
+                    }
                 }
             }
         }

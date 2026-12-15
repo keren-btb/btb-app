@@ -15,7 +15,7 @@ data class Booking(
     val who: String,
     val players: Int,
     val gms: String,
-    val depositPaid: Boolean,
+    val pay: String, // Money.PAID, DEPOSIT_PAID, NOT_PAID, or "" (no price)
     val done: Boolean,
 )
 
@@ -55,7 +55,7 @@ data class Snapshot(
             bookings.forEach {
                 put(JSONObject().put("time", it.time?.toString() ?: JSONObject.NULL)
                     .put("game", it.game).put("who", it.who).put("players", it.players)
-                    .put("gms", it.gms).put("depositPaid", it.depositPaid).put("done", it.done))
+                    .put("gms", it.gms).put("pay", it.pay).put("done", it.done))
             }
         })
         .toString()
@@ -82,7 +82,7 @@ data class Snapshot(
                 bookings = (0 until bk.length()).map { i ->
                     val x = bk.getJSONObject(i)
                     Booking(Btb.parseTime(x.optString("time")), x.optString("game"), x.optString("who"),
-                        x.optInt("players"), x.optString("gms"), x.optBoolean("depositPaid"), x.optBoolean("done"))
+                        x.optInt("players"), x.optString("gms"), x.optString("pay"), x.optBoolean("done"))
                 },
                 depositsDue = o.optInt("depositsDue", -1),
                 requests = o.optInt("requests", -1),
@@ -167,11 +167,18 @@ object Loader {
             Shift(it.start, it.end, if (it.id == me) "You at BtB" else nameOf(it.id), it.standby)
         }
 
+        // The usual deposit (Settings > Booking config), for bookings with no deposit amount saved.
+        val defaultDeposit = try {
+            val rows = Api.getJson(context, "settings?key=eq.btb_booking_config&select=value") as JSONArray
+            Money.defaultDeposit(if (rows.length() > 0) rows.getJSONObject(0).opt("value") else null)
+        } catch (e: ApiException) { if (e.status == 401) throw e; 35.0 } catch (_: Exception) { 35.0 }
+
         // Today's games.
         val raw = Api.getJson(
             context,
             "game_bookings?booking_date=eq.$today&status=not.in.($NOT_A_GAME)&order=slot_time" +
-                "&select=game_name,slot_time,time_tbc,players_booked,assigned_staff_ids,deposit_paid,done," +
+                "&select=game_name,booking_date,status,source,slot_time,time_tbc,players_booked,assigned_staff_ids," +
+                "total_amount,deposit_amount,deposit_paid,payments,done," +
                 "clients(first_name,last_name)"
         ) as JSONArray
         val bookings = (0 until raw.length()).map { i ->
@@ -188,7 +195,7 @@ object Loader {
                 who = who,
                 players = b.optInt("players_booked", 0),
                 gms = gms,
-                depositPaid = b.optBoolean("deposit_paid", false),
+                pay = Money.badge(b, defaultDeposit),
                 done = b.optBoolean("done", false),
             )
         }
@@ -197,9 +204,9 @@ object Loader {
         fun safeCount(path: String) = try { Api.count(context, path) } catch (e: ApiException) {
             if (e.status == 401) throw e else -1
         }
-        val depositsDue = safeCount(
-            "game_bookings?booking_date=eq.$today&status=eq.confirmed&deposit_paid=eq.false&select=id"
-        )
+        // Deposits not paid today: the same test as the front desk (no deposit asked for, something already
+        // paid, or a walk-in today: not counted).
+        val depositsDue = (0 until raw.length()).count { Money.depositIsOwed(raw.getJSONObject(it), today) }
         val requests = safeCount(
             "game_bookings?booking_date=gte.$today&status=in.(requested,time_request,group_request)&select=id"
         )
