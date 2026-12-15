@@ -7,6 +7,7 @@ Newest entry per file goes at the top of that file's list.
 ---
 
 ## BtB Android app with home screen widgets (2026-12-15)
+- android/ v1.0.2 (build 3): game masters' names show on the widgets (assigned_staff_ids is a text list; names come from staff_names() first, like the front desk); 'Staff jobs' for non-owners counts the open staff jobs given to them or to nobody (as on the front desk). GitHub also runs Android's checker (lint) and prints what it finds.
 - android/ v1.0.1 (build 2): sign in with your first name, like the BtB web app (a name with no @ becomes name@btbescaperooms.co.nz; capitals don't matter).
 New, in its own folder; no web page, database or website file changed.
 - android/ v1.0.0 (build 1): small Android app. The icon opens the BtB web app; four home screen widgets: Today at BtB (shifts and bookings), Needs you (deposits due, booking requests, customer messages, jobs), Next game, Quick open. Staff sign in with their BtB app email and password (only the session is kept on the phone). Reads only, as the signed-in person; widgets update about every 15 minutes or with ↻.

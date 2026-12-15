@@ -227,7 +227,7 @@ class NeedsYouWidget : GlanceAppWidget() {
                 Row(GlanceModifier.fillMaxWidth().defaultWeight()) {
                     Tile(num(snap.messages), "Customer", "messages", Btb.CYAN_BG, Btb.NAVY, Btb.PAGE_MESSAGES, big)
                     Spacer(GlanceModifier.width(6.dp))
-                    Tile(num(snap.jobs), if (snap.isOwner) "Owner" else "My", "jobs", Btb.PURPLE_BG, Btb.PURPLE_TX, Btb.PAGE_TASK_HUB, big)
+                    Tile(num(snap.jobs), if (snap.isOwner) "Owner" else "Staff", "jobs", Btb.PURPLE_BG, Btb.PURPLE_TX, Btb.PAGE_TASK_HUB, big)
                 }
             }
         }

@@ -129,15 +129,20 @@ object Loader {
         val me = Api.staffId(context)
         val owner = Api.isOwner(context)
 
-        // Staff names, for shifts and GMs.
+        // Staff names, for shifts and GMs. Like the front desk: the database's staff_names() first (game
+        // masters can only read their own staff row), then the staff table (owners and managers).
         val names = HashMap<String, String>()
-        try {
-            val staff = Api.getJson(context, "staff?select=id,name") as JSONArray
-            for (i in 0 until staff.length()) {
-                val s = staff.getJSONObject(i)
-                names[s.getString("id")] = s.optString("name", "")
+        fun addNames(rows: Any?) {
+            if (rows !is JSONArray) return
+            for (i in 0 until rows.length()) {
+                val s = rows.optJSONObject(i) ?: continue
+                val id = s.optString("id")
+                val n = s.optString("name")
+                if (id.isNotBlank() && n.isNotBlank() && n != "null") names[id] = n
             }
-        } catch (_: Exception) { }
+        }
+        try { addNames(Api.rpc(context, "staff_names")) } catch (e: ApiException) { if (e.status == 401) throw e } catch (_: Exception) { }
+        try { addNames(Api.getJson(context, "staff?select=id,name")) } catch (e: ApiException) { if (e.status == 401) throw e } catch (_: Exception) { }
         fun nameOf(id: String) = if (id == me) "You" else names[id]?.takeIf { it.isNotBlank() } ?: "Staff"
 
         // Shifts today (joined up when one runs straight into the next, like the front desk does).
@@ -176,8 +181,11 @@ object Loader {
                 it.optString("last_name").takeIf { s -> s.isNotBlank() && s != "null" }
                     ?: it.optString("first_name").takeIf { s -> s.isNotBlank() && s != "null" }
             } ?: ""
-            val gmIds = b.optJSONArray("assigned_staff_ids")
-            val gms = if (gmIds == null) "" else (0 until gmIds.length()).joinToString(", ") { nameOf(gmIds.getString(it)) }
+            // assigned_staff_ids is saved as text holding a JSON list, e.g. ["uuid"].
+            val gmIds: JSONArray = b.optJSONArray("assigned_staff_ids") ?: try {
+                JSONArray(b.optString("assigned_staff_ids").takeIf { it.startsWith("[") } ?: "[]")
+            } catch (_: Exception) { JSONArray() }
+            val gms = (0 until gmIds.length()).joinToString(", ") { nameOf(gmIds.optString(it)) }
             Booking(
                 time = if (b.optBoolean("time_tbc")) null else Btb.parseTime(b.optString("slot_time")),
                 game = b.optString("game_name", "Game"),
@@ -204,7 +212,10 @@ object Loader {
         )
         val jobs = try {
             val path = if (owner) "cl_todos?status=eq.open&owners_only=eq.true&select=due_date,remind_days"
-            else "cl_todos?status=eq.open&assigned_staff_id=eq.$me&select=due_date,remind_days"
+            // Staff: the staff jobs the front desk lists, given to them or to nobody.
+            else "cl_todos?status=eq.open&owners_only=eq.false&" +
+                (if (me != null) "or=(assigned_staff_id.is.null,assigned_staff_id.eq.$me)" else "assigned_staff_id=is.null") +
+                "&select=due_date,remind_days"
             val rows = Api.getJson(context, path) as JSONArray
             val d = LocalDate.parse(today)
             (0 until rows.length()).count { i ->

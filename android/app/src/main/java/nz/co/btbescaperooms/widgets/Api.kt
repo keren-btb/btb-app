@@ -112,6 +112,13 @@ object Api {
         return if (t.startsWith("[")) JSONArray(t) else JSONObject(t)
     }
 
+    /** POST to a database function (rest/v1/rpc/...), as the signed-in person. */
+    fun rpc(context: Context, name: String, body: String = "{}"): Any {
+        val res = request("POST", "${Btb.SUPABASE_URL}/rest/v1/rpc/$name", body, accessToken(context))
+        val t = res.body.trim()
+        return if (t.startsWith("[")) JSONArray(t) else if (t.startsWith("{")) JSONObject(t) else JSONArray()
+    }
+
     /** How many rows match (uses the Content-Range header, so no rows are downloaded). */
     fun count(context: Context, path: String): Int {
         val sep = if (path.contains("?")) "&" else "?"

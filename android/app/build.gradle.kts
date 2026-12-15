@@ -12,8 +12,8 @@ android {
         applicationId = "nz.co.btbescaperooms.widgets"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
     }
 
     // Signing: if a keystore is given (BTB_KEYSTORE_FILE etc.), release builds use it, so every
@@ -42,6 +42,10 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+    lint {
+        abortOnError = false
+        textReport = true
+    }
 }
 
 dependencies {
