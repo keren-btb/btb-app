@@ -62,6 +62,7 @@ object Sync {
         NeedsYouWidget().updateAll(context)
         NextGameWidget().updateAll(context)
         QuickOpenWidget().updateAll(context)
+        AllInOneWidget().updateAll(context)
     }
 }
 

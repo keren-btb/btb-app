@@ -7,6 +7,7 @@ Newest entry per file goes at the top of that file's list.
 ---
 
 ## BtB Android app with home screen widgets (2026-12-15)
+- android/ v1.3.0 (build 9): new 'BtB all in one' widget (next game bar, 4 Needs you tiles in a row, today's shifts and bookings, Quick open buttons) so Keren doesn't have to fit 4 widgets together. Bigger text in every widget (about a quarter bigger). The 4 separate widgets stay.
 - android/ v1.2.0 (build 8): its own app icon, Keren's pick Option C (white, navy BtB, teal and orange tiles), so it looks different from the teal BtB Staff web app icon. Name under the icon stays 'BtB'.
 - android/ v1.1.0 (build 7): looks closer to the mockup after Keren tried build 6. Quick open has drawn navy line icons (res/drawable) instead of emoji. Needs you and Next game headers show just the title (no time or ↻; Today at BtB keeps them). Needs you tiles size their text to the room they have, so 'due', 'requests', 'messages' and 'jobs' aren't cut off on small widgets.
 - android/ v1.0.4 (build 6): Today at BtB says 'Loading…' before its first update, instead of 'No shifts today' and 'No games booked today'.
