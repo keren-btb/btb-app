@@ -6,6 +6,14 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## btb_app.html v16.7.2 + today-request edge function v1.0.2 (16 Dec 2026)
+- Every email the app sends a customer now goes on their Emails list (Clients page):
+  - 'Send booking link' (from the calendar) is saved there when the email belongs to one client.
+  - The booking-cancelled email saves its wording, not just its subject.
+  - Time-for-today requests: 'Sorry, we can't fit you in today' and 'How about another time today?' are saved with their wording.
+- Already saved before this: booking confirmations, enquiry/template replies, invoices, gift vouchers, booking request received/cancelled, and POS receipts (pos.html 1.9.58).
+- Not saved: a POS receipt for a products-only sale with no customer picked, and a booking link sent to an email that isn't a client yet (there is no client to put it on).
+
 ## pos.html v1.9.58 (16 Dec 2026)
 - Email a receipt on a booking or package: ticking it no longer sends straight away. The receipt goes by itself once the booking is fully paid, and the Fully paid box says it was sent instead of asking again. With the tick off, the Fully paid box still asks as before.
 - A "Send now" button stays, for a receipt before it's paid (labelled as showing what is still owing) or to send it again once paid.
