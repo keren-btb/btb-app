@@ -6,6 +6,12 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Client search while booking, and Add to this group (2026-12-16)
+Keren's Options A and B, after a group added VR Hour and the quick fix made a second, blank client record. No database change; the public booking page is not touched.
+- btb_app.html v16.7.0: New booking and New package forms: typing a name, phone (digits only, +64 = 0) or email lists matching clients from Clients; 'Use this client' puts the booking on that client (green box, 'Not them' to undo; changing the name takes the link off). Staff only: the page needs a staff login and the database only lets each login see the clients it may see. New 'Add to this group' in a booking's ⋮ menu (in-house bookings): New booking for the same client and day, starting when their game ends, same players and occasion, deposit 0, no confirmation email (all changeable); staff pick what they're adding. Saving gives both bookings one group_booking_id (POS shows one bill), adds a note, and gives the first booking the client if it had none. ?quick=group&add_to=<id> opens it (used by the front desk). The form asks you to pick a game if none is picked.
+- front_desk.html v1.9.0: game pop-up has 'Add to this group' (opens the above and comes back to the front desk).
+- help.html / manuals/staff-guide.md: New booking, Package, ⋯ menu and Front desk sections say how to use both.
+
 ## BtB Android app with home screen widgets (2026-12-15)
 - android/ v1.3.0 (build 9): new 'BtB all in one' widget (next game bar, 4 Needs you tiles in a row, today's shifts and bookings, Quick open buttons) so Keren doesn't have to fit 4 widgets together. Bigger text in every widget (about a quarter bigger). The 4 separate widgets stay.
 - android/ v1.2.0 (build 8): its own app icon, Keren's pick Option C (white, navy BtB, teal and orange tiles), so it looks different from the teal BtB Staff web app icon. Name under the icon stays 'BtB'.

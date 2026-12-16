@@ -110,6 +110,7 @@ body.fd-form-only #walkinForm{position:fixed;inset:0;z-index:950;margin:0;border
       <div id="quickBookPopup" class="qb-popup" style="display:none"></div>
       <div class="form-wrap" id="walkinForm" style="display:none">
         <div class="form-title"><i class="ti ti-door-enter"></i> New booking<span id="wDateLabel"></span></div>
+        <div id="wGroupBanner" style="display:none"></div>
         <div class="form-2col">
           <div><div class="form-label">Time</div><input class="form-input" type="time" id="wTime"></div>
           <div><div class="form-label">Players</div><input class="form-input" type="number" id="wPlayers" min="1" max="30" data-stepper></div>
@@ -141,9 +142,12 @@ body.fd-form-only #walkinForm{position:fixed;inset:0;z-index:950;margin:0;border
           <div class="form-row" id="wGmFeeRow"><div class="form-label">Game master fee ($) — optional</div><input class="form-input" type="number" id="wGmFee" min="0" step="0.01" oninput="updateWalkinHireUI()"></div>
           <div id="wHireInfo" style="font-size:12px;color:#4b5563"></div>
         </div>
-        <div class="form-row"><div class="form-label">Customer name</div><input class="form-input" type="text" id="wName"></div>
-        <div class="form-row"><div class="form-label">Phone</div><input class="form-input" type="tel" id="wPhone"></div>
-        <div class="form-row"><div class="form-label">Email (optional)</div><input class="form-input" type="email" id="wEmail"></div>
+        <!-- v16.7.0: typing a name, phone or email shows matching clients to pick from (staff only; this page needs a staff login) -->
+        <div id="wClientLinked" style="display:none"></div>
+        <div class="form-row"><div class="form-label">Customer name</div><input class="form-input" type="text" id="wName" autocomplete="off" oninput="csInput('w','name')"></div>
+        <div class="form-row"><div class="form-label">Phone</div><input class="form-input" type="tel" id="wPhone" autocomplete="off" oninput="csInput('w','phone')"></div>
+        <div class="form-row"><div class="form-label">Email (optional)</div><input class="form-input" type="email" id="wEmail" autocomplete="off" oninput="csInput('w','email')"></div>
+        <div id="wClientPick" style="display:none"></div>
         <!-- v16.6.1: same questions as the online booking form -->
         <div class="form-row"><div class="form-label">What's the occasion?</div>
           <select class="form-select" id="wOccasion" onchange="walkinOccasionUI()">
@@ -208,11 +212,13 @@ body.fd-form-only #walkinForm{position:fixed;inset:0;z-index:950;margin:0;border
           </div>
           <div id="pkOrder"></div>
           <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#4b5563;margin-top:6px;cursor:pointer"><input type="checkbox" id="pkShowPrices" onchange="document.getElementById('pkRooms').classList.toggle('show-prices',this.checked)"> Show / change prices (normally worked out per person)</label></div>
-        <div class="form-row"><div class="form-label">Customer name</div><input class="form-input" type="text" id="pkName"></div>
+        <div id="pkClientLinked" style="display:none"></div>
+        <div class="form-row"><div class="form-label">Customer name</div><input class="form-input" type="text" id="pkName" autocomplete="off" oninput="csInput('pk','name')"></div>
         <div class="form-2col">
-          <div><div class="form-label">Phone</div><input class="form-input" type="tel" id="pkPhone"></div>
-          <div><div class="form-label">Email (optional)</div><input class="form-input" type="email" id="pkEmail"></div>
+          <div><div class="form-label">Phone</div><input class="form-input" type="tel" id="pkPhone" autocomplete="off" oninput="csInput('pk','phone')"></div>
+          <div><div class="form-label">Email (optional)</div><input class="form-input" type="email" id="pkEmail" autocomplete="off" oninput="csInput('pk','email')"></div>
         </div>
+        <div id="pkClientPick" style="display:none"></div>
         <div class="form-row pk-hire"><div class="form-label">Venue address</div><input class="form-input" type="text" id="pkVenue"></div>
         <div class="form-row pk-hire"><div class="form-label">Contact phone at venue (optional)</div><input class="form-input" type="tel" id="pkVenuePhone"></div>
         <div class="form-row pk-hire"><div class="form-label">Game master</div>
@@ -1096,6 +1102,7 @@ function toggleWalkin(){
   walkinOpen=!walkinOpen;
   if(walkinOpen&&pkOpen)togglePkg();
   if(!walkinOpen){walkinClientId=null;walkinClientOrig=null}
+  walkinGroupFrom=null;wgShowBanner();csReset('w');csCache=null; // v16.7.0
   const form=document.getElementById('walkinForm');
   form.style.display=walkinOpen?'':'none';
   if(walkinOpen){
@@ -1140,14 +1147,20 @@ function checkQuickBookDeepLink(){
   const params=new URLSearchParams(location.search);
   const gid=params.get('quick');if(!gid)return;
   const t=params.get('time')||'';
+  const addTo=params.get('add_to')||''; // v16.7.0: ?quick=group&add_to=<booking id> = Add to this group from the front desk
   fromFrontDesk=params.get('from')==='front_desk';
-  params.delete('quick');params.delete('time');params.delete('from');
+  params.delete('quick');params.delete('time');params.delete('from');params.delete('add_to');
   const qs=params.toString();
   history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash);
   const go=(n)=>{
+    if(gid==='group'&&/^[0-9a-f-]{36}$/i.test(addTo)){
+      if(!games.length&&n<40){setTimeout(()=>go(n+1),250);return}
+      startAddToGroup(addTo);
+    }else{
     if(!games.find(g=>g.id===gid)){if(n<40){setTimeout(()=>go(n+1),250);return}alert('Could not find that game to book.');return}
     try{setView('cal')}catch(e){}
     if(/^\d{2}:\d{2}$/.test(t))quickWalkin(gid,t);else{quickWalkin(gid,document.getElementById('wTime').value)}
+    }
     if(fromFrontDesk&&!document.getElementById('fdBack')){
       const a=document.createElement('a');a.id='fdBack';a.href='front_desk.html';a.textContent='← Back to the front desk';
       a.setAttribute('style','position:fixed;left:12px;bottom:12px;z-index:9999;background:#07b4c5;color:#fff;font-weight:700;padding:14px 18px;border-radius:14px;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:16px');
@@ -1187,7 +1200,7 @@ function updateWalkinHireUI(){
 // all sharing a group_booking_id, so POS already shows them as ONE combined item/invoice.
 function togglePkg(){
   pkOpen=!pkOpen;
-  pkClientId=null;pkClientOrig=null;pkFromGroupReq=null;
+  pkClientId=null;pkClientOrig=null;pkFromGroupReq=null;csReset('pk');csCache=null; // v16.7.0
   const f=document.getElementById('pkgForm');
   f.style.display=pkOpen?'':'none';
   if(pkOpen){
@@ -1534,7 +1547,7 @@ async function submitInhousePkg(){
     if(pkFromGroupReq){const gq=pkFromGroupReq;pkFromGroupReq=null;try{await markGroupRequestDone(gq,'booked as a package')}catch(e){alert('The package is booked, but the group request could not be closed — use Close request on its card. ('+e.message+')')}}
   }catch(e){alert('Error: '+e.message);btn.disabled=false;return}
   btn.disabled=false;
-  pkOpen=false;pkGMs=[];pkExtras=[];pkClientId=null;pkClientOrig=null;document.getElementById('pkgForm').style.display='none';
+  pkOpen=false;pkGMs=[];pkExtras=[];pkClientId=null;pkClientOrig=null;csReset('pk');document.getElementById('pkgForm').style.display='none';
   const [yy,mm,dd]=date.split('-').map(Number);
   viewYear=yy;viewMonth=mm;selectedDate=dd;
   bookings=bookings.filter(b=>!(b.month===viewMonth&&b.year===viewYear));
@@ -1602,7 +1615,7 @@ async function submitHirePkg(){
     await pkTakeStock(extrasClean);
     if(document.getElementById('pkInvoice')?.checked)pkInvoiceToast(rows[0].id);
   }catch(e){alert('Error: '+e.message);return}
-  pkOpen=false;pkGMs=[];pkExtras=[];pkClientId=null;pkClientOrig=null;document.getElementById('pkgForm').style.display='none';
+  pkOpen=false;pkGMs=[];pkExtras=[];pkClientId=null;pkClientOrig=null;csReset('pk');document.getElementById('pkgForm').style.display='none';
   viewYear=yy;viewMonth=mm;selectedDate=dd;
   bookings=bookings.filter(b=>!(b.month===viewMonth&&b.year===viewYear));
   await loadBookings(viewMonth,viewYear);
@@ -1610,6 +1623,144 @@ async function submitHirePkg(){
 }
 function renderWalkinGMChips(){
   document.getElementById('wGMChips').innerHTML=staff.map(p=>`<button type="button" class="gm-chip ${walkinGMs.includes(p.id)?'assigned':''}" onclick="toggleWGM('${p.id}')">${walkinGMs.includes(p.id)?'✓ ':''}${escapeHtml(p.name)}</button>`).join('');
+}
+// v16.7.0: CLIENT SEARCH WHILE BOOKING (New booking and New package forms).
+// Typing a name, phone or email shows matching clients from Clients; 'Use this client' puts the booking on that
+// client instead of making a second client record. Staff only: this page needs a staff login, and the database only
+// gives each login the clients it is allowed to see. The public booking page (/book/) has nothing like this.
+let csCache=null,csCacheAt=0,csTimer=null;
+const csForms={w:{name:'wName',phone:'wPhone',email:'wEmail',pick:'wClientPick',linked:'wClientLinked'},pk:{name:'pkName',phone:'pkPhone',email:'pkEmail',pick:'pkClientPick',linked:'pkClientLinked'}};
+function csGetLink(f){return f==='w'?{id:walkinClientId,orig:walkinClientOrig}:{id:pkClientId,orig:pkClientOrig}}
+function csSetLink(f,id,orig){if(f==='w'){walkinClientId=id;walkinClientOrig=orig}else{pkClientId=id;pkClientOrig=orig}}
+// phone compared by digits only, +64 counts as 0 (same as the Clients page)
+function csPhone(p){let s=String(p||'').trim().replace(/^\+\s*64/,'0').replace(/^0064/,'0');s=s.replace(/\D/g,'');if(/^00/.test(s))s=s.replace(/^0+/,'0');return s}
+function csFullName(c){return[c.first_name,c.last_name].filter(Boolean).join(' ')}
+async function csLoad(){
+  if(csCache&&Date.now()-csCacheAt<120000)return csCache;
+  const r=await fetch(`${SB_URL}/rest/v1/clients?select=id,first_name,last_name,email,phone,company,created_at&order=created_at.desc&limit=5000`,{headers:H()});
+  if(!r.ok)throw new Error(await r.text());
+  csCache=await r.json();csCacheAt=Date.now();return csCache;
+}
+// link the form to a client (orig keeps what the profile had, so saving only fills blanks)
+function csLink(f,c){csSetLink(f,c.id,{phone:c.phone||'',email:c.email||'',name:csFullName(c)});csHidePick(f);csShowLinked(f)}
+function csHidePick(f){const el=document.getElementById(csForms[f].pick);if(el){el.style.display='none';el.innerHTML=''}}
+function csReset(f){clearTimeout(csTimer);csHidePick(f);const el=document.getElementById(csForms[f].linked);if(el){el.style.display='none';el.innerHTML=''}}
+function csShowLinked(f){
+  const el=document.getElementById(csForms[f].linked);if(!el)return;
+  const link=csGetLink(f);
+  if(!link.id){el.style.display='none';el.innerHTML='';return}
+  const nm=(link.orig&&link.orig.name)||document.getElementById(csForms[f].name)?.value.trim()||'this client';
+  el.style.display='';
+  el.innerHTML=`<div style="display:flex;align-items:center;gap:8px;background:#ecfdf5;border:2px solid #15803d;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:13px;color:#111827">
+    <i class="ti ti-user-check" style="font-size:20px;color:#15803d"></i>
+    <div style="flex:1;min-width:0">Booking for <b>${escapeHtml(nm)}</b>, who is already in Clients. No new client will be made.</div>
+    <button type="button" onclick="csUnlink('${f}')" style="border:1px solid #374151;background:#fff;color:#111827;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap">Not them</button></div>`;
+}
+function csUnlink(f){csSetLink(f,null,null);csShowLinked(f);csSearch(f)}
+function csInput(f,kind){
+  const link=csGetLink(f);
+  // Changing the name after picking a client means it's someone else, so the link is taken off.
+  // (Phone and email can still be changed: saving only fills blanks on the client's profile, as before.)
+  if(link.id&&kind==='name'&&link.orig&&link.orig.name){
+    if(document.getElementById(csForms[f].name).value.trim().toLowerCase()!==link.orig.name.trim().toLowerCase()){csSetLink(f,null,null);csShowLinked(f)}
+  }
+  if(csGetLink(f).id){csHidePick(f);return}
+  clearTimeout(csTimer);csTimer=setTimeout(()=>csSearch(f),200);
+}
+async function csSearch(f){
+  const F=csForms[f];const el=document.getElementById(F.pick);if(!el)return;
+  if(csGetLink(f).id){csHidePick(f);return}
+  const name=(document.getElementById(F.name)?.value||'').trim().toLowerCase();
+  const phone=csPhone(document.getElementById(F.phone)?.value);
+  const email=(document.getElementById(F.email)?.value||'').trim().toLowerCase();
+  const words=name.split(/\s+/).filter(w=>w.length>=2);
+  if(!words.length&&phone.length<3&&email.length<3){csHidePick(f);return}
+  let list;
+  try{list=await csLoad()}catch(e){
+    console.error('Client search:',e);el.style.display='';
+    el.innerHTML='<div style="border:1px solid #dc2626;border-radius:10px;padding:8px 10px;margin:-4px 0 10px;font-size:13px;color:#111827">Couldn\'t search Clients just now. When you save, the booking still checks Clients by phone or email.</div>';return}
+  if(csGetLink(f).id)return;
+  const hits=[];
+  for(const c of list){
+    let score=0;
+    if(words.length){const hay=[c.first_name,c.last_name,c.company].filter(Boolean).join(' ').toLowerCase();if(words.every(w=>hay.includes(w)))score+=words.length}
+    const cp=csPhone(c.phone);if(phone.length>=3&&cp&&cp.includes(phone))score+=phone.length>=7?5:1;
+    const ce=String(c.email||'').toLowerCase();if(email.length>=3&&ce&&ce.includes(email))score+=email.includes('@')?5:1;
+    if(score>0)hits.push({c,score});
+  }
+  hits.sort((a,b)=>b.score-a.score); // same score: newest client first (list is newest first)
+  const top=hits.slice(0,6);
+  el.style.display='';
+  if(!top.length){el.innerHTML='<div style="border:1px solid #d1d5db;border-radius:10px;padding:8px 10px;margin:-4px 0 10px;font-size:13px;color:#374151">No one in Clients matches yet. A new client will be made when you save.</div>';return}
+  el.innerHTML=`<div style="border:2px solid #07b4c5;border-radius:10px;background:#fff;margin:-4px 0 10px;overflow:hidden">
+    <div style="background:#07b4c5;color:#1a1035;font-weight:700;font-size:13px;padding:6px 10px">Already in Clients? Pick them so the booking goes on their record</div>
+    ${top.map(({c})=>{const det=[c.phone,c.email,c.company].filter(Boolean).map(escapeHtml).join(' · ')||'No phone or email saved';
+      return `<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid #e5e7eb">
+        <div style="flex:1;min-width:0"><div style="font-weight:700;color:#111827;font-size:14px">${escapeHtml(csFullName(c)||'(no name)')}</div><div style="font-size:12px;color:#374151;overflow-wrap:anywhere">${det}</div></div>
+        <button type="button" onclick="csPick('${f}','${c.id}')" style="border:2px solid #07b4c5;background:#fff;color:#111827;border-radius:8px;padding:7px 10px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap">Use this client</button></div>`}).join('')}
+    <div style="padding:6px 10px;font-size:12px;color:#374151;border-top:1px solid #e5e7eb">Not on the list? Carry on typing; a new client is made when you save.</div></div>`;
+}
+function csPick(f,id){
+  const c=(csCache||[]).find(x=>x.id===id);if(!c)return;
+  const F=csForms[f];
+  document.getElementById(F.name).value=csFullName(c);
+  if(c.phone)document.getElementById(F.phone).value=c.phone;
+  if(c.email)document.getElementById(F.email).value=c.email;
+  csLink(f,c);
+}
+
+// v16.7.0: ADD TO THIS GROUP — from a booking's ⋮ menu (or the front desk), start a new booking for the same client,
+// same day, starting when their game ends, linked to the same group so POS shows one bill. Staff pick what they're adding.
+let walkinGroupFrom=null;
+function wgShowBanner(){
+  const el=document.getElementById('wGroupBanner');if(!el)return;
+  const g=walkinGroupFrom;
+  if(!g){el.style.display='none';el.innerHTML='';return}
+  el.style.display='';
+  el.innerHTML=`<div style="display:flex;align-items:flex-start;gap:8px;background:#e0f7fa;border:2px solid #07b4c5;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:13px;color:#111827">
+    <i class="ti ti-users-plus" style="font-size:20px;color:#0f766e"></i>
+    <div style="flex:1;min-width:0"><b>Adding to ${escapeHtml(g.customer||'this')}'s group</b>, with ${escapeHtml(g.gameName||'their game')} at ${fmt12(g.time||'00:00')}. Same client, and POS shows them as one bill. Pick what they're adding below.</div>
+    <button type="button" onclick="walkinGroupFrom=null;wgShowBanner()" style="border:1px solid #374151;background:#fff;color:#111827;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap">Not a group</button></div>`;
+}
+async function startAddToGroup(bookingId){
+  try{closeBookingActions()}catch(e){}
+  let row;
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/game_bookings?id=eq.${encodeURIComponent(bookingId)}&select=id,client_id,group_booking_id,booking_date,slot_time,players_booked,game_id,game_name,occasion,name_of_special_person,age_of_special_person,notes_when_booked,clients(id,first_name,last_name,email,phone)`,{headers:H()});
+    if(!r.ok)throw new Error(await r.text());
+    row=(await r.json())[0];
+  }catch(e){console.error('Add to group:',e);alert("Couldn't open that booking to add to it. Please try again.");return}
+  if(!row){alert("Couldn't find that booking.");return}
+  const [y,m,d]=String(row.booking_date).split('-').map(Number);
+  const otherMonth=viewMonth!==m||viewYear!==y;
+  viewYear=y;viewMonth=m;selectedDate=d;
+  if(otherMonth){try{await loadBookings(m,y)}catch(e){}}
+  try{setView('cal')}catch(e){}
+  try{buildCalendar();renderActiveView();updateHeader()}catch(e){}
+  if(walkinOpen&&!document.body.classList.contains('fd-form-only'))toggleWalkin(); // start from a fresh form
+  if(!walkinOpen)toggleWalkin();
+  const c=row.clients;
+  const customer=c?csFullName(c):((row.notes_when_booked||'').split('·')[0].trim());
+  const g0=games.find(x=>x.id===row.game_id);
+  const start=hmMin((row.slot_time||'00:00').slice(0,5));const end=(start+((g0&&g0.duration)||60))%1440;
+  walkinGroupFrom={id:row.id,groupId:row.group_booking_id||null,clientId:row.client_id||null,customer,gameName:row.game_name||(g0&&g0.name)||'',time:(row.slot_time||'').slice(0,5)};
+  // what they're adding is left for staff to pick
+  const sel=document.getElementById('wGame');
+  sel.insertAdjacentHTML('afterbegin','<option value="">— Pick what they\'re adding —</option>');sel.value='';
+  updateWalkinHireUI();
+  document.getElementById('wTime').value=`${String(Math.floor(end/60)).padStart(2,'0')}:${String(end%60).padStart(2,'0')}`;
+  document.getElementById('wPlayers').value=row.players_booked||1;
+  document.getElementById('wName').value=customer;
+  if(c){document.getElementById('wPhone').value=c.phone||'';document.getElementById('wEmail').value=c.email||'';csLink('w',c)}
+  else{const ph=((row.notes_when_booked||'').split('·')[1]||'').trim();if(ph&&/\d/.test(ph))document.getElementById('wPhone').value=ph}
+  if(row.occasion){const o=document.getElementById('wOccasion');if(o&&[...o.options].some(x=>x.value===row.occasion)){o.value=row.occasion;walkinOccasionUI();
+    const sn=document.getElementById('wSpecialName');if(sn&&row.name_of_special_person)sn.value=row.name_of_special_person;
+    const sa=document.getElementById('wSpecialAge');if(sa&&row.age_of_special_person)sa.value=row.age_of_special_person}}
+  document.getElementById('wDeposit').value='0';
+  const wse=document.getElementById('wSkipEmail');if(wse)wse.checked=true;
+  wgShowBanner();
+  document.getElementById('walkinForm').scrollIntoView({behavior:'smooth',block:'start'});
+  sel.focus();
 }
 // v16.4.52: BOOK FROM CLIENT PROFILE — clients.html / clients_mobile.html link here with ?book_client=<id>
 let walkinClientId=null,walkinClientOrig=null;
@@ -1632,21 +1783,19 @@ async function checkClientBookDeepLink(){
       // Hire package for this client (clients pages "Package" button)
       setView('cal');
       if(!pkOpen)togglePkg();
-      pkClientId=c.id;
-      pkClientOrig={phone:c.phone||'',email:c.email||''};
       document.getElementById('pkName').value=[c.first_name,c.last_name].filter(Boolean).join(' ');
       document.getElementById('pkPhone').value=c.phone||'';
       document.getElementById('pkEmail').value=c.email||'';
+      csLink('pk',c); // v16.7.0: shows 'Booking for … already in Clients'
       document.getElementById('pkgForm').scrollIntoView({behavior:'smooth',block:'start'});
       return;
     }
     setView('cal');
     if(!walkinOpen)toggleWalkin();
-    walkinClientId=c.id;
-    walkinClientOrig={phone:c.phone||'',email:c.email||''};
     document.getElementById('wName').value=[c.first_name,c.last_name].filter(Boolean).join(' ');
     document.getElementById('wPhone').value=c.phone||'';
     document.getElementById('wEmail').value=c.email||'';
+    csLink('w',c); // v16.7.0: shows 'Booking for … already in Clients'
     document.getElementById('walkinForm').scrollIntoView({behavior:'smooth',block:'start'});
     document.getElementById('wPlayers').focus();
   }catch(e){console.error('Book-from-client failed:',e);alert('Could not open the booking form for that client.')}
@@ -1743,7 +1892,7 @@ async function submitWalkinSave(){
   const howPaid=document.getElementById('wHowPaid')?.value||null;
   const deposit=depTyped===''?(howPaid?stdDepositPerGame():null):Math.max(0,parseFloat(depTyped)||0);
   const depPaid=!!(depositCountsPaid(howPaid)&&deposit>0); // v16.6.22: 'Invoice' = to be invoiced, not paid
-  const game=games.find(g=>g.id===gameId);if(!game)return;
+  const game=games.find(g=>g.id===gameId);if(!game){alert("Please pick what they're booking.");document.getElementById('wGame').focus();return} // v16.7.0
   const isHire=walkinIsHire();
   const gmAttends=isHire?document.getElementById('wGmAttends').value==='yes':null;
   const venueAddress=isHire?document.getElementById('wVenueAddress').value.trim():'';
@@ -1769,6 +1918,14 @@ async function submitWalkinSave(){
   // Same formula as POS and the booking widget. Left empty if no price is set up for this game.
   const inHousePrice=isHire?null:calcPrice(gameId,players);
   const inHouseTotal=inHousePrice>0?inHousePrice:null;
+  // v16.7.0: Add to this group — the new booking joins the first booking's group (one bill in POS)
+  let groupLink=null;
+  if(walkinGroupFrom){
+    const gid=walkinGroupFrom.groupId||(crypto.randomUUID?crypto.randomUUID():null);
+    if(!gid){alert('This browser could not link the two bookings. Please use another browser, or untick the group and book it on its own.');return}
+    const when=new Date().toLocaleString('en-NZ',{timeZone:'Pacific/Auckland',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+    groupLink={gid,from:walkinGroupFrom,note:`Added to the group with ${walkinGroupFrom.gameName} at ${fmt12(walkinGroupFrom.time||'00:00')} (${currentUser?.name||'staff'}, ${when})`};
+  }
   try{
     // Find or create client — same pattern as enquiries.html, so the same
     // person always resolves to the same client record whether they enquire,
@@ -1814,13 +1971,14 @@ async function submitWalkinSave(){
       method:'POST',headers:{...H(),'Prefer':'return=representation'},
       body:JSON.stringify({
         client_id:clientId,skip_confirmation_email:skipEmail,
+        ...(groupLink?{group_booking_id:groupLink.gid}:{}), // v16.7.0: Add to this group
         game_id:gameId,game_name:game.name,booking_date:ds,slot_time:time+':00',
         players_booked:players,occasion:occasion||null,status:'confirmed',source:'walkin',
         name_of_special_person:specialName||null,age_of_special_person:specialAge,
         experience:(!isHire&&game.category==='escape'&&expLabels)?expLabels:null,
         ...(playedSel&&!isHire?{played_before:playedSel==='yes',previous_game:prevGame||null}:{}),
         assigned_staff_ids:JSON.stringify(walkinGMs),tags:JSON.stringify(occasion==='Birthday'?['birthday']:[]),
-        staff_notes:JSON.stringify(note?[note]:[]),
+        staff_notes:JSON.stringify([note,groupLink?groupLink.note:''].filter(Boolean)),
         notes_when_booked:name+(phone?' · '+phone:'')+(companyName?' · Company: '+companyName:'')+(schoolName?` · School: ${schoolName}${schoolAgeGroup?' ('+schoolAgeGroup+')':''}`:''),
         deposit_amount:deposit,deposit_paid:depPaid,how_paid:howPaid||null,...(depPaid?{deposit_method:howPaid||null,deposit_paid_at:new Date().toISOString(),deposit_recorded_by:currentUser?.name||null}:{}),
         timer_running:false,timer_sec:0,
@@ -1830,17 +1988,26 @@ async function submitWalkinSave(){
     });
     if(!r.ok)throw new Error(await r.text());
     const saved=(await r.json())[0];
+    // v16.7.0: the first booking joins the same group (and gets the client, if it had none), so POS shows one bill
+    if(groupLink&&(!groupLink.from.groupId||(!groupLink.from.clientId&&clientId))){
+      const patch={updated_at:new Date().toISOString()};
+      if(!groupLink.from.groupId)patch.group_booking_id=groupLink.gid;
+      if(!groupLink.from.clientId&&clientId)patch.client_id=clientId;
+      try{const pr=await fetch(`${SB_URL}/rest/v1/game_bookings?id=eq.${encodeURIComponent(groupLink.from.id)}`,{method:'PATCH',headers:H(),body:JSON.stringify(patch)});if(!pr.ok)throw new Error(await pr.text())}
+      catch(ge){console.error('Group link:',ge);alert(`The new booking is saved, but the ${groupLink.from.gameName} booking could not be linked to it, so POS may show them as two bills. (${ge.message})`)}
+    }
     if(saved){
       const d=new Date(ds+'T12:00');
       bookings.push({id:saved.id,date:d.getDate(),month:d.getMonth()+1,year:d.getFullYear(),name:game.name,game_id:gameId,customer:name,time,duration:isHire?Math.round((game.hirePeriodHours||game.duration/60)*60):game.duration,meta:`${players} player${players!==1?'s':''} · ${isHire?'Hired out — '+venueAddress+(gmAttends?' · GM goes':' · self-run')+(dropoffMethod==='we_drop_off'?' · we drop off':' · they collect')+(pickupMethod==='we_pick_up'?' · we pick up':' · they return'):'Walk-in'}`,tags:[],notes:note?[note]:[],gms:[...walkinGMs],status:'confirmed',timerSec:0,timerRunning:false,timerStartedAt:null,timerInterval:null,source:'walkin',occasion:occasion||'',players_booked:players,...(isHire?{}:{total_amount:inHouseTotal,deposit_amount:deposit,deposit_paid:depPaid}),...(isHire?{playLocation:'hire',venueAddress,venuePhone,gmAttends,travelFee,gmFee,dropoffMethod,dropoffTime:dropoffTime||'',pickupMethod,pickupTime:pickupTime||'',total_amount:hirePrice+gmFee+travelFee,deposit_amount:deposit,deposit_paid:depPaid}:{})});
     }
   }catch(e){alert('Error: '+e.message);return}
-  walkinGMs=[];walkinOpen=false;walkinClientId=null;walkinClientOrig=null;document.getElementById('walkinForm').style.display='none';
+  walkinGMs=[];walkinOpen=false;walkinClientId=null;walkinClientOrig=null;walkinGroupFrom=null;wgShowBanner();csReset('w');document.getElementById('walkinForm').style.display='none';
   ['wPlayers','wName','wPhone','wEmail','wNote','wDeposit'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
   const wse=document.getElementById('wSkipEmail');if(wse)wse.checked=false;walkinExtrasReset();
   const wp=document.getElementById('wHowPaid');if(wp)wp.value='';
   const wpl2=document.getElementById('wPlayLocation');if(wpl2)wpl2.value='in_house';updateWalkinHireUI();
   if(fromFrontDesk){location.href='front_desk.html?booked=1';return} // v16.6.10
+  if(groupLink){bookings=bookings.filter(x=>!(x.month===viewMonth&&x.year===viewYear));try{await loadBookings(viewMonth,viewYear)}catch(e){}} // v16.7.0: show both as one group
   buildCalendar();renderActiveView();updateHeader();
 }
 
@@ -1984,6 +2151,7 @@ ${b.isTimeReq?`<div style="margin:2px 0 4px"><span style="font-size:10px;font-we
             <button class="action-menu-item" onclick="openWishlistForm('${b.id}')" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 13px;border-top:1px solid #f1f2f4;background:none;font-size:13px;color:#374151;cursor:pointer;font-family:inherit"><i class="ti ti-heart" style="font-size:15px;color:#4b5563"></i>Add to game wishlist</button>
             <button class="action-menu-item" onclick="openReschedule('${b.id}')" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 13px;border-top:1px solid #f1f2f4;background:none;font-size:13px;color:#374151;cursor:pointer;font-family:inherit"><i class="ti ti-calendar-time" style="font-size:15px;color:#4b5563"></i>Reschedule</button>
             ${b.playLocation!=='hire'?`<button class="action-menu-item" onclick="openChangeGame('${b.id}')" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 13px;border-top:1px solid #f1f2f4;background:none;font-size:13px;color:#374151;cursor:pointer;font-family:inherit"><i class="ti ti-arrows-exchange" style="font-size:15px;color:#4b5563"></i>Change game / split rooms</button>`:''}
+            ${b.playLocation!=='hire'&&!b.isWaitlist&&b.status!=='cancelled'?`<button class="action-menu-item" onclick="startAddToGroup('${b.id}')" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 13px;border-top:1px solid #f1f2f4;background:none;font-size:13px;color:#374151;cursor:pointer;font-family:inherit"><i class="ti ti-users-plus" style="font-size:15px;color:#4b5563"></i>Add to this group</button>`:''}
             ${b.isWaitlist?`
             <button class="action-menu-item" onclick="confirmWaitlistBooking('${b.id}')" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 13px;border-top:1px solid #f1f2f4;background:none;font-size:13px;color:#168a5a;cursor:pointer;font-family:inherit"><i class="ti ti-check" style="font-size:15px;color:#168a5a"></i>Confirm booking</button>
             <button class="action-menu-item" onclick="removeWaitlist('${b.id}')" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 13px;background:none;font-size:13px;color:#dc2626;cursor:pointer;font-family:inherit"><i class="ti ti-x" style="font-size:15px;color:#dc2626"></i>Remove from waitlist</button>
@@ -2544,12 +2712,13 @@ function bookGroupRequest(gid){
   if(!pkOpen)togglePkg();
   setPkType('inhouse');
   pkFromGroupReq=gid;
-  pkClientId=g.clientId||null;pkClientOrig={phone:g.phone||'',email:g.email||''};
+  pkClientId=g.clientId||null;pkClientOrig={phone:g.phone||'',email:g.email||'',name:g.customer||''};
   document.getElementById('pkDate').value=g.bookingDate;
   const st=document.getElementById('pkStart');if(st)st.value=g.time||'';
   document.getElementById('pkName').value=g.customer||'';
   document.getElementById('pkPhone').value=g.phone||'';
   document.getElementById('pkEmail').value=g.email||'';
+  csShowLinked('pk'); // v16.7.0
   try{updatePkgTotal()}catch(e){}
   document.getElementById('pkgForm').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -5353,7 +5522,7 @@ async function saveShiftTimes() {
   } catch(e) { console.error('Error saving shift times:', e); alert('Shift times not saved: ' + e.message); return false; } // v16.6.22: say so if it didn't save
 }
 
-const BUILD_VERSION = '16.6.22'; // v16.6.22: Fixes from the 14 Dec app test — 'Invoice' in 'Deposit paid?' no longer marks the deposit paid (it's saved as to be invoiced); Waiver button, 'Copy booking link' and wishlist open the customer pages in /book/; Add booking / Add package can't be double-tapped; a failed client lookup stops the booking instead of making a second client; deleting a game only takes it off the list if the database deleted it (says why if it can't); booking settings can be 0 and only say Saved when saved (also business details, website wording, card surcharge); 'Send it' says when the email was not sent and why; removing staff asks first; adding staff, training, game photos, games list and shift times say if they didn't save; walk-in time 2:58pm rounds to 3:00pm; names with an apostrophe no longer break the Help button; Gamemaster logins see other staff names; logging out reloads the app; 'today' moves on after midnight; day counts only count confirmed/completed bookings (requests shown as 'not booked yet'); rescheduling to another month loads that month. | v16.6.21: Settings has an 'Activity log' card (owners only) opening activity_log.html: who added, changed or deleted what, and when. | v16.6.20: Booking page, waiver and game wishlist links open the customer pages in /book/ (moving the app out of /test/; works from /test/ and /app/). | v16.6.19: 'Gift voucher' (profile menu and Settings) opens the voucher page at its new home, /book/gift_voucher_request.html. | v16.6.18: Package cards: the customer's details (phone, email, occasion, their note) are hidden until you tap 'Customer details' (it says if there's a note); tags like Corporate always show. Teal date headers and edit-list title bars are a lighter teal (#7dd8e3) so the dark text is easier to read. | v16.6.17: Settings > Board game cafe info: each line is its own box with a teal title bar, so one item is clearly separate from the next. | v16.6.16: Package cards show the customer once at the top (phone, email, occasion, experience, their note, tags every game shares); each game keeps its players, own tags, staff, game notes and menu. A booking's tags are only what's saved: the occasion no longer puts its tag back every time the calendar loads (a Birthday tag could never be taken off). Date headers on the list view and the day title are a solid teal block; game names darker teal; grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v16.6.15: 'Plugs & cameras' in the profile menu (owners, admins and managers) opens the new smart_devices.html page for the Grid Connect plugs and cameras. | v16.6.14: Settings > Public pages has Front Desk and Escape Room Portable links. | v16.6.13: a booking whose total is $0 (e.g. fully paid by a voucher) shows as Paid on the calendar instead of the normal game price as owing. | v16.6.12: The front desk login only sees the New booking form: Quick book from the front desk shows the form on its own (the calendar is covered), Cancel goes back to the front desk, and opening the app any other way goes to the front desk. | v16.6.11: v16.6.11: 'Front desk' in the profile menu (owners, managers and logins with the front desk ticked) opens the front desk screen. The front desk login goes straight to the front desk screen when it opens the app. Staff Portal (profile menu and Settings card) only shows for logins with Staff Portal ticked, so the front desk login doesn't see it. | v16.6.10: v16.6.10: Front desk Quick book — the new front desk screen opens the New booking form here with the game, day and time filled in (?quick=&time=&from=front_desk), shows a 'Back to the front desk' button, and goes back to the front desk after saving. | v16.6.9: Settings › Logins & Roles now opens Staff Portal › Staff › Logins & access (moved there in staff_portal v2.2.0, with the 'Who sees what' grid). The old panel's code is left in place, unused. | v16.6.8: Package form (and New booking form): 'Deposit to ask for ($)' + 'Deposit paid?' — set how much deposit to ask the customer for (blank = standard $35 per game, 0 = none); it only counts as paid when you pick how it was paid. The confirmation email and invoices ask for that amount. Package form: the start time now sits under the date, and the list of games with start times only shows for 'One after the other'. | v16.6.7: (1) a customer's 'Anything we should know?' note from the booking page shows on the booking card in a yellow '📝 Customer says:' box. (2) Red number on the Clients tab — customer messages still waiting (open to-dos from customers) — also shown on the installed app's icon; checked every 2 minutes and when you come back to the app. | v16.6.6: Group requests from the booking page (several rooms at once) now show on the calendar as an orange '👥 GROUP REQUEST — not booked yet' card with the customer, contact details and everything they wrote, plus Book the rooms (opens the package form filled in; saving it closes the request), Open client and Close request. The day also gets a dot on the month calendar. Before, they never appeared on the calendar at all. | v16.6.5: A game's icon can be a picture (e.g. made in Canva): 'Upload a picture instead' in the icon picker (Settings > Games & activities) — shrunk to 128 × 128 PNG, saved in game-photos storage. Every page shows it the size of an emoji (new btb_icon.js); dropdown lists show just the name. | v16.6.4: Settings > Games & activities — tap a game's emoji to change it (pick from a list, or type / paste any emoji). | v16.6.3: Number of players has big − / + buttons (btb_stepper.js) on the New booking form and the Change game / split boxes; the package form's − / + buttons are bigger. | v16.6.2: A walk-in booked with a name but no phone or email now still adds the customer to Clients (name only) and links the booking — before, no client was made unless there was a phone or email. | v16.6.1: Walk-in / new booking form asks the same questions as the online booking form — occasion list matches it (Just for fun, Birthday, Date night, Family outing, School group, Hen/Stag do, Company team building, Company fun event, Other); Birthday asks the birthday person's name and age, Hen/Stag the hen/stag's name, company occasions the company name, School group the school and age group; escape room experience (tick all that apply) and 'Played with us before?' + which game. Birthday bookings get the birthday tag automatically, like online ones. | v16.6.0: NEW 'Change game / split rooms' in a booking's ⋮ menu (in-house bookings). Change game: same time and players, new game, total worked out again from that game's price (plus any extras already on it) and can be changed. Split into 2 rooms: this booking keeps room 1 (game + players), a new linked booking is made for room 2 (game, players, start time — same customer, same group so POS shows one bill); deposit and payments stay with room 1. Clash check as Reschedule; a note is added saying what changed and who did it. | v16.5.9: Booking cards — room status is now short tags under the player line: red 'Not reset' / green '✓ Reset' and, for rooms with a Task Hub set-up checklist, red 'Not set up' / green '✓ Set up' on the room's next game today (tap a red tag to open that checklist; hover for the details, e.g. which game it wasn't reset since). The long 'Room not reset since…' banner is gone. A part-paid booking shows '✓ $35 paid' under the '$… owing' badge. | v16.5.8: Room reset warning — a reset ticked while a game was still on no longer counts for that game.
+const BUILD_VERSION = '16.7.0'; // v16.7.0: Client search while booking — on the New booking and New package forms, typing a name, phone or email shows matching clients from Clients; 'Use this client' puts the booking on that client (a green box says so, with 'Not them' to undo), so no second client is made. Staff only (needs a staff login; the public booking page has nothing like this). New 'Add to this group' in a booking's ⋮ menu (in-house bookings): opens New booking for the same client and day, starting when their game ends, same players, deposit 0 and no confirmation email (both can be changed); staff pick what they're adding (e.g. VR Hour). Saving links both bookings in one group so POS shows one bill, and adds a note. The front desk opens the same thing with ?quick=group&add_to=<booking id>. The New booking form asks you to pick a game instead of doing nothing if none is picked. | v16.6.22: Fixes from the 14 Dec app test — 'Invoice' in 'Deposit paid?' no longer marks the deposit paid (it's saved as to be invoiced); Waiver button, 'Copy booking link' and wishlist open the customer pages in /book/; Add booking / Add package can't be double-tapped; a failed client lookup stops the booking instead of making a second client; deleting a game only takes it off the list if the database deleted it (says why if it can't); booking settings can be 0 and only say Saved when saved (also business details, website wording, card surcharge); 'Send it' says when the email was not sent and why; removing staff asks first; adding staff, training, game photos, games list and shift times say if they didn't save; walk-in time 2:58pm rounds to 3:00pm; names with an apostrophe no longer break the Help button; Gamemaster logins see other staff names; logging out reloads the app; 'today' moves on after midnight; day counts only count confirmed/completed bookings (requests shown as 'not booked yet'); rescheduling to another month loads that month. | v16.6.21: Settings has an 'Activity log' card (owners only) opening activity_log.html: who added, changed or deleted what, and when. | v16.6.20: Booking page, waiver and game wishlist links open the customer pages in /book/ (moving the app out of /test/; works from /test/ and /app/). | v16.6.19: 'Gift voucher' (profile menu and Settings) opens the voucher page at its new home, /book/gift_voucher_request.html. | v16.6.18: Package cards: the customer's details (phone, email, occasion, their note) are hidden until you tap 'Customer details' (it says if there's a note); tags like Corporate always show. Teal date headers and edit-list title bars are a lighter teal (#7dd8e3) so the dark text is easier to read. | v16.6.17: Settings > Board game cafe info: each line is its own box with a teal title bar, so one item is clearly separate from the next. | v16.6.16: Package cards show the customer once at the top (phone, email, occasion, experience, their note, tags every game shares); each game keeps its players, own tags, staff, game notes and menu. A booking's tags are only what's saved: the occasion no longer puts its tag back every time the calendar loads (a Birthday tag could never be taken off). Date headers on the list view and the day title are a solid teal block; game names darker teal; grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v16.6.15: 'Plugs & cameras' in the profile menu (owners, admins and managers) opens the new smart_devices.html page for the Grid Connect plugs and cameras. | v16.6.14: Settings > Public pages has Front Desk and Escape Room Portable links. | v16.6.13: a booking whose total is $0 (e.g. fully paid by a voucher) shows as Paid on the calendar instead of the normal game price as owing. | v16.6.12: The front desk login only sees the New booking form: Quick book from the front desk shows the form on its own (the calendar is covered), Cancel goes back to the front desk, and opening the app any other way goes to the front desk. | v16.6.11: v16.6.11: 'Front desk' in the profile menu (owners, managers and logins with the front desk ticked) opens the front desk screen. The front desk login goes straight to the front desk screen when it opens the app. Staff Portal (profile menu and Settings card) only shows for logins with Staff Portal ticked, so the front desk login doesn't see it. | v16.6.10: v16.6.10: Front desk Quick book — the new front desk screen opens the New booking form here with the game, day and time filled in (?quick=&time=&from=front_desk), shows a 'Back to the front desk' button, and goes back to the front desk after saving. | v16.6.9: Settings › Logins & Roles now opens Staff Portal › Staff › Logins & access (moved there in staff_portal v2.2.0, with the 'Who sees what' grid). The old panel's code is left in place, unused. | v16.6.8: Package form (and New booking form): 'Deposit to ask for ($)' + 'Deposit paid?' — set how much deposit to ask the customer for (blank = standard $35 per game, 0 = none); it only counts as paid when you pick how it was paid. The confirmation email and invoices ask for that amount. Package form: the start time now sits under the date, and the list of games with start times only shows for 'One after the other'. | v16.6.7: (1) a customer's 'Anything we should know?' note from the booking page shows on the booking card in a yellow '📝 Customer says:' box. (2) Red number on the Clients tab — customer messages still waiting (open to-dos from customers) — also shown on the installed app's icon; checked every 2 minutes and when you come back to the app. | v16.6.6: Group requests from the booking page (several rooms at once) now show on the calendar as an orange '👥 GROUP REQUEST — not booked yet' card with the customer, contact details and everything they wrote, plus Book the rooms (opens the package form filled in; saving it closes the request), Open client and Close request. The day also gets a dot on the month calendar. Before, they never appeared on the calendar at all. | v16.6.5: A game's icon can be a picture (e.g. made in Canva): 'Upload a picture instead' in the icon picker (Settings > Games & activities) — shrunk to 128 × 128 PNG, saved in game-photos storage. Every page shows it the size of an emoji (new btb_icon.js); dropdown lists show just the name. | v16.6.4: Settings > Games & activities — tap a game's emoji to change it (pick from a list, or type / paste any emoji). | v16.6.3: Number of players has big − / + buttons (btb_stepper.js) on the New booking form and the Change game / split boxes; the package form's − / + buttons are bigger. | v16.6.2: A walk-in booked with a name but no phone or email now still adds the customer to Clients (name only) and links the booking — before, no client was made unless there was a phone or email. | v16.6.1: Walk-in / new booking form asks the same questions as the online booking form — occasion list matches it (Just for fun, Birthday, Date night, Family outing, School group, Hen/Stag do, Company team building, Company fun event, Other); Birthday asks the birthday person's name and age, Hen/Stag the hen/stag's name, company occasions the company name, School group the school and age group; escape room experience (tick all that apply) and 'Played with us before?' + which game. Birthday bookings get the birthday tag automatically, like online ones. | v16.6.0: NEW 'Change game / split rooms' in a booking's ⋮ menu (in-house bookings). Change game: same time and players, new game, total worked out again from that game's price (plus any extras already on it) and can be changed. Split into 2 rooms: this booking keeps room 1 (game + players), a new linked booking is made for room 2 (game, players, start time — same customer, same group so POS shows one bill); deposit and payments stay with room 1. Clash check as Reschedule; a note is added saying what changed and who did it. | v16.5.9: Booking cards — room status is now short tags under the player line: red 'Not reset' / green '✓ Reset' and, for rooms with a Task Hub set-up checklist, red 'Not set up' / green '✓ Set up' on the room's next game today (tap a red tag to open that checklist; hover for the details, e.g. which game it wasn't reset since). The long 'Room not reset since…' banner is gone. A part-paid booking shows '✓ $35 paid' under the '$… owing' badge. | v16.5.8: Room reset warning — a reset ticked while a game was still on no longer counts for that game.
 // Previous build: 16.5.7 — // v16.5.7: Settings > Website > Website wording — change any heading, paragraph, button or label on the website (original words from new-site/site-text.json, changes saved in bookingConfig.siteText); v16.5.6: Website photos — thumbnails of the original and every uploaded photo; tap one to show it on the website (e.g. for a promotion), ✕ takes one off the list; v16.5.5: Website photos upload fixed (storage refused 'replace if exists'; each photo now uploads as a new file); v16.5.4: Settings > Website > Website photos — upload a new logo, top picture, VR chairs, brain buzz and board games photo for the website (shrunk in the browser, stored in site-photos), or go back to the original; v16.5.3: v16.5.3: Settings > Games > Add activity — Type first, then Price with the same choices as the game cards (own price per person / per session / per person per hour / set on each booking, or a shared preset) and a $ box; a new game is fully priced in one go.
 // v16.5.2: Settings > Games — game name in a header bar on each card; delete asks first (and warns if bookings use the game); a game can have its own price ($ per person / per session / per person per hour / set on each booking) instead of a shared preset (bookingConfig.gameOwnPrice).
 // v16.5.1: Settings > Website > Business details (phone, email, address, map, Facebook/Instagram, holiday hours, hours note) saved in the booking config for the new website.
