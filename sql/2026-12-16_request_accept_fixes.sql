@@ -1,9 +1,11 @@
 -- App test fix B6 (findings #52 and #53). NOT APPLIED. Waiting for Keren's yes.
 -- #52 Before: when a game master accepts a booking request, the app adds a shift for them. If that booking is later
 --     cancelled, abandoned, deleted, moved to another day or time, or given to someone else, the shift stays on the roster.
---     After (Option A): the app takes away the shift it added itself, as long as the shift is still on a future day and
---     still has the times the app gave it. Shifts people added or changed by hand are never touched. The activity log
---     records the removal.
+--     After (Keren's Option B, 16 Dec 2026): the shift stays, because a short-notice cancel may still need that person.
+--     The app puts a note at the start of the shift's notes saying why ("Booking cancelled", "Booking moved",
+--     "Booking given to someone else") and to check whether the shift is still needed. Nothing is deleted. If the
+--     booking comes back exactly as it was, the note is taken off again. Only shifts the app added by accepting a
+--     request, on today or a future day, are touched.
 -- #53 Before: accepting a request checked the game master was free but not that the room was. If someone else booked
 --     the same room for that time in the meantime, the request could still be accepted, double-booking the room.
 --     After: accepting is refused with "That room is already booked at that time" (cafe: "The cafe is full at that time").
@@ -126,28 +128,32 @@ begin
   return 'accepted';
 end $function$;
 
--- #52: take away the shift that accepting added, once its booking no longer needs it
+-- #52: when the booking no longer needs the shift that accepting added, note it on the shift (Option B, nothing deleted)
 create or replace function public.trg_request_shift_cleanup()
  RETURNS trigger
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
+declare sh record; why text; tag constant text := ': please check whether this shift is still needed. ';
 begin
   begin
-    delete from public.assigned_shifts sh
-    where sh.from_booking_id = old.id
-      and sh.created_by = 'Booking request'
-      and sh.shift_date >= (now() at time zone 'Pacific/Auckland')::date
-      and sh.shift_date = old.booking_date
-      and sh.custom_start_time = old.slot_time
-      and (tg_op = 'DELETE'
-           or new.status not in ('confirmed','completed')
-           or new.booking_date is distinct from old.booking_date
-           or new.slot_time is distinct from old.slot_time
-           or coalesce(new.assigned_staff_ids, '') not like '%"' || sh.staff_id::text || '"%');
+    for sh in select a.id, a.staff_id, a.notes from public.assigned_shifts a
+              where a.from_booking_id = old.id and a.created_by = 'Booking request'
+                and a.shift_date >= (now() at time zone 'Pacific/Auckland')::date loop
+      why := case
+        when tg_op = 'DELETE' then 'Booking deleted'
+        when new.status not in ('confirmed','completed') then 'Booking ' || coalesce(nullif(new.status, ''), 'cancelled')
+        when new.booking_date is distinct from old.booking_date or new.slot_time is distinct from old.slot_time then 'Booking moved'
+        when coalesce(new.assigned_staff_ids, '') not like '%"' || sh.staff_id::text || '"%' then 'Booking given to someone else'
+        else null end;
+      -- take off any earlier note of ours first
+      sh.notes := regexp_replace(coalesce(sh.notes, ''), '^Booking [a-z_ ]+' || replace(tag, '.', '\.'), '');
+      update public.assigned_shifts set notes = case when why is null then nullif(sh.notes, '') else why || tag || sh.notes end
+        where id = sh.id and notes is distinct from case when why is null then nullif(sh.notes, '') else why || tag || sh.notes end;
+    end loop;
   exception when others then
-    raise warning 'request shift not removed: %', sqlerrm;
+    raise warning 'request shift note not updated: %', sqlerrm;
   end;
   return null;
 end $function$;
