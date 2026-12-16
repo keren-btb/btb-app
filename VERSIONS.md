@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## pos.html v1.9.58 (16 Dec 2026)
+- Email a receipt on a booking or package: ticking it no longer sends straight away. The receipt goes by itself once the booking is fully paid, and the Fully paid box says it was sent instead of asking again. With the tick off, the Fully paid box still asks as before.
+- A "Send now" button stays, for a receipt before it's paid (labelled as showing what is still owing) or to send it again once paid.
+- Every receipt the POS emails is saved on the customer's Emails list on their client page, with its wording, so staff can see what was sent.
+
 ## Client search while booking, and Add to this group (2026-12-16)
 Keren's Options A and B, after a group added VR Hour and the quick fix made a second, blank client record. No database change; the public booking page is not touched.
 - btb_app.html v16.7.1: the matching clients list shows straight under the box being typed in (Keren asked, 16 Dec).
