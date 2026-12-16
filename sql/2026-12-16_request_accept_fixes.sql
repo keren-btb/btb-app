@@ -1,4 +1,4 @@
--- App test fix B6 (findings #52 and #53). NOT APPLIED. Waiting for Keren's yes.
+-- App test fix B6 (findings #52 and #53). APPLIED 16 Dec 2026 as migration request_accept_fixes, Keren's Option B.
 -- #52 Before: when a game master accepts a booking request, the app adds a shift for them. If that booking is later
 --     cancelled, abandoned, deleted, moved to another day or time, or given to someone else, the shift stays on the roster.
 --     After (Keren's Option B, 16 Dec 2026): the shift stays, because a short-notice cancel may still need that person.
