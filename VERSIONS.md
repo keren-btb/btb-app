@@ -6,6 +6,9 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## pos.html v1.9.59 (17 Dec 2026)
+- Gift vouchers: a voucher on a booking that is still to come now says 'Booked for 18 Dec, 3:30 PM' (with 'Put on booking' beside the date it was added) instead of 'used'. Once the game time has passed, or the booking is marked done, it says 'used'. Screen only: the stored voucher and the filter buttons are unchanged.
+
 ## btb_app.html v16.7.2 + today-request edge function v1.0.2 (16 Dec 2026)
 - Every email the app sends a customer now goes on their Emails list (Clients page):
   - 'Send booking link' (from the calendar) is saved there when the email belongs to one client.
