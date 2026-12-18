@@ -6,6 +6,12 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## btb_app.html v16.7.3 (18 Dec 2026)
+- Room reset tag on a game that is over: now shows whether the room has been reset AFTER that game, the same as Task Hub's room board. Green '✓ Reset' only when that game's own reset is done, or the room was reset after the game ended; otherwise red 'Not reset' (tap opens the reset checklist). Before, the card kept showing whether the room was reset BEFORE the game, so on 18 Dec the 11:30 Saving Christmas reset, ticked at 5:31 pm while the 5:00 pm game was on, left '✓ Reset' on the 5:00 pm card after that game had finished.
+- New '🌙 Shut down room' button on today's cards, for rooms with a Task Hub 'Room shut down' checklist: shows from 15 minutes before the game ends, not when another game in the room starts straight after (Task Hub's rule), and goes once a later game in the room has started. Opens that game's shut-down checklist in Task Hub; shows '✓ Shut down' once it's done.
+- Room status reloads when you come back to today's calendar from another tab, and the calendar redraws once a minute when a game ends or the shut-down time is reached (not while you're typing).
+- No database change.
+
 ## pos.html + btb_voucher_designs.js
 - pos v1.9.60, btb_voucher_designs.js v1.0.0 — 2026-12-18 — Attach design & send: ready-made voucher pictures (Christmas, Birthday, Any occasion) drawn with the recipient, game or value, message, from and code, plus your own backgrounds (1200×600 picture, words added for you; voucher_template_guide.png shows where the words go). Own backgrounds need sql/2026-12-18_voucher_backgrounds.sql. A background named Birthday, Christmas or Any occasion replaces that ready-made design.
 
