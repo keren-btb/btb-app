@@ -140,6 +140,7 @@ button.fdb{cursor:pointer}button.fdb:active{transform:scale(.96)}
 .chip.pink{background:rgba(236,72,153,.15);color:#f9a8d4;border:1px solid rgba(236,72,153,.35)}
 .chip.teal{background:rgba(7,180,197,.18);color:#67e8f9;border:1px solid rgba(7,180,197,.45)}
 .chip.grey{background:rgba(255,255,255,.07);color:var(--muted)}
+.chip.blue{background:rgba(99,102,241,.22);color:#e0e7ff;border:1px solid rgba(129,140,248,.6)} /* v1.9.4: invoiced */
 .game .state{flex:none;width:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;gap:4px}
 .pill{font-size:13px;font-weight:900;letter-spacing:.1em;padding:6px 12px;border-radius:999px}
 .pill.live{background:var(--green);color:#052e14;animation:glow 2s infinite}
@@ -457,7 +458,7 @@ button.fdb{cursor:pointer}button.fdb:active{transform:scale(.96)}
 // (phone, email, notes, money, message text) only shows in the pop-up after a tap,
 // and the pop-up closes itself after 30 seconds without a touch.
 // ==========================================
-const BUILD_VERSION = '1.9.3'; // v1.9.3: opens faster: who is signed in, the screen's information and the next working days' games are asked for at the same time (nothing else changed). | v1.9.0: A game's pop-up has 'Add to this group': opens the New booking form for the same client and day, starting when their game ends, so extras like VR Hour go on the same client and the same POS bill (staff pick what they're adding), then comes back here. | v1.8.1: Cash-up's 'POS says today' now also counts deposits taken that day and gift vouchers sold that day (cash/eftpos), with a line for each; a booking with no price saved shows 'Price not set – check in POS' instead of looking like $0 owing. | v1.8.0: Cash-up is on the front desk (tile): pick who's doing it, count the till by notes and coins (+/−), float, eftpos total, live 'matches / over / short', notes; saves to the same cash-ups list as Task Hub. Stays open 10 minutes while counting | v1.7.0: Less on screen: games + one big POS box (VR, Board game sale, Voucher, General sale); bigger top buttons; tiles show counts (no ticks) with a red 'new' badge when something comes in; Staff jobs is a tile that opens a 30-second list where staff tap 'I'm doing it'; games can look ahead 3 working days; stray logo removed | v1.6.0: Clock in screen shows a big circle for everyone working today, like Staff Portal › Timesheets: green ON NOW (tap to clock out), teal DUE (tap to clock in), orange LATE (wiggles), red dashed NO CLOCK-IN once the shift is over (tell an owner), amber STILL IN from an earlier day, grey DONE ✓ with in and out times. Same Yes step before saving. | v1.5.0: Green 'Clock in' button at the top: shows who is on now (Clock out), who is due in today from the roster (Clock in, flagged late or shift over) and, folded away, everyone else; a Yes step before saving; after clocking out past the shift end it asks why (quick choices or typed) for the owners. Uses SQL 2026-12-14_front_desk_clock.sql; until that is run it says the database update is still needed. | v1.4.0: Staff jobs show each checklist once. Open copies of the same checklist (e.g. four 'Shut down Christmas') are one row that opens the copy furthest along, with 'N copies open' so owners can see there are extras. | v1.3.1: v1.3.1: Deposits not paid counts today's games only. Shifts list moved under Today's games. Count tiles in one slim row and smaller Sell buttons, so Staff jobs has room for several checklists. | v1.3.0: v1.3.0: 'SHIFTS TODAY' list above Staff jobs, from the Staff Portal roster: time and first name, back-to-back shifts joined up, a green dot for who's on now, finished shifts faded. Open shifts aren't listed. | v1.2.1: v1.2.1: The front desk login has no 'Open in calendar' button (Quick book shows only the booking form). | v1.2.0: v1.2.0: Privacy code — an owner sets a tap code (owner banner › Privacy code): the screen is 2 rows (A top, B bottom) by 3 columns (1–3), and staff leave the privacy screen by tapping those parts in order. No code set = tap anywhere. The privacy screen stays up after a reload. | v1.1.0: v1.1.0: Game masters now show (staff names read the same way as the BtB App's first load). A game is Done once its time is over (no more 'Finishing' for games that never used Control Room). Paid badge on each game: ✓ Paid / Deposit paid / Not paid. The booking's calendar tags (Birthday, Corporate…) and occasion show on the card and in the pop-up. Take payment only shows when money is owing and opens POS on just that booking, then comes back here. Sell shortcuts (VR casual, Voucher, Board game, General sale, Open full POS) that come back here after the sale; Game lookup has a Sell button. Buttons for pages this login can't use are hidden; the front desk login has no BtB App link. | v1.0.0: New page. Game lookup: search the shop's games and show price, RRP, in stock, players, age, description and condition (no cost prices), with a link to the game's reviews online. Its own login: when an owner is signed in, a banner offers 'Set up front desk login' (a Gamemaster login with no staff record, so no owners' jobs, Settings, Reports or Cash-up). Today's games board (on now with timer, next, done), room reset / set-up tags, help alerts, counts for customer messages, booking requests, deposits not paid and open issues, staff jobs (today's checklists and due to-dos, tick a to-do with who did it), Quick book (open times for today or tomorrow, opens the New booking form in the BtB App and comes back here), and a Privacy screen.
+const BUILD_VERSION = '1.9.4'; // v1.9.4: Invoiced bookings — a game on an invoice that has been sent shows a blue '🧾 Invoiced · due Tue 22 Dec' chip in place of 'Not paid' / 'Deposit paid' (amber '🧾 Invoice overdue' once past its due date, green '✓ Paid on invoice' once paid), and its pop-up says 'On invoice INV-… · due …, paid by invoice, so payment isn't due at the door'. Invoiced games no longer count in 'Deposits not paid'. Needs SQL 2026-12-19_booking_invoices.sql for the front desk login (owners and managers see it straight away). | v1.9.3: opens faster: who is signed in, the screen's information and the next working days' games are asked for at the same time (nothing else changed). | v1.9.0: A game's pop-up has 'Add to this group': opens the New booking form for the same client and day, starting when their game ends, so extras like VR Hour go on the same client and the same POS bill (staff pick what they're adding), then comes back here. | v1.8.1: Cash-up's 'POS says today' now also counts deposits taken that day and gift vouchers sold that day (cash/eftpos), with a line for each; a booking with no price saved shows 'Price not set – check in POS' instead of looking like $0 owing. | v1.8.0: Cash-up is on the front desk (tile): pick who's doing it, count the till by notes and coins (+/−), float, eftpos total, live 'matches / over / short', notes; saves to the same cash-ups list as Task Hub. Stays open 10 minutes while counting | v1.7.0: Less on screen: games + one big POS box (VR, Board game sale, Voucher, General sale); bigger top buttons; tiles show counts (no ticks) with a red 'new' badge when something comes in; Staff jobs is a tile that opens a 30-second list where staff tap 'I'm doing it'; games can look ahead 3 working days; stray logo removed | v1.6.0: Clock in screen shows a big circle for everyone working today, like Staff Portal › Timesheets: green ON NOW (tap to clock out), teal DUE (tap to clock in), orange LATE (wiggles), red dashed NO CLOCK-IN once the shift is over (tell an owner), amber STILL IN from an earlier day, grey DONE ✓ with in and out times. Same Yes step before saving. | v1.5.0: Green 'Clock in' button at the top: shows who is on now (Clock out), who is due in today from the roster (Clock in, flagged late or shift over) and, folded away, everyone else; a Yes step before saving; after clocking out past the shift end it asks why (quick choices or typed) for the owners. Uses SQL 2026-12-14_front_desk_clock.sql; until that is run it says the database update is still needed. | v1.4.0: Staff jobs show each checklist once. Open copies of the same checklist (e.g. four 'Shut down Christmas') are one row that opens the copy furthest along, with 'N copies open' so owners can see there are extras. | v1.3.1: v1.3.1: Deposits not paid counts today's games only. Shifts list moved under Today's games. Count tiles in one slim row and smaller Sell buttons, so Staff jobs has room for several checklists. | v1.3.0: v1.3.0: 'SHIFTS TODAY' list above Staff jobs, from the Staff Portal roster: time and first name, back-to-back shifts joined up, a green dot for who's on now, finished shifts faded. Open shifts aren't listed. | v1.2.1: v1.2.1: The front desk login has no 'Open in calendar' button (Quick book shows only the booking form). | v1.2.0: v1.2.0: Privacy code — an owner sets a tap code (owner banner › Privacy code): the screen is 2 rows (A top, B bottom) by 3 columns (1–3), and staff leave the privacy screen by tapping those parts in order. No code set = tap anywhere. The privacy screen stays up after a reload. | v1.1.0: v1.1.0: Game masters now show (staff names read the same way as the BtB App's first load). A game is Done once its time is over (no more 'Finishing' for games that never used Control Room). Paid badge on each game: ✓ Paid / Deposit paid / Not paid. The booking's calendar tags (Birthday, Corporate…) and occasion show on the card and in the pop-up. Take payment only shows when money is owing and opens POS on just that booking, then comes back here. Sell shortcuts (VR casual, Voucher, Board game, General sale, Open full POS) that come back here after the sale; Game lookup has a Sell button. Buttons for pages this login can't use are hidden; the front desk login has no BtB App link. | v1.0.0: New page. Game lookup: search the shop's games and show price, RRP, in stock, players, age, description and condition (no cost prices), with a link to the game's reviews online. Its own login: when an owner is signed in, a banner offers 'Set up front desk login' (a Gamemaster login with no staff record, so no owners' jobs, Settings, Reports or Cash-up). Today's games board (on now with timer, next, done), room reset / set-up tags, help alerts, counts for customer messages, booking requests, deposits not paid and open issues, staff jobs (today's checklists and due to-dos, tick a to-do with who did it), Quick book (open times for today or tomorrow, opens the New booking form in the BtB App and comes back here), and a Privacy screen.
 console.log(`%cFront Desk — build v${BUILD_VERSION}`,'color:#07b4c5;font-weight:bold;font-size:13px');
 
 const SB_URL='https://dcksohetvlonijtcbjwe.supabase.co';
@@ -649,6 +650,7 @@ let tagDefs=[],shifts=[];
 let games=[],staff=[],areas=[],bookingConfig={},todays=[],requests=[],depositsOwed=[],messages=[],issues=[],runs=[],todos=[],tomorrowCount=0;
 let lastTodayStr=null,loading=false;
 let ahead=[],aheadDays=[],gameDay=null,gameDayTimer=null,fdConfigLoaded=false; // v1.7.0: next working days' games
+let fdInvoices={}; // v1.9.4: booking id → sent/paid invoices it is on (booking_invoices())
 const BOOKING_FIELDS='id,client_id,game_id,game_name,booking_date,slot_time,time_tbc,players_booked,players_actual,status,done,timer_running,timer_sec,timer_started_at,assigned_staff_ids,total_amount,deposit_amount,deposit_paid,payments,play_location,venue_address,notes_when_booked,staff_notes,occasion,name_of_special_person,age_of_special_person,group_booking_id,source,tags,clients(first_name,last_name,phone,email)';
 async function loadAll(manual,ready){
   if(!currentUser||loading)return;loading=true;
@@ -673,6 +675,7 @@ async function loadAll(manual,ready){
     api(`game_bookings?booking_date=eq.${addDays(today,1)}&status=eq.confirmed&select=id`),
     api(`assigned_shifts?shift_date=eq.${today}&status=neq.open&staff_id=not.is.null&order=custom_start_time&select=staff_id,custom_start_time,custom_end_time,is_standby`),
     api(`game_bookings?${aheadQ}&status=not.in.(cancelled,abandoned,group_request,enquiry,waitlist,requested,time_request)&order=booking_date,slot_time&select=${BOOKING_FIELDS}`),
+    fetch(`${SB_URL}/rest/v1/rpc/booking_invoices`,{method:'POST',headers:H(),body:JSON.stringify({p_from:today,p_to:addDays(today,21)})}).then(r=>r.ok?r.json():null), // v1.9.4
   ]);
   const val=(i,def)=>results[i].status==='fulfilled'?results[i].value:(console.warn('Front desk load',i,results[i].reason&&results[i].reason.message),def);
   const anyFail=results.slice(0,13).some(r=>r.status==='rejected'&&(r.reason instanceof TypeError||(r.reason&&r.reason.status>=500)));
@@ -698,6 +701,7 @@ async function loadAll(manual,ready){
   }else if(results[13].status==='fulfilled')ahead=(results[13].value||[]).filter(b=>aheadDays.includes(b.booking_date));
   else console.warn('Front desk look-ahead',results[13].reason&&results[13].reason.message);
   if(gameDay&&!aheadDays.includes(gameDay))gameDay=null;
+  await loadInvoices(results[14]);
   if(ready)await ready.catch(()=>{}); // v1.9.3: first load waits for who you are before drawing
   loading=false;if(icon)icon.style.animation='';
   renderAll();
@@ -722,12 +726,40 @@ function depositIsOwed(b){
   return(parseFloat(b.total_amount)||0)>0;
 }
 
+// v1.9.4: INVOICED BOOKINGS — a booking on an invoice that has been sent is paid by that invoice, not at the door.
+// booking_invoices() (SQL 2026-12-19_booking_invoices.sql) works for every staff login, the front desk login included.
+// Until that SQL is run, owners and managers read the invoices table directly; other logins see 'Not paid' as before.
+async function loadInvoices(res){
+  let rows=res&&res.status==='fulfilled'&&Array.isArray(res.value)?res.value:null;
+  if(!rows){
+    const ids=[...new Set([...todays,...ahead,...depositsOwed].map(b=>b.id))];rows=[];
+    if(ids.length){try{
+      const inv=await api(`invoices?status=in.(sent,paid)&booking_ids=ov.%7B${ids.join(',')}%7D&select=invoice_number,kind,status,due_date,total,paid_amount,booking_ids`);
+      (inv||[]).forEach(i=>(i.booking_ids||[]).forEach(bid=>rows.push({booking_id:bid,invoice_number:i.invoice_number,kind:i.kind,status:i.status,due_date:i.due_date,total:i.total,paid_amount:i.paid_amount})));
+    }catch(e){console.warn('Front desk invoices',e.message);return}}
+  }
+  const map={};
+  rows.forEach(x=>{const l=(map[x.booking_id]=map[x.booking_id]||[]);if(!l.some(y=>y.invoice_number===x.invoice_number))l.push(x)});
+  fdInvoices=map;
+  depositsOwed=depositsOwed.filter(b=>!(fdInvoices[b.id]||[]).length); // the deposit is being asked for on the invoice
+}
+// The invoice that pays for this booking (not a deposit-only invoice), or null
+function invoiceOf(b){return(fdInvoices[b.id]||[]).find(i=>i.kind!=='deposit')||null}
+function invoiceState(i){
+  const total=parseFloat(i.total)||0,paid=parseFloat(i.paid_amount)||0,left=Math.max(0,total-paid);
+  return{left,paid,isPaid:i.status==='paid'||left<0.005,overdue:!!(i.due_date&&i.due_date<todayStr())};
+}
+
 // Paid badge: fully paid / deposit paid / not paid (no amounts on the board — those are in the pop-up)
+// v1.9.4: on a sent invoice: 'Invoiced · due Tue 22 Dec' (amber 'Invoice overdue' once past its due date)
 function paidBadge(b){
   if(b.play_location==='hire'&&!(parseFloat(b.total_amount)>0))return'';
   const total=parseFloat(b.total_amount)||0;if(total<=0)return'';
   const paid=paidSoFar(b);
   if(paid>=total-0.005)return'<span class="chip green">✓ Paid</span>';
+  const inv=invoiceOf(b);if(inv){const st=invoiceState(inv);
+    if(st.isPaid)return'<span class="chip green">✓ Paid on invoice</span>';
+    return st.overdue?'<span class="chip amber">🧾 Invoice overdue</span>':`<span class="chip blue">🧾 Invoiced${inv.due_date?' · due '+esc(fmtDate(inv.due_date)):''}</span>`}
   if(paid>0)return'<span class="chip teal">Deposit paid</span>';
   return'<span class="chip amber">Not paid</span>';
 }
@@ -1250,6 +1282,12 @@ function linkBtns(b){
     ${b.client_id&&canOpen('leads')?`<a class="abtn" href="clients.html?client=${encodeURIComponent(b.client_id)}" style="text-decoration:none"><i class="ti ti-user"></i>Client</a>`:''}
   </div>`;
 }
+// v1.9.4: the pop-up says when the booking is paid by invoice
+function invoiceNote(b,ow){
+  const inv=invoiceOf(b);if(!inv||!(ow>0))return'';const st=invoiceState(inv);const n=esc(inv.invoice_number||'');
+  if(st.isPaid)return`<br><b style="color:#86efac">✓ Paid on invoice ${n}</b>`;
+  return`<br><b style="color:${st.overdue?'#fcd34d':'#e0e7ff'}">🧾 On invoice ${n}${inv.due_date?(st.overdue?' · overdue, was due ':' · due ')+esc(fmtDate(inv.due_date)):''}${st.paid>0?' · '+money(st.left)+' still to pay on it':''}</b><br><span style="font-size:14px;color:var(--muted)">Paid by invoice, so payment isn't due at the door.</span>`;
+}
 function openBooking(id){
   const b=todays.find(x=>x.id===id)||ahead.find(x=>x.id===id)||depositsOwed.find(x=>x.id===id);if(!b)return;
   const g=gameOf(b),c=b.clients||{};
@@ -1266,7 +1304,7 @@ function openBooking(id){
     ${tagChips(b).length?`<div class="k">Tags</div><div class="chips" style="margin-top:0">${tagChips(b).join('')}</div>`:''}
     ${b.occasion?`<div class="k">Occasion</div><div>${esc(b.occasion)}${b.name_of_special_person?' · '+esc(b.name_of_special_person):''}${b.age_of_special_person?' (turning '+esc(b.age_of_special_person)+')':''}</div>`:''}
     ${priceNotSet(b)?`<div class="k">Money</div><div><b style="color:#fcd34d">Price not set – check in POS</b></div>`:''}
-    ${total>0?`<div class="k">Money</div><div>${money(total)} total · ${money(paid)} paid · ${ow>0?`<b style="color:#fcd34d">${money(ow)} to pay</b>`:'<b style="color:#86efac">fully paid</b>'}<br><span style="font-size:14px;color:var(--muted)">Deposit ${dep>0?money(dep)+(b.deposit_paid?' paid':' not paid'):'none asked'}</span></div>`:''}
+    ${total>0?`<div class="k">Money</div><div>${money(total)} total · ${money(paid)} paid · ${ow>0?`<b style="color:#fcd34d">${money(ow)} to pay</b>`:'<b style="color:#86efac">fully paid</b>'}<br><span style="font-size:14px;color:var(--muted)">Deposit ${dep>0?money(dep)+(b.deposit_paid?' paid':' not paid'):'none asked'}</span>${invoiceNote(b,ow)}</div>`:''}
   </div>`;
   if(cn)html+=`<div class="note"><b>📝 Customer says:</b> ${esc(cn)}</div>`;
   if(Array.isArray(notes)&&notes.length)html+=notes.map(n=>`<div class="note staff">🗒️ ${esc(n&&typeof n==='object'?n.text:n)}</div>`).join('');

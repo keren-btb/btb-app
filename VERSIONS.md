@@ -6,6 +6,13 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Invoiced bookings show as invoiced, not owing (19 Dec 2026)
+btb_app 16.7.8, front_desk 1.9.4
+- Calendar: a booking, package or hire on an invoice that has been sent shows a blue 'Invoiced INV-1175 · due Tue 22 Dec' badge in place of the red '$… owing', so staff know payment isn't due at the door. Part-paid: also '$… still to pay on the invoice'. Past its due date: amber 'Invoice … overdue · was due …'. Paid invoice: green 'Paid on invoice …'. Anything owing that isn't on the invoice still shows red '$… owing · not on the invoice' (tap opens POS, as before). Deposit-only invoices and drafts don't count. Bookings not on an invoice are unchanged.
+- Front desk: the game's chip reads '🧾 Invoiced · due …' (amber '🧾 Invoice overdue', green '✓ Paid on invoice') in place of 'Not paid' / 'Deposit paid'; the pop-up's Money line adds 'On invoice INV-… · due …, paid by invoice, so payment isn't due at the door'. Invoiced games no longer count in 'Deposits not paid'. Take payment is still there.
+- New SQL sql/2026-12-19_booking_invoices.sql: booking_invoices(from, to) gives any staff login the invoice number, kind, status, due date, total and amount paid for bookings in those dates (no customer details). Until it is run, only owners and managers see the invoiced badges (they can read invoices already); the front desk login keeps seeing 'Not paid'.
+- Nothing removed.
+
 ## Other pages open faster (19 Dec 2026)
 pos 1.9.63, front_desk 1.9.3, task_hub 2.11.6, staff_portal 2.12.5
 - The same speed-up as btb_app v16.7.5: look-ups that don't depend on each other are asked for at the same time instead of one after another. Same requests, same data, same screens.
