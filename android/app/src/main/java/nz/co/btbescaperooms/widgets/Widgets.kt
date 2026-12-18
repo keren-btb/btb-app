@@ -155,9 +155,11 @@ private fun TodayRowView(row: TodayRow, home: Intent) {
                 "${Btb.shiftTime(row.s.start)}–${Btb.shiftTime(row.s.end)}",
                 GlanceModifier.width(118.dp), style = style(19.sp, Btb.INK, FontWeight.Bold), maxLines = 1
             )
+            // Several people on the same shift can wrap onto a second line.
             Text(
                 row.s.name + if (row.s.standby) " (standby)" else "",
-                style = style(19.sp, Btb.INK2, FontWeight.Medium), maxLines = 1
+                GlanceModifier.defaultWeight(),
+                style = style(19.sp, Btb.INK2, FontWeight.Medium), maxLines = 2
             )
         }
         is TodayRow.BookingRow -> {

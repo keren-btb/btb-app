@@ -143,7 +143,10 @@ object Loader {
         }
         try { addNames(Api.rpc(context, "staff_names")) } catch (e: ApiException) { if (e.status == 401) throw e } catch (_: Exception) { }
         try { addNames(Api.getJson(context, "staff?select=id,name")) } catch (e: ApiException) { if (e.status == 401) throw e } catch (_: Exception) { }
-        fun nameOf(id: String) = if (id == me) "You" else names[id]?.takeIf { it.isNotBlank() } ?: "Staff"
+        // First names only on the widgets (Jorja Mayo shows as Jorja). Two staff with the same first name get
+        // their last initial too.
+        val short = shortNames(names)
+        fun nameOf(id: String) = if (id == me) "You" else short[id]?.takeIf { it.isNotBlank() } ?: "Staff"
 
         // Shifts today (joined up when one runs straight into the next, like the front desk does).
         val rawShifts = Api.getJson(
@@ -163,9 +166,8 @@ object Loader {
             if (prev != null) prev.end = end else merged.add(S(id, start, end, standby))
         }
         merged.sortBy { it.start }
-        val shifts = merged.map {
-            Shift(it.start, it.end, if (it.id == me) "You at BtB" else nameOf(it.id), it.standby)
-        }
+        // People on exactly the same shift share one line, e.g. "11:00–1:00  Joolz, Jorja".
+        val shifts = groupShifts(merged.map { ShiftPart(it.id, it.start, it.end, it.standby) }, me, ::nameOf)
 
         // The usual deposit (Settings > Booking config), for bookings with no deposit amount saved.
         val defaultDeposit = try {
@@ -242,6 +244,47 @@ object Loader {
             jobs = jobs,
             error = null,
         )
+    }
+
+    /** One person's (joined-up) shift, before shifts with the same times are put on one line. */
+    data class ShiftPart(val id: String, val start: LocalTime?, val end: LocalTime?, val standby: Boolean)
+
+    /**
+     * Shifts with exactly the same start, end and standby share one line, in start-time order. Your own
+     * shift on its own reads "You at BtB"; shared with others it reads "You, Joolz".
+     */
+    fun groupShifts(parts: List<ShiftPart>, me: String?, nameOf: (String) -> String): List<Shift> {
+        val groups = LinkedHashMap<Triple<LocalTime?, LocalTime?, Boolean>, MutableList<String>>()
+        for (p in parts) {
+            val ids = groups.getOrPut(Triple(p.start, p.end, p.standby)) { ArrayList() }
+            if (p.id !in ids) ids.add(p.id)
+        }
+        return groups.entries
+            .sortedWith(compareBy(nullsLast<LocalTime>()) { it.key.first })
+            .map { (k, ids) ->
+                val mine = me != null && me in ids
+                val others = ids.filter { it != me }.map(nameOf)
+                val name = when {
+                    mine && others.isEmpty() -> "You at BtB"
+                    mine -> (listOf("You") + others).joinToString(", ")
+                    else -> others.joinToString(", ")
+                }
+                Shift(k.first, k.second, name, k.third)
+            }
+    }
+
+    /**
+     * Staff first names for the widgets: "Jorja Mayo" becomes "Jorja". When two staff share a first name,
+     * both get their last initial, e.g. "Sam K." and "Sam T.".
+     */
+    fun shortNames(full: Map<String, String>): Map<String, String> {
+        fun first(n: String) = n.trim().split(Regex("\\s+")).first()
+        val counts = full.values.groupingBy { first(it).lowercase() }.eachCount()
+        return full.mapValues { (_, n) ->
+            val words = n.trim().split(Regex("\\s+"))
+            val f = words.first()
+            if ((counts[f.lowercase()] ?: 0) > 1 && words.size > 1) "$f ${words.last().first().uppercaseChar()}." else f
+        }
     }
 
     /** A booking's game masters. assigned_staff_ids is saved as text holding a JSON list, e.g. ["uuid"]. */

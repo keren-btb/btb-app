@@ -43,6 +43,35 @@ class LogicTest {
         assertEquals("starting now", Loader.untilText(LocalTime.of(13, 0), now))
     }
 
+    @Test fun firstNamesOnly() {
+        val short = Loader.shortNames(mapOf("j" to "Jorja Mayo", "z" to "Joolz", "a" to "Sam Kay", "b" to "sam  Tui"))
+        assertEquals("Jorja", short["j"])
+        assertEquals("Joolz", short["z"])
+        assertEquals("Sam K.", short["a"])
+        assertEquals("sam T.", short["b"])
+    }
+
+    @Test fun sameShiftsShareALine() {
+        val t = { h: Int, m: Int -> LocalTime.of(h, m) }
+        val names = mapOf("z" to "Joolz", "j" to "Jorja")
+        val nameOf = { id: String -> if (id == "me") "You" else names[id] ?: "Staff" }
+        val parts = listOf(
+            Loader.ShiftPart("z", t(11, 0), t(13, 0), false),
+            Loader.ShiftPart("j", t(11, 0), t(13, 0), false),
+            Loader.ShiftPart("me", t(12, 0), t(12, 45), false),
+            Loader.ShiftPart("me", t(15, 0), t(18, 30), false),
+            Loader.ShiftPart("j", t(15, 0), t(18, 30), true),
+        )
+        val out = Loader.groupShifts(parts, "me", nameOf)
+        assertEquals(listOf("Joolz, Jorja", "You at BtB", "You at BtB", "Jorja"), out.map { it.name })
+        assertTrue(out[3].standby)
+        val shared = Loader.groupShifts(listOf(
+            Loader.ShiftPart("z", t(10, 0), t(12, 0), false),
+            Loader.ShiftPart("me", t(10, 0), t(12, 0), false),
+        ), "me", nameOf)
+        assertEquals(listOf("You, Joolz"), shared.map { it.name })
+    }
+
     @Test fun gameMastersFromTextOrList() {
         assertEquals(listOf("a", "b"), Loader.staffIds(JSONObject().put("assigned_staff_ids", "[\"a\",\"b\"]")))
         assertEquals(listOf("a"), Loader.staffIds(JSONObject().put("assigned_staff_ids", JSONArray().put("a"))))
