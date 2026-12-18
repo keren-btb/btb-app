@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Text invoice form from a booking's menu (19 Dec 2026)
+btb_app 16.7.9
+- New 'Text invoice form' in the ⋮ menu of a booking, a package and a hire: opens your messages app to the customer's phone number on file with a short text and their own invoice details link (the same form as in the booking confirmation email; it lists every game in their group). The app sends nothing: you check the text and press send. The text is also copied, so on a computer it can be pasted into a message. Greyed out ('no phone') when there's no number.
+- Nothing removed. No database change.
+
 ## Invoiced bookings show as invoiced, not owing (19 Dec 2026)
 btb_app 16.7.8, front_desk 1.9.4
 - Calendar: a booking, package or hire on an invoice that has been sent shows a blue 'Invoiced INV-1175 · due Tue 22 Dec' badge in place of the red '$… owing', so staff know payment isn't due at the door. Part-paid: also '$… still to pay on the invoice'. Past its due date: amber 'Invoice … overdue · was due …'. Paid invoice: green 'Paid on invoice …'. Anything owing that isn't on the invoice still shows red '$… owing · not on the invoice' (tap opens POS, as before). Deposit-only invoices and drafts don't count. Bookings not on an invoice are unchanged.
