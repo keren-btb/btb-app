@@ -6,6 +6,12 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## btb_app.html v16.7.5 (19 Dec 2026)
+- Faster opening: once signed in, settings, games, shift times, staff, training, bookings and products all load at the same time instead of one after another (about 12 trips to the database in a row before; about 2.8 seconds measured on 18 Dec).
+- The logged-out first load (thrown away once the login was checked) now only runs when nobody is signed in on the device.
+- Today's room tags (set up, reset, shut down) load in one round instead of five in a row, and the room list is fetched once instead of three times.
+- Same information shows as before. Nothing removed. No database change.
+
 ## btb_app.html v16.7.4 (18 Dec 2026)
 - 'Shut down room' on the calendar opens the room's shut down that is already open (for example from an earlier game nobody ticked) instead of starting a second one. Matches Task Hub, which keeps only one shut down open per room. No database change.
 
