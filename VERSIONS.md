@@ -6,6 +6,15 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Other pages open faster (19 Dec 2026)
+pos 1.9.63, front_desk 1.9.3, task_hub 2.11.6, staff_portal 2.12.5
+- The same speed-up as btb_app v16.7.5: look-ups that don't depend on each other are asked for at the same time instead of one after another. Same requests, same data, same screens.
+- POS: settings, staff, training, products and invoices in one round (was 3 rounds).
+- Front desk: the staff row and the login's role at the same time, and alongside the screen's information; the next working days' games are fetched in the same round (first load: next 21 days, kept to the 3 working days; later refreshes: just those 3 days). The screen still waits for who is signed in before drawing.
+- Task Hub: who is signed in, checklists and their items, 'moved to to-dos', today's games, open issues, hazards and to-dos at the same time. Today's jobs are still made only after the checklists and today's games are in. Items are now asked for in one go (the database only returns items of checklists this login can see, the same list as before).
+- Staff Portal: settings, training, your staff record, shifts, hours requests and (owners) the logins list start with the role check; your calendar review loads alongside your shifts and timesheets. Everything is put on screen in the same order as before.
+- Tested in a simulated browser: same requests and same finished screens as before. Nothing removed. No database change.
+
 ## Small icon font, btb_icons v1.0.0 (19 Dec 2026)
 btb_app 16.7.7, staff_portal 2.12.4, task_hub 2.11.5, pos 1.9.62, front_desk 1.9.2, clients 1.5.36, clients_mobile 1.3.29, client_profile 1.1.8, invoices 1.8.6, reports 1.0.27, receipt_capture 1.2.3, activity_log 1.0.3, smart_devices 1.0.2, site_faqs 1.0.7, site_reviews 1.0.7, site_rooms 1.0.5
 - New btb_icons.css + btb-icons.woff2: only the 176 Tabler icons the app uses (about 23 KB font, 2 KB styles), served from the BtB server, instead of the full Tabler set from jsDelivr (about 49 KB of styles, plus font pieces from a second server). Icons look the same (checked shape by shape against Tabler 3.59.0).
