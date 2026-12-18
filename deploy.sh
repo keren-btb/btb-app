@@ -33,7 +33,7 @@ for f in *.html; do
     *) cp "$f" "$APP/" ;;
   esac
 done
-cp *.css *.js *.json *.png *.svg *.otf "$APP/"
+cp *.css *.js *.json *.png *.svg *.otf *.woff2 "$APP/"
 
 # ---- /app/.htaccess: compression and caching, so the app opens faster (added 19 Dec 2026) ----
 # Comes from app.htaccess in GitHub. Only written when /app/ has no .htaccess yet, or when the one there is

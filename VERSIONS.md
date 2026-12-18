@@ -6,6 +6,13 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Small icon font, btb_icons v1.0.0 (19 Dec 2026)
+btb_app 16.7.7, staff_portal 2.12.4, task_hub 2.11.5, pos 1.9.62, front_desk 1.9.2, clients 1.5.36, clients_mobile 1.3.29, client_profile 1.1.8, invoices 1.8.6, reports 1.0.27, receipt_capture 1.2.3, activity_log 1.0.3, smart_devices 1.0.2, site_faqs 1.0.7, site_reviews 1.0.7, site_rooms 1.0.5
+- New btb_icons.css + btb-icons.woff2: only the 176 Tabler icons the app uses (about 23 KB font, 2 KB styles), served from the BtB server, instead of the full Tabler set from jsDelivr (about 49 KB of styles, plus font pieces from a second server). Icons look the same (checked shape by shape against Tabler 3.59.0).
+- New btb_icons.js: if a page ever shows an icon that isn't in the small font (for example a new POS category icon typed in Settings), it loads the full Tabler set once, so the icon still shows. Nothing taken away.
+- deploy.sh also copies *.woff2 to /app/; app.htaccess sends .woff2 as a font.
+- Known blank icons, unchanged (Tabler has no icon by these names): ti-vr (POS VR Casual tile), ti-user-clock (btb_app), ti-check-checks, ti-player-play-filled, ti-player-stop-filled, ti-shield-alert (staff_portal).
+
 ## Icon font + server speed-up (19 Dec 2026)
 btb_app 16.7.6, staff_portal 2.12.3, task_hub 2.11.4, pos 1.9.61, front_desk 1.9.1, clients 1.5.35, clients_mobile 1.3.28, client_profile 1.1.7, invoices 1.8.5, reports 1.0.26, receipt_capture 1.2.2, activity_log 1.0.2, smart_devices 1.0.1, site_faqs 1.0.6, site_reviews 1.0.6, site_rooms 1.0.4
 - The icon font (Tabler Icons) now loads a fixed version, 3.59.0 (the newest today), from its real place in the package (dist/tabler-icons.min.css), instead of "latest", so phones can keep a copy. The icons are the same set.
