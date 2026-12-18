@@ -194,18 +194,23 @@ private fun TodayRowView(row: TodayRow, home: Intent) {
                         Btb.bookingTime(first.time), GlanceModifier.width(90.dp),
                         style = style(18.sp, Btb.INK, FontWeight.Bold), maxLines = 1
                     )
-                    Column(GlanceModifier.defaultWeight()) {
-                        Text(first.who.ifBlank { "Package" }, style = style(18.sp, Btb.INK, FontWeight.Bold), maxLines = 1)
+                    Text(
+                        first.who.ifBlank { "Package" }, GlanceModifier.defaultWeight(),
+                        style = style(18.sp, Btb.INK, FontWeight.Bold), maxLines = 1
+                    )
+                    Spacer(GlanceModifier.width(6.dp))
+                    // Badge, then "2 games · 11 players" under it, both on the right.
+                    Column(horizontalAlignment = Alignment.End) {
+                        when {
+                            games.all { it.done } -> Chip("Done", Btb.CYAN_BG, Btb.NAVY)
+                            else -> PayChip(first.pay)
+                        }
                         Text(
                             listOfNotNull("${games.size} games", if (players > 0) "$players players" else null)
                                 .joinToString(" · "),
+                            GlanceModifier.padding(top = 2.dp),
                             style = style(15.sp, Btb.INK2), maxLines = 1
                         )
-                    }
-                    Spacer(GlanceModifier.width(6.dp))
-                    when {
-                        games.all { it.done } -> Chip("Done", Btb.CYAN_BG, Btb.NAVY)
-                        else -> PayChip(first.pay)
                     }
                 }
                 games.forEach { g ->
