@@ -55,6 +55,18 @@ object Money {
         }
     }
 
+    /** The badge for a package of games: everything paid across all its games against their total. */
+    fun packageBadge(games: List<JSONObject>, defaultDeposit: Double): String {
+        val total = games.sumOf { num(it, "total_amount") ?: 0.0 }
+        if (total <= 0) return ""
+        val paid = games.sumOf { paidSoFar(it, defaultDeposit) }
+        return when {
+            paid >= total - 0.005 -> PAID
+            paid > 0 -> DEPOSIT_PAID
+            else -> NOT_PAID
+        }
+    }
+
     /** A confirmed game whose deposit hasn't been paid and should have been. */
     fun depositIsOwed(b: JSONObject, today: String): Boolean {
         if (b.optString("status") != "confirmed" || b.optBoolean("deposit_paid", false)) return false

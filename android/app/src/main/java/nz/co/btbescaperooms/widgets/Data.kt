@@ -15,8 +15,9 @@ data class Booking(
     val who: String,
     val players: Int,
     val gms: String,
-    val pay: String, // Money.PAID, DEPOSIT_PAID, NOT_PAID, or "" (no price)
+    val pay: String, // Money.PAID, DEPOSIT_PAID, NOT_PAID, or "" (no price). For a package: the whole package.
     val done: Boolean,
+    val group: String = "", // group_booking_id: games booked together as one package share it
 )
 
 /** What the widgets show. Saved on the phone, so widgets draw at once and still show something offline. */
@@ -55,7 +56,7 @@ data class Snapshot(
             bookings.forEach {
                 put(JSONObject().put("time", it.time?.toString() ?: JSONObject.NULL)
                     .put("game", it.game).put("who", it.who).put("players", it.players)
-                    .put("gms", it.gms).put("pay", it.pay).put("done", it.done))
+                    .put("gms", it.gms).put("pay", it.pay).put("done", it.done).put("group", it.group))
             }
         })
         .toString()
@@ -82,7 +83,8 @@ data class Snapshot(
                 bookings = (0 until bk.length()).map { i ->
                     val x = bk.getJSONObject(i)
                     Booking(Btb.parseTime(x.optString("time")), x.optString("game"), x.optString("who"),
-                        x.optInt("players"), x.optString("gms"), x.optString("pay"), x.optBoolean("done"))
+                        x.optInt("players"), x.optString("gms"), x.optString("pay"), x.optBoolean("done"),
+                        x.optString("group"))
                 },
                 depositsDue = o.optInt("depositsDue", -1),
                 requests = o.optInt("requests", -1),
@@ -180,25 +182,32 @@ object Loader {
             context,
             "game_bookings?booking_date=eq.$today&status=not.in.($NOT_A_GAME)&order=slot_time" +
                 "&select=game_name,booking_date,status,source,slot_time,time_tbc,players_booked,assigned_staff_ids," +
-                "total_amount,deposit_amount,deposit_paid,payments,done," +
+                "total_amount,deposit_amount,deposit_paid,payments,done,group_booking_id," +
                 "clients(first_name,last_name)"
         ) as JSONArray
-        val bookings = (0 until raw.length()).map { i ->
-            val b = raw.getJSONObject(i)
+        // Games booked together (a package) share a group_booking_id. Their Paid badge is worked out for the
+        // whole package, because the deposit and payments are usually saved on the first game only.
+        fun groupOf(b: JSONObject) = b.optString("group_booking_id").takeIf { it.isNotBlank() && it != "null" } ?: ""
+        val gameRows = (0 until raw.length()).map { raw.getJSONObject(it) }
+        val packages = gameRows.filter { groupOf(it).isNotEmpty() }.groupBy { groupOf(it) }.filterValues { it.size > 1 }
+        val bookings = gameRows.map { b ->
             val c = b.optJSONObject("clients")
-            val who = c?.let {
-                it.optString("last_name").takeIf { s -> s.isNotBlank() && s != "null" }
-                    ?: it.optString("first_name").takeIf { s -> s.isNotBlank() && s != "null" }
-            } ?: ""
+            val who = cleanName(c?.let {
+                cleanName(it.optString("last_name")).takeIf { s -> s.isNotBlank() }
+                    ?: it.optString("first_name")
+            } ?: "")
             val gms = staffIds(b).joinToString(", ") { nameOf(it) }
+            val group = groupOf(b)
+            val members = packages[group]
             Booking(
                 time = if (b.optBoolean("time_tbc")) null else Btb.parseTime(b.optString("slot_time")),
                 game = b.optString("game_name", "Game"),
                 who = who,
                 players = b.optInt("players_booked", 0),
                 gms = gms,
-                pay = Money.badge(b, defaultDeposit),
+                pay = if (members != null) Money.packageBadge(members, defaultDeposit) else Money.badge(b, defaultDeposit),
                 done = b.optBoolean("done", false),
+                group = group,
             )
         }
 
@@ -244,6 +253,12 @@ object Loader {
             jobs = jobs,
             error = null,
         )
+    }
+
+    /** A customer name for the widget: no "null" and no dash or spaces in front ("-Revolution Electrical"). */
+    fun cleanName(n: String?): String {
+        if (n == null || n == "null") return ""
+        return n.trimStart('-', '–', '—', ' ', '.').trim()
     }
 
     /** One person's (joined-up) shift, before shifts with the same times are put on one line. */

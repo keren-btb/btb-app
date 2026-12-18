@@ -43,6 +43,28 @@ class LogicTest {
         assertEquals("starting now", Loader.untilText(LocalTime.of(13, 0), now))
     }
 
+    @Test fun customerNamesWithoutDash() {
+        assertEquals("Revolution Electrical", Loader.cleanName("-Revolution Electrical"))
+        assertEquals("Harrison", Loader.cleanName(" Harrison "))
+        assertEquals("", Loader.cleanName("null"))
+        assertEquals("", Loader.cleanName(null))
+    }
+
+    @Test fun packageBadgeCountsEveryGame() {
+        val first = JSONObject().put("total_amount", "140").put("payments", "[{\"amount\":100}]")
+        val second = JSONObject().put("total_amount", "245")
+        assertEquals(Money.DEPOSIT_PAID, Money.packageBadge(listOf(first, second), 35.0))
+        assertEquals(Money.NOT_PAID, Money.packageBadge(listOf(JSONObject().put("total_amount", "10"), second), 35.0))
+        val paidAll = JSONObject().put("total_amount", "385").put("payments", "[{\"amount\":385}]")
+        assertEquals(Money.PAID, Money.packageBadge(listOf(paidAll, JSONObject().put("total_amount", "0")), 35.0))
+    }
+
+    @Test fun savedPackageGroupComesBack() {
+        val b = Booking(LocalTime.of(18, 0), "Sherlock", "Revolution Electrical", 6, "You", Money.NOT_PAID, false, "g1")
+        val snap = Snapshot(true, 1, "2026-12-19", true, emptyList(), listOf(b), 0, 0, 0, 0, null)
+        assertEquals("g1", Snapshot.fromJson(snap.toJson()).bookings[0].group)
+    }
+
     @Test fun firstNamesOnly() {
         val short = Loader.shortNames(mapOf("j" to "Jorja Mayo", "z" to "Joolz", "a" to "Sam Kay", "b" to "sam  Tui"))
         assertEquals("Jorja", short["j"])

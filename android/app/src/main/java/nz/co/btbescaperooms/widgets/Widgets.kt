@@ -109,12 +109,24 @@ private fun Chip(label: String, bg: Color, fg: Color) {
     }
 }
 
+/** Paid / Deposit paid / Not paid, like the front desk. Nothing when there's no price. */
+@Composable
+private fun PayChip(pay: String) {
+    when (pay) {
+        Money.PAID -> Chip("Paid", Btb.GREEN_BG, Btb.GREEN_TX)
+        Money.DEPOSIT_PAID -> Chip("Deposit paid", Btb.CYAN_BG, Btb.NAVY)
+        Money.NOT_PAID -> Chip("Not paid", Btb.AMBER_BG, Btb.AMBER_TX)
+        else -> {}
+    }
+}
+
 // ---------------------------------------------------------------- 1. Today at BtB
 
 private sealed class TodayRow {
     data class Label(val text: String) : TodayRow()
     data class ShiftRow(val s: Shift) : TodayRow()
     data class BookingRow(val b: Booking) : TodayRow()
+    data class PackageRow(val games: List<Booking>) : TodayRow()
     data class Note(val text: String) : TodayRow()
     object Line : TodayRow()
 }
@@ -134,7 +146,16 @@ private fun todayRows(snap: Snapshot): List<TodayRow> {
         val n = snap.bookings.size
         rows.add(TodayRow.Label(if (n == 1) "BOOKINGS  ·  1 today" else "BOOKINGS  ·  $n today"))
         if (n == 0) rows.add(TodayRow.Note("No games booked today"))
-        snap.bookings.forEach { rows.add(TodayRow.BookingRow(it)) }
+        // A package (games booked together) is one entry: time, customer and badge once, then each game.
+        val seen = HashSet<String>()
+        snap.bookings.forEach { b ->
+            val games = if (b.group.isBlank()) emptyList() else snap.bookings.filter { it.group == b.group }
+            when {
+                games.size < 2 -> rows.add(TodayRow.BookingRow(b))
+                seen.add(b.group) -> rows.add(TodayRow.PackageRow(games))
+                else -> {}
+            }
+        }
     }
     return rows
 }
@@ -162,6 +183,52 @@ private fun TodayRowView(row: TodayRow, home: Intent) {
                 style = style(19.sp, Btb.INK2, FontWeight.Medium), maxLines = 2
             )
         }
+        is TodayRow.PackageRow -> {
+            val games = row.games
+            val first = games.first()
+            val sameTime = games.all { it.time == first.time }
+            val players = games.sumOf { it.players }
+            Column(GlanceModifier.fillMaxWidth().padding(vertical = 4.dp).clickable(actionStartActivity(home))) {
+                Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                    Text(
+                        Btb.bookingTime(first.time), GlanceModifier.width(90.dp),
+                        style = style(18.sp, Btb.INK, FontWeight.Bold), maxLines = 1
+                    )
+                    Column(GlanceModifier.defaultWeight()) {
+                        Text(first.who.ifBlank { "Package" }, style = style(18.sp, Btb.INK, FontWeight.Bold), maxLines = 1)
+                        Text(
+                            listOfNotNull("${games.size} games", if (players > 0) "$players players" else null)
+                                .joinToString(" · "),
+                            style = style(15.sp, Btb.INK2), maxLines = 1
+                        )
+                    }
+                    Spacer(GlanceModifier.width(6.dp))
+                    when {
+                        games.all { it.done } -> Chip("Done", Btb.CYAN_BG, Btb.NAVY)
+                        else -> PayChip(first.pay)
+                    }
+                }
+                games.forEach { g ->
+                    Row(GlanceModifier.fillMaxWidth().padding(start = 90.dp, top = 3.dp), verticalAlignment = Alignment.Top) {
+                        Column(GlanceModifier.defaultWeight()) {
+                            Text(
+                                (if (sameTime) "" else Btb.bookingTime(g.time) + "  ") + g.game,
+                                style = style(16.sp, Btb.INK, FontWeight.Bold), maxLines = 1
+                            )
+                            val bits = listOfNotNull(
+                                if (g.players > 0) "${g.players} players" else null,
+                                g.gms.takeIf { it.isNotBlank() }?.let { "GM $it" },
+                            )
+                            if (bits.isNotEmpty()) Text(bits.joinToString(" · "), style = style(15.sp, Btb.INK2), maxLines = 2)
+                        }
+                        if (g.done && !games.all { it.done }) {
+                            Spacer(GlanceModifier.width(6.dp))
+                            Chip("Done", Btb.CYAN_BG, Btb.NAVY)
+                        }
+                    }
+                }
+            }
+        }
         is TodayRow.BookingRow -> {
             val b = row.b
             Row(
@@ -183,13 +250,7 @@ private fun TodayRowView(row: TodayRow, home: Intent) {
                 }
                 Spacer(GlanceModifier.width(6.dp))
                 // Same badges as the front desk: Paid / Deposit paid / Not paid.
-                when {
-                    b.done -> Chip("Done", Btb.CYAN_BG, Btb.NAVY)
-                    b.pay == Money.PAID -> Chip("Paid", Btb.GREEN_BG, Btb.GREEN_TX)
-                    b.pay == Money.DEPOSIT_PAID -> Chip("Deposit paid", Btb.CYAN_BG, Btb.NAVY)
-                    b.pay == Money.NOT_PAID -> Chip("Not paid", Btb.AMBER_BG, Btb.AMBER_TX)
-                    else -> {}
-                }
+                if (b.done) Chip("Done", Btb.CYAN_BG, Btb.NAVY) else PayChip(b.pay)
             }
         }
     }
