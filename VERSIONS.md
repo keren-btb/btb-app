@@ -6,6 +6,12 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Icon font + server speed-up (19 Dec 2026)
+btb_app 16.7.6, staff_portal 2.12.3, task_hub 2.11.4, pos 1.9.61, front_desk 1.9.1, clients 1.5.35, clients_mobile 1.3.28, client_profile 1.1.7, invoices 1.8.5, reports 1.0.26, receipt_capture 1.2.2, activity_log 1.0.2, smart_devices 1.0.1, site_faqs 1.0.6, site_reviews 1.0.6, site_rooms 1.0.4
+- The icon font (Tabler Icons) now loads a fixed version, 3.59.0 (the newest today), from its real place in the package (dist/tabler-icons.min.css), instead of "latest", so phones can keep a copy. The icons are the same set.
+- New app.htaccess, which deploy.sh copies to public_html/app/.htaccess: pages, styles and scripts are sent compressed (btb_app.html 507 KB becomes about 133 KB) and checked by date, so unchanged files aren't downloaded again; pictures and fonts are kept for a day. deploy.sh only writes it when /app/ has no .htaccess or has its own earlier one.
+- Nothing removed. No database change.
+
 ## btb_app.html v16.7.5 (19 Dec 2026)
 - Faster opening: once signed in, settings, games, shift times, staff, training, bookings and products all load at the same time instead of one after another (about 12 trips to the database in a row before; about 2.8 seconds measured on 18 Dec).
 - The logged-out first load (thrown away once the login was checked) now only runs when nobody is signed in on the device.

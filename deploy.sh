@@ -35,6 +35,13 @@ for f in *.html; do
 done
 cp *.css *.js *.json *.png *.svg *.otf "$APP/"
 
+# ---- /app/.htaccess: compression and caching, so the app opens faster (added 19 Dec 2026) ----
+# Comes from app.htaccess in GitHub. Only written when /app/ has no .htaccess yet, or when the one there is
+# the one this file wrote before (its first line starts '# BtB app speed'). Any other .htaccess is left alone.
+if [ ! -f "$APP/.htaccess" ] || head -n 1 "$APP/.htaccess" | grep -q '^# BtB app speed'; then
+  cp app.htaccess "$APP/.htaccess"
+fi
+
 # ---- old /test/ links ----
 if [ "$TEST_REDIRECTS" = "on" ]; then
   cat > .htaccess <<'HT'

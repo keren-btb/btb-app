@@ -1,0 +1,22 @@
+# BtB app speed - written by deploy.sh into public_html/app/.htaccess (19 Dec 2026). Edit app.htaccess in GitHub, not on the server.
+# Keep this first line: deploy.sh only replaces an .htaccess that starts with it.
+
+# 1. Compression: pages, styles and scripts are sent squeezed (about a quarter of the size) and the phone un-squeezes them.
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/x-javascript application/json application/manifest+json image/svg+xml
+</IfModule>
+
+# 2. Caching: the phone keeps a copy of each file.
+# Files are checked by their saved date only (compression spoils the other check, so the phone would download again).
+FileETag None
+<IfModule mod_headers.c>
+  # Pages, styles and scripts: the phone checks with the server each time and only downloads the file again if it
+  # has changed (otherwise it gets a tiny "not changed" answer). So an update shows as soon as it is pulled.
+  <FilesMatch "\.(html|css|js|json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # Pictures and fonts: kept for one day without checking.
+  <FilesMatch "\.(png|jpg|jpeg|gif|svg|ico|otf|woff|woff2)$">
+    Header set Cache-Control "max-age=86400"
+  </FilesMatch>
+</IfModule>
