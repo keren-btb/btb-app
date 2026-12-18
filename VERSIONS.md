@@ -7,7 +7,7 @@ Newest entry per file goes at the top of that file's list.
 ---
 
 ## pos.html + btb_voucher_designs.js
-- pos v1.9.60, btb_voucher_designs.js v1.0.0 — 2026-12-18 — Attach design & send: ready-made voucher pictures (Christmas, Birthday, Any occasion) drawn with the recipient, game or value, message, from and code, plus your own backgrounds (1200×600 picture, words added for you; voucher_template_guide.png shows where the words go). Own backgrounds need sql/2026-12-18_voucher_backgrounds.sql.
+- pos v1.9.60, btb_voucher_designs.js v1.0.0 — 2026-12-18 — Attach design & send: ready-made voucher pictures (Christmas, Birthday, Any occasion) drawn with the recipient, game or value, message, from and code, plus your own backgrounds (1200×600 picture, words added for you; voucher_template_guide.png shows where the words go). Own backgrounds need sql/2026-12-18_voucher_backgrounds.sql. A background named Birthday, Christmas or Any occasion replaces that ready-made design.
 
 ## pos.html v1.9.59 (17 Dec 2026)
 - Gift vouchers: a voucher on a booking that is still to come now says 'Booked for 18 Dec, 3:30 PM' (with 'Put on booking' beside the date it was added) instead of 'used'. Once the game time has passed, or the booking is marked done, it says 'used'. Screen only: the stored voucher and the filter buttons are unchanged.
