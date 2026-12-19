@@ -7,7 +7,8 @@ Newest entry per file goes at the top of that file's list.
 ---
 
 ## Closed days on the booking page (20 Dec 2026)
-btb_app 16.8.1, booking_widget 1.8.2
+btb_app 16.8.1, booking_widget 1.8.3
+- 1.8.3: a tapped Closed day keeps dark text (was too pale).
 - Settings > Booking config > Closed days: add a date and a name (e.g. Christmas Day), remove a day, then Save config. Saved in the booking config as closedDates.
 - Booking page: a closed day still shows in the date lists, marked 'Closed'; tapping it says "We're closed on Fri 25 Dec (Christmas Day). Please choose another day." 'By game' shows the day with that note instead of times. No time on a closed day can be booked (also not by a locked link, 'Play tonight' or the group request form). The slot checker shows Closed.
 - No database change needed (uses the booking config setting). Nothing removed.
