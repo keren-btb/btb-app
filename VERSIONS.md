@@ -6,6 +6,16 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Game checklists open the right list (19 Dec 2026)
+btb_app 16.8.0, task_hub 2.12.0, front_desk 1.10.0, control_room 30
+- One rule everywhere: before and during a game, its own set-up; after it, its own reset, or its own shut down if it was the room's last game of the day and the room has a 'Room shut down' checklist (only Saving Christmas now). Rooms without a shut-down list get a reset after every game, as before.
+- Task Hub: shut down made after the room's last game of the day (no reset for that game); reset after the others. Each game gets its own shut down, so an older unfinished one no longer stops it (was one open per room). A shut down not yet started is closed if a later game is booked in the room that day.
+- Calendar: '🌙 Shut down room' only on the room's last game of the day and opens that game's own shut down (was any shut down still open in the room). The next game in the room shows red 'Not shut down' (opens that game's shut down) when the room wasn't shut down after the last game of an earlier day. Checklists with no items show no tags.
+- Front desk: 'Not reset' / 'Not shut down' opens the list for the room's game before it today (was the oldest open reset in the room); a finished game shows its own open reset or shut down.
+- Control Room: finishing the room's last game asks who's shutting down and opens its shut down; the start warning checks that shut down ('NOT SHUT DOWN').
+- New SQL sql/2026-12-19_blank_cube_pirate_checklists.sql: blank set-up and reset checklists for The Cube and Pirate Chest (items to be added in Task Hub > Checklists).
+- Nothing removed.
+
 ## Text invoice form from a booking's menu (19 Dec 2026)
 btb_app 16.7.9
 - New 'Text invoice form' in the ⋮ menu of a booking, a package and a hire: opens your messages app to the customer's phone number on file with a short text and their own invoice details link (the same form as in the booking confirmation email; it lists every game in their group). The app sends nothing: you check the text and press send. The text is also copied, so on a computer it can be pasted into a message. Greyed out ('no phone') when there's no number.
