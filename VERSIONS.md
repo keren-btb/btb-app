@@ -6,6 +6,12 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Slot checker shows straight away, booking page loads faster (20 Dec 2026)
+booking_widget 1.8.2
+- ?check=1 (Settings > Website > Check booking slots) shows its own 'Slot checker / Working out slots' screen as soon as the page opens, instead of the customer booking page until everything has loaded. If the settings can't load, it steps aside so the error screen and backup request form show as before.
+- Faster for everyone: the 11 staff-time requests and the bookings request now start at the same time instead of one after another. Same data, same rules, same handling when one fails. Staff names for the checker are fetched at the start too.
+- Nothing removed.
+
 ## Game checklists open the right list (19 Dec 2026)
 btb_app 16.8.0, task_hub 2.12.0, front_desk 1.10.0, control_room 30
 - One rule everywhere: before and during a game, its own set-up; after it, its own reset, or its own shut down if it was the room's last game of the day and the room has a 'Room shut down' checklist (only Saving Christmas now). Rooms without a shut-down list get a reset after every game, as before.
