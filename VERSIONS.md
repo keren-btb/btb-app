@@ -6,6 +6,12 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Closed days on the booking page (20 Dec 2026)
+btb_app 16.8.1, booking_widget 1.8.2
+- Settings > Booking config > Closed days: add a date and a name (e.g. Christmas Day), remove a day, then Save config. Saved in the booking config as closedDates.
+- Booking page: a closed day still shows in the date lists, marked 'Closed'; tapping it says "We're closed on Fri 25 Dec (Christmas Day). Please choose another day." 'By game' shows the day with that note instead of times. No time on a closed day can be booked (also not by a locked link, 'Play tonight' or the group request form). The slot checker shows Closed.
+- No database change needed (uses the booking config setting). Nothing removed.
+
 ## Game checklists open the right list (19 Dec 2026)
 btb_app 16.8.0, task_hub 2.12.0, front_desk 1.10.0, control_room 30
 - One rule everywhere: before and during a game, its own set-up; after it, its own reset, or its own shut down if it was the room's last game of the day and the room has a 'Room shut down' checklist (only Saving Christmas now). Rooms without a shut-down list get a reset after every game, as before.
