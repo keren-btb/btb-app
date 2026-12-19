@@ -6,6 +6,12 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Slot checker shows straight away, booking page loads faster (20 Dec 2026)
+booking_widget 1.8.4
+- ?check=1 (Settings > Website > Check booking slots) shows its own 'Slot checker / Working out slots' screen as soon as the page opens, instead of the customer booking page until everything has loaded. If the settings can't load, it steps aside so the error screen and backup request form show as before.
+- Faster for everyone: the 11 staff-time requests and the bookings request now start at the same time instead of one after another. Same data, same rules, same handling when one fails. Staff names for the checker are fetched at the start too.
+- Nothing removed.
+
 ## Closed days on the booking page (20 Dec 2026)
 btb_app 16.8.1, booking_widget 1.8.3
 - 1.8.3: a tapped Closed day keeps dark text (was too pale).
