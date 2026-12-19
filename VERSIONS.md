@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Slot checker week buttons (20 Dec 2026)
+booking_widget 1.8.5
+- Slot checker (?check=1): 'Previous week' and 'Next week' buttons at the top and bottom, with the dates shown between them. Each step shows the next 7 open days. Refresh stays on the same week (this tab only). Next week stops when there are no more open days to show.
+- Nothing removed.
+
 ## Slot checker shows straight away, booking page loads faster (20 Dec 2026)
 booking_widget 1.8.4
 - ?check=1 (Settings > Website > Check booking slots) shows its own 'Slot checker / Working out slots' screen as soon as the page opens, instead of the customer booking page until everything has loaded. If the settings can't load, it steps aside so the error screen and backup request form show as before.
