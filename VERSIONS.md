@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Task Hub room circles get redder near game time (20 Dec 2026)
+task_hub 2.18.0, help.html, manuals/staff-guide.md
+- Keren: the ring should be a plain border, not a timer; the circle turns redder as the game gets closer instead (light reds only, writing stays dark).
+
 ## Task Hub room circles tidied (20 Dec 2026)
 task_hub 2.17.3 (2.17.3: circle says 'Partly reset · Jorja'; the count shows when you tap the room), help.html, manuals/staff-guide.md
 - From Keren's marked-up screenshot: no word label on top of the circles; no 'Waiting since' on the circle (still in the room's sheet); 'Gregg / in the Box' line break; who-is-on-it can use two lines; button text not cut off.
