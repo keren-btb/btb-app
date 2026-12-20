@@ -33,7 +33,7 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - pos.html: sell screen, bookings payments, vouchers, sales snapshot. Opens with ?booking=&date=, ?from=front_desk, ?cat=, ?product=.
 - front_desk.html: front counter touch screen (own login, privacy code, 30-second refresh).
 - control_room.html: live game timers and session log. Opens with ?date=&booking=.
-- task_hub.html: checklists, room board, issues, health and safety, to-dos, cash-ups.
+- task_hub.html: checklists, room board, issues, health and safety, to-dos, cash-ups. From 2.14.0 a screen 760px wide or less gets the phone layout (home tiles, navy bar with Back, colour-square rooms, big + New task); wider screens keep the left menu and top tabs. roomList() works out each room's state once for both the room cards and the squares.
 - clients.html (computer), clients_mobile.html (phone, "Client Inbox"), client_profile.html: client records, history, to-dos, emails. clients.html?client=ID opens one client.
 - reports.html, invoices.html, receipt_capture.html (own manifest_receipts.json), activity_log.html (?who=Name), smart_devices.html, site_rooms.html, site_faqs.html, site_reviews.html, shift_offer.html, help.html (this guide).
 
@@ -109,7 +109,7 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - sync_owner_gm_shifts makes owners' shifts from their game master bookings (30 minutes either side); hand-made shifts are never changed.
 
 ### Task Hub
-- cl_areas, cl_templates, cl_items, cl_runs, cl_answers, cl_issues, cl_issue_steps, cl_incidents, cl_hazards, cl_todos (owners_only, assigned_staff_id).
+- cl_areas, cl_templates, cl_items, cl_runs, cl_answers, cl_issues, cl_issue_steps, cl_incidents, cl_hazards, cl_todos (owners_only, assigned_staff_id, photo_path: path in the task-photos storage bucket under todos/, added 20 Dec 2026).
 - Older task tables kept for history: task_templates, task_template_fields, task_instances, task_instance_responses, task_checklist_types, daily_task_categories, daily_task_instances, general_task_tags, general_task_templates, general_task_instances, personal_tasks.
 
 ### Website and settings

@@ -6,6 +6,14 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Task Hub phone layout (20 Dec 2026)
+task_hub 2.14.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md, sql/2026-12-20_cl_todos_photo.sql
+- Keren's Option B: on a phone Task Hub opens on big tiles with counts (Rooms, Today's jobs, To-dos, Issues, Health & safety, Given to you, History, Checklists, Settings, Cash-up). Navy bar with BtB App / Back (the phone's Back button works too) and a menu under your initial with BtB App, Help and Sign out (a phone had no Sign out or Back to BtB App before).
+- Keren's room option 2: rooms as colour squares, most urgent first; tap one for the same buttons the room cards have.
+- Big + opens New task: a to-do with every option and a photo, or Report a problem, Report incident, Start a checklist.
+- To-dos can have a photo: new column cl_todos.photo_path (applied in Supabase 20 Dec on Keren's yes).
+- Computer layout unchanged. Nothing removed: Refresh, Start a checklist, Report a problem, Report incident and Cash-up are all still on a phone (Refresh on the tiles screen, the rest under + or as a tile).
+
 ## Technical guide: outage alerts and 20 Dec locks (20 Dec 2026)
 help.html, manuals/technical-guide.md, manuals/staff-guide.md
 - Technical guide: new Monitoring and checks section (UptimeRobot monitors and what a 401 means, Claude's daily website check and monthly security check, what happens if Supabase is down); Control Room PIN and the extra locks added 20 Dec under Roles and security.

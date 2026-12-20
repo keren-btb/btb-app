@@ -1,6 +1,6 @@
 # BtB App — Staff guide
 
-Plain-words guide to every part of the BtB App. Who can see each part depends on your login (see "Logins, roles and PINs"). Last checked against the app on 14 Dec 2026 (BtB App 16.6.21, Staff Portal 2.12.1, POS 1.9.56, Task Hub 2.11.2, Front desk 1.8.0, Control Room v29).
+Plain-words guide to every part of the BtB App. Who can see each part depends on your login (see "Logins, roles and PINs"). Last checked against the app on 14 Dec 2026 (BtB App 16.6.21, Staff Portal 2.12.1, POS 1.9.56, Task Hub 2.14.0, Front desk 1.8.0, Control Room v29).
 
 ## Getting started
 
@@ -162,6 +162,10 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Ask for help button.
 
 ## Task Hub
+- On a phone (Task Hub 2.14.0): Task Hub opens on big tiles with counts: Rooms, Today's jobs, To-dos, Issues, Health & safety, Given to you, History, Checklists and Settings (if you can edit checklists) and Cash-up (owners and logins ticked for it). Tap a tile to open it; Back at the top (or the phone's own Back button) returns to the tiles. On the tiles screen the top left goes back to the BtB App. Tap your initial (top right) for BtB App, Help and Sign out.
+- Rooms on a phone: one coloured square per room, most urgent first. Red = reset now, a game is within the hour. Orange = needs a reset before its next game. Light orange = needs a reset, no game coming today. Yellow = set-up needed. Green = ready. Grey = no reset checklist yet. Tap a square for its buttons (Quick reset, Full checklist, Give to someone; Set up; See checklist, Mark as not reset).
+- The big + (phone, bottom right) opens New task: a new to-do with every option (what, notes, photo, due, repeats, days before, room, who, owners only), or switch the row at the top to Report a problem, Report incident or Start a checklist.
+- On a computer Task Hub looks the same as before (menu on the left, tabs at the top).
 - Today: today's checklists and jobs, with the room board (each room's reset/set-up state, most urgent first: "Game at 7:22pm — reset first").
 - Start a checklist: today's games first (Set-up / Reset), then other games, Opening & closing, Health & safety, Maintenance, Other, Owners' jobs (owners only). Starting carries on with an open copy instead of making another.
 - Checklist items can be a tick, OK / Not OK, a choice, a number (big − / +), text or a photo. Some questions only show after a certain answer. A "Not OK" or low battery can raise an issue.
@@ -171,7 +175,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - History: every checklist done, who and when.
 - Issues: maintenance problems, steps to fix, "✓ Fixed" (what was done and cost).
 - Health & safety: incident register, hazard register, safety checks.
-- To-dos: one-off and repeating jobs, for a person, for everyone or owners only; tick with who did it; repeat makes the next one. App & computer to-dos fold into their own section.
+- To-dos: one-off and repeating jobs, for a person, for everyone or owners only; tick with who did it; repeat makes the next one. A to-do can have a photo (Take or add a photo); a 📷 "photo" shows on its row and the photo shows when you open it. App & computer to-dos fold into their own section.
 - Checklists: make and edit checklists (managers, admins and staff ticked "can edit task templates").
 - Settings: areas and rooms.
 - Cash-ups are recorded here too.
