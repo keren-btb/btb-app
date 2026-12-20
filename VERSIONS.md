@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Fix: POS stopped working (21 Dec 2026)
+pos 1.11.1
+- From POS 1.10.0 (email rule, 21 Dec early morning) the Personal message lock read the login before the page had set it up ('Cannot access currentUser before initialization'), which stopped the rest of the POS script. It now waits until someone is signed in. Nothing else changed.
+
 ## Money records: owners and managers only (21 Dec 2026)
 sql/2026-12-21_money_records_lock.sql (applied), pos 1.11.0, front_desk 1.14.0, task_hub 2.21.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren picked Option B from the app review: owners and managers only for prices, marking vouchers paid or changing their value, changing or deleting past sales, and templates; the front desk can mark a voucher paid with a staff PIN; cash-ups saved under the PIN's person by the database.
