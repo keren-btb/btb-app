@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Task Hub room order (20 Dec 2026)
+task_hub 2.17.1, help.html, manuals/staff-guide.md
+- Keren: "Fix the order". Resets and set-ups needed before a game go by how soon the game is; then resets with no game today; then ready rooms. Before: every set-up came after every reset.
+
 ## Task Hub: partly done resets (20 Dec 2026)
 task_hub 2.17.0, help.html, manuals
 - Keren's Option B: Stop here button in a room reset, set-up or shut down (what's left, who should finish it); ticks are kept. The room shows Partly reset (how many done, who) with Carry on when it was stopped or nobody has ticked for 20 minutes. Carrying on adds a note line. Nothing removed.
