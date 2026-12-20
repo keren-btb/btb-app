@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Control Room PIN for owners only (20 Dec 2026)
+control_room 31
+- Keren's answer (full app test, finding #49): the All Timers PIN is for owners only. Control Room now asks the database to check the PIN (check_control_room_pin) instead of loading it into the page, so staff logins can't read it. 5 wrong tries in 15 minutes locks it for that login. Owners and managers can still see and change the PIN. sql/2026-12-20_control_room_pin_owners_only.sql.
+- Nothing removed.
+
 ## Backup booking form no longer emails the customer (20 Dec 2026)
 booking_widget 1.8.6, booking_widget_classic 1.7.79, functions/api/booking-fallback.js v1.1.0
 - Keren's Option A (full app test, finding #46): the Cloudflare backup request form only emails the owners now. Before, anyone could post to it with any address and have BtB email that address with their own words copied in.
