@@ -1,9 +1,19 @@
-// btb_help.js v1.0.0 — 2026-12-14: the small "?" button in the bottom-right corner of each staff page.
+// btb_help.js v1.1.0 — 2026-12-20: Help for owners only, for now (Keren: "At the moment can you make
+// the help pages only available to owners").
+//  - The small "?" button (bottom right of each staff page) only shows for owners.
+//  - On help.html this file locks the page: only a signed-in owner sees it; anyone else sees a
+//    "Help is for owners" screen. The tab bar's More › Help (btb_nav.js) also only shows for owners.
+//  - To open Help to all staff again: set OWNERS_ONLY = false below. That one line changes all three.
+// v1.0.0 — 2026-12-14: the small "?" button in the bottom-right corner of each staff page.
 // Tapping it opens the Help page (help.html) at the part of the guide about the page you're on.
-// To add it to a page: <script src="btb_help.js?v=1.0.0"></script> just before </body>.
+// To add it to a page: <script src="btb_help.js?v=1.1.0"></script> just before </body>.
 // To point a page at another part of the guide, change its line in SECTIONS (the names are the section ids in help.html).
 (function(){
   if (window.__btbHelp) return; window.__btbHelp = true;
+  var OWNERS_ONLY = true;
+  window.BTB_HELP_OWNERS_ONLY = OWNERS_ONLY;
+  var SB = 'https://dcksohetvlonijtcbjwe.supabase.co';
+  var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRja3NvaGV0dmxvbmlqdGNiandlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NTQ1NzgsImV4cCI6MjA5NjQzMDU3OH0.M_oDB2e0upZUYZijNmigsmXtcKaAFx8iF-nn5FZUkzk';
   var SECTIONS = {
     'btb_app.html':'calendar-and-bookings', '':'calendar-and-bookings',
     'staff_portal.html':'staff-portal', 'pos.html':'pos', 'task_hub.html':'task-hub',
@@ -17,6 +27,40 @@
   var RAISED = { 'staff_portal.html':1, 'task_hub.html':1 };
   var page = (location.pathname.split('/').pop() || '').toLowerCase();
   var sec = SECTIONS[page] || '';
+  var isHelpPage = page === 'help.html';
+
+  function session(){ try { return JSON.parse(localStorage.getItem('btb_staff_session') || 'null'); } catch (e) { return null; } }
+  // Is the signed-in login an owner? true / false, or null when it can't be told (signed out, offline).
+  // Kept for the browser tab (sessionStorage btb_owner_check) so it's asked once per login.
+  var ownerFor = null, owner = null, asking = false;
+  try { var c = JSON.parse(sessionStorage.getItem('btb_owner_check') || 'null'); if (c) { ownerFor = c.token; owner = c.owner; } } catch (e) {}
+  window.__btbOwner = null;
+  function checkOwner(done){
+    var s = session();
+    if (!s || !s.token || (s.expiresAt && s.expiresAt < Date.now() - 60000)) { window.__btbOwner = null; done(null); return; }
+    if (s.token === ownerFor && owner !== null) { window.__btbOwner = owner; done(owner); return; }
+    if (asking) { done(null); return; }
+    asking = true;
+    fetch(SB + '/functions/v1/btb-admin', { method:'POST',
+      headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + s.token, apikey:ANON },
+      body: JSON.stringify({ action:'get_my_role' }) })
+      .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+      .then(function(role){
+        if (!role || !role.id) return false;
+        return fetch(SB + '/rest/v1/staff?user_role_id=eq.' + encodeURIComponent(role.id) + '&select=is_owner',
+          { headers:{ apikey:ANON, Authorization:'Bearer ' + s.token } })
+          .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+          .then(function(rows){ return !!(rows[0] && rows[0].is_owner); });
+      })
+      .then(function(o){
+        owner = o; ownerFor = s.token; window.__btbOwner = o;
+        try { sessionStorage.setItem('btb_owner_check', JSON.stringify({ token:s.token, owner:o })); } catch (e) {}
+        asking = false; done(o);
+      })
+      .catch(function(){ asking = false; done(null); });
+  }
+
+  // ---- the "?" button on staff pages ----
   function add(){
     if (document.getElementById('btbHelpBtn')) return;
     var st = document.createElement('style');
@@ -29,5 +73,52 @@
     a.title = 'Help: how this page works'; a.setAttribute('aria-label', 'Help: how this page works');
     document.body.appendChild(a);
   }
-  if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+  function syncButton(){
+    if (!OWNERS_ONLY) { add(); return; }
+    checkOwner(function(o){
+      var b = document.getElementById('btbHelpBtn');
+      if (o === true) { if (!b) add(); else b.style.display = ''; }
+      else if (b) b.style.display = 'none';
+      // any other link to Help on the page (e.g. Task Hub's phone menu) follows the same rule
+      document.querySelectorAll('a[href^="help.html"]').forEach(function(l){ if (l.id !== 'btbHelpBtn') l.style.display = o === true ? '' : 'none'; });
+    });
+  }
+
+  // ---- the lock on help.html ----
+  var lock = null;
+  function showLock(msg, withSignIn){
+    if (!lock) {
+      lock = document.createElement('div'); lock.id = 'btbHelpLock';
+      lock.setAttribute('style', 'position:fixed;inset:0;z-index:2147483600;background:#1a1035;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,Segoe UI,sans-serif');
+      document.body.appendChild(lock);
+    }
+    lock.innerHTML = '<div style="max-width:360px;text-align:center"><div style="font-size:44px;margin-bottom:10px">🔒</div>'
+      + '<div style="font-size:20px;font-weight:700;margin-bottom:8px">Help is for owners at the moment</div>'
+      + '<div style="font-size:15px;margin-bottom:20px;color:#e5e7eb">' + msg + '</div>'
+      + '<a href="btb_app.html" style="display:block;background:#07b4c5;color:#1a1035;text-decoration:none;padding:12px;border-radius:10px;font-weight:700">'
+      + (withSignIn ? 'Sign in to the BtB App' : 'Go to the BtB App') + '</a></div>';
+    lock.style.display = 'flex';
+  }
+  function syncLock(){
+    if (!lock || lock.style.display === 'none') { if (window.__btbOwner !== true) showLock('Checking your login…', false); }
+    checkOwner(function(o){
+      if (o === true) { if (lock) lock.style.display = 'none'; return; }
+      var s = session();
+      if (!s || !s.token) showLock('Sign in as an owner to read the staff guide.', true);
+      else if (o === false) showLock('Ask Keren or Joolz if you need something from the guide.', false);
+      else showLock('Checking your login… If this stays, check the internet and try again.', false);
+    });
+  }
+
+  function start(){
+    if (isHelpPage) {
+      if (!OWNERS_ONLY) return;
+      syncLock(); setInterval(syncLock, 3000);
+      window.addEventListener('storage', function(e){ if (e.key === 'btb_staff_session') syncLock(); });
+      return;
+    }
+    syncButton(); if (OWNERS_ONLY) setInterval(syncButton, 5000);
+    window.addEventListener('storage', function(e){ if (e.key === 'btb_staff_session') syncButton(); });
+  }
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();

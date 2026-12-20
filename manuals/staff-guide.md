@@ -22,7 +22,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 ### The tab bar along the bottom
 - Every staff page has the same bar along the bottom: Calendar, Front desk, POS, Tasks and More. The page you're on is highlighted.
 - Calendar takes you back to the calendar on the day you were last looking at (or today, if that was more than 12 hours ago). It opens in the same window, so you don't end up with lots of calendar tabs.
-- More opens the other pages: Clients, Staff Portal, Control Room, Reports, and for managers Invoices, Receipts, Plugs & cameras and the Website pages; owners also see the Activity log. Help is there for everyone.
+- More opens the other pages: Clients, Staff Portal, Control Room, Reports, and for managers Invoices, Receipts, Plugs & cameras and the Website pages; owners also see the Activity log. Help is there for owners (Help is owners-only at the moment).
 - You only see the tabs your login can use. The front desk login doesn't get the bar; it stays on the front desk screen.
 - Each page's own menus and "BtB App" links still work as before.
 

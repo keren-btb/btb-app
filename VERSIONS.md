@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Help for owners only (20 Dec 2026, night)
+btb_help.js 1.1.0, btb_nav.js 1.0.1, manuals/help_template.html, help.html, manuals/staff-guide.md, manuals/technical-guide.md; every page's btb_help.js / btb_nav.js link moved to the new ?v= (no other change, BUILD_VERSIONs unchanged)
+- Keren: "At the moment can you make the help pages only available to owners".
+- The ? button, Task Hub's Help menu link and More › Help show only for owners; help.html shows a lock screen to anyone else (signed out: sign in). Switch back: OWNERS_ONLY = false in btb_help.js.
+
 ## Tab bar on every staff page (20 Dec 2026, night)
 btb_nav.js 1.0.0 (new), btb_app 16.11.0, manuals/help_template.html, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren picked Option C from the app review ("Do option c for back button. Make it live. If it doesn't work I can go back to option a.").

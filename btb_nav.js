@@ -1,4 +1,5 @@
-// btb_nav.js v1.0.0 — 20 Dec 2026
+// btb_nav.js v1.0.1 — 20 Dec 2026 (v1.0.1: More › Help only for owners while btb_help.js has OWNERS_ONLY = true)
+// v1.0.0 — 20 Dec 2026
 // Keren's Option C from the app review: the same tab bar along the bottom of every staff page.
 //   Calendar · Front desk · POS · Tasks · More
 // - Calendar opens the BtB App in the same window, on the day you were last looking at
@@ -99,6 +100,7 @@ html.btbnav-on.bn-receipt_capture .savebar{bottom:var(--bn)!important;padding-bo
   }
   // Which tabs this login can use. Unknown login (not checked yet): show everything.
   function can(what) {
+    if (what === 'help') return window.BTB_HELP_OWNERS_ONLY === false || window.__btbOwner === true;
     if (!role) return true;
     if (role.role === 'admin') return true;
     const t = role.tabs || [], mgr = role.role === 'manager';
@@ -128,7 +130,7 @@ html.btbnav-on.bn-receipt_capture .savebar{bottom:var(--bn)!important;padding-bo
     ['smart_devices.html', '🔌', 'Plugs & cameras', 'mgr', ['smart_devices.html']],
     ['site_rooms.html', '🌐', 'Website', 'mgr', ['site_rooms.html', 'site_faqs.html', 'site_reviews.html']],
     ['activity_log.html', '📜', 'Activity log', 'admin', ['activity_log.html']],
-    ['help.html', '❓', 'Help', null, ['help.html']],
+    ['help.html', '❓', 'Help', 'help', ['help.html']], // owners only while btb_help.js has OWNERS_ONLY = true
   ];
 
   let bar = null, sheet = null;
