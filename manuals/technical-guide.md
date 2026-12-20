@@ -92,6 +92,16 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - Every receipt and voucher email writes an activity_log row (action 'emailed', table emails or vouchers, who = the PIN's person "(at Front desk)" or the login's name, row_data: to, sent_by, login). Voucher notes say who sent it.
 - POS: callEdgeFunction asks btbAskStaffPin (btb_staff_pin.js 1.0.1, which now also hands back the typed PIN, never saved) before these two actions for other logins; the Personal message boxes are read-only for them. Activity log page 1.0.4 shows 'emailed' entries.
 
+### Money records (21 Dec 2026, Keren's Option B, sql/2026-12-21_money_records_lock.sql, POS 1.11.0, front desk 1.14.0, Task Hub 2.21.0)
+- can_manage_money() = is_admin_or_manager() or is_owner().
+- products: staff read and update; insert and delete need can_manage_money. Trigger guard_products_update lets other staff change only stock_qty (and updated_at).
+- quick_sales: staff read, insert, update; delete needs can_manage_money. Trigger guard_quick_sales_update lets other staff change only notes.
+- vouchers: staff read and update; insert by other staff only as status 'requested' with nothing paid or used (the public request policy is the same shape); delete needs can_manage_money. Trigger guard_vouchers_update lets other staff change only status between active and used, used_at, used_on_booking, client_id, notes, design_image_path and design_sent_at. No staff login (auth.uid() null: edge functions, cron) is not checked.
+- activate_voucher_with_pin(voucher, staff, pin, paid_amount, how_paid, paid_at, ref): for non-money logins needs front_desk ticked, refuses giveaway or $0, checks check_staff_pin, sets btb.voucher_pin_ok for the update, marks a 'requested' voucher active and adds "Marked paid by NAME (staff PIN) DATE" to notes. POS uses it for Mark paid and for Paid now on a new voucher (inserted as requested, then marked paid); the voucher email right after reuses that PIN (2 minutes, only when an email is going).
+- enquiry_templates: writes need can_manage_money.
+- cl_cashups: direct insert needs can_manage_money; front desk and Task Hub save through save_cashup_with_pin(staff, pin, row), which checks the PIN and sets done_by to that person.
+- Tested 21 Dec 2026 as Jorja (casual GM), the front desk login and an owner, inside a rolled-back transaction.
+
 ### Extra locks added 20 Dec 2026
 - Casual game master logins (Dean, Sean, James, Janet, Jorja, Nadia) can't open or resend booking confirmations or email any address; they see "Please ask Keren or Joolz". Front desk, Liam and owners are unchanged.
 - Shift claim and unclaim: staff can change only who has a shift, its status and the reason.
@@ -112,7 +122,7 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - cal_events: meetings and appointments on the calendar.
 
 ### Money
-- quick_sales (POS product sales), products (shop items, stock, cost), invoices, invoice_requests, receipts, receipt_lines, cl_cashups (done_by is the person whose staff PIN was typed, from 20 Dec 2026: btb_staff_pin.js, check_staff_pin; front desk 1.12.0, Task Hub 2.13.1).
+- quick_sales (POS product sales), products (shop items, stock, cost), invoices, invoice_requests, receipts, receipt_lines, cl_cashups (done_by is the person whose staff PIN was typed, from 20 Dec 2026: btb_staff_pin.js, check_staff_pin; front desk 1.12.0, Task Hub 2.13.1; from 21 Dec saved through save_cashup_with_pin, see Money records).
 - next_invoice_number() and invoice_number_seq carry on from Xero numbering.
 - sync_invoices_from_booking keeps invoices in step with booking payments.
 

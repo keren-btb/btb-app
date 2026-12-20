@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Money records: owners and managers only (21 Dec 2026)
+sql/2026-12-21_money_records_lock.sql (applied), pos 1.11.0, front_desk 1.14.0, task_hub 2.21.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren picked Option B from the app review: owners and managers only for prices, marking vouchers paid or changing their value, changing or deleting past sales, and templates; the front desk can mark a voucher paid with a staff PIN; cash-ups saved under the PIN's person by the database.
+- Added: giveaway ($0) vouchers stay owners and managers only.
+
 ## Receipt and voucher emails: who can send them (21 Dec 2026)
 btb-admin v34 (edge function, deployed), pos 1.10.0, btb_staff_pin.js 1.0.1, activity_log 1.0.4, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "only owners, admin & managers can send email from their own device, with ability to add own wording. Others can send from front desk POS with a pin with no personal wording." Plus: "If front desk can send, I would still want to know who did it."

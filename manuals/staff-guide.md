@@ -149,6 +149,13 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - On your own phone with a game master login, sending a receipt or voucher email says to use the front desk POS.
 - Every receipt and voucher email is recorded in the Activity log with who sent it.
 
+### Who can change money records (from 21 Dec 2026)
+- Owners, admins and managers can change prices and products, mark a voucher paid, change its value, cancel it or mark it unpaid, make giveaway vouchers, change or delete a saved sale, and edit email templates. The database checks this, not only the screen.
+- At the front desk POS, anyone can mark a voucher paid (Mark paid, or Paid now on a new voucher): it asks "Who took this payment?", you tap your name and type your 4-number PIN. The voucher's notes then say "Marked paid by (name) (staff PIN)". If you email the voucher straight after, it doesn't ask again.
+- Game masters can still sell, change stock counts, save a voucher as Will pay later, use a voucher on a sale or booking (and undo that), and add notes to a sale.
+- If something isn't allowed, the app says so in plain words, for example "Only owners and managers can change products and prices."
+- Cash-ups are checked by the database with the PIN you typed, and saved under you.
+
 ### Gift vouchers (Vouchers tile)
 - Issue a new voucher (by amount or by players), Activate when paid (amount, how paid, date paid, statement ref/comment), Mark unpaid, Cancel, Reinstate.
 - Email the voucher; unpaid vouchers include a How to pay box. CC a second address.
