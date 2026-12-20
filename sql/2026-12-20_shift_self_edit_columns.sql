@@ -1,4 +1,4 @@
--- App test fix B9 (finding #40, database part). NOT APPLIED. Waiting for Keren's yes.
+-- App test fix B9 (finding #40, database part). APPLIED 20 Dec 2026 as migration shift_self_edit_columns, on Keren's yes.
 -- Before: when a staff member claims an open shift, or asks to unclaim their own shift, the database
 --   checked the day, times and a few other columns, but they could also change the shift's notes and other
 --   columns (who created it, who it was offered to, and so on) in the same save.
