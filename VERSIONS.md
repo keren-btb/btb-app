@@ -6,8 +6,8 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
-## Task Hub phone layout (20 Dec 2026)
-task_hub 2.14.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md, sql/2026-12-20_cl_todos_photo.sql
+## Task Hub phone layout, TRY-OUT COPY (20 Dec 2026)
+task_hub_try.html 2.14.0 (task_hub.html stays 2.13.0 until Keren says; Keren's Option 1), help.html, manuals/staff-guide.md, manuals/technical-guide.md, sql/2026-12-20_cl_todos_photo.sql
 - Keren's Option B: on a phone Task Hub opens on big tiles with counts (Rooms, Today's jobs, To-dos, Issues, Health & safety, Given to you, History, Checklists, Settings, Cash-up). Navy bar with BtB App / Back (the phone's Back button works too) and a menu under your initial with BtB App, Help and Sign out (a phone had no Sign out or Back to BtB App before).
 - Keren's room option 2: rooms as colour squares, most urgent first; tap one for the same buttons the room cards have.
 - Big + opens New task: a to-do with every option and a photo, or Report a problem, Report incident, Start a checklist.
