@@ -50,5 +50,10 @@ if [ "$TEST_REDIRECTS" = "on" ]; then
 RedirectMatch 302 ^/test/?$ /app/btb_app.html
 RedirectMatch 302 ^/test/(booking_widget|booking_widget_demo|booking_widget_classic|waiver|invoice_view|invoice_request|game_wishlist_form|gift_voucher_request)\.html$ /book/$1.html
 RedirectMatch 302 ^/test/([A-Za-z0-9_]+\.html)$ /app/$1
+# Code and notes in /test/ are not for the public (added 20 Dec 2026, full app test #43). Pages above still forward.
+<FilesMatch "\.(ts|md|sh|yml|yaml|zip|kt|kts|py|gradle|properties|jar|bat|sql|txt)$">
+  Require all denied
+</FilesMatch>
+RedirectMatch 404 ^/test/(edge-functions|sql|android|functions|btb-demo-files|manuals)(/.*)?$
 HT
 fi
