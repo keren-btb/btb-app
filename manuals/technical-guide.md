@@ -38,7 +38,8 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - reports.html, invoices.html, receipt_capture.html (own manifest_receipts.json), activity_log.html (?who=Name), smart_devices.html, site_rooms.html, site_faqs.html, site_reviews.html, shift_offer.html, help.html (this guide).
 
 ### Customer pages (/book/)
-- booking_widget.html v1.8.7: the booking page. ?check=1 is the staff Slot checker; ?game=&date=&time=&locked=1 is a locked booking link.
+- booking_widget.html v1.8.9: the booking page. ?check=1 is the staff Slot checker; ?game=&date=&time=&locked=1 is a locked booking link.
+- Load failures (v1.8.9): if the staff times fail to load, the page waits 1.5 seconds and tries once more; if that fails too it logs "Staff data error" (Settings › Errors) and shows the red "We couldn't check which times are free" banner with Try again and the phone number. Bookings that fail to load show the same banner (v1.8.1).
 - Owner-opened days (v1.8.7): a weekday closed in Opening hours with no slot times of its own (Sunday, Monday) is offered on a date when an owner (view public_staff_owners: staff ids only) has My Week free time; times come from the nearest open day's slot times (Monday uses Tuesday's, Sunday uses Saturday's) and must fit inside the owner's free time. On those days only owners and rostered staff count (no Request from casuals' free times, no shift-overrun Call us). If public_staff_owners can't be read, closed weekdays stay closed.
 - gift_voucher_request.html, waiver.html, game_wishlist_form.html (?name=&phone=&email= fills it in), invoice_request.html and invoice_view.html (private token link).
 

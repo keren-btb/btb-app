@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Booking page: tries again when staff times don't load (20 Dec 2026, night)
+booking_widget 1.8.9, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren's Option B (from the error log check): if the staff times can't be loaded, the page waits a moment and tries once more on its own. Only if that fails too does it show the red "We couldn't check which times are free" banner (Try again + phone number) and log one "Staff data error". Before, one dropped load left no times bookable with nothing on screen to say why. Nothing removed.
+
 ## Help for owners only (20 Dec 2026, night)
 btb_help.js 1.1.0, btb_nav.js 1.0.1, manuals/help_template.html, help.html, manuals/staff-guide.md, manuals/technical-guide.md; every page's btb_help.js / btb_nav.js link moved to the new ?v= (no other change, BUILD_VERSIONs unchanged)
 - Keren: "At the moment can you make the help pages only available to owners".

@@ -257,7 +257,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Turn smart plug sockets on and off; Watch live on a camera (stops after 10 minutes). Needs the Tuya cloud set up first.
 
 ## Customer pages
-- Booking page (/book/booking_widget.html): by game or by date; Available, Request, Call us or Full; Sundays and Mondays show only when an owner has free time that day (see My week); waitlist (Notify me); group booking request; enquiries; gift voucher code; booking policy tick; Invoice me.
+- Booking page (/book/booking_widget.html): by game or by date; Available, Request, Call us or Full; Sundays and Mondays show only when an owner has free time that day (see My week); waitlist (Notify me); group booking request; enquiries; gift voucher code; booking policy tick; Invoice me. If the page can't load the free times (it tries twice), it shows a red box asking the customer to refresh or call.
 - Gift voucher request, Waiver (players sign before playing), Game wishlist, Invoice request and Invoice view (private links), Shift offer answer page (staff, from the email).
 
 ## Logins, roles and PINs
