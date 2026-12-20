@@ -200,7 +200,7 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - Dark text, strong contrast (main #111827/#374151, secondary #4b5563, teal headers #07b4c5 with navy text #1a1035).
 
 ### When something goes wrong
-- Settings › Errors shows page errors from the last 14 days.
+- Settings › Errors shows page errors from the last 14 days. Its card and the Activity log card are at the bottom of Settings, just above About (btb_app v16.10.1, row id settingsLowerCards; the row hides itself when neither card is shown).
 - Settings › Activity log shows who changed what.
 - If Supabase is down: the booking page shows a backup request form, and the BtB Gmail has the bookings safety copy (label "BtB Safety Copy").
 - The GitHub repo is public for now; nothing secret belongs in it.

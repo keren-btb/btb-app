@@ -233,16 +233,17 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Check: price items bought for resale and add them to stock (or "Not selling").
 
 ## Activity log (owners)
-- Settings › Activity log: every add, change and delete by everyone, who and when, old → new. Filter by person, time, what and kind of change.
+- Settings › Activity log (card near the bottom, just above About): every add, change and delete by everyone, who and when, old → new. Filter by person, time, what and kind of change.
 
 ## Settings (BtB App)
-- Top cards: Staff Portal, Control Room, Errors, Activity log.
+- Top cards: Staff Portal, Control Room.
 - POS settings: Products (add, export/import CSV, search, edit, stock, track stock, variable price, trade show), POS Categories, Surcharge.
 - Booking & Enquiry: Tags, Statuses.
 - Initial Setup: Games (add, rename, price, players, icon, Live switch, hireable), Shift Times, Booking Config (hours, slot times, call-to-book cutoff, casual shift overrun, deposit), Pricing Presets, Page Text, Personalised, Logins & Roles, Training Levels, Email templates.
 - Public pages & inbox: links to the booking page, gift voucher, game wishlist, Client Inbox, Front Desk, Escape Room Portable.
 - Website: Reviews, Room pages, FAQs, Business details, Website photos, Website wording, Check booking slots.
 - Finance: Reports, Invoices, Receipts.
+- Errors and Activity log: two cards at the bottom, just above About (Errors for admins and managers, Activity log for owners).
 - Errors: app problems from the last 14 days; Mark resolved.
 
 ## Plugs & cameras (owners, admins, managers)

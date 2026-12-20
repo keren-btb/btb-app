@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Settings: Errors and Activity log moved down (20 Dec 2026, night)
+btb_app 16.10.1, btb_app.css (?v=16.10.1), help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren asked for the Errors and Activity log cards to sit just above About in Settings. They moved from the top row (Staff Portal and Control Room stay there). Same cards, same who-sees-them rules; the new row hides itself when a login sees neither. Nothing removed.
+- Error log tidy (database only, no code): 57 of the 65 open errors marked resolved (dropped connections, Google's crawler on the old demo booking page, a Task Hub error already fixed, expected sign-outs). 8 left open: the live booking page's "Staff data error", which leaves no times bookable when one of its loads drops; fix waits on Keren's pick.
+
 ## Time picker (20 Dec 2026, night)
 btb_timepicker.js 1.0.0 (new), btb_app 16.10.0, staff_portal 2.13.0, front_desk 1.13.0, task_hub 2.20.0, booking_widget 1.8.8, booking_widget_classic 1.7.80, deploy.sh, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren picked Picker 1 from the app review ("You can change the time picker tonight"): big hour and minute boxes, AM / PM, a clock dial for the hour and 00 / 15 / 30 / 45 (other minutes typed).
