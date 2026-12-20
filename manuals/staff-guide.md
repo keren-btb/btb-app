@@ -166,7 +166,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Start a checklist: today's games first (Set-up / Reset), then other games, Opening & closing, Health & safety, Maintenance, Other, Owners' jobs (owners only). Starting carries on with an open copy instead of making another.
 - Checklist items can be a tick, OK / Not OK, a choice, a number (big − / +), text or a photo. Some questions only show after a certain answer. A "Not OK" or low battery can raise an issue.
 - Finishing a checklist closes other open copies of it.
-- Room shut down checklists are due after each game unless the next game starts within the reset time. Room set-ups come one per game.
+- Room checklists for each game: a set-up before the game (it can still be ticked once the game is on); a reset after every game, the last one of the day too, which can be done straight away or left until before the room's next game (the room shows Not reset until then); and, for rooms with a shut down checklist, a shut down after the game when the room's next game is more than 30 minutes away, and always after the last game of the day.
 - Mark room as not reset (what's wrong, who should do it).
 - History: every checklist done, who and when.
 - Issues: maintenance problems, steps to fix, "✓ Fixed" (what was done and cost).

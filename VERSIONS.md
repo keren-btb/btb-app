@@ -6,6 +6,12 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Technical guide: outage alerts and 20 Dec locks (20 Dec 2026)
+help.html, manuals/technical-guide.md, manuals/staff-guide.md
+- Technical guide: new Monitoring and checks section (UptimeRobot monitors and what a 401 means, Claude's daily website check and monthly security check, what happens if Supabase is down); Control Room PIN and the extra locks added 20 Dec under Roles and security.
+- staff-guide.md now holds the new room checklist wording, so rebuilding help.html keeps it.
+- Nothing removed.
+
 ## Room checklists: set-up, reset and shut down rules (20 Dec 2026)
 task_hub 2.13.0, btb_app 16.9.0, control_room 32, front_desk 1.11.0, help.html
 - Keren's rules: set-up before each game (can be ticked once the game is on; unchanged). Reset after every game, the last game of the day too; it can be done straight away or left until before the room's next game (the next day's first game too), and the room shows Not reset until then. Shut down (rooms with a shut down checklist, now only Saving Christmas) after a game when the room's next game starts more than 30 minutes after it ends, and always after the last game of the day. Before: shut down only after the last game, in place of its reset.

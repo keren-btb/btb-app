@@ -392,9 +392,9 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
   <div class="panel" id="p-tech">
     <div id="techLocked" class="locked">The technical guide is for owners. Sign in to the BtB App as an owner, then open Help again.</div>
     <div id="techBody" class="hidden">
-      <div class="toc"><div class="lbl">Jump to</div><a href="#tech-how-it-fits-together" class="chip">How it fits together</a><a href="#tech-pages" class="chip">Pages</a><a href="#tech-roles-and-security" class="chip">Roles and security</a><a href="#tech-database-tables" class="chip">Database tables</a><a href="#tech-edge-functions" class="chip">Edge functions</a><a href="#tech-scheduled-jobs" class="chip">Scheduled jobs</a><a href="#tech-other-services" class="chip">Other services</a><a href="#tech-looking-after-it" class="chip">Looking after it</a></div>
+      <div class="toc"><div class="lbl">Jump to</div><a href="#tech-how-it-fits-together" class="chip">How it fits together</a><a href="#tech-pages" class="chip">Pages</a><a href="#tech-roles-and-security" class="chip">Roles and security</a><a href="#tech-database-tables" class="chip">Database tables</a><a href="#tech-edge-functions" class="chip">Edge functions</a><a href="#tech-scheduled-jobs" class="chip">Scheduled jobs</a><a href="#tech-other-services" class="chip">Other services</a><a href="#tech-monitoring-and-checks" class="chip">Monitoring and checks</a><a href="#tech-looking-after-it" class="chip">Looking after it</a></div>
       <div class="count" id="cTech"></div><div class="empty" id="eTech"></div>
-      <div class="body"><p class="intro">For owners and whoever looks after the code. No passwords or keys are kept in this guide. Last checked 14 Dec 2026.</p>
+      <div class="body"><p class="intro">For owners and whoever looks after the code. No passwords or keys are kept in this guide. Last checked 20 Dec 2026.</p>
 <section class="sec" id="tech-how-it-fits-together"><h2>How it fits together</h2>
 <div class="sub"><h3>The pieces</h3>
 <ul>
@@ -489,6 +489,18 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <div class="sub"><h3>PINs</h3>
 <ul>
 <li>staff_pins holds scrambled PINs; nobody can read it directly. set_my_pin, set_staff_pin, staff_pin_list, check_staff_pin. Every PIN unique; 5 wrong tries locks it for 5 minutes.</li>
+<li>Control Room PIN (settings key btb_control_room_pin): only owners can read or change it, and the database checks a typed PIN itself. 5 wrong tries locks it for 15 minutes (20 Dec 2026).</li>
+</ul>
+</div>
+<div class="sub"><h3>Extra locks added 20 Dec 2026</h3>
+<ul>
+<li>Casual game master logins (Dean, Sean, James, Janet, Jorja, Nadia) can't open or resend booking confirmations or email any address; they see "Please ask Keren or Joolz". Front desk, Liam and owners are unchanged.</li>
+<li>Shift claim and unclaim: staff can change only who has a shift, its status and the reason.</li>
+<li>Customer-message alerts to owners stop at 10 an hour; the messages are still saved.</li>
+<li>Archived staff documents: staff can download only live documents meant for them.</li>
+<li>Online bookings: the database sets the deposit from Booking config and notes any change.</li>
+<li>The "Booked" client tag is kept automatically by the app (hand-ticked ones are removed).</li>
+<li>Code files under /test/ can't be opened from the web (the server's GitHub copy stays there for deploy.sh).</li>
 </ul>
 </div>
 </section>
@@ -594,6 +606,30 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <ul>
 <li>functions/api/booking-fallback.js: Cloudflare Pages function for the booking page's backup request form when Supabase is down.</li>
 <li>Google Calendar / phone calendar feeds, Resend, Tuya, cal.com (older), Fillout (older).</li>
+</ul>
+</div>
+</section>
+<section class="sec" id="tech-monitoring-and-checks"><h2>Monitoring and checks</h2>
+<div class="sub"><h3>Outage alerts (UptimeRobot)</h3>
+<ul>
+<li>Free UptimeRobot account in Keren's name, signed up with her BtB business email (set up 20 Dec 2026). Sign in at uptimerobot.com.</li>
+<li>Two HTTP monitors, each checked every 5 minutes: "www.btbescaperooms.co.nz" (the website) and "BtB Database" (Supabase).</li>
+<li>BtB Database calls the Supabase REST API for one row of the settings table, with the publishable key (sb_publishable_…) in the address as ?apikey=. If it ever needs re-entering, copy the key from Supabase › Project settings › API keys. The long legacy anon key failed when pasted there.</li>
+<li>A "401 Unauthorized" on BtB Database means the key in the address is wrong, not that Supabase is down. Supabase › Logs (edge logs) shows UptimeRobot's checks.</li>
+<li>If the public settings rule (anon_select_public_settings) is ever changed, BtB Database will show as down.</li>
+<li>Alerts go to Keren by email and to the UptimeRobot phone app, when a monitor goes down and when it's back up. Test notification worked 20 Dec 2026.</li>
+</ul>
+</div>
+<div class="sub"><h3>Checks Claude runs</h3>
+<ul>
+<li>BtB website check: every day at 9:23am NZ a quick booking-calendar check, and a full check on Fridays. It posts in Claude only if something is broken.</li>
+<li>Monthly security check: first Monday of each month at 9:37am NZ (first run 4 Jan 2027).</li>
+</ul>
+</div>
+<div class="sub"><h3>If Supabase is down</h3>
+<ul>
+<li>The booking page shows a backup request form (Cloudflare) that emails Keren and Joolz only; the customer gets no email and the screen says so.</li>
+<li>The BtB Gmail gets the bookings safety copy at 7am and 1pm NZ (label "BtB Safety Copy").</li>
 </ul>
 </div>
 </section>

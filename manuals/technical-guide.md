@@ -1,6 +1,6 @@
 # BtB App — Technical guide
 
-For owners and whoever looks after the code. No passwords or keys are kept in this guide. Last checked 14 Dec 2026.
+For owners and whoever looks after the code. No passwords or keys are kept in this guide. Last checked 20 Dec 2026.
 
 ## How it fits together
 
@@ -78,6 +78,16 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 
 ### PINs
 - staff_pins holds scrambled PINs; nobody can read it directly. set_my_pin, set_staff_pin, staff_pin_list, check_staff_pin. Every PIN unique; 5 wrong tries locks it for 5 minutes.
+- Control Room PIN (settings key btb_control_room_pin): only owners can read or change it, and the database checks a typed PIN itself. 5 wrong tries locks it for 15 minutes (20 Dec 2026).
+
+### Extra locks added 20 Dec 2026
+- Casual game master logins (Dean, Sean, James, Janet, Jorja, Nadia) can't open or resend booking confirmations or email any address; they see "Please ask Keren or Joolz". Front desk, Liam and owners are unchanged.
+- Shift claim and unclaim: staff can change only who has a shift, its status and the reason.
+- Customer-message alerts to owners stop at 10 an hour; the messages are still saved.
+- Archived staff documents: staff can download only live documents meant for them.
+- Online bookings: the database sets the deposit from Booking config and notes any change.
+- The "Booked" client tag is kept automatically by the app (hand-ticked ones are removed).
+- Code files under /test/ can't be opened from the web (the server's GitHub copy stays there for deploy.sh).
 
 ## Database tables
 
@@ -155,6 +165,24 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 ## Other services
 - functions/api/booking-fallback.js: Cloudflare Pages function for the booking page's backup request form when Supabase is down.
 - Google Calendar / phone calendar feeds, Resend, Tuya, cal.com (older), Fillout (older).
+
+## Monitoring and checks
+
+### Outage alerts (UptimeRobot)
+- Free UptimeRobot account in Keren's name, signed up with her BtB business email (set up 20 Dec 2026). Sign in at uptimerobot.com.
+- Two HTTP monitors, each checked every 5 minutes: "www.btbescaperooms.co.nz" (the website) and "BtB Database" (Supabase).
+- BtB Database calls the Supabase REST API for one row of the settings table, with the publishable key (sb_publishable_…) in the address as ?apikey=. If it ever needs re-entering, copy the key from Supabase › Project settings › API keys. The long legacy anon key failed when pasted there.
+- A "401 Unauthorized" on BtB Database means the key in the address is wrong, not that Supabase is down. Supabase › Logs (edge logs) shows UptimeRobot's checks.
+- If the public settings rule (anon_select_public_settings) is ever changed, BtB Database will show as down.
+- Alerts go to Keren by email and to the UptimeRobot phone app, when a monitor goes down and when it's back up. Test notification worked 20 Dec 2026.
+
+### Checks Claude runs
+- BtB website check: every day at 9:23am NZ a quick booking-calendar check, and a full check on Fridays. It posts in Claude only if something is broken.
+- Monthly security check: first Monday of each month at 9:37am NZ (first run 4 Jan 2027).
+
+### If Supabase is down
+- The booking page shows a backup request form (Cloudflare) that emails Keren and Joolz only; the customer gets no email and the screen says so.
+- The BtB Gmail gets the bookings safety copy at 7am and 1pm NZ (label "BtB Safety Copy").
 
 ## Looking after it
 
