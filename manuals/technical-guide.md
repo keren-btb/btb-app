@@ -98,7 +98,7 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - cal_events: meetings and appointments on the calendar.
 
 ### Money
-- quick_sales (POS product sales), products (shop items, stock, cost), invoices, invoice_requests, receipts, receipt_lines, cl_cashups.
+- quick_sales (POS product sales), products (shop items, stock, cost), invoices, invoice_requests, receipts, receipt_lines, cl_cashups (done_by is the person whose staff PIN was typed, from 20 Dec 2026: btb_staff_pin.js, check_staff_pin; front desk 1.12.0, Task Hub 2.13.1).
 - next_invoice_number() and invoice_number_seq carry on from Xero numbering.
 - sync_invoices_from_booking keeps invoices in step with booking payments.
 
