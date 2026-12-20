@@ -46,6 +46,7 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - btb_access.js: page access check. Each page sets window.BTB_ACCESS = {tab:'pos'} or {roles:[…], owners:true}. Admins always get in. Never locks out when offline.
 - btb_password.js: "new password at next login" screen on every staff page.
 - btb_stepper.js: big − / + buttons beside any number box marked data-stepper.
+- btb_timepicker.js (20 Dec 2026): Keren's time picker (Picker 1). Upgrades every input type=time and datetime-local by itself, including ones added later: the real box is hidden and keeps its 24-hour value (HH:MM or YYYY-MM-DDTHH:MM), a button shows it as "2:30 PM", choosing fires input and change, a value set by code shows straight away, disabled boxes can't open it, optional boxes get Clear. Mark an input data-native-time to keep the phone's own box. btbPickTime({value,title,min,max}) gives a Promise of "HH:MM" or null (used by Suggest a time). Loaded by btb_app, staff_portal, front_desk, task_hub, booking_widget and booking_widget_classic; deploy.sh copies it to /book/ too.
 - btb_icon.js: game icons as emoji or picture (gameIconHtml, gameIconText).
 - btb_email_blocks.js: email paragraph picker and ready-made emails on Clients.
 - btb_update_check.js: Reload bar when a newer version is live.

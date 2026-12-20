@@ -25,6 +25,14 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 ### Phone notifications
 - Allow notifications when asked. You get alerts for help, shifts offered to you, new documents to read, Task Hub jobs handed to you and (owners) customer messages and requests.
 
+### Picking a time
+- Every box that asks for a time shows it as a button with a clock, e.g. "🕑 2:30 PM". Tap it to open the time picker.
+- Tap the hour on the round clock, choose AM or PM, then tap 00, 15, 30 or 45 for the minutes. For any other minute, tap the minutes box and type it.
+- Where a date goes with the time (timesheets, missed shifts, incident reports), the picker has a Date box at the top. Change it when a late shift finished after midnight.
+- Set saves the time; Cancel leaves it as it was. Boxes that can be left empty have Clear.
+- "Suggest a time" on a customer's time request uses the same picker.
+- Some times are still chosen from a list: the Roster week plan and My week From / To, and slot buttons such as Quick book's game times.
+
 ### The app keeps itself up to date
 - Some pages (Clients) show a Reload bar at the bottom when a newer version is live. Tap Reload when you're ready; it never reloads by itself.
 

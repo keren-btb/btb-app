@@ -23,7 +23,7 @@ mkdir -p "$APP" "$BOOK"
 
 # ---- /book/: customer pages and what they load ----
 cp book/gift_voucher_request.html $CUSTOMER_PAGES "$BOOK/"
-cp btb_stepper.js btb_icon.js invoice_render.js manifest.json sw.js \
+cp btb_stepper.js btb_timepicker.js btb_icon.js invoice_render.js manifest.json sw.js \
    apple-touch-icon.png icon-32.png invoice_letterhead.png "$BOOK/"
 
 # ---- /app/: staff pages and everything they load ----

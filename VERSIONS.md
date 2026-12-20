@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Time picker (20 Dec 2026, night)
+btb_timepicker.js 1.0.0 (new), btb_app 16.10.0, staff_portal 2.13.0, front_desk 1.13.0, task_hub 2.20.0, booking_widget 1.8.8, booking_widget_classic 1.7.80, deploy.sh, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren picked Picker 1 from the app review ("You can change the time picker tonight"): big hour and minute boxes, AM / PM, a clock dial for the hour and 00 / 15 / 30 / 45 (other minutes typed).
+- Every time and date-and-time box on those pages uses it; values saved exactly as before. "Suggest a time" on a time request uses it instead of typing. Lists (Roster week plan, My week, Ask for a time today) and slot buttons are unchanged. Nothing removed.
+
 ## Booking page: owners' free time opens closed weekdays (21 Dec 2026)
 booking_widget 1.8.7, sql/2026-12-21_owner_open_closed_weekdays.sql (applied in Supabase), help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren's Option A: when an owner (Keren or Joolz) has My Week free time on a day we're normally closed (Sunday, Monday), the booking page shows that day with the times inside the free time (Monday uses Tuesday's times, Sunday Saturday's). Casuals' free time never opens a closed day; Closed days stay closed. The database refuses an online booking on a closed weekday outside an owner's free time (or a roster shift), and on a Closed day. Nothing removed.
