@@ -88,6 +88,8 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - Online bookings: the database sets the deposit from Booking config and notes any change.
 - The "Booked" client tag is kept automatically by the app (hand-ticked ones are removed).
 - Code files under /test/ can't be opened from the web (the server's GitHub copy stays there for deploy.sh).
+- The server's git folder in /test/ (/test/.git) can't be opened from the web either (deploy.sh, app review 20 Dec 2026).
+- Product names, categories, sub-names, descriptions, notes and pictures are shown as plain text on POS (1.9.65) and Settings > Products (btb_app 16.9.1), so text typed into a product can't run as code on another login's screen.
 
 ## Database tables
 

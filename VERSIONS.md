@@ -6,6 +6,14 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## App review: small safe fixes (20 Dec 2026, night)
+btb_app 16.9.1, pos 1.9.65, control_room 33, clients_mobile 1.3.30, deploy.sh, help.html, manuals/technical-guide.md
+- Keren asked for a full app review and said to put it on main overnight. Only small fixes went in; every choice waits for her.
+- Security: product text (name, category, sub-name, description, notes, picture address, players, ages) is escaped on POS and Settings > Products. Any staff login can edit products, so before this a product name could run code on an owner's screen.
+- Wording: cancelling a hire, a meeting or a voucher now says "Press OK to cancel …, or Cancel to keep it".
+- Contrast: Control Room's header links, name, Sign out and version are light on the dark bar; Client Inbox's version number is light on navy.
+- deploy.sh: /test/.git is blocked from the web (404).
+
 ## Task Hub computer view: room circles (20 Dec 2026)
 task_hub 2.19.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: she likes the clock-in style room circles, so the computer's Today page shows them too (in place of the room cards). Click a room for all its buttons in a pop-up.
