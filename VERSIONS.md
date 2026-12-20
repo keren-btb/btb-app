@@ -6,6 +6,12 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Tab bar on every staff page (20 Dec 2026, night)
+btb_nav.js 1.0.0 (new), btb_app 16.11.0, manuals/help_template.html, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren picked Option C from the app review ("Do option c for back button. Make it live. If it doesn't work I can go back to option a.").
+- One line added before </body> to load btb_nav.js on: btb_app, pos, task_hub, staff_portal, clients, clients_mobile, client_profile, reports, invoices, receipt_capture, control_room, smart_devices, activity_log, site_faqs, site_reviews, site_rooms, front_desk, shift_offer (and help via its template). Those pages' BUILD_VERSION not changed (nothing else in them changed), except btb_app, which now remembers the day you're on.
+- Nothing removed: every page's own menus and links still work. Off switch: ON = false in btb_nav.js.
+
 ## Settings: Errors and Activity log moved down (20 Dec 2026, night)
 btb_app 16.10.1, btb_app.css (?v=16.10.1), help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren asked for the Errors and Activity log cards to sit just above About in Settings. They moved from the top row (Staff Portal and Control Room stay there). Same cards, same who-sees-them rules; the new row hides itself when a login sees neither. Nothing removed.
