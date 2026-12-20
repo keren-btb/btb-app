@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Giveaway vouchers (20 Dec 2026)
+pos 1.9.64, clients 1.5.37
+- Keren's ask: POS > Vouchers > Payment has a third choice, 🎁 Giveaway, for free vouchers (prizes, giveaways). It works straight away, $0 paid, saved with how paid 'giveaway', and shows a 🎁 Giveaway badge in the voucher list and on the customer's page. The 6 Blossom parade vouchers (16 Sep) marked Giveaway too.
+- Nothing removed.
+
 ## Old /test/ folder: code files blocked (20 Dec 2026)
 deploy.sh
 - Keren's yes (full app test, finding #43): the /test/.htaccess that deploy.sh writes now blocks code and notes (.ts .md .sh .sql .zip and similar) and the folders edge-functions, sql, android, functions, btb-demo-files and manuals. Old /test/ page links still forward to /app/ and /book/. /test/new-site left alone (the website may use it). /test/ itself stays: it is the server's copy from GitHub.
