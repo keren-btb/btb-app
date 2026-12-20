@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Unpaid break on long staff shifts (20 Dec 2026)
+staff_portal 2.12.6
+- Keren's rule and Option A (full app test #63): staff (not contractors, not owners) whose paid time on a shift is over 5 hours get a paid 10-minute break and an unpaid 30-minute break; the database takes the 30 minutes off paid hours by itself (from 20 Dec 2026). My hours › Break shows '10m paid + 30m unpaid' on those rows and a dash on others (was a fixed '30m' on every row). An owner's paid-hours override still wins. sql/2026-12-20_timesheet_unpaid_break.sql (applied).
+- Nothing removed.
+
 ## Giveaway vouchers (20 Dec 2026)
 pos 1.9.64, clients 1.5.37
 - Keren's ask: POS > Vouchers > Payment has a third choice, 🎁 Giveaway, for free vouchers (prizes, giveaways). It works straight away, $0 paid, saved with how paid 'giveaway', and shows a 🎁 Giveaway badge in the voucher list and on the customer's page. The 6 Blossom parade vouchers (16 Sep) marked Giveaway too.
