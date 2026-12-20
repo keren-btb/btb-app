@@ -6,6 +6,13 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Cash-up with the staff PIN (20 Dec 2026)
+front_desk 1.12.0, task_hub 2.13.1, task_hub_try 2.14.1, btb_staff_pin.js 1.0.0 (new), help.html, manuals
+- Keren: cash-up is only done on the front desk screen and owners' devices, and needs the staff PIN so we know for sure who did it.
+- Cash-up on the front desk screen and in Task Hub: tap your name, type your own staff PIN (checked by the database, check_staff_pin); the cash-up is saved under that person. Before: front desk tapped a name with no PIN; Task Hub saved it under the login.
+- Who can open cash-up: owners and logins ticked Cash-up (Front desk). Glenn's login's Cash-up tick removed on Keren's yes; front desk no longer lets every admin login in.
+- btb_staff_pin.js: the name + PIN pop-up as one shared file (same look as the POS one).
+
 ## Task Hub phone layout, TRY-OUT COPY (20 Dec 2026)
 task_hub_try.html 2.14.0 (task_hub.html stays 2.13.0 until Keren says; Keren's Option 1), help.html, manuals/staff-guide.md, manuals/technical-guide.md, sql/2026-12-20_cl_todos_photo.sql
 - Keren's Option B: on a phone Task Hub opens on big tiles with counts (Rooms, Today's jobs, To-dos, Issues, Health & safety, Given to you, History, Checklists, Settings, Cash-up). Navy bar with BtB App / Back (the phone's Back button works too) and a menu under your initial with BtB App, Help and Sign out (a phone had no Sign out or Back to BtB App before).

@@ -1,6 +1,6 @@
 # BtB App — Staff guide
 
-Plain-words guide to every part of the BtB App. Who can see each part depends on your login (see "Logins, roles and PINs"). Last checked against the app on 14 Dec 2026 (BtB App 16.6.21, Staff Portal 2.12.1, POS 1.9.56, Task Hub 2.13.0 (2.14.0 being tried out), Front desk 1.8.0, Control Room v29).
+Plain-words guide to every part of the BtB App. Who can see each part depends on your login (see "Logins, roles and PINs"). Last checked against the app on 14 Dec 2026 (BtB App 16.6.21, Staff Portal 2.12.1, POS 1.9.56, Task Hub 2.13.1 (2.14.1 being tried out), Front desk 1.12.0, Control Room v29).
 
 ## Getting started
 
@@ -148,7 +148,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Add to this group (in a game's pop-up): book an extra like VR Hour for the same group, on the same client and the same POS bill; comes back to the front desk.
 - Take payment (only when money is owing) and Sell shortcuts (VR casual, Voucher, Board game, General sale, Open full POS); they come back to the front desk.
 - Game lookup: search the shop's board games (price, RRP, stock, players, age, condition) and Sell.
-- Cash-up tile (for logins with Cash-up ticked).
+- Cash-up tile (owners and logins with Cash-up ticked, which is the Front desk login). Tap your name and type your own staff PIN, so the cash-up is saved under you.
 - Clock in / clock out.
 - Privacy button shows just the logo and clock. Leave it by tapping the privacy code an owner set (or tap anywhere if none).
 - Refreshes every 30 seconds. Has its own front desk login (owners can set it up from the banner).
@@ -178,7 +178,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - To-dos: one-off and repeating jobs, for a person, for everyone or owners only; tick with who did it; repeat makes the next one. A to-do can have a photo (Take or add a photo); a 📷 "photo" shows on its row and the photo shows when you open it. App & computer to-dos fold into their own section.
 - Checklists: make and edit checklists (managers, admins and staff ticked "can edit task templates").
 - Settings: areas and rooms.
-- Cash-ups are recorded here too.
+- Cash-ups are recorded here too (owners and logins ticked for Cash-up). Tap your name and type your own staff PIN first, so it's saved under you.
 - Photos are kept 90 days on checklists, a year after an issue is fixed; reference and incident photos are kept.
 
 ## Staff Portal
@@ -245,4 +245,4 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 ## Logins, roles and PINs
 - Roles: Game master (own games), Front desk, Manager, Admin, Owner, and any role you add. Each role has page ticks and a database level (Own games, All games, Manager, Admin).
 - Game masters on "Own games" only see bookings they run, made or were asked to run, and those customers.
-- PINs: every staff member sets their own 4-number PIN in My profile; all PINs are different; 5 wrong tries locks it for 5 minutes. Used for money off in the POS.
+- PINs: every staff member sets their own 4-number PIN in My profile; all PINs are different; 5 wrong tries locks it for 5 minutes. Used for money off in the POS and for cash-up (front desk screen and Task Hub).
