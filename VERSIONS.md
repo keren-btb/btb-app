@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Task Hub room circles tidied (20 Dec 2026)
+task_hub 2.17.2, help.html, manuals/staff-guide.md
+- From Keren's marked-up screenshot: no word label on top of the circles; no 'Waiting since' on the circle (still in the room's sheet); 'Gregg / in the Box' line break; who-is-on-it can use two lines; button text not cut off.
+
 ## Task Hub room order (20 Dec 2026)
 task_hub 2.17.1, help.html, manuals/staff-guide.md
 - Keren: "Fix the order". Resets and set-ups needed before a game go by how soon the game is; then resets with no game today; then ready rooms. Before: every set-up came after every reset.
