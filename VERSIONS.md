@@ -6,6 +6,12 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Backup booking form no longer emails the customer (20 Dec 2026)
+booking_widget 1.8.6, booking_widget_classic 1.7.79, functions/api/booking-fallback.js v1.1.0
+- Keren's Option A (full app test, finding #46): the Cloudflare backup request form only emails the owners now. Before, anyone could post to it with any address and have BtB email that address with their own words copied in.
+- The form's thank-you screen now says: "You won't get an email from this form, so we'll call or email you to confirm a time."
+- Removed (on Keren's pick): the automatic "we've got your request" email to the customer from the backup form.
+
 ## Slot checker week buttons (20 Dec 2026)
 booking_widget 1.8.5
 - Slot checker (?check=1): 'Previous week' and 'Next week' buttons at the top and bottom, with the dates shown between them. Each step shows the next 7 open days. Refresh stays on the same week (this tab only). Next week stops when there are no more open days to show.
