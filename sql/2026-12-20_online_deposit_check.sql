@@ -1,4 +1,4 @@
--- App test fix B13 (finding #47). NOT APPLIED. Waiting for Keren's yes.
+-- App test fix B13 (finding #47). APPLIED 20 Dec 2026 as migration online_deposit_check, on Keren's yes.
 -- Before: the booking page works out the deposit (Settings > Booking config: $35 fixed now) and sends it with the
 --   booking, and the database took whatever was sent. Someone sending their booking straight to the database could
 --   set their own deposit to $0, and the confirmation email would then ask for no deposit.
