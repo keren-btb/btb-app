@@ -6,6 +6,122 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Slot checker week buttons (20 Dec 2026)
+booking_widget 1.8.5
+- Slot checker (?check=1): 'Previous week' and 'Next week' buttons at the top and bottom, with the dates shown between them. Each step shows the next 7 open days. Refresh stays on the same week (this tab only). Next week stops when there are no more open days to show.
+- Nothing removed.
+
+## Slot checker shows straight away, booking page loads faster (20 Dec 2026)
+booking_widget 1.8.4
+- ?check=1 (Settings > Website > Check booking slots) shows its own 'Slot checker / Working out slots' screen as soon as the page opens, instead of the customer booking page until everything has loaded. If the settings can't load, it steps aside so the error screen and backup request form show as before.
+- Faster for everyone: the 11 staff-time requests and the bookings request now start at the same time instead of one after another. Same data, same rules, same handling when one fails. Staff names for the checker are fetched at the start too.
+- Nothing removed.
+
+## Closed days on the booking page (20 Dec 2026)
+btb_app 16.8.1, booking_widget 1.8.3
+- 1.8.3: a tapped Closed day keeps dark text (was too pale).
+- Settings > Booking config > Closed days: add a date and a name (e.g. Christmas Day), remove a day, then Save config. Saved in the booking config as closedDates.
+- Booking page: a closed day still shows in the date lists, marked 'Closed'; tapping it says "We're closed on Fri 25 Dec (Christmas Day). Please choose another day." 'By game' shows the day with that note instead of times. No time on a closed day can be booked (also not by a locked link, 'Play tonight' or the group request form). The slot checker shows Closed.
+- No database change needed (uses the booking config setting). Nothing removed.
+
+## Game checklists open the right list (19 Dec 2026)
+btb_app 16.8.0, task_hub 2.12.0, front_desk 1.10.0, control_room 30
+- One rule everywhere: before and during a game, its own set-up; after it, its own reset, or its own shut down if it was the room's last game of the day and the room has a 'Room shut down' checklist (only Saving Christmas now). Rooms without a shut-down list get a reset after every game, as before.
+- Task Hub: shut down made after the room's last game of the day (no reset for that game); reset after the others. Each game gets its own shut down, so an older unfinished one no longer stops it (was one open per room). A shut down not yet started is closed if a later game is booked in the room that day.
+- Calendar: '🌙 Shut down room' only on the room's last game of the day and opens that game's own shut down (was any shut down still open in the room). The next game in the room shows red 'Not shut down' (opens that game's shut down) when the room wasn't shut down after the last game of an earlier day. Checklists with no items show no tags.
+- Front desk: 'Not reset' / 'Not shut down' opens the list for the room's game before it today (was the oldest open reset in the room); a finished game shows its own open reset or shut down.
+- Control Room: finishing the room's last game asks who's shutting down and opens its shut down; the start warning checks that shut down ('NOT SHUT DOWN').
+- New SQL sql/2026-12-19_blank_cube_pirate_checklists.sql: blank set-up and reset checklists for The Cube and Pirate Chest (items to be added in Task Hub > Checklists).
+- Nothing removed.
+
+## Text invoice form from a booking's menu (19 Dec 2026)
+btb_app 16.7.9
+- New 'Text invoice form' in the ⋮ menu of a booking, a package and a hire: opens your messages app to the customer's phone number on file with a short text and their own invoice details link (the same form as in the booking confirmation email; it lists every game in their group). The app sends nothing: you check the text and press send. The text is also copied, so on a computer it can be pasted into a message. Greyed out ('no phone') when there's no number.
+- Nothing removed. No database change.
+
+## Invoiced bookings show as invoiced, not owing (19 Dec 2026)
+btb_app 16.7.8, front_desk 1.9.4
+- Calendar: a booking, package or hire on an invoice that has been sent shows a blue 'Invoiced INV-1175 · due Tue 22 Dec' badge in place of the red '$… owing', so staff know payment isn't due at the door. Part-paid: also '$… still to pay on the invoice'. Past its due date: amber 'Invoice … overdue · was due …'. Paid invoice: green 'Paid on invoice …'. Anything owing that isn't on the invoice still shows red '$… owing · not on the invoice' (tap opens POS, as before). Deposit-only invoices and drafts don't count. Bookings not on an invoice are unchanged.
+- Front desk: the game's chip reads '🧾 Invoiced · due …' (amber '🧾 Invoice overdue', green '✓ Paid on invoice') in place of 'Not paid' / 'Deposit paid'; the pop-up's Money line adds 'On invoice INV-… · due …, paid by invoice, so payment isn't due at the door'. Invoiced games no longer count in 'Deposits not paid'. Take payment is still there.
+- New SQL sql/2026-12-19_booking_invoices.sql: booking_invoices(from, to) gives any staff login the invoice number, kind, status, due date, total and amount paid for bookings in those dates (no customer details). Until it is run, only owners and managers see the invoiced badges (they can read invoices already); the front desk login keeps seeing 'Not paid'.
+- Nothing removed.
+
+## Other pages open faster (19 Dec 2026)
+pos 1.9.63, front_desk 1.9.3, task_hub 2.11.6, staff_portal 2.12.5
+- The same speed-up as btb_app v16.7.5: look-ups that don't depend on each other are asked for at the same time instead of one after another. Same requests, same data, same screens.
+- POS: settings, staff, training, products and invoices in one round (was 3 rounds).
+- Front desk: the staff row and the login's role at the same time, and alongside the screen's information; the next working days' games are fetched in the same round (first load: next 21 days, kept to the 3 working days; later refreshes: just those 3 days). The screen still waits for who is signed in before drawing.
+- Task Hub: who is signed in, checklists and their items, 'moved to to-dos', today's games, open issues, hazards and to-dos at the same time. Today's jobs are still made only after the checklists and today's games are in. Items are now asked for in one go (the database only returns items of checklists this login can see, the same list as before).
+- Staff Portal: settings, training, your staff record, shifts, hours requests and (owners) the logins list start with the role check; your calendar review loads alongside your shifts and timesheets. Everything is put on screen in the same order as before.
+- Tested in a simulated browser: same requests and same finished screens as before. Nothing removed. No database change.
+
+## Small icon font, btb_icons v1.0.0 (19 Dec 2026)
+btb_app 16.7.7, staff_portal 2.12.4, task_hub 2.11.5, pos 1.9.62, front_desk 1.9.2, clients 1.5.36, clients_mobile 1.3.29, client_profile 1.1.8, invoices 1.8.6, reports 1.0.27, receipt_capture 1.2.3, activity_log 1.0.3, smart_devices 1.0.2, site_faqs 1.0.7, site_reviews 1.0.7, site_rooms 1.0.5
+- New btb_icons.css + btb-icons.woff2: only the 176 Tabler icons the app uses (about 23 KB font, 2 KB styles), served from the BtB server, instead of the full Tabler set from jsDelivr (about 49 KB of styles, plus font pieces from a second server). Icons look the same (checked shape by shape against Tabler 3.59.0).
+- New btb_icons.js: if a page ever shows an icon that isn't in the small font (for example a new POS category icon typed in Settings), it loads the full Tabler set once, so the icon still shows. Nothing taken away.
+- deploy.sh also copies *.woff2 to /app/; app.htaccess sends .woff2 as a font.
+- Known blank icons, unchanged (Tabler has no icon by these names): ti-vr (POS VR Casual tile), ti-user-clock (btb_app), ti-check-checks, ti-player-play-filled, ti-player-stop-filled, ti-shield-alert (staff_portal).
+
+## Icon font + server speed-up (19 Dec 2026)
+btb_app 16.7.6, staff_portal 2.12.3, task_hub 2.11.4, pos 1.9.61, front_desk 1.9.1, clients 1.5.35, clients_mobile 1.3.28, client_profile 1.1.7, invoices 1.8.5, reports 1.0.26, receipt_capture 1.2.2, activity_log 1.0.2, smart_devices 1.0.1, site_faqs 1.0.6, site_reviews 1.0.6, site_rooms 1.0.4
+- The icon font (Tabler Icons) now loads a fixed version, 3.59.0 (the newest today), from its real place in the package (dist/tabler-icons.min.css), instead of "latest", so phones can keep a copy. The icons are the same set.
+- New app.htaccess, which deploy.sh copies to public_html/app/.htaccess: pages, styles and scripts are sent compressed (btb_app.html 507 KB becomes about 133 KB) and checked by date, so unchanged files aren't downloaded again; pictures and fonts are kept for a day. deploy.sh only writes it when /app/ has no .htaccess or has its own earlier one.
+- Nothing removed. No database change.
+
+## btb_app.html v16.7.5 (19 Dec 2026)
+- Faster opening: once signed in, settings, games, shift times, staff, training, bookings and products all load at the same time instead of one after another (about 12 trips to the database in a row before; about 2.8 seconds measured on 18 Dec).
+- The logged-out first load (thrown away once the login was checked) now only runs when nobody is signed in on the device.
+- Today's room tags (set up, reset, shut down) load in one round instead of five in a row, and the room list is fetched once instead of three times.
+- Same information shows as before. Nothing removed. No database change.
+
+## btb_app.html v16.7.4 (18 Dec 2026)
+- 'Shut down room' on the calendar opens the room's shut down that is already open (for example from an earlier game nobody ticked) instead of starting a second one. Matches Task Hub, which keeps only one shut down open per room. No database change.
+
+## btb_app.html v16.7.3 (18 Dec 2026)
+- Room reset tag on a game that is over: now shows whether the room has been reset AFTER that game, the same as Task Hub's room board. Green '✓ Reset' only when that game's own reset is done, or the room was reset after the game ended; otherwise red 'Not reset' (tap opens the reset checklist). Before, the card kept showing whether the room was reset BEFORE the game, so on 18 Dec the 11:30 Saving Christmas reset, ticked at 5:31 pm while the 5:00 pm game was on, left '✓ Reset' on the 5:00 pm card after that game had finished.
+- New '🌙 Shut down room' button on today's cards, for rooms with a Task Hub 'Room shut down' checklist: shows from 15 minutes before the game ends, not when another game in the room starts straight after (Task Hub's rule), and goes once a later game in the room has started. Opens that game's shut-down checklist in Task Hub; shows '✓ Shut down' once it's done.
+- Room status reloads when you come back to today's calendar from another tab, and the calendar redraws once a minute when a game ends or the shut-down time is reached (not while you're typing).
+- No database change.
+
+## pos.html + btb_voucher_designs.js
+- pos v1.9.60, btb_voucher_designs.js v1.0.0 — 2026-12-18 — Attach design & send: ready-made voucher pictures (Christmas, Birthday, Any occasion) drawn with the recipient, game or value, message, from and code, plus your own backgrounds (1200×600 picture, words added for you; voucher_template_guide.png shows where the words go). Own backgrounds need sql/2026-12-18_voucher_backgrounds.sql. A background named Birthday, Christmas or Any occasion replaces that ready-made design.
+
+## pos.html v1.9.59 (17 Dec 2026)
+- Gift vouchers: a voucher on a booking that is still to come now says 'Booked for 18 Dec, 3:30 PM' (with 'Put on booking' beside the date it was added) instead of 'used'. Once the game time has passed, or the booking is marked done, it says 'used'. Screen only: the stored voucher and the filter buttons are unchanged.
+
+## btb_app.html v16.7.2 + today-request edge function v1.0.2 (16 Dec 2026)
+- Every email the app sends a customer now goes on their Emails list (Clients page):
+  - 'Send booking link' (from the calendar) is saved there when the email belongs to one client.
+  - The booking-cancelled email saves its wording, not just its subject.
+  - Time-for-today requests: 'Sorry, we can't fit you in today' and 'How about another time today?' are saved with their wording.
+- Already saved before this: booking confirmations, enquiry/template replies, invoices, gift vouchers, booking request received/cancelled, and POS receipts (pos.html 1.9.58).
+- Not saved: a POS receipt for a products-only sale with no customer picked, and a booking link sent to an email that isn't a client yet (there is no client to put it on).
+
+## pos.html v1.9.58 (16 Dec 2026)
+- Email a receipt on a booking or package: ticking it no longer sends straight away. The receipt goes by itself once the booking is fully paid, and the Fully paid box says it was sent instead of asking again. With the tick off, the Fully paid box still asks as before.
+- A "Send now" button stays, for a receipt before it's paid (labelled as showing what is still owing) or to send it again once paid.
+- Every receipt the POS emails is saved on the customer's Emails list on their client page, with its wording, so staff can see what was sent.
+
+## Client search while booking, and Add to this group (2026-12-16)
+Keren's Options A and B, after a group added VR Hour and the quick fix made a second, blank client record. No database change; the public booking page is not touched.
+- btb_app.html v16.7.1: the matching clients list shows straight under the box being typed in (Keren asked, 16 Dec).
+- btb_app.html v16.7.0: New booking and New package forms: typing a name, phone (digits only, +64 = 0) or email lists matching clients from Clients; 'Use this client' puts the booking on that client (green box, 'Not them' to undo; changing the name takes the link off). Staff only: the page needs a staff login and the database only lets each login see the clients it may see. New 'Add to this group' in a booking's ⋮ menu (in-house bookings): New booking for the same client and day, starting when their game ends, same players and occasion, deposit 0, no confirmation email (all changeable); staff pick what they're adding. Saving gives both bookings one group_booking_id (POS shows one bill), adds a note, and gives the first booking the client if it had none. ?quick=group&add_to=<id> opens it (used by the front desk). The form asks you to pick a game if none is picked.
+- front_desk.html v1.9.0: game pop-up has 'Add to this group' (opens the above and comes back to the front desk).
+- help.html / manuals/staff-guide.md: New booking, Package, ⋯ menu and Front desk sections say how to use both.
+
+## BtB Android app with home screen widgets (2026-12-15)
+- android/ v1.3.0 (build 9): new 'BtB all in one' widget (next game bar, 4 Needs you tiles in a row, today's shifts and bookings, Quick open buttons) so Keren doesn't have to fit 4 widgets together. Bigger text in every widget (about a quarter bigger). The 4 separate widgets stay.
+- android/ v1.2.0 (build 8): its own app icon, Keren's pick Option C (white, navy BtB, teal and orange tiles), so it looks different from the teal BtB Staff web app icon. Name under the icon stays 'BtB'.
+- android/ v1.1.0 (build 7): looks closer to the mockup after Keren tried build 6. Quick open has drawn navy line icons (res/drawable) instead of emoji. Needs you and Next game headers show just the title (no time or ↻; Today at BtB keeps them). Needs you tiles size their text to the room they have, so 'due', 'requests', 'messages' and 'jobs' aren't cut off on small widgets.
+- android/ v1.0.4 (build 6): Today at BtB says 'Loading…' before its first update, instead of 'No shifts today' and 'No games booked today'.
+- android/ v1.0.3 (build 5): money worked out like the front desk (new Money.kt): booking chips are Paid / Deposit paid / Not paid from payments, deposit and total (invoices still pending don't count; usual deposit from Settings > Booking config, else $35); 'Deposits due' counts only confirmed games owing a deposit (not when no deposit is asked, something is already paid, or a walk-in today). More checks added for this.
+- android/ checks (no version change): app/src/test LogicTest checks sign-in name, times, game masters, jobs' remind days and saved data; GitHub runs them before each build and stops if one fails.
+- android/ v1.0.2 (build 3): game masters' names show on the widgets (assigned_staff_ids is a text list; names come from staff_names() first, like the front desk); 'Staff jobs' for non-owners counts the open staff jobs given to them or to nobody (as on the front desk). GitHub also runs Android's checker (lint) and prints what it finds.
+- android/ v1.0.1 (build 2): sign in with your first name, like the BtB web app (a name with no @ becomes name@btbescaperooms.co.nz; capitals don't matter).
+New, in its own folder; no web page, database or website file changed.
+- android/ v1.0.0 (build 1): small Android app. The icon opens the BtB web app; four home screen widgets: Today at BtB (shifts and bookings), Needs you (deposits due, booking requests, customer messages, jobs), Next game, Quick open. Staff sign in with their BtB app email and password (only the session is kept on the phone). Reads only, as the signed-in person; widgets update about every 15 minutes or with ↻.
+- .github/workflows/android.yml: GitHub builds the app whenever android/ changes and puts the install file (.apk) on the repo's Releases page. Signing key made from the BTB_SIGNING_SEED secret (android/tools/make_signing_key.py); without it, a test build.
+
 ## App test fixes, Option A: page fixes only (2026-12-14)
 From the full app test (findings in the project files, app-test/2026-12-14_app_test_findings.md). No database, data or email changes.
 - btb_app.html v16.6.22 — 'Invoice' in 'Deposit paid?' no longer marks the deposit paid (saved as to be invoiced); Waiver button, 'Copy booking link' and the wishlist open the customer pages in /book/; Add booking / Add package can't be double-tapped; a failed client lookup stops the booking instead of making a duplicate client; deleting a game only takes it off the list if the database deleted it (and says why if it can't); booking settings can be 0 and only say Saved when saved (also business details, website wording, card surcharge); 'Send it' says when the email wasn't sent and why; removing staff asks first; adding staff, training, game photos, the games list and shift times say if they didn't save; walk-in time 2:58pm rounds to 3:00pm; names with an apostrophe no longer break the Help button; Gamemaster logins see other staff names (staff_names()); logging out reloads the app; 'today' moves on after midnight; day counts only count confirmed/completed bookings (requests shown as 'not booked yet'); rescheduling to another month loads that month.

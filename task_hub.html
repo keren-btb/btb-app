@@ -8,7 +8,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#07b4c5">
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(e){console.error('SW registration failed:',e);});}</script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<link rel="stylesheet" href="btb_icons.css?v=1.0.0">
+<script src="btb_icons.js?v=1.0.0"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{
@@ -289,7 +290,7 @@ table.ans td{padding:7px 6px;border-top:1px solid var(--border);vertical-align:t
 })();
 </script>
 <script>
-const BUILD_VERSION = '2.11.3'; // v2.11.3: Cash-up's 'POS says today' also counts deposits taken that day and gift vouchers sold that day, with a line for each (the note about deposits now says this). Monthly and yearly repeats keep to the end of the month (31 Jan → 28/29 Feb, not 3 Mar). Ticking a to-do twice (double tap or two people) no longer makes two next copies; reopening a done repeat warns if its next copy is already open. Incident report: an empty time is filled with now and you're asked to check it before anything is saved or uploaded. Photo links are refreshed after 50 minutes so they don't break after an hour. | v2.11.2: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v2.11.1: Checklist editor: changing an item's text no longer hits a script error (the line under it now updates, and pasted line breaks are joined up). | v2.11.0: Finishing a checklist closes the other open copies of that same checklist (marked skipped with a note, kept in History). A copy for a game later today that hasn't been played yet stays open.
+const BUILD_VERSION = '2.12.0'; // v2.12.0: Rooms with a 'Room shut down' checklist (Saving Christmas) get a shut down after their LAST game of the day and a reset after every other game (before: a reset after every game and a shut down too, unless a game was straight after). Each game gets its own shut down: an older unfinished one no longer stops a new one being made. A shut down not yet started is closed if a later game is booked in the room that day (a reset is made instead). Checklists with no items are still never made into jobs. | v2.11.6: opens faster: who is signed in, checklists, today's games, issues, hazards and to-dos are asked for at the same time; checklists still wait for today's games before making today's jobs (nothing else changed). | v2.11.3: Cash-up's 'POS says today' also counts deposits taken that day and gift vouchers sold that day, with a line for each (the note about deposits now says this). Monthly and yearly repeats keep to the end of the month (31 Jan → 28/29 Feb, not 3 Mar). Ticking a to-do twice (double tap or two people) no longer makes two next copies; reopening a done repeat warns if its next copy is already open. Incident report: an empty time is filled with now and you're asked to check it before anything is saved or uploaded. Photo links are refreshed after 50 minutes so they don't break after an hour. | v2.11.2: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v2.11.1: Checklist editor: changing an item's text no longer hits a script error (the line under it now updates, and pasted line breaks are joined up). | v2.11.0: Finishing a checklist closes the other open copies of that same checklist (marked skipped with a note, kept in History). A copy for a game later today that hasn't been played yet stays open.
 // Previous build: 2.10.0 — v2.10.0: Each checklist shows once. 'Start a checklist' carries on with the open copy (furthest along) instead of making another. Only one shut down per room is open at a time: no new one after a game while an earlier one is still waiting. Job lists show one row per checklist, with 'N copies open' when there are extras.
 // Previous build: 2.9.2 — v2.9.2: big − / + buttons on checklist number questions.
 // Previous build: 2.9.1 — v2.9.1: checklist editor text wraps and grows; typing boxes have a clearer outline.
@@ -387,13 +388,29 @@ function doLogout(){clearTimeout(tokenRefreshTimer);currentUser=null;localStorag
 function toggleSidebar(){const sb=document.getElementById('mainSidebar');const c=sb.classList.toggle('collapsed');document.getElementById('sidebarEdgeTab').classList.toggle('show',c);localStorage.setItem('btb_sidebar_collapsed',c?'1':'0')}
 
 async function startApp(){
-  try{
-    const me=await api(`staff?id=eq.${currentUser.staffId}&select=is_owner,can_edit_task_templates`);
+  // v2.11.6: who you are, the checklists and today's information are all asked for at the same time.
+  // The screen is drawn only once who you are is known, and the checklists still wait for the games and templates.
+  const meP=api(`staff?id=eq.${currentUser.staffId}&select=is_owner,can_edit_task_templates`).then(v=>({ok:true,v}),()=>({ok:false}));
+  const roleP=callEdgeFunction('get_my_role',{},currentUser.token).then(v=>({ok:true,v}),()=>({ok:false}));
+  const baseP=loadBase();baseP.catch(()=>{});
+  const gate=startAppFrame(meP,roleP);
+  const todayP=refreshToday(true,baseP,gate);
+  await gate;
+  await baseP;
+  await todayP;
+  const qs=new URLSearchParams(location.search);if(qs.get('tab')==='todos'){history.replaceState(null,'',location.pathname);switchTab('todos')}
+  const runId=qs.get('run');
+  if(runId){history.replaceState(null,'',location.pathname);openRun(runId)}
+}
+async function startAppFrame(meP,roleP){
+  const mr=await meP;
+  if(mr.ok){const me=mr.v;
     isOwner=!!(me&&me[0]&&me[0].is_owner);
     canEdit=['admin','manager'].includes(currentUser.role)||!!(me&&me[0]&&me[0].can_edit_task_templates);
-  }catch(e){isOwner=false;canEdit=['admin','manager'].includes(currentUser.role)}
+  }else{isOwner=false;canEdit=['admin','manager'].includes(currentUser.role)}
   // v2.7.0: cash-up only for owners and logins ticked for it (Staff Portal › Staff › Logins & access)
-  try{const rr=await callEdgeFunction('get_my_role',{},currentUser.token);let t=rr&&rr.allowed_tabs;try{t=Array.isArray(t)?t:JSON.parse(t||'[]')}catch(e){t=[]}canCashup=isOwner||(Array.isArray(t)&&t.includes('cash_up'))}catch(e){canCashup=isOwner}
+  const rres=await roleP;
+  try{if(!rres.ok)throw new Error('role');const rr=rres.v;let t=rr&&rr.allowed_tabs;try{t=Array.isArray(t)?t:JSON.parse(t||'[]')}catch(e){t=[]}canCashup=isOwner||(Array.isArray(t)&&t.includes('cash_up'))}catch(e){canCashup=isOwner}
   document.getElementById('loginScreen').classList.remove('active');document.getElementById('appWrap').style.display='';
   document.getElementById('sidebarUser').textContent=currentUser.name;
   document.getElementById('buildVersionTag').textContent='v'+BUILD_VERSION;
@@ -401,11 +418,6 @@ async function startApp(){
   document.querySelectorAll('.owner-only').forEach(el=>el.style.display=isOwner?'':'none');
   if(localStorage.getItem('btb_sidebar_collapsed')==='1'){document.getElementById('mainSidebar').classList.add('collapsed');document.getElementById('sidebarEdgeTab').classList.add('show')}
   document.getElementById('content').innerHTML='<div class="empty-state">Loading…</div>';
-  await loadBase();
-  await refreshToday(true);
-  const qs=new URLSearchParams(location.search);if(qs.get('tab')==='todos'){history.replaceState(null,'',location.pathname);switchTab('todos')}
-  const runId=qs.get('run');
-  if(runId){history.replaceState(null,'',location.pathname);openRun(runId)}
 }
 
 // ───────────── DATA ─────────────
@@ -420,18 +432,27 @@ function gameStraightAfter(b,list){
   const end=hm(b.slot_time)+gameLen(b.game_id),gap=games.find(g=>g.id===b.game_id)?.buffer_minutes??30;
   return list.some(n=>n.id!==b.id&&n.game_id===b.game_id&&hm(n.slot_time)>hm(b.slot_time)&&hm(n.slot_time)<=end+gap);
 }
+// v2.12.0: is this the room's last game today (no later game in the same room today)?
+function lastGameToday(b,list){return !list.some(n=>n.id!==b.id&&n.game_id===b.game_id&&hm(n.slot_time)>hm(b.slot_time))}
+// v2.12.0: the room's 'Room shut down' checklist (after every game), if it has any items
+function shutdownTemplateOfGame(gid){const a=areaForGame(gid);return a?templates.find(t=>t.active&&t.area_id===a.id&&t.kind==='shutdown'&&t.trigger==='after_booking'&&itemsOf(t.id).length):null}
 async function loadBase(){
-  const [s,g,a,t,cfg]=await Promise.all([
+  // v2.11.6: the 'moved to to-dos' list and the checklist items load in the same round (items: the database only
+  // gives back items whose checklist this login can see, which is the same list as asking by each checklist's id)
+  const [s,g,a,t,cfg,mv,it]=await Promise.all([
     api('staff?active=eq.true&select=id,name&order=name').catch(()=>[]),
     api('games?select=id,name,category,duration,buffer_minutes,active,bookable&order=sort_order').catch(()=>[]),
     api('cl_areas?select=*&order=sort_order,name'),
     api('cl_templates?select=*&order=sort_order,name'),
     api('settings?key=eq.btb_booking_config&select=value').catch(()=>[]),
+    api('cl_todos?source_template_id=not.is.null&select=source_template_id').then(r=>new Set((r||[]).map(x=>x.source_template_id)),()=>new Set()),
+    api('cl_items?select=*&order=sort_order'),
   ]);
   staffList=s||[];games=g||[];areas=a||[];templates=t||[];
-  try{movedToTodos=new Set(((await api('cl_todos?source_template_id=not.is.null&select=source_template_id'))||[]).map(r=>r.source_template_id))}catch(e){movedToTodos=new Set()}
+  movedToTodos=mv;
   try{openingHours=JSON.parse(cfg?.[0]?.value||'{}').openingHours||[]}catch(e){openingHours=[]}
-  await loadItems();
+  const ids=new Set(templates.map(x=>x.id));
+  items=templates.length?(it||[]).filter(x=>ids.has(x.template_id)):[];
 }
 async function loadItems(){
   const ids=templates.map(t=>t.id);
@@ -487,20 +508,23 @@ async function ensureRuns(){
       mine.filter(r=>r.booking_id&&(r.status==='todo'||r.status==='in_progress')&&(r.run_date<today||gb.some(b=>b.id===r.booking_id&&isDone(b))))
         .forEach(r=>setupStaleIds.push(r.id));
     }else if(t.trigger==='after_booking'&&t.kind==='shutdown'&&gid){
-      // v2.9.0: shut down after each game, unless there is another game in the room straight after
+      // v2.12.0: shut down after the room's LAST game of the day (a reset is made after the others). Each game has its own:
+      // the shut down is for that game, so an older unfinished one no longer stops it (was: one open per room, v2.10.0).
       const gb=bookingsToday.filter(b=>b.game_id===gid);
-      // not needed any more: from an earlier day, or a game has since been booked straight after
-      mine.filter(r=>r.booking_id&&r.status==='todo'&&(r.run_date<today||gb.some(b=>b.id===r.booking_id&&gameStraightAfter(b,gb))))
+      // not needed any more: from an earlier day and never started, or a later game has since been booked in the room
+      mine.filter(r=>r.booking_id&&r.status==='todo'&&(r.run_date<today||gb.some(b=>b.id===r.booking_id&&!lastGameToday(b,gb))))
         .forEach(r=>shutStaleIds.push(r.id));
       gb.forEach(b=>{
         const finished=b.status==='completed'||hm(b.slot_time)+gameLen(gid)<=now;
-        // v2.10.0: only one shut down open at a time — no new one while an earlier one is still waiting
-        const openShut=mine.some(r=>(r.status==='todo'||r.status==='in_progress')&&r.run_date<=today&&!shutStaleIds.includes(r.id))||todo.some(x=>x.template_id===t.id);
-        if(finished&&!gameStraightAfter(b,gb)&&!openShut&&!mine.some(r=>r.booking_id===b.id))todo.push(runBase(t,{booking_id:b.id}));
+        if(finished&&lastGameToday(b,gb)&&!mine.some(r=>r.booking_id===b.id))todo.push(runBase(t,{booking_id:b.id}));
       });
     }else if(t.trigger==='after_booking'&&gid){
-      bookingsToday.filter(b=>b.game_id===gid).forEach(b=>{
+      const gb=bookingsToday.filter(b=>b.game_id===gid);
+      // v2.12.0: rooms with a shut-down checklist get a shut down after their last game today instead of a reset
+      const shutT=t.kind==='reset'?shutdownTemplateOfGame(gid):null;
+      gb.forEach(b=>{
         const finished=b.status==='completed'||hm(b.slot_time)+gameLen(gid)<=now;
+        if(shutT&&lastGameToday(b,gb))return;
         if(finished&&!mine.some(r=>r.booking_id===b.id))todo.push(runBase(t,{booking_id:b.id}));
       });
     }
@@ -514,7 +538,7 @@ async function ensureRuns(){
     catch(e){console.error('Close old before-game jobs:',e)}
   }
   if(shutStaleIds.length){
-    try{await patch('cl_runs',`id=in.(${shutStaleIds.join(',')})&status=eq.todo`,{status:'skipped',note:'Not needed — another game straight after, or an earlier day'})}
+    try{await patch('cl_runs',`id=in.(${shutStaleIds.join(',')})&status=eq.todo`,{status:'skipped',note:'Not needed — a later game was booked in the room, or an earlier day'})}
     catch(e){console.error('Close old shut-down jobs:',e)}
   }
   for(const body of todo){
@@ -545,13 +569,18 @@ async function loadOpenIssues(){
 }
 let hazards=[];
 async function loadHazards(){hazards=await api('cl_hazards?status=eq.active&select=*&order=next_review.nullslast').catch(()=>[])||[]}
-async function refreshToday(first){
+async function refreshToday(first,base,ready){
   try{
-    await loadBookingsToday();
+    // v2.11.6: open issues, hazards and to-dos load alongside today's games; only the checklists wait for the games
+    const others=Promise.all([loadOpenIssues(),loadHazards(),loadTodos()]);others.catch(()=>{});
+    const bk=loadBookingsToday();
+    if(base){try{await base}catch(e){return}} // first load: checklists and templates must be in first (if they fail, nothing is drawn, as before)
+    await bk;
     await ensureRuns();
-    await Promise.all([loadRuns(),loadOpenIssues(),loadHazards(),loadTodos()]);
+    await Promise.all([loadRuns(),others]);
     remindTodos();
   }catch(e){console.error('Load today:',e);btbLogError('refreshToday',e)}
+  if(ready)await ready.catch(()=>{}); // first load: wait for who you are before drawing
   if(first||activeTab==='today')switchTab(activeTab);
 }
 
@@ -1600,7 +1629,7 @@ function renderTemplates(){
 function triggerText(t){
   if(t.trigger==='schedule')return`Every ${t.schedule_every||1} ${t.schedule_unit||'month'}${(t.schedule_every||1)>1?'s':''}`;
   if(t.trigger==='once')return t.due_date?`Once, by ${fmtDate(t.due_date)}`:'Once';
-  if(t.kind==='shutdown'&&t.trigger==='after_booking')return'After each game, unless another is straight after';
+  if(t.kind==='shutdown'&&t.trigger==='after_booking')return'After the room\'s last game of the day (a reset after the others)';
   return TRIGGER_LABELS[t.trigger]||t.trigger;
 }
 let movedToTodos=new Set();
