@@ -1,10 +1,13 @@
 // booking-fallback — Cloudflare Pages Function, served at https://btb-app.pages.dev/api/booking-fallback
-// BUILD VERSION: v1.0.0 — 2026-11-26
+// BUILD VERSION: v1.1.0 — 2026-12-20
+// v1.1.0 (Keren's Option A, 20 Dec 2026): no longer emails the customer. Anyone could post here with any address and
+//   have BtB email it (with their own words copied in). The booking page's thank-you now says no email comes from the
+//   form and that we'll call or email to confirm. The owners' email is unchanged (reply-to is still the customer).
 //
 // Backup way to take booking REQUESTS when Supabase can't be reached (e.g. the 26 Nov 2026 Supabase outage).
 // booking_widget.html shows a short request form on its "We're having trouble loading" screen and posts it here.
-// This function does NOT touch Supabase at all: it only emails the request (via Resend) to the owners, plus a
-// "we've got your request — it isn't confirmed yet" email to the customer if they gave an email address.
+// This function does NOT touch Supabase at all: it only emails the request (via Resend) to the owners. (Until v1.1.0 it
+// also emailed the customer; see above.)
 //
 // Needs Cloudflare Pages environment variables (Settings > Variables and Secrets, Production):
 //   RESEND_API_KEY  (secret)   a Resend API key with sending access for mail.btbescaperooms.co.nz
@@ -96,18 +99,6 @@ export async function onRequestPost({ request, env }) {
 
   const sent = await sendEmail(key, to, `⚠️ Backup booking request: ${f.name}${f.date ? ' — ' + f.date : ''}`, ownerHtml, f.email || undefined);
   if (!sent) return json(request, { ok: false, error: 'send_failed' }, 502);
-
-  if (f.email) {
-    const custHtml = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;color:#111827">
-      <p>Hi ${esc(f.name.split(' ')[0])},</p>
-      <p>Thanks for your booking request — we've got it. Our online booking system is having a short hiccup, so
-      <b>your booking isn't confirmed yet</b>. We'll be in touch soon to confirm a time with you.</p>
-      ${details}
-      <p>Questions? Call us on <a href="tel:0220537365" style="color:#07b4c5">0220 537 365</a> or reply to this email.</p>
-      <p>Beyond the Box Escape Rooms<br>105 Market St North, Hastings</p>
-    </div>`;
-    try { await sendEmail(key, [f.email], 'We’ve got your booking request — Beyond the Box', custHtml, 'info@btbescaperooms.co.nz'); } catch {}
-  }
 
   return json(request, { ok: true });
 }
