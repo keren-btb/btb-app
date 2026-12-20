@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Receipt and voucher emails: who can send them (21 Dec 2026)
+btb-admin v34 (edge function, deployed), pos 1.10.0, btb_staff_pin.js 1.0.1, activity_log 1.0.4, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "only owners, admin & managers can send email from their own device, with ability to add own wording. Others can send from front desk POS with a pin with no personal wording." Plus: "If front desk can send, I would still want to know who did it."
+- Other logins: front desk POS only, staff PIN asked, standard voucher message built by the server; every receipt and voucher email recorded in the Activity log with who sent it.
+
 ## Booking page: tries again when staff times don't load (20 Dec 2026, night)
 booking_widget 1.8.9, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren's Option B (from the error log check): if the staff times can't be loaded, the page waits a moment and tries once more on its own. Only if that fails too does it show the red "We couldn't check which times are free" banner (Try again + phone number) and log one "Staff data error". Before, one dropped load left no times bookable with nothing on screen to say why. Nothing removed.

@@ -143,6 +143,12 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Group bookings and packages pay as one bill; "+ Add item" adds another room, VR or café.
 - When fully paid, a green box offers to email the receipt. Receipts list every way it was paid.
 
+### Who can email receipts and vouchers (from 21 Dec 2026)
+- Owners, admins and managers can email receipts and vouchers from any device, and write their own Personal message on a voucher.
+- Everyone else emails them from the front desk POS: it asks "Who is sending this?", you tap your name and type your 4-number PIN. A voucher email then uses the standard message (the Personal message box is grey and can't be typed in).
+- On your own phone with a game master login, sending a receipt or voucher email says to use the front desk POS.
+- Every receipt and voucher email is recorded in the Activity log with who sent it.
+
 ### Gift vouchers (Vouchers tile)
 - Issue a new voucher (by amount or by players), Activate when paid (amount, how paid, date paid, statement ref/comment), Mark unpaid, Cancel, Reinstate.
 - Email the voucher; unpaid vouchers include a How to pay box. CC a second address.

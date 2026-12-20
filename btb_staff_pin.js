@@ -1,4 +1,5 @@
-// BtB staff PIN check v1.0.0 (20 Dec 2026) — "Who is doing this?" Staff tap their name, then type their own 4-number
+// BtB staff PIN check v1.0.1 (21 Dec 2026: also hands back the typed PIN, so POS can pass it to the server for receipt and voucher emails; it is never saved)
+// v1.0.0 (20 Dec 2026) — "Who is doing this?" Staff tap their name, then type their own 4-number
 // PIN (set in Staff Portal › My profile). The database checks the PIN (check_staff_pin), the same check the POS uses
 // for money off. Used by the cash-up on the front desk screen and in Task Hub (Keren, 20 Dec 2026: cash-up needs the
 // staff PIN so we know for sure who did it).
@@ -65,7 +66,7 @@
       if(!r.ok)throw new Error((await r.text())||('Error '+r.status));res=await r.json();
     }catch(e){console.error(e);res={ok:false,msg:'Could not check the PIN. Check the internet and try again.'}}
     if(S!==s)return;s.busy=false;
-    if(res&&res.ok){S=null;wrap().classList.remove('open');s.resolve({id:s.pick.id,name:res.name||s.pick.name});return}
+    if(res&&res.ok){S=null;wrap().classList.remove('open');s.resolve({id:s.pick.id,name:res.name||s.pick.name,pin:s.pin});return}
     s.pin='';s.msg=(res&&res.msg)||'Wrong PIN.';render();
   }
   function render(){

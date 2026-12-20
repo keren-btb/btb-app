@@ -86,6 +86,12 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - staff_pins holds scrambled PINs; nobody can read it directly. set_my_pin, set_staff_pin, staff_pin_list, check_staff_pin. Every PIN unique; 5 wrong tries locks it for 5 minutes.
 - Control Room PIN (settings key btb_control_room_pin): only owners can read or change it, and the database checks a typed PIN itself. 5 wrong tries locks it for 15 minutes (20 Dec 2026).
 
+### Receipt and voucher emails (21 Dec 2026, btb-admin v34, POS 1.10.0)
+- Keren's rule: "only owners, admin & managers can send email from their own device, with ability to add own wording. Others can send from front desk POS with a pin with no personal wording."
+- btb-admin send_pos_receipt_email and send_voucher_email: admin, manager or staff.is_owner logins work as before. Any other login must have front_desk ticked (the front desk login) and send pinStaffId + pin, which the function checks with check_staff_pin (the caller's own login, so wrong tries count towards the 5-try lock). For those senders the voucher email is built in the function from the vouchers row with the standard message (purchased_by, recipient, status); their htmlBody, wording, cc and from address are ignored. Receipt HTML still comes from POS.
+- Every receipt and voucher email writes an activity_log row (action 'emailed', table emails or vouchers, who = the PIN's person "(at Front desk)" or the login's name, row_data: to, sent_by, login). Voucher notes say who sent it.
+- POS: callEdgeFunction asks btbAskStaffPin (btb_staff_pin.js 1.0.1, which now also hands back the typed PIN, never saved) before these two actions for other logins; the Personal message boxes are read-only for them. Activity log page 1.0.4 shows 'emailed' entries.
+
 ### Extra locks added 20 Dec 2026
 - Casual game master logins (Dean, Sean, James, Janet, Jorja, Nadia) can't open or resend booking confirmations or email any address; they see "Please ask Keren or Joolz". Front desk, Liam and owners are unchanged.
 - Shift claim and unclaim: staff can change only who has a shift, its status and the reason.

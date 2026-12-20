@@ -1,6 +1,16 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 
+// v34 (2026-12-21): Keren's rule for receipt and voucher emails: "only owners, admin & managers can send email
+// from their own device, with ability to add own wording. Others can send from front desk POS with a pin with no
+// personal wording." Admin, manager and owner logins: unchanged. Any other login: only the front desk login
+// (front_desk ticked) can send them, and only with a staff member's PIN (pinStaffId + pin, checked by
+// check_staff_pin). A voucher email from them is built here from the voucher itself with the standard message
+// (their wording and cc are ignored). Every receipt and voucher email (anyone) is written to the Activity log with
+// who sent it: the PIN's person, or the login's own name.
+// v33 (2026-12-20): Keren's Option A — Own-games (casual GM) logins can no longer preview/send booking
+// confirmation emails ('confirmation_email') or send free-form emails ('send_enquiry_template_email').
+// Front desk, managers and owners still can. Receipts and voucher emails unchanged.
 // v32 (2026-12-07): send_voucher_email now also logs to the linked client's Emails/Calls/Notes
 // timeline (client_interactions), the same way enquiry template emails already do — voucher
 // emails weren't doing this before, so a sent voucher never showed up on the client's profile.
@@ -34,6 +44,32 @@ const safeFrom = (e: unknown, fallback: string) =>
   (typeof e === 'string' && /^[a-z0-9._%+-]+@mail\.btbescaperooms\.co\.nz$/i.test(e.trim())) ? e.trim() : fallback
 const safeName = (n: unknown) =>
   (typeof n === 'string' && n.trim()) ? n.replace(/[<>"\r\n]/g, '').trim().slice(0, 60) : 'Beyond the Box'
+
+// v34: the standard voucher email (same as POS's buildVoucherEmailHtml + buildDefaultVoucherMessage).
+const escHtml = (x: unknown) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c])
+function standardVoucherMessage(v: any): string {
+  const greeting = v.purchased_by ? `Hi ${v.purchased_by}, ` : 'Hi, '
+  const thanks = v.status === 'requested' ? '' : 'thanks for your payment! '
+  if (v.recipient) return `${greeting}${thanks}I hope ${v.recipient} will love their Beyond the Box gift voucher. Here's the code for your reference below.`
+  return `${greeting}${thanks}Here's your Beyond the Box gift voucher code below.`
+}
+function voucherEmailHtml(v: any, personalMessage: string): string {
+  const val = `$${Number(v.value || 0).toFixed(0)} value`
+  const valueLine = v.type === 'players' ? `${v.players} player${v.players !== 1 ? 's' : ''}${v.game_name ? ' — ' + v.game_name : ''} (${val})` : val
+  return `<div style="font-family:Arial,sans-serif;max-width:420px;margin:0 auto">
+    <h2 style="color:#07b4c5;margin-bottom:4px">Beyond the Box</h2>
+    <div style="color:#4b5563;font-size:13px;margin-bottom:16px">Your gift voucher</div>
+    ${personalMessage ? `<div style="font-size:14px;color:#374151;margin-bottom:16px;white-space:pre-wrap">${escHtml(personalMessage)}</div>` : ''}
+    <div style="text-align:center;background:#e0f7f9;border-radius:10px;padding:16px;margin-bottom:12px">
+      <div style="font-size:11px;color:#07b4c5;text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-bottom:6px">Voucher code</div>
+      <div style="font-family:monospace;font-size:22px;font-weight:700;color:#07b4c5;letter-spacing:2px">${escHtml(v.code)}</div>
+    </div>
+    <div style="font-size:14px;color:#374151;margin-bottom:6px">${escHtml(valueLine)}</div>
+    ${v.recipient ? `<div style="font-size:13px;color:#4b5563">For: ${escHtml(v.recipient)}${v.from_name ? ' · From: ' + escHtml(v.from_name) : ''}</div>` : ''}
+    ${v.status === 'requested' ? `<div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:12px;margin-top:12px;font-size:13px;color:#92400e"><b>How to pay</b><br>Internet banking to <b>Keane and Matthews Partnership</b><br>Account number <b>38-9022-0859175-00</b><br>Reference: <b>${escHtml(v.code)}</b></div>` : ''}
+    <div style="color:#4b5563;font-size:12px;margin-top:20px">Present this code when booking online or in person at Beyond the Box, Hastings. Thanks for supporting us!</div>
+  </div>`
+}
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
@@ -71,11 +107,55 @@ Deno.serve(async (req) => {
 
     // v27: staff only. get_my_role still answers (with null) so the login screens can say "no access".
     let callerRole: string | null = null
+    let callerName = ''
+    let callerTabs: string[] = []
     if (!isInternalCall) {
-      const { data: roleRow } = await admin.from('user_roles').select('role').eq('id', user!.id).maybeSingle()
+      const { data: roleRow } = await admin.from('user_roles').select('role, name, allowed_tabs').eq('id', user!.id).maybeSingle()
       callerRole = roleRow?.role ?? null
+      callerName = roleRow?.name ?? (user!.email || '')
+      try { const t = roleRow?.allowed_tabs; callerTabs = Array.isArray(t) ? t : JSON.parse(t || '[]') } catch (_e) { callerTabs = [] }
       if (!callerRole && action !== 'get_my_role') return json({ error: 'Staff login required' }, 403)
       if (INTERNAL_ACTIONS.has(action)) return json({ error: 'Internal only' }, 403)
+    }
+
+    // v33: casual (Own-games) logins can't see customers' confirmation emails or send free-form emails
+    if (callerRole === 'gamemaster_own' && (action === 'confirmation_email' || action === 'send_enquiry_template_email')) {
+      return json({ error: "Your login can't send this email. Please ask Keren or Joolz." }, 403)
+    }
+
+    // v34: who may send receipt and voucher emails, and who did.
+    let emailSender = callerName
+    let emailFree = true
+    if (action === 'send_pos_receipt_email' || action === 'send_voucher_email') {
+      emailFree = callerRole === 'admin' || callerRole === 'manager'
+      if (!emailFree) {
+        const { data: me } = await admin.from('staff').select('is_owner').eq('user_role_id', user!.id).maybeSingle()
+        emailFree = !!me?.is_owner
+      }
+      if (!emailFree) {
+        if (!callerTabs.includes('front_desk')) {
+          return json({ error: 'Receipt and voucher emails are sent from the front desk POS with your staff PIN. Please ask Keren or Joolz if you need one sent.' }, 403)
+        }
+        const pinStaffId = String(body.pinStaffId || '')
+        if (!/^[0-9a-f-]{36}$/i.test(pinStaffId) || !body.pin) return json({ error: 'Type your staff PIN to send this email.' }, 403)
+        const userClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: authHeader } } })
+        const { data: chk, error: chkErr } = await userClient.rpc('check_staff_pin', { p_staff_id: pinStaffId, p_pin: String(body.pin) })
+        if (chkErr) return json({ error: 'Could not check the PIN: ' + chkErr.message }, 500)
+        if (!chk || chk.ok !== true) return json({ error: (chk && chk.msg) || 'Wrong PIN.' }, 403)
+        emailSender = chk.name || 'Staff member'
+      }
+    }
+    async function logEmail(kind: string, to: string, rowId: string | null, extra: Record<string, unknown> = {}) {
+      try {
+        let staffId: string | null = null
+        if (!emailFree && body.pinStaffId) staffId = String(body.pinStaffId)
+        else { const { data: st } = await admin.from('staff').select('id').eq('user_role_id', user!.id).maybeSingle(); staffId = st?.id ?? null }
+        await admin.from('activity_log').insert({
+          user_id: user!.id, staff_id: staffId, who: emailFree ? emailSender : `${emailSender} (at ${callerName})`, via: 'login',
+          table_name: kind === 'voucher' ? 'vouchers' : 'emails', row_id: rowId, action: 'emailed',
+          row_data: { email: kind === 'voucher' ? 'Gift voucher email' : 'Receipt email', to, sent_by: emailSender, login: callerName, ...extra },
+        })
+      } catch (_e) { /* logging never blocks the email */ }
     }
 
     if (action === 'get_my_role') {
@@ -173,13 +253,27 @@ Deno.serve(async (req) => {
       const sendData = await sendRes.json()
       if (!sendRes.ok) return json({ error: sendData?.message || 'Resend error' }, 502)
 
-      return json({ ok: true, id: sendData?.id })
+      await logEmail('receipt', String(to), null, { subject })
+      return json({ ok: true, id: sendData?.id, sentBy: emailSender })
     }
 
     if (action === 'send_voucher_email') {
-      const { to, subject, htmlBody, fromEmail, fromName, voucherId, staffId, designPath, cc, clientId, plainBody } = body
+      let { to, subject, htmlBody, fromEmail, fromName, voucherId, staffId, designPath, cc, clientId, plainBody } = body
       const resendKey = Deno.env.get('RESEND_API_KEY')
       if (!resendKey) return json({ error: 'RESEND_API_KEY not configured yet' }, 500)
+      // v34: not an owner/admin/manager: the email is built here from the voucher, with the standard message.
+      if (!emailFree) {
+        if (!voucherId) return json({ error: 'Missing voucher' }, 400)
+        const { data: v, error: vErr } = await admin.from('vouchers').select('*').eq('id', voucherId).maybeSingle()
+        if (vErr || !v) return json({ error: 'Voucher not found' }, 404)
+        plainBody = standardVoucherMessage(v)
+        htmlBody = voucherEmailHtml(v, plainBody)
+        subject = 'Your Beyond the Box gift voucher'
+        cc = null; fromEmail = null; fromName = null
+        designPath = designPath ? (v.design_image_path || null) : null
+        clientId = v.client_id || null
+        staffId = body.pinStaffId || null
+      }
       if (!to || !subject || !htmlBody) return json({ error: 'Missing to/subject/body' }, 400)
 
       // v29: optional designPath — a file in the private 'voucher-designs' storage bucket —
@@ -210,7 +304,7 @@ Deno.serve(async (req) => {
       if (voucherId) {
         try {
           const { data: row } = await admin.from('vouchers').select('notes').eq('id', voucherId).maybeSingle()
-          const stamp = `Emailed to ${to} on ${new Date().toISOString().slice(0,10)} by ${user!.email}${designPath ? ' (with design)' : ''}`
+          const stamp = `Emailed to ${to} on ${new Date().toISOString().slice(0,10)} by ${emailFree ? (callerName || user!.email) : emailSender + ' (front desk)'}${designPath ? ' (with design)' : ''}`
           const updates: Record<string, unknown> = { notes: row?.notes ? `${row.notes} · ${stamp}` : stamp }
           if (designPath) updates.design_sent_at = new Date().toISOString()
           await admin.from('vouchers').update(updates).eq('id', voucherId)
@@ -235,7 +329,8 @@ Deno.serve(async (req) => {
         } catch (_e) { /* logging is best-effort, never blocks the email send */ }
       }
 
-      return json({ ok: true, id: sendData?.id })
+      await logEmail('voucher', String(to), voucherId ? String(voucherId) : null, { design: !!designPath })
+      return json({ ok: true, id: sendData?.id, sentBy: emailSender })
     }
 
     // v29: staff upload a finished voucher design image (e.g. made in Canva) and
