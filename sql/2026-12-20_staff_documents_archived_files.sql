@@ -1,4 +1,4 @@
--- App test fix B12 (finding #49, archived documents). NOT APPLIED. Waiting for Keren's yes.
+-- App test fix B12 (finding #49, archived documents). APPLIED 20 Dec 2026 as migration staff_documents_archived_files, on Keren's yes.
 -- Before: Staff Portal > Documents hides archived documents from staff, but the file itself could still be
 --   downloaded by any login, because the storage rule only looked at the folder name (everyone/... or
 --   person/<their id>/...).
