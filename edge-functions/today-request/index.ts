@@ -1,5 +1,7 @@
 // today-request
-// BUILD VERSION: v1.0.1 — 2026-11-28
+// BUILD VERSION: v1.0.2 — 2026-12-16
+// v1.0.2: the 'can't fit you in today' and 'how about another time' emails are now saved on the customer's
+//   Emails list (client_interactions), with their wording, like every other email the app sends a customer.
 // v1.0.1: the phone notification and the owners' email link open BtB App straight on that request.
 // "Ask for a time today" requests from the public booking page (game_bookings.status = 'time_request').
 // { action: 'new', booking_id }  — called by the database trigger (service role key) when a request is saved:
@@ -15,7 +17,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 
-const BUILD_VERSION = 'v1.0.1'
+const BUILD_VERSION = 'v1.0.2'
 const FROM = 'Beyond the Box <enquiries@mail.btbescaperooms.co.nz>'
 const APP_URL = 'https://www.btbescaperooms.co.nz/app/btb_app.html'
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' }
@@ -52,6 +54,14 @@ async function pushTo(admin: any, staffIds: string[], title: string, body: strin
   res.forEach((r, i) => { if (r.status === 'rejected') { const c = (r.reason as any)?.statusCode; if (c === 404 || c === 410) dead.push(subs[i].endpoint) } })
   if (dead.length) await admin.from('push_subscriptions').delete().in('endpoint', dead)
   return res.filter((r) => r.status === 'fulfilled').length
+}
+// v1.0.2: keep a copy of a customer email on their Emails list (best-effort; the email has still gone if this fails)
+async function logSent(admin: any, clientId: string | null, to: string, subject: string, words: string) {
+  if (!clientId) return
+  try {
+    await admin.from('client_interactions').insert({ client_id: clientId, type: 'email', direction: 'outbound', subject: subject + ' (to ' + to + ')',
+      content: words, from_email: 'enquiries@mail.btbescaperooms.co.nz', to_do: false, to_do_done: true })
+  } catch (e) { console.error('email not logged', (e as Error).message) }
 }
 const addNote = (row: any, text: string) => { let n: any[] = []; try { n = JSON.parse(row.staff_notes || '[]'); if (!Array.isArray(n)) n = [] } catch { n = [] } n.push(text); return JSON.stringify(n) }
 
@@ -151,6 +161,7 @@ Deno.serve(async (req) => {
             `<p style="font-size:15px;margin:0 0 14px">Thanks for asking about <strong>${esc(b.game_name)}</strong> today at <strong>${esc(fmtTime(b.slot_time))}</strong>. Unfortunately we can't run it then.</p>${note(message)}
              <p style="font-size:14px;color:#374151;margin:0 0 14px">We'd love to see you another time — have a look at the times on our website, or call or text us on <strong>0220 537 365</strong>.</p>`))
           emailed = r.ok
+          if (r.ok) await logSent(admin, b.client_id, c.email, `Sorry — we can't fit you in today`, `Thanks for asking about ${b.game_name} today at ${fmtTime(b.slot_time)}. Unfortunately we can't run it then.${message ? '\n\n' + message : ''}\n\nWe'd love to see you another time — have a look at the times on our website, or call or text us on 0220 537 365.`)
         }
         return json({ ok: true, decision, emailed, phone: c.phone || null })
       }
@@ -166,6 +177,7 @@ Deno.serve(async (req) => {
             `<p style="font-size:15px;margin:0 0 14px">Thanks for asking about <strong>${esc(b.game_name)}</strong> at ${esc(fmtTime(b.slot_time))}. We can't quite do that time, but we could start at <strong>${esc(fmtTime(t))}</strong> today.</p>${note(message)}
              <p style="font-size:14px;color:#374151;margin:0 0 14px">If that works for you, just reply to this email or call or text us on <strong>0220 537 365</strong> and we'll lock it in.</p>`))
           emailed = r.ok
+          if (r.ok) await logSent(admin, b.client_id, c.email, `How about ${fmtTime(t)} today?`, `Thanks for asking about ${b.game_name} at ${fmtTime(b.slot_time)}. We can't quite do that time, but we could start at ${fmtTime(t)} today.${message ? '\n\n' + message : ''}\n\nIf that works for you, just reply to this email or call or text us on 0220 537 365 and we'll lock it in.`)
         }
         return json({ ok: true, decision, emailed, phone: c.phone || null })
       }
