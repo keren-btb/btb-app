@@ -1,6 +1,9 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 
+// v33 (2026-12-20): Keren's Option A — Own-games (casual GM) logins can no longer preview/send booking
+// confirmation emails ('confirmation_email') or send free-form emails ('send_enquiry_template_email').
+// Front desk, managers and owners still can. Receipts and voucher emails unchanged.
 // v32 (2026-12-07): send_voucher_email now also logs to the linked client's Emails/Calls/Notes
 // timeline (client_interactions), the same way enquiry template emails already do — voucher
 // emails weren't doing this before, so a sent voucher never showed up on the client's profile.
@@ -82,6 +85,11 @@ Deno.serve(async (req) => {
       const { data, error } = await admin.from('user_roles').select('*').eq('id', user!.id).maybeSingle()
       if (error) return json({ error: error.message }, 500)
       return json(data)
+    }
+
+    // v33: casual (Own-games) logins can't see customers' confirmation emails or send free-form emails
+    if (callerRole === 'gamemaster_own' && (action === 'confirmation_email' || action === 'send_enquiry_template_email')) {
+      return json({ error: "Your login can't send this email. Please ask Keren or Joolz." }, 403)
     }
 
     // v28: BtB App > ⋯ > Confirmation email — preview it, or send it (also re-sends / sends when "don't send" was ticked).
