@@ -55,5 +55,7 @@ RedirectMatch 302 ^/test/([A-Za-z0-9_]+\.html)$ /app/$1
   Require all denied
 </FilesMatch>
 RedirectMatch 404 ^/test/(edge-functions|sql|android|functions|btb-demo-files|manuals)(/.*)?$
+# The server's git folder in /test/ is not for the public either (added 20 Dec 2026, app review).
+RedirectMatch 404 ^/test/\.git(/.*)?$
 HT
 fi
