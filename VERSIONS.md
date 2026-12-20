@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Task Hub: partly done resets (20 Dec 2026)
+task_hub 2.17.0, help.html, manuals
+- Keren's Option B: Stop here button in a room reset, set-up or shut down (what's left, who should finish it); ticks are kept. The room shows Partly reset (how many done, who) with Carry on when it was stopped or nobody has ticked for 20 minutes. Carrying on adds a note line. Nothing removed.
+
 ## Task Hub rooms in the clock-in look (20 Dec 2026)
 task_hub 2.16.0 (2.15.0 + countdown ring and someone's on it, Keren's picks; Reset still asks Quick or Full), help.html, manuals/staff-guide.md
 - Keren's room look C: phone Rooms page shows each room as a clock-in style circle on the navy panel, with a button under it (Reset, which asks Quick or Full; Set up; See checklist). Tap the circle for all its buttons. Computer room cards unchanged.

@@ -1,6 +1,6 @@
 # BtB App — Staff guide
 
-Plain-words guide to every part of the BtB App. Who can see each part depends on your login (see "Logins, roles and PINs"). Last checked against the app on 14 Dec 2026 (BtB App 16.6.21, Staff Portal 2.12.1, POS 1.9.56, Task Hub 2.16.0, Front desk 1.12.0, Control Room v29).
+Plain-words guide to every part of the BtB App. Who can see each part depends on your login (see "Logins, roles and PINs"). Last checked against the app on 14 Dec 2026 (BtB App 16.6.21, Staff Portal 2.12.1, POS 1.9.56, Task Hub 2.17.0, Front desk 1.12.0, Control Room v29).
 
 ## Getting started
 
@@ -172,6 +172,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Finishing a checklist closes other open copies of it.
 - Room checklists for each game: a set-up before the game (it can still be ticked once the game is on); a reset after every game, the last one of the day too, which can be done straight away or left until before the room's next game (the room shows Not reset until then); and, for rooms with a shut down checklist, a shut down after the game when the room's next game is more than 30 minutes away, and always after the last game of the day.
 - Mark room as not reset (what's wrong, who should do it).
+- Stop here (in a room reset, set-up or shut down, Task Hub 2.17.0): if you can't finish, tap Stop here, say what's left and who should finish it (or anyone). Your ticks are kept. The room then shows "Partly reset: 38 done · Jorja" with a Carry on button, and the next person carries on from where you stopped. A started reset with no ticks for 20 minutes also shows as Partly reset.
 - History: every checklist done, who and when.
 - Issues: maintenance problems, steps to fix, "✓ Fixed" (what was done and cost).
 - Health & safety: incident register, hazard register, safety checks.
