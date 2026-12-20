@@ -293,6 +293,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <ul>
 <li>Home: what needs you (tiles), your next shift, shifts offered to you (Yes / No / Question), open shifts to take, today's bookings, documents to read, and Message the managers.</li>
 <li>My week: your free times (add or change), your shifts and your games; Confirm my week. Owners see everyone's week, each in their own colour, and can resend the availability email.</li>
+<li>Owners opening a closed day: when Keren or Joolz puts free time in My week on a day we're normally closed (Sunday or Monday), the booking page opens that day, but only for times inside that free time (a game must finish before the free time ends). The times are the usual ones from the nearest open day: Monday uses Tuesday's times, Sunday uses Saturday's. A casual's free time never opens a closed day. Days in Closed days (e.g. Christmas Day) stay closed.</li>
 <li>My hours: clock in and out, your timesheets, paid time (worked out from your rostered shift), pay summary; if you stay past your shift you're asked why.</li>
 <li>My profile: details, birthday (once), personal email, My PIN, My training (each game's running and reset level), Phone calendar links (My games; All bookings for owners; Add to iPhone; Make new links).</li>
 <li>My documents: staff manual, contract and other documents; tap "I've read and understood this".</li>
@@ -378,7 +379,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <section class="sec" id="customer-pages"><h2>Customer pages</h2>
 <div class="sub">
 <ul>
-<li>Booking page (/book/booking_widget.html): by game or by date; Available, Request, Call us or Full; waitlist (Notify me); group booking request; enquiries; gift voucher code; booking policy tick; Invoice me.</li>
+<li>Booking page (/book/booking_widget.html): by game or by date; Available, Request, Call us or Full; Sundays and Mondays show only when an owner has free time that day (see My week); waitlist (Notify me); group booking request; enquiries; gift voucher code; booking policy tick; Invoice me.</li>
 <li>Gift voucher request, Waiver (players sign before playing), Game wishlist, Invoice request and Invoice view (private links), Shift offer answer page (staff, from the email).</li>
 </ul>
 </div>
@@ -444,7 +445,8 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 </div>
 <div class="sub"><h3>Customer pages (/book/)</h3>
 <ul>
-<li>booking_widget.html v1.8.0: the booking page. ?check=1 is the staff Slot checker; ?game=&amp;date=&amp;time=&amp;locked=1 is a locked booking link.</li>
+<li>booking_widget.html v1.8.7: the booking page. ?check=1 is the staff Slot checker; ?game=&amp;date=&amp;time=&amp;locked=1 is a locked booking link.</li>
+<li>Owner-opened days (v1.8.7): a weekday closed in Opening hours with no slot times of its own (Sunday, Monday) is offered on a date when an owner (view public_staff_owners: staff ids only) has My Week free time; times come from the nearest open day's slot times (Monday uses Tuesday's, Sunday uses Saturday's) and must fit inside the owner's free time. On those days only owners and rostered staff count (no Request from casuals' free times, no shift-overrun Call us). If public_staff_owners can't be read, closed weekdays stay closed.</li>
 <li>gift_voucher_request.html, waiver.html, game_wishlist_form.html (?name=&amp;phone=&amp;email= fills it in), invoice_request.html and invoice_view.html (private token link).</li>
 </ul>
 </div>
@@ -486,7 +488,8 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>Helper functions: is_staff(), is_owner(), is_admin_or_manager(), current_user_role(), my_staff_id(), sees_all_bookings(), my_booking(), my_client(), can_edit_task_config().</li>
 <li>Gamemaster Own logins only read bookings they run, made or were asked to run, and those clients, emails, notes and waivers. staff_booking_slots(from,to) gives everyone booking times without customer details.</li>
 <li>Staff can't make themselves owner, change their own pay, role, date of birth or timesheet approval (protect_* and enforce_* triggers).</li>
-<li>The public key can only insert online bookings with safe values (guard_online_booking, check_online_booking_clash), and reads public views and public_* functions.</li>
+<li>The public key can only insert online bookings with safe values (guard_online_booking, check_online_booking_clash, guard_closed_weekday_booking), and reads public views and public_* functions.</li>
+<li>guard_closed_weekday_booking (21 Dec 2026, sql/2026-12-21_owner_open_closed_weekdays.sql): an online booking (confirmed or requested, played here) is refused with SLOT_TAKEN on a Closed day, or on a weekday closed in Opening hours unless an active owner's My Week free time covers the whole game or someone is rostered for the whole game. Staff bookings, enquiries, time requests and hires are not checked.</li>
 <li>Settings and games can only be changed by admins and managers.</li>
 <li>btb_security_review.md holds the full security review and fixes.</li>
 </ul>

@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Booking page: owners' free time opens closed weekdays (21 Dec 2026)
+booking_widget 1.8.7, sql/2026-12-21_owner_open_closed_weekdays.sql (applied in Supabase), help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren's Option A: when an owner (Keren or Joolz) has My Week free time on a day we're normally closed (Sunday, Monday), the booking page shows that day with the times inside the free time (Monday uses Tuesday's times, Sunday Saturday's). Casuals' free time never opens a closed day; Closed days stay closed. The database refuses an online booking on a closed weekday outside an owner's free time (or a roster shift), and on a Closed day. Nothing removed.
+
 ## Task Hub computer view: room circles (20 Dec 2026)
 task_hub 2.19.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: she likes the clock-in style room circles, so the computer's Today page shows them too (in place of the room cards). Click a room for all its buttons in a pop-up.

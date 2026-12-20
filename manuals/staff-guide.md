@@ -187,6 +187,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 ### Me
 - Home: what needs you (tiles), your next shift, shifts offered to you (Yes / No / Question), open shifts to take, today's bookings, documents to read, and Message the managers.
 - My week: your free times (add or change), your shifts and your games; Confirm my week. Owners see everyone's week, each in their own colour, and can resend the availability email.
+- Owners opening a closed day: when Keren or Joolz puts free time in My week on a day we're normally closed (Sunday or Monday), the booking page opens that day, but only for times inside that free time (a game must finish before the free time ends). The times are the usual ones from the nearest open day: Monday uses Tuesday's times, Sunday uses Saturday's. A casual's free time never opens a closed day. Days in Closed days (e.g. Christmas Day) stay closed.
 - My hours: clock in and out, your timesheets, paid time (worked out from your rostered shift), pay summary; if you stay past your shift you're asked why.
 - My profile: details, birthday (once), personal email, My PIN, My training (each game's running and reset level), Phone calendar links (My games; All bookings for owners; Add to iPhone; Make new links).
 - My documents: staff manual, contract and other documents; tap "I've read and understood this".
@@ -240,7 +241,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Turn smart plug sockets on and off; Watch live on a camera (stops after 10 minutes). Needs the Tuya cloud set up first.
 
 ## Customer pages
-- Booking page (/book/booking_widget.html): by game or by date; Available, Request, Call us or Full; waitlist (Notify me); group booking request; enquiries; gift voucher code; booking policy tick; Invoice me.
+- Booking page (/book/booking_widget.html): by game or by date; Available, Request, Call us or Full; Sundays and Mondays show only when an owner has free time that day (see My week); waitlist (Notify me); group booking request; enquiries; gift voucher code; booking policy tick; Invoice me.
 - Gift voucher request, Waiver (players sign before playing), Game wishlist, Invoice request and Invoice view (private links), Shift offer answer page (staff, from the email).
 
 ## Logins, roles and PINs
