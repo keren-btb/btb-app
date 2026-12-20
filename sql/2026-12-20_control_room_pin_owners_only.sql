@@ -1,4 +1,4 @@
--- App test fix B11 (finding #49, Control Room PIN). NOT APPLIED. Waiting for Keren's yes.
+-- App test fix B11 (finding #49, Control Room PIN). APPLIED 20 Dec 2026 as migration control_room_pin_owners_only, on Keren's yes.
 -- Keren's answer (20 Dec 2026): the Control Room PIN (opens All Timers) is for owners only.
 -- Before: Control Room loaded the PIN into the page and compared it there, so any staff login could read it.
 -- After: staff logins can't read the btb_control_room_pin setting (owners and managers still can see and change
