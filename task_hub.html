@@ -290,7 +290,7 @@ table.ans td{padding:7px 6px;border-top:1px solid var(--border);vertical-align:t
 })();
 </script>
 <script>
-const BUILD_VERSION = '2.12.0'; // v2.12.0: Rooms with a 'Room shut down' checklist (Saving Christmas) get a shut down after their LAST game of the day and a reset after every other game (before: a reset after every game and a shut down too, unless a game was straight after). Each game gets its own shut down: an older unfinished one no longer stops a new one being made. A shut down not yet started is closed if a later game is booked in the room that day (a reset is made instead). Checklists with no items are still never made into jobs. | v2.11.6: opens faster: who is signed in, checklists, today's games, issues, hazards and to-dos are asked for at the same time; checklists still wait for today's games before making today's jobs (nothing else changed). | v2.11.3: Cash-up's 'POS says today' also counts deposits taken that day and gift vouchers sold that day, with a line for each (the note about deposits now says this). Monthly and yearly repeats keep to the end of the month (31 Jan → 28/29 Feb, not 3 Mar). Ticking a to-do twice (double tap or two people) no longer makes two next copies; reopening a done repeat warns if its next copy is already open. Incident report: an empty time is filled with now and you're asked to check it before anything is saved or uploaded. Photo links are refreshed after 50 minutes so they don't break after an hour. | v2.11.2: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v2.11.1: Checklist editor: changing an item's text no longer hits a script error (the line under it now updates, and pasted line breaks are joined up). | v2.11.0: Finishing a checklist closes the other open copies of that same checklist (marked skipped with a note, kept in History). A copy for a game later today that hasn't been played yet stays open.
+const BUILD_VERSION = '2.13.0'; // v2.13.0: Room checklists follow Keren's rules (20 Dec 2026): a reset after every game, the last game of the day too (it can be left until before the room's next game, the next day's first game too; the room shows Not reset till then). A shut down after a game when the room's next game starts more than 30 minutes after it ends, and always after the last game of the day (before: only after the last game, in place of its reset). Set-ups unchanged. | v2.12.0: v2.12.0: Rooms with a 'Room shut down' checklist (Saving Christmas) get a shut down after their LAST game of the day and a reset after every other game (before: a reset after every game and a shut down too, unless a game was straight after). Each game gets its own shut down: an older unfinished one no longer stops a new one being made. A shut down not yet started is closed if a later game is booked in the room that day (a reset is made instead). Checklists with no items are still never made into jobs. | v2.11.6: opens faster: who is signed in, checklists, today's games, issues, hazards and to-dos are asked for at the same time; checklists still wait for today's games before making today's jobs (nothing else changed). | v2.11.3: Cash-up's 'POS says today' also counts deposits taken that day and gift vouchers sold that day, with a line for each (the note about deposits now says this). Monthly and yearly repeats keep to the end of the month (31 Jan → 28/29 Feb, not 3 Mar). Ticking a to-do twice (double tap or two people) no longer makes two next copies; reopening a done repeat warns if its next copy is already open. Incident report: an empty time is filled with now and you're asked to check it before anything is saved or uploaded. Photo links are refreshed after 50 minutes so they don't break after an hour. | v2.11.2: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v2.11.1: Checklist editor: changing an item's text no longer hits a script error (the line under it now updates, and pasted line breaks are joined up). | v2.11.0: Finishing a checklist closes the other open copies of that same checklist (marked skipped with a note, kept in History). A copy for a game later today that hasn't been played yet stays open.
 // Previous build: 2.10.0 — v2.10.0: Each checklist shows once. 'Start a checklist' carries on with the open copy (furthest along) instead of making another. Only one shut down per room is open at a time: no new one after a game while an earlier one is still waiting. Job lists show one row per checklist, with 'N copies open' when there are extras.
 // Previous build: 2.9.2 — v2.9.2: big − / + buttons on checklist number questions.
 // Previous build: 2.9.1 — v2.9.1: checklist editor text wraps and grows; typing boxes have a clearer outline.
@@ -434,8 +434,15 @@ function gameStraightAfter(b,list){
 }
 // v2.12.0: is this the room's last game today (no later game in the same room today)?
 function lastGameToday(b,list){return !list.some(n=>n.id!==b.id&&n.game_id===b.game_id&&hm(n.slot_time)>hm(b.slot_time))}
-// v2.12.0: the room's 'Room shut down' checklist (after every game), if it has any items
-function shutdownTemplateOfGame(gid){const a=areaForGame(gid);return a?templates.find(t=>t.active&&t.area_id===a.id&&t.kind==='shutdown'&&t.trigger==='after_booking'&&itemsOf(t.id).length):null}
+// v2.13.0: Keren's rule (20 Dec 2026): a room is shut down after a game when its next game today starts more than
+// 30 minutes after this one ends, and always after its last game of the day. Fixed at 30 minutes.
+const SHUTDOWN_GAP_MIN=30;
+function needsShutdown(b,list){
+  const end=hm(b.slot_time)+gameLen(b.game_id);
+  const later=list.filter(n=>n.id!==b.id&&n.game_id===b.game_id&&hm(n.slot_time)>hm(b.slot_time)).map(n=>hm(n.slot_time));
+  if(!later.length)return true;
+  return Math.min(...later)-end>SHUTDOWN_GAP_MIN;
+}
 async function loadBase(){
   // v2.11.6: the 'moved to to-dos' list and the checklist items load in the same round (items: the database only
   // gives back items whose checklist this login can see, which is the same list as asking by each checklist's id)
@@ -508,23 +515,23 @@ async function ensureRuns(){
       mine.filter(r=>r.booking_id&&(r.status==='todo'||r.status==='in_progress')&&(r.run_date<today||gb.some(b=>b.id===r.booking_id&&isDone(b))))
         .forEach(r=>setupStaleIds.push(r.id));
     }else if(t.trigger==='after_booking'&&t.kind==='shutdown'&&gid){
-      // v2.12.0: shut down after the room's LAST game of the day (a reset is made after the others). Each game has its own:
-      // the shut down is for that game, so an older unfinished one no longer stops it (was: one open per room, v2.10.0).
+      // v2.13.0: shut down after a game when the room's next game is more than 30 minutes after it ends, and always after
+      // the room's last game of the day. A reset is still made after every game too (v2.12.0 made a shut down instead of
+      // the last game's reset). Each game has its own shut down.
       const gb=bookingsToday.filter(b=>b.game_id===gid);
-      // not needed any more: from an earlier day and never started, or a later game has since been booked in the room
-      mine.filter(r=>r.booking_id&&r.status==='todo'&&(r.run_date<today||gb.some(b=>b.id===r.booking_id&&!lastGameToday(b,gb))))
+      // not needed any more: from an earlier day and never started, or a game has since been booked within 30 minutes of it
+      mine.filter(r=>r.booking_id&&r.status==='todo'&&(r.run_date<today||gb.some(b=>b.id===r.booking_id&&!needsShutdown(b,gb))))
         .forEach(r=>shutStaleIds.push(r.id));
       gb.forEach(b=>{
         const finished=b.status==='completed'||hm(b.slot_time)+gameLen(gid)<=now;
-        if(finished&&lastGameToday(b,gb)&&!mine.some(r=>r.booking_id===b.id))todo.push(runBase(t,{booking_id:b.id}));
+        if(finished&&needsShutdown(b,gb)&&!mine.some(r=>r.booking_id===b.id))todo.push(runBase(t,{booking_id:b.id}));
       });
     }else if(t.trigger==='after_booking'&&gid){
       const gb=bookingsToday.filter(b=>b.game_id===gid);
-      // v2.12.0: rooms with a shut-down checklist get a shut down after their last game today instead of a reset
-      const shutT=t.kind==='reset'?shutdownTemplateOfGame(gid):null;
+      // v2.13.0: a reset after every game, the last one of the day too. It can be done straight away or left until
+      // before the room's next game (the next day's first game too): it stays open, and the room shows as not reset, till then.
       gb.forEach(b=>{
         const finished=b.status==='completed'||hm(b.slot_time)+gameLen(gid)<=now;
-        if(shutT&&lastGameToday(b,gb))return;
         if(finished&&!mine.some(r=>r.booking_id===b.id))todo.push(runBase(t,{booking_id:b.id}));
       });
     }
@@ -538,7 +545,7 @@ async function ensureRuns(){
     catch(e){console.error('Close old before-game jobs:',e)}
   }
   if(shutStaleIds.length){
-    try{await patch('cl_runs',`id=in.(${shutStaleIds.join(',')})&status=eq.todo`,{status:'skipped',note:'Not needed — a later game was booked in the room, or an earlier day'})}
+    try{await patch('cl_runs',`id=in.(${shutStaleIds.join(',')})&status=eq.todo`,{status:'skipped',note:'Not needed — a game was booked in the room within 30 minutes of it, or an earlier day'})}
     catch(e){console.error('Close old shut-down jobs:',e)}
   }
   for(const body of todo){
@@ -1629,7 +1636,7 @@ function renderTemplates(){
 function triggerText(t){
   if(t.trigger==='schedule')return`Every ${t.schedule_every||1} ${t.schedule_unit||'month'}${(t.schedule_every||1)>1?'s':''}`;
   if(t.trigger==='once')return t.due_date?`Once, by ${fmtDate(t.due_date)}`:'Once';
-  if(t.kind==='shutdown'&&t.trigger==='after_booking')return'After the room\'s last game of the day (a reset after the others)';
+  if(t.kind==='shutdown'&&t.trigger==='after_booking')return'After a game when the next game is more than 30 minutes away, and after the last game of the day';
   return TRIGGER_LABELS[t.trigger]||t.trigger;
 }
 let movedToTodos=new Set();

@@ -6,6 +6,12 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Room checklists: set-up, reset and shut down rules (20 Dec 2026)
+task_hub 2.13.0, btb_app 16.9.0, control_room 32, front_desk 1.11.0, help.html
+- Keren's rules: set-up before each game (can be ticked once the game is on; unchanged). Reset after every game, the last game of the day too; it can be done straight away or left until before the room's next game (the next day's first game too), and the room shows Not reset until then. Shut down (rooms with a shut down checklist, now only Saving Christmas) after a game when the room's next game starts more than 30 minutes after it ends, and always after the last game of the day. Before: shut down only after the last game, in place of its reset.
+- Calendar, Control Room and front desk follow the same rule: the next game's tag or warning is about the reset; End game in Control Room asks once who does the shut down and the reset when both are due. The 30 minutes is fixed in the code.
+- Nothing removed.
+
 ## Unpaid break on long staff shifts (20 Dec 2026)
 staff_portal 2.12.6
 - Keren's rule and Option A (full app test #63): staff (not contractors, not owners) whose paid time on a shift is over 5 hours get a paid 10-minute break and an unpaid 30-minute break; the database takes the 30 minutes off paid hours by itself (from 20 Dec 2026). My hours › Break shows '10m paid + 30m unpaid' on those rows and a dash on others (was a fixed '30m' on every row). An owner's paid-hours override still wins. sql/2026-12-20_timesheet_unpaid_break.sql (applied).
