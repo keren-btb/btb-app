@@ -1,6 +1,6 @@
 # BtB App — Staff guide
 
-Plain-words guide to every part of the BtB App. Who can see each part depends on your login (see "Logins, roles and PINs"). Last checked against the app on 14 Dec 2026 (BtB App 16.6.21, Staff Portal 2.12.1, POS 1.9.56, Task Hub 2.18.1, Front desk 1.12.0, Control Room v29).
+Plain-words guide to every part of the BtB App. Who can see each part depends on your login (see "Logins, roles and PINs"). Last checked against the app on 14 Dec 2026 (BtB App 16.6.21, Staff Portal 2.12.1, POS 1.9.56, Task Hub 2.18.2, Front desk 1.12.0, Control Room v29).
 
 ## Getting started
 

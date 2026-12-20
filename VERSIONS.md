@@ -7,7 +7,7 @@ Newest entry per file goes at the top of that file's list.
 ---
 
 ## Task Hub: where the big + shows (20 Dec 2026)
-task_hub 2.18.1, help.html, manuals/staff-guide.md
+task_hub 2.18.2 (2.18.2: rooms show first names only, e.g. Jorja not Jorja Mayo), help.html, manuals/staff-guide.md
 - Keren: no + on Rooms, History, Settings (cash-up opens over the page, so no + there either); on Health & safety the + opens Report incident.
 
 ## Task Hub room circles get redder near game time (20 Dec 2026)
