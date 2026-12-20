@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Task Hub phone layout is now the normal Task Hub (20 Dec 2026)
+task_hub 2.14.2, task_hub_try.html (now forwards to task_hub.html), help.html, manuals
+- Keren: "make this the normal task hub". Phone: tiles home, colour-square rooms, big + New task with photo. Computer layout unchanged.
+
 ## Cash-up with the staff PIN (20 Dec 2026)
 front_desk 1.12.0, task_hub 2.13.1, task_hub_try 2.14.1, btb_staff_pin.js 1.0.0 (new), help.html, manuals
 - Keren: cash-up is only done on the front desk screen and owners' devices, and needs the staff PIN so we know for sure who did it.
