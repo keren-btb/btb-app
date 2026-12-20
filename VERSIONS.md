@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Task Hub computer view: room circles (20 Dec 2026)
+task_hub 2.19.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: she likes the clock-in style room circles, so the computer's Today page shows them too (in place of the room cards). Click a room for all its buttons in a pop-up.
+
 ## Task Hub: where the big + shows (20 Dec 2026)
 task_hub 2.18.2 (2.18.2: rooms show first names only, e.g. Jorja not Jorja Mayo), help.html, manuals/staff-guide.md
 - Keren: no + on Rooms, History, Settings (cash-up opens over the page, so no + there either); on Health & safety the + opens Report incident.
