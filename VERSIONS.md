@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Task Hub rooms in the clock-in look (20 Dec 2026)
+task_hub 2.15.0, help.html, manuals/staff-guide.md
+- Keren's room look C: phone Rooms page shows each room as a clock-in style circle on the navy panel, with a button under it (Reset, which asks Quick or Full; Set up; See checklist). Tap the circle for all its buttons. Computer room cards unchanged.
+
 ## Task Hub phone layout is now the normal Task Hub (20 Dec 2026)
 task_hub 2.14.2, task_hub_try.html (now forwards to task_hub.html), help.html, manuals
 - Keren: "make this the normal task hub". Phone: tiles home, colour-square rooms, big + New task with photo. Computer layout unchanged.
