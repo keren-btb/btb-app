@@ -1,6 +1,6 @@
 # BtB App — Staff guide
 
-Plain-words guide to every part of the BtB App. Who can see each part depends on your login (see "Logins, roles and PINs"). Last checked against the app on 14 Dec 2026 (BtB App 16.6.21, Staff Portal 2.12.1, POS 1.9.56, Task Hub 2.13.1 (2.14.1 being tried out), Front desk 1.12.0, Control Room v29).
+Plain-words guide to every part of the BtB App. Who can see each part depends on your login (see "Logins, roles and PINs"). Last checked against the app on 14 Dec 2026 (BtB App 16.6.21, Staff Portal 2.12.1, POS 1.9.56, Task Hub 2.14.2, Front desk 1.12.0, Control Room v29).
 
 ## Getting started
 
@@ -162,7 +162,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Ask for help button.
 
 ## Task Hub
-- Being tried out (from 20 Dec 2026) at btbescaperooms.co.nz/app/task_hub_try.html, Task Hub 2.14.0; the normal Task Hub page gets it once Keren says. On a phone it opens on big tiles with counts: Rooms, Today's jobs, To-dos, Issues, Health & safety, Given to you, History, Checklists and Settings (if you can edit checklists) and Cash-up (owners and logins ticked for it). Tap a tile to open it; Back at the top (or the phone's own Back button) returns to the tiles. On the tiles screen the top left goes back to the BtB App. Tap your initial (top right) for BtB App, Help and Sign out.
+- On a phone (Task Hub 2.14, 20 Dec 2026) it opens on big tiles with counts: Rooms, Today's jobs, To-dos, Issues, Health & safety, Given to you, History, Checklists and Settings (if you can edit checklists) and Cash-up (owners and logins ticked for it). Tap a tile to open it; Back at the top (or the phone's own Back button) returns to the tiles. On the tiles screen the top left goes back to the BtB App. Tap your initial (top right) for BtB App, Help and Sign out.
 - Rooms on a phone: one coloured square per room, most urgent first. Red = reset now, a game is within the hour. Orange = needs a reset before its next game. Light orange = needs a reset, no game coming today. Yellow = set-up needed. Green = ready. Grey = no reset checklist yet. Tap a square for its buttons (Quick reset, Full checklist, Give to someone; Set up; See checklist, Mark as not reset).
 - The big + (phone, bottom right) opens New task: a new to-do with every option (what, notes, photo, due, repeats, days before, room, who, owners only), or switch the row at the top to Report a problem, Report incident or Start a checklist.
 - On a computer Task Hub looks the same as before (menu on the left, tabs at the top).
