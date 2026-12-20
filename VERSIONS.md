@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Old /test/ folder: code files blocked (20 Dec 2026)
+deploy.sh
+- Keren's yes (full app test, finding #43): the /test/.htaccess that deploy.sh writes now blocks code and notes (.ts .md .sh .sql .zip and similar) and the folders edge-functions, sql, android, functions, btb-demo-files and manuals. Old /test/ page links still forward to /app/ and /book/. /test/new-site left alone (the website may use it). /test/ itself stays: it is the server's copy from GitHub.
+- Nothing removed.
+
 ## Control Room PIN for owners only (20 Dec 2026)
 control_room 31
 - Keren's answer (full app test, finding #49): the All Timers PIN is for owners only. Control Room now asks the database to check the PIN (check_control_room_pin) instead of loading it into the page, so staff logins can't read it. 5 wrong tries in 15 minutes locks it for that login. Owners and managers can still see and change the PIN. sql/2026-12-20_control_room_pin_owners_only.sql.
