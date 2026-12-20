@@ -1,3 +1,4 @@
+-- APPLIED 20 Dec 2026 as migration timesheet_unpaid_break (Keren: put it on).
 -- 2026-12-20  Full app test #63 (Keren's Option A): breaks on long shifts.
 -- Keren's rule: staff who work more than 5 hours get a paid 10-minute break and an unpaid 30-minute break.
 -- Contractors (e.g. Jorja) and owners are left out. The app takes the 30 minutes off paid time by itself.
