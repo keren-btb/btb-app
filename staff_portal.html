@@ -1640,7 +1640,7 @@ function fmtDatetime(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
   return d.toLocaleDateString('en-NZ',{day:'numeric',month:'short',timeZone:'Pacific/Auckland'}) + ' ' +
-    d.toLocaleTimeString('en-NZ',{hour:'2-digit',minute:'2-digit',timeZone:'Pacific/Auckland'});
+    d.toLocaleTimeString('en-NZ',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Pacific/Auckland'}).toUpperCase(); // 21 Dec 2026: '2:30 PM' like the other pages
 }
 
 function hoursFromClockInOut(inIso, outIso) {
@@ -4011,8 +4011,8 @@ function renderMyTimesheets() {
     } else {
       dayEntries.forEach((ts, idx) => {
         // v2.12.2: always NZ time, whatever time zone the phone is set to
-        const inTime = ts.clock_in ? new Date(ts.clock_in).toLocaleTimeString('en-NZ', {hour:'2-digit',minute:'2-digit',timeZone:'Pacific/Auckland'}) : '—';
-        const outTime = ts.clock_out ? new Date(ts.clock_out).toLocaleTimeString('en-NZ', {hour:'2-digit',minute:'2-digit',timeZone:'Pacific/Auckland'}) : '—';
+        const inTime = ts.clock_in ? new Date(ts.clock_in).toLocaleTimeString('en-NZ', {hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Pacific/Auckland'}).toUpperCase() : '—';
+        const outTime = ts.clock_out ? new Date(ts.clock_out).toLocaleTimeString('en-NZ', {hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Pacific/Auckland'}).toUpperCase() : '—';
         const hrs = ts.status === 'void' ? 0 : (Number(ts.hours_worked) || 0); // v2.1.0: void = not paid
         cumulativeHours += hrs;
         const ph = nzPublicHoliday(ts.work_date);

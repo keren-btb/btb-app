@@ -541,6 +541,8 @@ function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
                 await loadControlRoomData();
             }catch(e){errEl.textContent='Connection error.';console.error(e)}
         }
+        // 21 Dec 2026: times shown as '2:30 PM', the same as the other pages
+        function crTime12(t){const[h,m]=String(t).slice(0,5).split(':').map(Number);return `${h%12||12}:${String(m).padStart(2,'0')} ${h>=12?'PM':'AM'}`}
         function doLogout(){
             clearTimeout(tokenRefreshTimer);
             currentUser=null;
@@ -677,7 +679,7 @@ let allRunningTimers = [];
                 return `<div class="p-4 rounded-xl bg-[#231647] border border-purple-800/40 flex justify-between items-center gap-3" data-booking-id="${b.id}">
                     <div>
                         <div class="font-bold">${escapeHtml(b.game_name)}</div>
-                        <div class="text-xs text-gray-400">${escapeHtml(name)} · ${b.booking_date} ${b.slot_time ? b.slot_time.substring(0,5) : ''}</div>
+                        <div class="text-xs text-gray-400">${escapeHtml(name)} · ${b.booking_date} ${b.slot_time ? crTime12(b.slot_time) : ''}</div>
                     </div>
                     <div class="text-xs text-purple-300 text-center flex-shrink-0">🧑‍💼 ${gmNamesFor(b)}</div>
                     <div class="flex items-center gap-3">
@@ -854,7 +856,7 @@ async function checkActiveBooking() {
                 return;
             }
             el.innerHTML = bookings.map((b, i) => {
-                const time = b.slot_time ? b.slot_time.substring(0,5) : '--:--';
+                const time = b.slot_time ? crTime12(b.slot_time) : '--:--';
                 const name = bookingCustomerName(b);
                 const statusBadge = b.status === 'completed'
                     ? '<span class="text-xs px-2 py-0.5 rounded bg-gray-700 text-gray-300">Completed</span>'
