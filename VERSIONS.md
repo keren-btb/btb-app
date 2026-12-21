@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Overnight tidy-up and flow fixes (21 Dec 2026)
+btb_app 16.11.1, pos 1.11.2, staff_portal 2.13.1, task_hub 2.21.1, front_desk 1.14.1, clients 1.5.38, clients_mobile 1.3.31, client_profile 1.1.9, invoices 1.8.7, receipt_capture 1.2.4, reports 1.0.28, activity_log 1.0.5, site_faqs 1.0.8, site_reviews 1.0.8, site_rooms 1.0.6, smart_devices 1.0.3, shift_offer 1.1.3, control_room 34, booking_widget 1.8.10, booking_widget_classic 1.7.81, waiver 1.0.10, game_wishlist_form 1.1.2, invoice_request 1.1.3, book/gift_voucher_request 1.1.15, btb_update_check.js 1.0.1, deploy.sh, help.html, manuals
+- Keren asked for all four overnight options (speed check, security plans, tidy-up, flow fixes). Made on the side branch, for her yes before main.
+
 ## Booking page: 10 wrong voucher codes an hour (21 Dec 2026)
 btb-public v9 (edge function, deployed), sql/2026-12-21_voucher_check_attempts.sql (applied), edge-functions/btb-public/index.ts (now matches live), help.html, manuals
 - Keren picked Option A from the app review: each visitor gets 10 wrong voucher codes an hour, then the page asks them to call. Codes look the same as before.

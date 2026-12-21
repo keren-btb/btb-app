@@ -14,6 +14,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - If an owner has set "New password at next login", you'll be asked to choose a new password first.
 - The app does not sign you out when the internet drops or the system is down; it tries again a minute later.
 - If you open a page your login isn't allowed to use, you see a "No access" screen with a button back to a page you can use.
+- In POS, tapping your name at the top asks "Sign out of the BtB app?" first. Signing out signs out every open BtB page on that device.
 
 ### The top menu (BtB App)
 - POS (green), Waiver (purple), Calendar, Clients, Task Hub, Settings.
@@ -41,7 +42,9 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Some times are still chosen from a list: the Roster week plan and My week From / To, and slot buttons such as Quick book's game times.
 
 ### The app keeps itself up to date
-- Some pages (Clients) show a Reload bar at the bottom when a newer version is live. Tap Reload when you're ready; it never reloads by itself.
+- The calendar, POS, front desk, Task Hub, Staff Portal and Clients show a Reload bar at the bottom when a newer version is live. Tap Reload when you're ready; it never reloads by itself.
+- Times show the same way on every page, like 2:30 PM, and saving shows "✓ Saved".
+- On iPhones, tapping a box no longer makes the page zoom in.
 
 ## Calendar and bookings (BtB App)
 
@@ -237,6 +240,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 
 ## Reports (owners and managers)
 - Date buttons: Today, This week, This month, ranges.
+- If part of a report doesn't load, a red banner says which part and that totals may be too low. Tap it to try again.
 - Revenue Overview (bookings, shop sales and gift vouchers), Outstanding Balances, Payment Methods, Products Sold (with Sales with comments), Bookings List, By Day of Week, By Time Slot, Occasions, No-Shows, Customer List, Booking Sources, Bookings per GM, Voucher Summary.
 
 ## Invoices (admins and managers)
@@ -271,6 +275,8 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 
 ## Customer pages
 - Booking page (/book/booking_widget.html): by game or by date; Available, Request, Call us or Full; Sundays and Mondays show only when an owner has free time that day (see My week); waitlist (Notify me); group booking request; enquiries; gift voucher code; booking policy tick; Invoice me. If the page can't load the free times (it tries twice), it shows a red box asking the customer to refresh or call.
+- On the booking page, the phone's Back button goes back one screen (for example from Your details to the times) and keeps what was typed. After a booking is finished, Back starts a new booking.
+- The deposit choice says "💳 Card or eftpos in person": no card payment is taken on the page.
 - Voucher codes on the booking page: after 10 wrong codes in an hour, the page asks the customer to call us. If a customer calls about this, check their code in POS › Vouchers (21 Dec 2026).
 - Messages from the booking page (enquiries, waitlist, asking for a time today) end with "🌐 Sent from the website form" in the customer's history, so you can tell they came from the website and weren't checked (21 Dec 2026).
 - Gift voucher request, Waiver (players sign before playing), Game wishlist, Invoice request and Invoice view (private links), Shift offer answer page (staff, from the email).

@@ -92,6 +92,19 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - Every receipt and voucher email writes an activity_log row (action 'emailed', table emails or vouchers, who = the PIN's person "(at Front desk)" or the login's name, row_data: to, sent_by, login). Voucher notes say who sent it.
 - POS: callEdgeFunction asks btbAskStaffPin (btb_staff_pin.js 1.0.1, which now also hands back the typed PIN, never saved) before these two actions for other logins; the Personal message boxes are read-only for them. Activity log page 1.0.4 shows 'emailed' entries.
 
+### Overnight tidy-up and flow fixes (21 Dec 2026)
+- Navy text (#1a1035) instead of white on teal buttons and chips: 79 places on 16 staff pages (white on #07b4c5 was 2.5:1, navy 7.1:1). Customer pages left as they were.
+- iPhone zoom: every page with a box has `<style id="btbIosZoom">`: on iPhones only (`@supports (-webkit-touch-callout:none)`, under 820px wide) inputs, selects and textareas are 16px. Help gets it from manuals/help_template.html.
+- One time format "2:30 PM": fmt12 on Task Hub and Front desk, Staff Portal timesheet times, Control Room booking list (crTime12).
+- "✓ Saved" wording on every page.
+- POS: tapping your name asks before signing out.
+- booking_widget 1.8.10: history.pushState per screen (wraps the final window.goTo); popstate shows the screen before; on-screen Back links step back through history; after s4/s4-group, Back calls startOver() and walks quietly back to the first entry. Deposit "💳 Card" label is "💳 Card or eftpos in person".
+- reports 1.0.28: rget() records any part that fails; red #reportLoadWarn banner, tap to reload.
+- btb_update_check.js 1.0.1 (sits above the tab bar via --bn) on btb_app, pos, front_desk, task_hub, staff_portal as well as clients and clients_mobile.
+- Control Room 34: text-gray-400/500 and faint purple made lighter on the dark background.
+- deploy.sh writes app.htaccess into public_html/book/.htaccess too (same first-line rule), so customer pages are compressed and cached like /app/.
+- Checked 21 Dec: all 29 pages load with no errors signed out, as an owner and as the front desk login (jsdom); front desk cash-up and POS Mark paid call the PIN functions; booking page Back passes 12 checks.
+
 ### Voucher code checks (21 Dec 2026, Keren's Option A, btb-public v9, sql/2026-12-21_voucher_check_attempts.sql)
 - btb-public validate_voucher allows 10 wrong codes an hour for each visitor. A visitor is the caller's internet address (cf-connecting-ip, else x-forwarded-for), scrambled with SHA-256 and the server's secret, so the address itself is never stored. Wrong codes are written to voucher_check_attempts (no policies; tidied after a day).
 - After 10 wrong codes in an hour, every code from that visitor gets "Too many voucher codes tried. Please call us on 022 053 7365" until the hour has passed. Right codes don't count. Customers on the same internet connection (for example one office) share a count.

@@ -48,6 +48,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 .note{font-size:13px;color:var(--muted);margin:16px 4px 30px}
 @media print{header.top,.toc,.note{display:none}.panel{display:block!important}.sec{break-inside:avoid-page}}
 </style>
+<style id="btbIosZoom">/* 21 Dec 2026: iPhones zoom the page in when a box under 16px is tapped; on iPhones only, boxes are 16px. Android and computers unchanged. */@supports (-webkit-touch-callout:none){@media (max-width:820px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{font-size:16px!important}}}</style>
 </head>
 <body>
 <header class="top">
@@ -74,6 +75,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>If an owner has set "New password at next login", you'll be asked to choose a new password first.</li>
 <li>The app does not sign you out when the internet drops or the system is down; it tries again a minute later.</li>
 <li>If you open a page your login isn't allowed to use, you see a "No access" screen with a button back to a page you can use.</li>
+<li>In POS, tapping your name at the top asks "Sign out of the BtB app?" first. Signing out signs out every open BtB page on that device.</li>
 </ul>
 </div>
 <div class="sub"><h3>The top menu (BtB App)</h3>
@@ -113,7 +115,9 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 </div>
 <div class="sub"><h3>The app keeps itself up to date</h3>
 <ul>
-<li>Some pages (Clients) show a Reload bar at the bottom when a newer version is live. Tap Reload when you're ready; it never reloads by itself.</li>
+<li>The calendar, POS, front desk, Task Hub, Staff Portal and Clients show a Reload bar at the bottom when a newer version is live. Tap Reload when you're ready; it never reloads by itself.</li>
+<li>Times show the same way on every page, like 2:30 PM, and saving shows "✓ Saved".</li>
+<li>On iPhones, tapping a box no longer makes the page zoom in.</li>
 </ul>
 </div>
 </section>
@@ -359,6 +363,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <div class="sub">
 <ul>
 <li>Date buttons: Today, This week, This month, ranges.</li>
+<li>If part of a report doesn't load, a red banner says which part and that totals may be too low. Tap it to try again.</li>
 <li>Revenue Overview (bookings, shop sales and gift vouchers), Outstanding Balances, Payment Methods, Products Sold (with Sales with comments), Bookings List, By Day of Week, By Time Slot, Occasions, No-Shows, Customer List, Booking Sources, Bookings per GM, Voucher Summary.</li>
 </ul>
 </div>
@@ -417,6 +422,8 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <div class="sub">
 <ul>
 <li>Booking page (/book/booking_widget.html): by game or by date; Available, Request, Call us or Full; Sundays and Mondays show only when an owner has free time that day (see My week); waitlist (Notify me); group booking request; enquiries; gift voucher code; booking policy tick; Invoice me. If the page can't load the free times (it tries twice), it shows a red box asking the customer to refresh or call.</li>
+<li>On the booking page, the phone's Back button goes back one screen (for example from Your details to the times) and keeps what was typed. After a booking is finished, Back starts a new booking.</li>
+<li>The deposit choice says "💳 Card or eftpos in person": no card payment is taken on the page.</li>
 <li>Voucher codes on the booking page: after 10 wrong codes in an hour, the page asks the customer to call us. If a customer calls about this, check their code in POS › Vouchers (21 Dec 2026).</li>
 <li>Messages from the booking page (enquiries, waitlist, asking for a time today) end with "🌐 Sent from the website form" in the customer's history, so you can tell they came from the website and weren't checked (21 Dec 2026).</li>
 <li>Gift voucher request, Waiver (players sign before playing), Game wishlist, Invoice request and Invoice view (private links), Shift offer answer page (staff, from the email).</li>
@@ -549,6 +556,21 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>btb-admin send_pos_receipt_email and send_voucher_email: admin, manager or staff.is_owner logins work as before. Any other login must have front_desk ticked (the front desk login) and send pinStaffId + pin, which the function checks with check_staff_pin (the caller's own login, so wrong tries count towards the 5-try lock). For those senders the voucher email is built in the function from the vouchers row with the standard message (purchased_by, recipient, status); their htmlBody, wording, cc and from address are ignored. Receipt HTML still comes from POS.</li>
 <li>Every receipt and voucher email writes an activity_log row (action 'emailed', table emails or vouchers, who = the PIN's person "(at Front desk)" or the login's name, row_data: to, sent_by, login). Voucher notes say who sent it.</li>
 <li>POS: callEdgeFunction asks btbAskStaffPin (btb_staff_pin.js 1.0.1, which now also hands back the typed PIN, never saved) before these two actions for other logins; the Personal message boxes are read-only for them. Activity log page 1.0.4 shows 'emailed' entries.</li>
+</ul>
+</div>
+<div class="sub"><h3>Overnight tidy-up and flow fixes (21 Dec 2026)</h3>
+<ul>
+<li>Navy text (#1a1035) instead of white on teal buttons and chips: 79 places on 16 staff pages (white on #07b4c5 was 2.5:1, navy 7.1:1). Customer pages left as they were.</li>
+<li>iPhone zoom: every page with a box has `&lt;style id="btbIosZoom"&gt;`: on iPhones only (`@supports (-webkit-touch-callout:none)`, under 820px wide) inputs, selects and textareas are 16px. Help gets it from manuals/help_template.html.</li>
+<li>One time format "2:30 PM": fmt12 on Task Hub and Front desk, Staff Portal timesheet times, Control Room booking list (crTime12).</li>
+<li>"✓ Saved" wording on every page.</li>
+<li>POS: tapping your name asks before signing out.</li>
+<li>booking_widget 1.8.10: history.pushState per screen (wraps the final window.goTo); popstate shows the screen before; on-screen Back links step back through history; after s4/s4-group, Back calls startOver() and walks quietly back to the first entry. Deposit "💳 Card" label is "💳 Card or eftpos in person".</li>
+<li>reports 1.0.28: rget() records any part that fails; red #reportLoadWarn banner, tap to reload.</li>
+<li>btb_update_check.js 1.0.1 (sits above the tab bar via --bn) on btb_app, pos, front_desk, task_hub, staff_portal as well as clients and clients_mobile.</li>
+<li>Control Room 34: text-gray-400/500 and faint purple made lighter on the dark background.</li>
+<li>deploy.sh writes app.htaccess into public_html/book/.htaccess too (same first-line rule), so customer pages are compressed and cached like /app/.</li>
+<li>Checked 21 Dec: all 29 pages load with no errors signed out, as an owner and as the front desk login (jsdom); front desk cash-up and POS Mark paid call the PIN functions; booking page Back passes 12 checks.</li>
 </ul>
 </div>
 <div class="sub"><h3>Voucher code checks (21 Dec 2026, Keren's Option A, btb-public v9, sql/2026-12-21_voucher_check_attempts.sql)</h3>
