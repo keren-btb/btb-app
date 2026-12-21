@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Booking page: customer record numbers stay on the server (21 Dec 2026)
+sql/2026-12-21_public_client_tokens.sql (applied), help.html, manuals/staff-guide.md, manuals/technical-guide.md (no page changed)
+- Keren picked Option B from the app review: the booking pages get a one-time code (30 minutes) instead of the customer's record number; the database swaps it back when the booking is saved and refuses any other number. Website messages end with "🌐 Sent from the website form".
+
 ## Fix: POS stopped working (21 Dec 2026)
 pos 1.11.1
 - From POS 1.10.0 (email rule, 21 Dec early morning) the Personal message lock read the login before the page had set it up ('Cannot access currentUser before initialization'), which stopped the rest of the POS script. It now waits until someone is signed in. Nothing else changed.

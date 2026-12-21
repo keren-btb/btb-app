@@ -92,6 +92,13 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - Every receipt and voucher email writes an activity_log row (action 'emailed', table emails or vouchers, who = the PIN's person "(at Front desk)" or the login's name, row_data: to, sent_by, login). Voucher notes say who sent it.
 - POS: callEdgeFunction asks btbAskStaffPin (btb_staff_pin.js 1.0.1, which now also hands back the typed PIN, never saved) before these two actions for other logins; the Personal message boxes are read-only for them. Activity log page 1.0.4 shows 'emailed' entries.
 
+### Public booking pages and customer ids (21 Dec 2026, Keren's Option B, sql/2026-12-21_public_client_tokens.sql)
+- public_get_client_id() still finds or adds the customer from the details typed, but returns a one-time token (table public_client_tokens, no policies, good for 30 minutes, tidied after a day), never the customer's id.
+- Trigger before_a_public_client_token (BEFORE INSERT on game_bookings, runs before the other booking checks): for the public key, swaps the token for the real client id; any other client id is refused with "Please refresh the page and try again, or call us".
+- public_log_client_contact() takes the token from the public pages (staff logins and the service key may still pass a real id) and adds a last line "🌐 Sent from the website form".
+- booking_widget and booking_widget_classic needed no change: they pass on what public_get_client_id returns. Tested 21 Dec in a rolled-back transaction (token, real id, old token, no customer, message, staff booking).
+- Not covered (Option A, later): a human check (Cloudflare Turnstile) to stop scripts filling free times. Someone who types a customer's real email can still book or send a message under that customer, as on any booking form.
+
 ### Money records (21 Dec 2026, Keren's Option B, sql/2026-12-21_money_records_lock.sql, POS 1.11.0, front desk 1.14.0, Task Hub 2.21.0)
 - can_manage_money() = is_admin_or_manager() or is_owner().
 - products: staff read and update; insert and delete need can_manage_money. Trigger guard_products_update lets other staff change only stock_qty (and updated_at).

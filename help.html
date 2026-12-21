@@ -417,6 +417,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <div class="sub">
 <ul>
 <li>Booking page (/book/booking_widget.html): by game or by date; Available, Request, Call us or Full; Sundays and Mondays show only when an owner has free time that day (see My week); waitlist (Notify me); group booking request; enquiries; gift voucher code; booking policy tick; Invoice me. If the page can't load the free times (it tries twice), it shows a red box asking the customer to refresh or call.</li>
+<li>Messages from the booking page (enquiries, waitlist, asking for a time today) end with "🌐 Sent from the website form" in the customer's history, so you can tell they came from the website and weren't checked (21 Dec 2026).</li>
 <li>Gift voucher request, Waiver (players sign before playing), Game wishlist, Invoice request and Invoice view (private links), Shift offer answer page (staff, from the email).</li>
 </ul>
 </div>
@@ -547,6 +548,15 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>btb-admin send_pos_receipt_email and send_voucher_email: admin, manager or staff.is_owner logins work as before. Any other login must have front_desk ticked (the front desk login) and send pinStaffId + pin, which the function checks with check_staff_pin (the caller's own login, so wrong tries count towards the 5-try lock). For those senders the voucher email is built in the function from the vouchers row with the standard message (purchased_by, recipient, status); their htmlBody, wording, cc and from address are ignored. Receipt HTML still comes from POS.</li>
 <li>Every receipt and voucher email writes an activity_log row (action 'emailed', table emails or vouchers, who = the PIN's person "(at Front desk)" or the login's name, row_data: to, sent_by, login). Voucher notes say who sent it.</li>
 <li>POS: callEdgeFunction asks btbAskStaffPin (btb_staff_pin.js 1.0.1, which now also hands back the typed PIN, never saved) before these two actions for other logins; the Personal message boxes are read-only for them. Activity log page 1.0.4 shows 'emailed' entries.</li>
+</ul>
+</div>
+<div class="sub"><h3>Public booking pages and customer ids (21 Dec 2026, Keren's Option B, sql/2026-12-21_public_client_tokens.sql)</h3>
+<ul>
+<li>public_get_client_id() still finds or adds the customer from the details typed, but returns a one-time token (table public_client_tokens, no policies, good for 30 minutes, tidied after a day), never the customer's id.</li>
+<li>Trigger before_a_public_client_token (BEFORE INSERT on game_bookings, runs before the other booking checks): for the public key, swaps the token for the real client id; any other client id is refused with "Please refresh the page and try again, or call us".</li>
+<li>public_log_client_contact() takes the token from the public pages (staff logins and the service key may still pass a real id) and adds a last line "🌐 Sent from the website form".</li>
+<li>booking_widget and booking_widget_classic needed no change: they pass on what public_get_client_id returns. Tested 21 Dec in a rolled-back transaction (token, real id, old token, no customer, message, staff booking).</li>
+<li>Not covered (Option A, later): a human check (Cloudflare Turnstile) to stop scripts filling free times. Someone who types a customer's real email can still book or send a message under that customer, as on any booking form.</li>
 </ul>
 </div>
 <div class="sub"><h3>Money records (21 Dec 2026, Keren's Option B, sql/2026-12-21_money_records_lock.sql, POS 1.11.0, front desk 1.14.0, Task Hub 2.21.0)</h3>
