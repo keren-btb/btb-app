@@ -1,9 +1,9 @@
-/* btb_update_check.js v1.0.0 — tells you when a newer copy of the page you're on has gone live.
+/* btb_update_check.js v1.0.1 (21 Dec 2026: sits above the tab bar; also on the calendar, POS, front desk, Task Hub and Staff Portal) — tells you when a newer copy of the page you're on has gone live.
    A page left open (or kept by the browser) can be older than what's on the website, so new
    features don't appear until it's reloaded. This looks at the live copy when the page opens and
    whenever you come back to the tab (at most every 5 minutes). If the live BUILD_VERSION is
    different, a bar at the bottom offers Reload. It never reloads by itself, so nothing typed is lost.
-   Needs the page to have `const BUILD_VERSION = 'x.y.z';`. Used by clients.html and clients_mobile.html. */
+   Needs the page to have `const BUILD_VERSION = 'x.y.z';`. Used by clients, clients_mobile, btb_app, pos, front_desk, task_hub and staff_portal. */
 (function () {
   if (typeof BUILD_VERSION === 'undefined') return;
   const running = String(BUILD_VERSION);
@@ -22,7 +22,7 @@
     const bar = document.createElement('div');
     bar.id = 'btbNewVersion';
     bar.setAttribute('role', 'status');
-    bar.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#0e7490;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;box-shadow:0 6px 20px rgba(0,0,0,.2);display:flex;gap:12px;align-items:center;font-family:inherit;font-size:13px;font-weight:600;line-height:1.3;max-width:calc(100vw - 32px)';
+    bar.style.cssText = 'position:fixed;left:50%;bottom:calc(16px + var(--bn, 0px));transform:translateX(-50%);z-index:9999;background:#0e7490;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;box-shadow:0 6px 20px rgba(0,0,0,.2);display:flex;gap:12px;align-items:center;font-family:inherit;font-size:13px;font-weight:600;line-height:1.3;max-width:calc(100vw - 32px)';
     bar.innerHTML = '<span>A newer version of this page is ready (v' + v.replace(/[^0-9.]/g, '') + ').</span>'
       + '<button type="button" style="font:inherit;background:#fff;color:#0e7490;border:none;border-radius:8px;padding:6px 12px;cursor:pointer">Reload</button>'
       + '<button type="button" aria-label="Not now" style="font:inherit;background:none;color:#fff;border:none;cursor:pointer;padding:4px 6px">✕</button>';
