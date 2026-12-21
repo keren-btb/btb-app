@@ -41,6 +41,12 @@ cp *.css *.js *.json *.png *.svg *.otf *.woff2 "$APP/"
 if [ ! -f "$APP/.htaccess" ] || head -n 1 "$APP/.htaccess" | grep -q '^# BtB app speed'; then
   cp app.htaccess "$APP/.htaccess"
 fi
+# ---- /book/.htaccess: the same compression and caching for the customer pages (added 21 Dec 2026, side copy) ----
+# The booking page is about 440 KB; squeezed it is about 115 KB, so it opens faster on phones. Same rule: only written
+# when /book/ has no .htaccess yet, or when the one there is the one this file wrote before.
+if [ ! -f "$BOOK/.htaccess" ] || head -n 1 "$BOOK/.htaccess" | grep -q '^# BtB app speed'; then
+  cp app.htaccess "$BOOK/.htaccess"
+fi
 
 # ---- old /test/ links ----
 if [ "$TEST_REDIRECTS" = "on" ]; then
