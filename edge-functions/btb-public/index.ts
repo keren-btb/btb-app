@@ -16,6 +16,22 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const clip = (v: unknown, n: number) => (v == null ? null : String(v).trim().slice(0, n) || null)
 const DEPOSIT_PER_GAME = 35
 
+// v8: voucher checks — each visitor gets this many wrong codes an hour (Keren's Option A, 21 Dec 2026)
+const VOUCHER_WRONG_PER_HOUR = 10
+const VOUCHER_TOO_MANY = 'Too many voucher codes tried. Please call us on 022 053 7365 and we\'ll sort your voucher out.'
+
+// The visitor's internet address, scrambled (SHA-256 with the server's secret), so the address itself is never stored.
+// If no address comes with the request (shouldn't happen), there is no limit, so real customers are never lumped together.
+async function visitorKey(req: Request, secret: string): Promise<string | null> {
+  const ip = req.headers.get('cf-connecting-ip')
+    || (req.headers.get('x-forwarded-for') || '').split(',')[0].trim()
+    || req.headers.get('x-real-ip') || ''
+  if (!ip) return null
+  const data = new TextEncoder().encode(secret.slice(-24) + '|' + ip)
+  const hash = await crypto.subtle.digest('SHA-256', data)
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32)
+}
+
 // btb-public: for the customer-facing pages (booking_widget.html, invoice_request.html, invoice_view.html).
 // Unlike btb-admin, this does NOT require a staff login — it's called by
 // anonymous customers. Because of that, every action here must be written
@@ -26,6 +42,9 @@ const DEPOSIT_PER_GAME = 35
 // v4 (2026-11-23): invoice_view also returns deposit_due ("Deposit of $X due now" on the invoice).
 // v5 (2026-12-07): the invoice request note on the client lists everything the customer filled in.
 // v6 (2026-12-07): invoice_view also returns customer_note (the 'Note' printed on the invoice).
+// v7 (2026-12-15): redeem_voucher only marks a voucher used for the new online booking that used that code.
+// v8 (2026-12-21): validate_voucher allows 10 wrong codes an hour for each visitor (table voucher_check_attempts,
+//   visitor = scrambled internet address); after that it asks them to call. Right codes don't count. (v9: no address on the request = no limit.)
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
 
@@ -45,6 +64,14 @@ Deno.serve(async (req) => {
       const code = String(body.code || '').trim().toUpperCase()
       if (!code) return json({ valid: false, message: 'Enter a voucher code.' })
 
+      // v8: too many wrong codes from this visitor in the last hour → stop here
+      const visitor = await visitorKey(req, serviceKey)
+      const since = new Date(Date.now() - 60 * 60 * 1000).toISOString()
+      const { count: wrong } = visitor ? await admin.from('voucher_check_attempts')
+        .select('id', { count: 'exact', head: true })
+        .eq('visitor', visitor).gte('created_at', since) : { count: 0 }
+      if ((wrong ?? 0) >= VOUCHER_WRONG_PER_HOUR) return json({ valid: false, message: VOUCHER_TOO_MANY })
+
       const { data: v, error } = await admin
         .from('vouchers')
         .select('code, type, value, players, game_id, game_name, status')
@@ -53,6 +80,9 @@ Deno.serve(async (req) => {
 
       if (error) return json({ valid: false, message: 'Could not check that code right now.' })
       if (!v || v.status !== 'active') {
+        // v8: count this wrong code for this visitor (and tidy rows older than a day)
+        if (visitor) await admin.from('voucher_check_attempts').insert({ visitor })
+        await admin.from('voucher_check_attempts').delete().lt('created_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
         // Deliberately generic — never reveal WHY a code failed (used /
         // never existed / cancelled) to avoid helping someone guess codes.
         return json({ valid: false, message: 'That voucher code is not valid.' })
@@ -74,8 +104,26 @@ Deno.serve(async (req) => {
     // can't be redeemed twice even if two tabs tried to use it at once.
     if (action === 'redeem_voucher') {
       const code = String(body.code || '').trim().toUpperCase()
-      const bookingId = body.bookingId as string
-      if (!code || !bookingId) return json({ ok: false, message: 'Missing code or booking.' }, 400)
+      const bookingId = String(body.bookingId || '')
+      if (!code || !UUID.test(bookingId)) return json({ ok: false, message: 'Missing code or booking.' }, 400)
+
+      // v7: only the online booking that just used this code can mark it used — so knowing a code
+      // isn't enough to burn someone else's voucher.
+      const { data: bk } = await admin.from('game_bookings')
+        .select('id, source, status, addons, created_at')
+        .eq('id', bookingId).maybeSingle()
+      let usesCode = false
+      try {
+        const list = typeof bk?.addons === 'string' ? JSON.parse(bk.addons || '[]') : (bk?.addons || [])
+        usesCode = Array.isArray(list) && list.some((x: any) =>
+          String(x?.label || '').trim().toUpperCase() === `VOUCHER ${code}` && Number(x?.amount) < 0)
+      } catch (_) { usesCode = false }
+      // created_at is stored without a time zone (UTC), so read it as UTC
+      const made = bk ? new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(String(bk.created_at)) ? bk.created_at : `${bk.created_at}Z`).getTime() : NaN
+      const fresh = Number.isFinite(made) && (Date.now() - made) < 30 * 60 * 1000
+      if (!bk || bk.source !== 'online' || !['confirmed', 'requested'].includes(bk.status) || !fresh || !usesCode) {
+        return json({ ok: false, message: 'That booking can\'t use this voucher.' }, 403)
+      }
 
       const { data: updated, error } = await admin
         .from('vouchers')

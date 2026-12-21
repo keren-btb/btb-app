@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Booking page: 10 wrong voucher codes an hour (21 Dec 2026)
+btb-public v9 (edge function, deployed), sql/2026-12-21_voucher_check_attempts.sql (applied), edge-functions/btb-public/index.ts (now matches live), help.html, manuals
+- Keren picked Option A from the app review: each visitor gets 10 wrong voucher codes an hour, then the page asks them to call. Codes look the same as before.
+
 ## Booking page: customer record numbers stay on the server (21 Dec 2026)
 sql/2026-12-21_public_client_tokens.sql (applied), help.html, manuals/staff-guide.md, manuals/technical-guide.md (no page changed)
 - Keren picked Option B from the app review: the booking pages get a one-time code (30 minutes) instead of the customer's record number; the database swaps it back when the booking is saved and refuses any other number. Website messages end with "🌐 Sent from the website form".

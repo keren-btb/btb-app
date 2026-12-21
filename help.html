@@ -417,6 +417,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <div class="sub">
 <ul>
 <li>Booking page (/book/booking_widget.html): by game or by date; Available, Request, Call us or Full; Sundays and Mondays show only when an owner has free time that day (see My week); waitlist (Notify me); group booking request; enquiries; gift voucher code; booking policy tick; Invoice me. If the page can't load the free times (it tries twice), it shows a red box asking the customer to refresh or call.</li>
+<li>Voucher codes on the booking page: after 10 wrong codes in an hour, the page asks the customer to call us. If a customer calls about this, check their code in POS › Vouchers (21 Dec 2026).</li>
 <li>Messages from the booking page (enquiries, waitlist, asking for a time today) end with "🌐 Sent from the website form" in the customer's history, so you can tell they came from the website and weren't checked (21 Dec 2026).</li>
 <li>Gift voucher request, Waiver (players sign before playing), Game wishlist, Invoice request and Invoice view (private links), Shift offer answer page (staff, from the email).</li>
 </ul>
@@ -548,6 +549,15 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>btb-admin send_pos_receipt_email and send_voucher_email: admin, manager or staff.is_owner logins work as before. Any other login must have front_desk ticked (the front desk login) and send pinStaffId + pin, which the function checks with check_staff_pin (the caller's own login, so wrong tries count towards the 5-try lock). For those senders the voucher email is built in the function from the vouchers row with the standard message (purchased_by, recipient, status); their htmlBody, wording, cc and from address are ignored. Receipt HTML still comes from POS.</li>
 <li>Every receipt and voucher email writes an activity_log row (action 'emailed', table emails or vouchers, who = the PIN's person "(at Front desk)" or the login's name, row_data: to, sent_by, login). Voucher notes say who sent it.</li>
 <li>POS: callEdgeFunction asks btbAskStaffPin (btb_staff_pin.js 1.0.1, which now also hands back the typed PIN, never saved) before these two actions for other logins; the Personal message boxes are read-only for them. Activity log page 1.0.4 shows 'emailed' entries.</li>
+</ul>
+</div>
+<div class="sub"><h3>Voucher code checks (21 Dec 2026, Keren's Option A, btb-public v9, sql/2026-12-21_voucher_check_attempts.sql)</h3>
+<ul>
+<li>btb-public validate_voucher allows 10 wrong codes an hour for each visitor. A visitor is the caller's internet address (cf-connecting-ip, else x-forwarded-for), scrambled with SHA-256 and the server's secret, so the address itself is never stored. Wrong codes are written to voucher_check_attempts (no policies; tidied after a day).</li>
+<li>After 10 wrong codes in an hour, every code from that visitor gets "Too many voucher codes tried. Please call us on 022 053 7365" until the hour has passed. Right codes don't count. Customers on the same internet connection (for example one office) share a count.</li>
+<li>If a request comes with no address, there is no limit (so customers are never lumped together).</li>
+<li>Tested 21 Dec from the database server's address: 12 wrong codes counted, the next one refused.</li>
+<li>edge-functions/btb-public/index.ts now matches the live v9 (the repo copy was v6 before).</li>
 </ul>
 </div>
 <div class="sub"><h3>Public booking pages and customer ids (21 Dec 2026, Keren's Option B, sql/2026-12-21_public_client_tokens.sql)</h3>

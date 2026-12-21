@@ -92,6 +92,13 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - Every receipt and voucher email writes an activity_log row (action 'emailed', table emails or vouchers, who = the PIN's person "(at Front desk)" or the login's name, row_data: to, sent_by, login). Voucher notes say who sent it.
 - POS: callEdgeFunction asks btbAskStaffPin (btb_staff_pin.js 1.0.1, which now also hands back the typed PIN, never saved) before these two actions for other logins; the Personal message boxes are read-only for them. Activity log page 1.0.4 shows 'emailed' entries.
 
+### Voucher code checks (21 Dec 2026, Keren's Option A, btb-public v9, sql/2026-12-21_voucher_check_attempts.sql)
+- btb-public validate_voucher allows 10 wrong codes an hour for each visitor. A visitor is the caller's internet address (cf-connecting-ip, else x-forwarded-for), scrambled with SHA-256 and the server's secret, so the address itself is never stored. Wrong codes are written to voucher_check_attempts (no policies; tidied after a day).
+- After 10 wrong codes in an hour, every code from that visitor gets "Too many voucher codes tried. Please call us on 022 053 7365" until the hour has passed. Right codes don't count. Customers on the same internet connection (for example one office) share a count.
+- If a request comes with no address, there is no limit (so customers are never lumped together).
+- Tested 21 Dec from the database server's address: 12 wrong codes counted, the next one refused.
+- edge-functions/btb-public/index.ts now matches the live v9 (the repo copy was v6 before).
+
 ### Public booking pages and customer ids (21 Dec 2026, Keren's Option B, sql/2026-12-21_public_client_tokens.sql)
 - public_get_client_id() still finds or adds the customer from the details typed, but returns a one-time token (table public_client_tokens, no policies, good for 30 minutes, tidied after a day), never the customer's id.
 - Trigger before_a_public_client_token (BEFORE INSERT on game_bookings, runs before the other booking checks): for the public key, swaps the token for the real client id; any other client id is refused with "Please refresh the page and try again, or call us".
