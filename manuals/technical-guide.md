@@ -183,6 +183,8 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 
 ## Edge functions (Supabase)
 
+The code of every function is kept in edge-functions/ in this repo. On 22 Dec 2026 (security plan Option 4, Keren's pick) all 18 live functions were checked against these copies: the names match, and btb-booking-confirmation, booking-request, weekly-availability-email, customer-alert, today-request and shift-offer were compared with the live code and hold the same code. No secrets are in the code; keys come from Supabase secrets (Deno.env). When a function is deployed, save the same code here in the same change.
+
 ### Staff-facing
 - btb-admin: staff actions that need the private key (roles, logins, voucher emails and designs, POS receipts, confirmation email preview/send, help push, client emails).
 - staff-accounts: archive, bring back, delete, new password at next login.
