@@ -1,5 +1,5 @@
 -- 2026-12-22: "Voucher sent - awaiting payment" now changes by itself when the voucher is paid.
--- NOT APPLIED YET: waits for Keren's yes.
+-- APPLIED 22 Dec 2026 on Keren's yes (migration voucher_sent_awaiting_payment_status).
 --
 -- Why: on 16 Dec Keren added the customer tag "Voucher sent - awaiting payment"
 -- (status_1797391505486) and uses it instead of "Awaiting payment" once the voucher is
