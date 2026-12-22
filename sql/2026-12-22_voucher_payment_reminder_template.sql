@@ -1,5 +1,5 @@
 -- 22 Dec 2026: "Gift voucher payment reminder" email template for the Clients page Email box.
--- NOT APPLIED YET: waits for Keren's yes and her pick of wording (Option A below; Option B in the thread).
+-- APPLIED 22 Dec 2026 9:57pm NZ on Keren's pick (Option A, "option a and put it live").
 -- The {{voucher_...}} fill-ins come from btb_email_blocks.js v1.1.0 (the client's voucher picked in
 -- 'Voucher details from'); the send is refused while any of them is unfilled.
 insert into enquiry_templates (name, subject, body, from_email, from_name, sort_order, active)
