@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Gift voucher payment reminder email (22 Dec 2026) — on main on Keren's yes (Option A)
+clients 1.5.39, clients_mobile 1.3.32, btb_email_blocks.js 1.1.0, sql/2026-12-22_voucher_payment_reminder_template.sql (applied), help.html, manuals
+- Keren asked for a friendly voucher payment reminder in the normal email place with dates and amounts filled in. The client page Email box now fills in the client's voucher code, amount, what it is, who it's for, the date asked and the buyer's first name, with a 'Voucher details from' picker. Template added to the database 22 Dec on her pick of Option A.
+
 ## Overnight tidy-up and flow fixes (21 Dec 2026)
 btb_app 16.11.1, pos 1.11.2, staff_portal 2.13.1, task_hub 2.21.1, front_desk 1.14.1, clients 1.5.38, clients_mobile 1.3.31, client_profile 1.1.9, invoices 1.8.7, receipt_capture 1.2.4, reports 1.0.28, activity_log 1.0.5, site_faqs 1.0.8, site_reviews 1.0.8, site_rooms 1.0.6, smart_devices 1.0.3, shift_offer 1.1.3, control_room 34, booking_widget 1.8.10, booking_widget_classic 1.7.81, waiver 1.0.10, game_wishlist_form 1.1.2, invoice_request 1.1.3, book/gift_voucher_request 1.1.15, btb_update_check.js 1.0.1, deploy.sh, help.html, manuals
 - Keren asked for all four overnight options (speed check, security plans, tidy-up, flow fixes). Made on the side branch, for her yes before main.

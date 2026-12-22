@@ -1,14 +1,19 @@
-/* btb_email_blocks.js v1.0.5 — build a client email by ticking paragraphs, and fill in booking details.
+/* btb_email_blocks.js v1.1.0 — build a client email by ticking paragraphs, and fill in booking and voucher details.
    Used by clients.html and clients_mobile.html (the 'Reply by email' box). Data: email_blocks, email_presets.
+   v1.1.0 (22 Dec 2026): voucher details fill themselves in too, for the gift voucher payment reminder:
+     {{voucher_code}} {{voucher_amount}} {{voucher_what}} {{voucher_for}} {{voucher_date}} {{voucher_buyer}}.
+     A 'Voucher details from' box picks which of this client's vouchers (not paid yet first, then paid and not used).
    v1.0.5: ticking a paragraph puts it where the cursor is in the message (or at the end), leaving the rest of the message as it is; unticking takes it out again if unchanged.
    v1.0.4: the title row is a lighter teal (#7dd8e3) so the dark text is easier to read.
    v1.0.3: Edit paragraphs: each paragraph is its own outlined box with a solid teal title row (name and order).
    v1.0.2: darker grey for the small help lines.
    v1.0.1: the paragraph tick boxes sit in columns that wrap to fewer columns on narrow screens.
-   Fields: {{first_name}} {{game}} {{when}} {{time}} {{players}} {{on_day}} {{my_name}} */
+   Fields: {{first_name}} {{game}} {{when}} {{time}} {{players}} {{on_day}} {{my_name}}
+           {{voucher_code}} {{voucher_amount}} {{voucher_what}} {{voucher_for}} {{voucher_date}} {{voucher_buyer}} */
 (function(){
   let cfg=null, blocks=null, presets=[], loadError='', editing=false, note='';
   const bookings={}; // clientId -> list (or null while loading)
+  const vouchers={}; // clientId -> list of vouchers not used yet (or null while loading)
   const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   const canEdit=()=>['admin','manager'].includes(cfg.role());
 
@@ -45,6 +50,20 @@
       bookings[clientId]=[...map.values()];
     }catch(e){console.error('Client bookings load:',e);bookings[clientId]=[]}
   }
+  // v1.1.0: this client's vouchers that aren't used or cancelled — not paid yet first, newest first
+  async function loadVouchers(clientId){
+    vouchers[clientId]=null;
+    try{
+      const rows=await rest(`vouchers?client_id=eq.${encodeURIComponent(clientId)}&status=in.(requested,active)&select=id,code,status,type,value,players,game_name,recipient,purchased_by,created_at&order=created_at.desc`);
+      vouchers[clientId]=rows.filter(v=>v.status==='requested').concat(rows.filter(v=>v.status!=='requested'));
+    }catch(e){console.error('Client vouchers load:',e);vouchers[clientId]=[]}
+  }
+  function currentVoucher(){
+    const list=vouchers[cfg.clientId()]||[];
+    const key=cfg.state().voucherKey;
+    if(key==='none')return null;
+    return list.find(v=>v.id===key)||list[0]||null;
+  }
   function currentBooking(){
     const list=bookings[cfg.clientId()]||[];
     const key=cfg.state().bookingKey;
@@ -59,9 +78,11 @@
     const [h,m]=String(t).split(':').map(Number);
     return ((h%12)||12)+':'+String(m).padStart(2,'0')+(h<12?'am':'pm');
   }
+  const money=n=>{const x=parseFloat(n||0);return '$'+(Math.round(x)===x?x.toFixed(0):x.toFixed(2))};
   function fill(text){
     const b=currentBooking();
     const away=b?daysAway(b.date):null;
+    const vc=currentVoucher();
     const v={
       first_name:cfg.first(),
       my_name:cfg.myName(),
@@ -70,11 +91,18 @@
       time:b&&b.time?fmtTime(b.time):'[TIME]',
       players:b&&b.players?b.players+(b.players===1?' player':' players'):'[NUMBER] players',
       on_day:!b?'':away===0?' today':away===1?' tomorrow':away<7?' on '+fmtDate(b.date,{weekday:'long'}):' on '+fmtDate(b.date,{day:'numeric',month:'long'}),
+      // v1.1.0: voucher details
+      voucher_code:vc?vc.code:'[VOUCHER CODE]',
+      voucher_amount:vc?money(vc.value):'[AMOUNT]',
+      voucher_what:!vc?'[VOUCHER]':vc.type==='players'&&vc.players?`${vc.players}-player gift voucher`+(vc.game_name&&vc.game_name!=='Any game'?' for '+vc.game_name:''):money(vc.value)+' gift voucher',
+      voucher_for:vc&&vc.recipient?' for '+vc.recipient:'',
+      voucher_date:vc?longDate(nzDay(new Date(vc.created_at))):'[DATE ASKED]',
+      voucher_buyer:vc&&vc.purchased_by?String(vc.purchased_by).trim().split(/\s+/)[0]:cfg.first(),
     };
     return String(text||'').replace(/\{\{(\w+)\}\}/g,(m,k)=>k in v?v[k]:m);
   }
   // Anything still waiting to be filled in — the send button refuses while there is any
-  const unfilled=text=>[...new Set(String(text||'').match(/\{\{\w+\}\}|\[(?:GAME|DAY AND DATE|TIME|NUMBER|DAY)\]/g)||[])];
+  const unfilled=text=>[...new Set(String(text||'').match(/\{\{\w+\}\}|\[(?:GAME|DAY AND DATE|TIME|NUMBER|DAY|VOUCHER CODE|AMOUNT|VOUCHER|DATE ASKED)\]/g)||[])];
 
   // ── Building the email ──
   const edited=()=>{const s=cfg.state();return !!(s.body&&s.body!==s.genBody)};
@@ -83,7 +111,7 @@
     const picked=(blocks||[]).filter(b=>ids.includes(b.id));
     const s=cfg.state();
     const body=picked.length?fill(['Hi {{first_name}},',...picked.map(b=>b.body)].join('\n\n')):'';
-    cfg.apply({templateId:'',blockIds:picked.map(b=>b.id),bookingKey:s.bookingKey,subject:subject||s.subject||'Your booking with Beyond the Box',body,genBody:body});
+    cfg.apply({templateId:'',blockIds:picked.map(b=>b.id),bookingKey:s.bookingKey,voucherKey:s.voucherKey,subject:subject||s.subject||'Your booking with Beyond the Box',body,genBody:body});
   }
   // v1.0.5: ticking a paragraph puts it where the cursor is in the message (or at the end if you
   // haven't clicked in the message since it was last filled), as its own paragraph. Nothing else in
@@ -134,15 +162,17 @@
     if(p&&okToReplace())build(p.block_ids,p.subject);
     render();
   }
-  function chooseBooking(key){
-    const s=cfg.state(), oldKey=s.bookingKey;
-    s.bookingKey=key;
-    // Untouched text is redone with the new booking; typed changes are left alone
+  function chooseBooking(key){chooseDetails('bookingKey',key)}
+  function chooseVoucher(key){chooseDetails('voucherKey',key)}
+  function chooseDetails(field,key){
+    const s=cfg.state(), oldKey=s[field];
+    s[field]=key;
+    // Untouched text is redone with the new booking or voucher; typed changes are left alone
     const ticked=(blocks||[]).filter(b=>(s.blockIds||[]).includes(b.id));
     if(ticked.length){
       // v1.0.5: ticked paragraphs are swapped for the new booking's details where they sit, if unchanged
-      s.bookingKey=oldKey;const was=ticked.map(b=>fill(b.body));
-      s.bookingKey=key;const now=ticked.map(b=>fill(b.body));
+      s[field]=oldKey;const was=ticked.map(b=>fill(b.body));
+      s[field]=key;const now=ticked.map(b=>fill(b.body));
       let body=bodyEl()?bodyEl().value:(s.body||'');
       was.forEach((w,i)=>{body=body.replace(w,()=>now[i])});
       setBody(body,null);
@@ -192,7 +222,7 @@
         ${id==='new'?'':`<button type="button" style="${BTN};color:#dc2626" data-do="deleteBlock" data-id="${id}">Delete</button>`}
       </div>
     </div>`;
-    return `<div style="font-size:11px;color:#4b5563;margin-top:8px">These fill themselves in: {{first_name}} {{game}} {{when}} {{time}} {{players}} {{on_day}} {{my_name}}. The number sets the order.</div>`
+    return `<div style="font-size:11px;color:#4b5563;margin-top:8px">These fill themselves in: {{first_name}} {{game}} {{when}} {{time}} {{players}} {{on_day}} {{my_name}}, and for a voucher {{voucher_code}} {{voucher_amount}} {{voucher_what}} {{voucher_for}} {{voucher_date}} {{voucher_buyer}}. The number sets the order.</div>`
       +blocks.map(b=>row(b,b.id)).join('')+row({name:'',body:'',sort_order:50},'new');
   }
   function render(){
@@ -200,14 +230,20 @@
     const clientId=cfg.clientId();
     if(!clientId){cfg.el.innerHTML='';return}
     if(bookings[clientId]===undefined)loadBookings(clientId).then(render);
+    if(vouchers[clientId]===undefined)loadVouchers(clientId).then(render);
     if(blocks===null){cfg.el.innerHTML='';return}
     const s=cfg.state(), list=bookings[clientId], cur=list?currentBooking():null, ticked=s.blockIds||[];
     const label=b=>`${fmtDate(b.date,{weekday:'short',day:'numeric',month:'short'})} ${b.time?fmtTime(b.time):'time TBC'} · ${b.games.filter(Boolean).join(' + ')} · ${b.players||'?'}`;
     const bookingHtml=list&&list.length
       ?`<div class="form-row"><div class="form-label">Booking details from</div><select class="form-select" data-change="booking">${list.map(b=>`<option value="${esc(b.key)}" ${cur&&cur.key===b.key?'selected':''}>${esc(label(b))}</option>`).join('')}<option value="none" ${s.bookingKey==='none'?'selected':''}>No booking</option></select></div>`
       :(list?'<div style="font-size:11px;color:#4b5563;margin-bottom:6px">No upcoming booking, so booking details show as [GAME] etc.</div>':'');
+    // v1.1.0: only shown when this client has a voucher that isn't used yet
+    const vlist=vouchers[clientId], vcur=vlist?currentVoucher():null;
+    const vlabel=v=>`${v.code} · ${money(v.value)}${v.type==='players'&&v.players?' ('+v.players+' players)':''} · ${v.status==='requested'?'not paid yet':'paid'} · asked ${fmtDate(nzDay(new Date(v.created_at)),{day:'numeric',month:'short'})}`;
+    const voucherHtml=vlist&&vlist.length
+      ?`<div class="form-row"><div class="form-label">Voucher details from</div><select class="form-select" data-change="voucher">${vlist.map(v=>`<option value="${esc(v.id)}" ${vcur&&vcur.id===v.id?'selected':''}>${esc(vlabel(v))}</option>`).join('')}<option value="none" ${s.voucherKey==='none'?'selected':''}>No voucher</option></select></div>`:'';
     const chosen=presets.find(p=>p.block_ids.length===ticked.length&&p.block_ids.every(i=>ticked.includes(i)));
-    cfg.el.innerHTML=bookingHtml+`<div style="border:1px solid #e5e7eb;border-radius:10px;padding:10px;margin-bottom:8px">
+    cfg.el.innerHTML=bookingHtml+voucherHtml+`<div style="border:1px solid #e5e7eb;border-radius:10px;padding:10px;margin-bottom:8px">
       <div style="font-size:12px;font-weight:600;margin-bottom:6px">Build from paragraphs</div>
       <div style="font-size:12px;color:#374151;margin-bottom:6px">Ticking a paragraph puts it where your cursor is in the message, or at the end.</div>
       ${loadError?`<div style="font-size:12px;color:#dc2626">${esc(loadError)}</div>`:''}
@@ -235,12 +271,13 @@
       const t=e.target;
       if(t.dataset.change==='block')toggle(t.value,t.checked);
       else if(t.dataset.change==='booking')chooseBooking(t.value);
+      else if(t.dataset.change==='voucher')chooseVoucher(t.value);
     });
   }
   window.BTBMail={
     attach,render,fill,unfilled,
     // Called on opening a client: fetch fresh bookings (and the paragraphs the first time)
-    refresh(){const id=cfg&&cfg.clientId();if(!id)return;delete bookings[id];if(blocks===null)loadBlocks();else render()},
-    ready(){const id=cfg&&cfg.clientId();return id&&bookings[id]===undefined?loadBookings(id):Promise.resolve()},
+    refresh(){const id=cfg&&cfg.clientId();if(!id)return;delete bookings[id];delete vouchers[id];if(blocks===null)loadBlocks();else render()},
+    ready(){const id=cfg&&cfg.clientId();if(!id)return Promise.resolve();return Promise.all([bookings[id]===undefined?loadBookings(id):null,vouchers[id]===undefined?loadVouchers(id):null])},
   };
 })();
