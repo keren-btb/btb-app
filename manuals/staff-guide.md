@@ -107,6 +107,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 ### Clients list (computer: Clients; phone: Client Inbox)
 - Search and filter by status and source. Each client shows coloured status badges; a client can have several at once.
 - The app puts Booked, Awaiting payment, Deposit paid and Fully paid on clients by itself from their bookings, and takes them off after the booking day once paid. "from bookings" shows beside these. Statuses you tick by hand stay.
+- Gift voucher statuses change by themselves when a voucher is paid, whoever marks it paid (POS, front desk with a PIN, or Claude recording a bank payment): "Voucher sent - awaiting payment" becomes "Voucher paid for & sent". "Awaiting payment" becomes "Fully paid" if the voucher hasn't been emailed yet, then "Voucher paid for & sent" once it is. Nothing changes while the client still has another voucher waiting for payment. Mark unpaid puts the awaiting payment status back (22 Dec 2026).
 - Clients with the same company are grouped.
 - New client form.
 
