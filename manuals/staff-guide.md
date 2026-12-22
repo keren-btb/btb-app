@@ -124,6 +124,13 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Save sets of ticks as ready-made emails. Owners and managers can edit the paragraphs.
 - Manage templates (computer Clients page).
 
+### Reminding someone to pay for a gift voucher
+- Open the client, tap Email and pick the template "Gift voucher payment reminder".
+- If the client has a voucher that isn't used yet, a "Voucher details from" box shows. Vouchers not paid yet come first. Pick the right one.
+- The voucher's code, amount, what it is, who it's for, the date it was asked for and the buyer's first name fill themselves in, with the bank account and the voucher code as the reference.
+- Read it over, change anything you like, then Send email. It's saved on the client's history.
+- These fill-ins work in any template or paragraph too: {{voucher_code}}, {{voucher_amount}}, {{voucher_what}}, {{voucher_for}}, {{voucher_date}}, {{voucher_buyer}}.
+
 ## POS (point of sale)
 
 ### Selling (the sell screen)

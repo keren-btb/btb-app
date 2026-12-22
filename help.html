@@ -214,6 +214,15 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>Manage templates (computer Clients page).</li>
 </ul>
 </div>
+<div class="sub"><h3>Reminding someone to pay for a gift voucher</h3>
+<ul>
+<li>Open the client, tap Email and pick the template "Gift voucher payment reminder".</li>
+<li>If the client has a voucher that isn't used yet, a "Voucher details from" box shows. Vouchers not paid yet come first. Pick the right one.</li>
+<li>The voucher's code, amount, what it is, who it's for, the date it was asked for and the buyer's first name fill themselves in, with the bank account and the voucher code as the reference.</li>
+<li>Read it over, change anything you like, then Send email. It's saved on the client's history.</li>
+<li>These fill-ins work in any template or paragraph too: {{voucher_code}}, {{voucher_amount}}, {{voucher_what}}, {{voucher_for}}, {{voucher_date}}, {{voucher_buyer}}.</li>
+</ul>
+</div>
 </section>
 <section class="sec" id="pos"><h2>POS (point of sale)</h2>
 <div class="sub"><h3>Selling (the sell screen)</h3>
@@ -506,7 +515,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>btb_nav.js (20 Dec 2026): Keren's Option C tab bar along the bottom of every staff page (Calendar, Front desk, POS, Tasks, More). Loaded before &lt;/body&gt; on btb_app, pos, task_hub, staff_portal, clients, clients_mobile, client_profile, reports, invoices, receipt_capture, control_room, smart_devices, activity_log, site_faqs, site_reviews, site_rooms, front_desk, shift_offer and help (help via manuals/help_template.html). Shows only when signed in (btb_staff_session), hides for the front desk login, and asks btb-admin get_my_role once per login (kept in sessionStorage btbnav_role) to show only allowed tabs; if that fails it shows every tab. Calendar goes to btb_app.html?date= from localStorage btb_cal_day, which btb_app saves in renderEvents (ignored after 12 hours). Adds html.btbnav-on and --bn (bar height) and moves each page's bottom items (help ?, Front desk pills, Task Hub +, Staff Portal bottom bar, Receipts save bar, toasts) up by --bn; full-height pages (POS, Staff Portal, Clients, Reports, Front desk) are made shorter by --bn. To turn it off (e.g. to go to Option A), set ON = false at the top of btb_nav.js.</li>
 <li>btb_timepicker.js (20 Dec 2026): Keren's time picker (Picker 1). Upgrades every input type=time and datetime-local by itself, including ones added later: the real box is hidden and keeps its 24-hour value (HH:MM or YYYY-MM-DDTHH:MM), a button shows it as "2:30 PM", choosing fires input and change, a value set by code shows straight away, disabled boxes can't open it, optional boxes get Clear. Mark an input data-native-time to keep the phone's own box. btbPickTime({value,title,min,max}) gives a Promise of "HH:MM" or null (used by Suggest a time). Loaded by btb_app, staff_portal, front_desk, task_hub, booking_widget and booking_widget_classic; deploy.sh copies it to /book/ too.</li>
 <li>btb_icon.js: game icons as emoji or picture (gameIconHtml, gameIconText).</li>
-<li>btb_email_blocks.js: email paragraph picker and ready-made emails on Clients.</li>
+<li>btb_email_blocks.js: email paragraph picker and ready-made emails on Clients. From v1.1.0 (22 Dec 2026) it also reads the client's vouchers with status requested or active (unpaid first) and fills {{voucher_code}} {{voucher_amount}} {{voucher_what}} {{voucher_for}} {{voucher_date}} {{voucher_buyer}}; a 'Voucher details from' picker shows when there is one. Anything left as [VOUCHER CODE], [AMOUNT], [VOUCHER] or [DATE ASKED] stops the send.</li>
 <li>btb_update_check.js: Reload bar when a newer version is live.</li>
 <li>btb_help.js: the ? button that opens this guide at the right section.</li>
 <li>invoice_render.js + invoice_letterhead.png: tax invoice layout.</li>
@@ -654,7 +663,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>site_rooms, site_faqs, site_reviews (read by the website through public_site_* functions).</li>
 <li>settings keys: btb_booking_config (hours, slots, rules, website wording siteText, photos sitePhotos, business details), btb_booking_text, btb_games, btb_pos_categories, btb_shift_times, btb_statuses, btb_tags, btb_training_statuses, btb_control_room_pin, front_desk_privacy_code, btb_login_roles.</li>
 <li>games table and settings btb_games are both written when games change; keep them in step.</li>
-<li>email_blocks and email_presets: email paragraphs and ready-made emails. enquiry_templates: email templates.</li>
+<li>email_blocks and email_presets: email paragraphs and ready-made emails. enquiry_templates: email templates (includes "Gift voucher payment reminder", added 22 Dec 2026, which uses the voucher fill-ins).</li>
 </ul>
 </div>
 <div class="sub"><h3>Logs</h3>
