@@ -153,6 +153,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Add a product, vouchers, money off (with your PIN), add money.
 - Group bookings and packages pay as one bill; "+ Add item" adds another room, VR or café.
 - When fully paid, a green box offers to email the receipt. Receipts list every way it was paid.
+- Every emailed receipt shows BtB's GST number (132-864-330), the GST included in the total (15%) and a line saying GST is included, so businesses can claim the GST back (from 23 Dec 2026).
 
 ### Who can email receipts and vouchers (from 21 Dec 2026)
 - Owners, admins and managers can email receipts and vouchers from any device, and write their own Personal message on a voucher.

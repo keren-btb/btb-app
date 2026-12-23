@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## GST number on receipts (23 Dec 2026)
+pos 1.11.3, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren asked for her receipts to show the GST number. Every emailed POS receipt now shows BtB's GST number (132-864-330), 'Includes GST (15%)' with the amount, and IRD's wording that GST is included. Nothing removed.
+
 ## Gift voucher payment reminder email (22 Dec 2026) — on main on Keren's yes (Option A)
 clients 1.5.39, clients_mobile 1.3.32, btb_email_blocks.js 1.1.0, sql/2026-12-22_voucher_payment_reminder_template.sql (applied), help.html, manuals
 - Keren asked for a friendly voucher payment reminder in the normal email place with dates and amounts filled in. The client page Email box now fills in the client's voucher code, amount, what it is, who it's for, the date asked and the buyer's first name, with a 'Voucher details from' picker. Template added to the database 22 Dec on her pick of Option A.
