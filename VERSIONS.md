@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Receipt page: tabs not bubbles (24 Dec 2026, 1.3.2)
+
+- Keren: the New / Receipts / Check bubbles take up too much room. receipt_capture 1.3.2: plain tabs on one line, the one you're on underlined in navy. Nothing removed.
+
 ## Receipt page: smaller, category per item (24 Dec 2026, 1.3.1)
 
 - Keren, after trying 1.3.0 on her phone: a bit smaller (Joolz has a smaller phone), top banner far too big, and the category is the For resale / Props / Expense / Other choice, per item.
