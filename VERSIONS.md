@@ -6,6 +6,13 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Receipt page: Option D, no GST boxes, Category (24 Dec 2026)
+
+- Keren asked: "update the receipt page to option D. Remove gst field as I can see that later. Add ability to add category." She picked Option D, Big and simple, from the staff app new-look mockups, and said yes to the database change.
+- receipt_capture 1.3.0: Big and simple look (cream page, navy text, big rounded boxes and buttons). A new receipt is entered one part at a time: photo or PDF, shop and date, total and how paid, category, items, notes. Finished parts fold into one line with Change; an opened receipt shows every part folded, Change then Done. GST boxes taken off the page; GST already saved stays in the database and is still filled in from the last receipt at the same shop. New Category step: pick one, add a new one, or No category; filled from the last receipt at the same shop. Receipts list shows the category and search finds it. Nothing else removed (photo, PDF, date, shop, total, paid with, items and types, Split total evenly, notes, drafts, Void and Restore, Receipts list, Check tab all kept).
+- Database (Keren said yes): receipts.category, new table receipt_categories with owners/admins/managers read, add and change, no delete, and the activity log trigger. sql/2026-12-24_receipt_categories.sql.
+- manuals: staff guide Receipts section and technical guide; help.html rebuilt.
+
 ## GST number on receipts (23 Dec 2026)
 pos 1.11.3, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren asked for her receipts to show the GST number. Every emailed POS receipt now shows BtB's GST number (132-864-330), 'Includes GST (15%)' with the amount, and IRD's wording that GST is included. Nothing removed.
