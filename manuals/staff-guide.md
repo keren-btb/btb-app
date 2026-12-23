@@ -261,11 +261,11 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Customers get a link to view, print or save their invoice as a PDF.
 
 ## Receipts (admins and managers)
-- New (Big and simple look, from 24 Dec 2026): one part at a time, with big buttons. 1 Photo (or Upload a PDF instead), 2 Shop and date, 3 Total and Paid with, 4 Category, 5 What was bought (For resale / Props / Expense / Other; Split total evenly), 6 Notes. Tap Next to move on; finished parts fold into one line with Change. Save draft and Save receipt are always at the bottom.
-- Category: tap one, or type a new one and tap Add (it's then on the list for everyone). If you've had a receipt from the same shop before, its category is picked for you; tap another to change it.
+- New (Big and simple look, from 24 Dec 2026): one part at a time. 1 Photo (or Upload a PDF instead), 2 Shop and date, 3 Total and Paid with, 4 What was bought and its category (Split total evenly), 5 Notes. Tap Next to move on; finished parts fold into one line with Change. Save draft and Save receipt are always at the bottom.
+- Category is per item: tap For resale, Props / room, Expense, Other or one that's been added. Tap + New on an item to add a new category; it's then on every item's list for everyone. For resale items go to the Check tab.
 - GST isn't asked any more. GST already saved stays, and it's still filled in from the last receipt at the same shop.
 - To change a saved receipt, open it from Receipts and tap Change on the part you want, then Done.
-- Receipts: list with All / Drafts / Void and search (shop, item, category or note). Each receipt shows its category.
+- Receipts: list with All / Drafts / Void and search (shop, item, category or note). Each item shows its added category.
 - Check: price items bought for resale and add them to stock (or "Not selling").
 
 ## Activity log (owners)

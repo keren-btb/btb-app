@@ -35,3 +35,7 @@ grant select, insert, update on public.receipt_categories to authenticated;
 drop trigger if exists zz_activity_log on public.receipt_categories;
 create trigger zz_activity_log after insert or update or delete on public.receipt_categories
   for each row execute function public.log_activity();
+
+-- 24 Dec 2026 (later the same morning): Keren said the category is per item (the For resale / Props / Expense / Other
+-- choice). Added categories are now saved on each item. receipts.category is left in place, unused by the page.
+alter table public.receipt_lines add column if not exists category text;

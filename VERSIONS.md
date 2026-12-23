@@ -6,6 +6,12 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Receipt page: smaller, category per item (24 Dec 2026, 1.3.1)
+
+- Keren, after trying 1.3.0 on her phone: a bit smaller (Joolz has a smaller phone), top banner far too big, and the category is the For resale / Props / Expense / Other choice, per item.
+- receipt_capture 1.3.1: smaller text, boxes and buttons; top bar is one slim line (back, Receipts, version, name). The separate Category step is gone (5 steps now). Each item's category chips are the four built-in ones plus added ones, and + New adds a category for everyone. For resale still feeds the Check tab. Nothing else removed.
+- Database: receipt_lines.category added (same file, sql/2026-12-24_receipt_categories.sql). receipts.category left in place, unused.
+
 ## Receipt page: Option D, no GST boxes, Category (24 Dec 2026)
 
 - Keren asked: "update the receipt page to option D. Remove gst field as I can see that later. Add ability to add category." She picked Option D, Big and simple, from the staff app new-look mockups, and said yes to the database change.
