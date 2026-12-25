@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## See password on every sign-in screen (25 Dec 2026)
+btb_password.js 1.1.0, front_desk 1.14.2, help.html, manuals/staff-guide.md, manuals/technical-guide.md; every staff page's btb_password.js link moved to ?v=1.1.0 (no other change, BUILD_VERSIONs unchanged)
+- Keren: "Can you add see password to login screen". A "See password" / "Hide password" button now sits under the password box on all 17 staff sign-in screens, on the "Choose a new password" screen (one button for both boxes) and on the front desk's "Make the front desk login" box.
+- Starts hidden, and hides again on Enter or when another button is pressed. Works by touch and keyboard. The password box isn't moved, so phones and browsers still fill in saved passwords. PIN boxes unchanged. Nothing removed.
+
 ## Receipt page: tabs not bubbles (24 Dec 2026, 1.3.2)
 
 - Keren: the New / Receipts / Check bubbles take up too much room. receipt_capture 1.3.2: plain tabs on one line, the one you're on underlined in navy. Nothing removed.

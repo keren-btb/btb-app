@@ -11,6 +11,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 
 ### Signing in
 - Sign in once with your username and password; every staff page shares the same sign-in.
+- Tap "See password" under the password box to check what you typed, and "Hide password" to cover it again. It starts hidden, and hides again when you sign in (25 Dec 2026).
 - If an owner has set "New password at next login", you'll be asked to choose a new password first.
 - The app does not sign you out when the internet drops or the system is down; it tries again a minute later.
 - If you open a page your login isn't allowed to use, you see a "No access" screen with a button back to a page you can use.
