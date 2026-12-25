@@ -130,6 +130,10 @@
                     <p class="text-sm text-purple-200 italic" id="booking-notes-content">None</p>
                 </div>
 
+                <div id="booking-past-box" class="hidden p-5 rounded-xl bg-[#0b3b44] border border-[#07b4c5]">
+                    <p class="text-base text-white" id="booking-past-content"></p>
+                </div>
+
                 <button id="help-btn" onclick="triggerHelpAlert()" class="w-full px-6 py-4 bg-red-600 hover:bg-red-700 active:scale-95 text-white font-black text-center tracking-wider rounded-xl shadow-lg transition flex items-center justify-center gap-3">
                     <span class="text-xl">🚨</span> ASK FOR HELP
                 </button>
@@ -424,7 +428,7 @@ function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
                 </button>`).join('');
         }
 
-        const BUILD_VERSION = 34; // v34 (21 Dec 2026): the last pale grey and faint purple text is lighter on the dark background, so it's easier to read; times show as '2:30 PM'. | v33: v33: the header's '← BtB App', your name, Sign out and version number are lighter on the dark bar so they're easy to read (were faint grey). | v32: v32: Room checklists follow Keren's rules (same as Task Hub v2.13.0): End game makes the reset for every game, the last game of the day too, and also the shut down when the room's next game is more than 30 minutes away or it was the last game; one 'who's doing it' answer covers both. The NOT RESET warning checks the reset after the game before, also when that was the last game of an earlier day (v30 checked its shut down instead). | v31: v31: the All Timers PIN is checked by the database, so staff logins can no longer read it (owners and managers still can); 5 wrong tries locks it for 15 minutes for that login. | v30: rooms with a 'Room shut down' checklist (Saving Christmas): finishing the room's last game of the day asks who's shutting it down and opens that game's shut down (a reset after the other games, as before); the start-of-game warning checks the shut down after the room's last game on an earlier day ('NOT SHUT DOWN', opens that game's shut down). | v29: unfinished (abandoned) online bookings no longer listed for the day. | v28: Game icons can be a picture as well as an emoji (btb_icon.js). | v27: ROOM NOT RESET — a reset ticked while a game was still on no longer counts for that game.
+        const BUILD_VERSION = 35; // v35 (26 Dec 2026): shows 'Played before' with the past games and your notes about the group; old bookings of locked past customers show '🔒 Past customer' (code lock, btb_past_lock.js). Nothing removed. | v34 (21 Dec 2026): the last pale grey and faint purple text is lighter on the dark background, so it's easier to read; times show as '2:30 PM'. | v33: v33: the header's '← BtB App', your name, Sign out and version number are lighter on the dark bar so they're easy to read (were faint grey). | v32: v32: Room checklists follow Keren's rules (same as Task Hub v2.13.0): End game makes the reset for every game, the last game of the day too, and also the shut down when the room's next game is more than 30 minutes away or it was the last game; one 'who's doing it' answer covers both. The NOT RESET warning checks the reset after the game before, also when that was the last game of an earlier day (v30 checked its shut down instead). | v31: v31: the All Timers PIN is checked by the database, so staff logins can no longer read it (owners and managers still can); 5 wrong tries locks it for 15 minutes for that login. | v30: rooms with a 'Room shut down' checklist (Saving Christmas): finishing the room's last game of the day asks who's shutting it down and opens that game's shut down (a reset after the other games, as before); the start-of-game warning checks the shut down after the room's last game on an earlier day ('NOT SHUT DOWN', opens that game's shut down). | v29: unfinished (abandoned) online bookings no longer listed for the day. | v28: Game icons can be a picture as well as an emoji (btb_icon.js). | v27: ROOM NOT RESET — a reset ticked while a game was still on no longer counts for that game.
         // Previous build: 26 — // v26: NOT RESET check uses the booking times list (works for Gamemaster Own, who only see their own bookings); page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v25: NOT RESET warning clears when the room was reset from Task Hub's room board (any reset of the room finished after the previous game started counts); no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out and a 'JWT expired' answer is renewed and retried once. // v24: opening Control Room on its own jumps to your own game that's on now or next today (Change Session to pick another); 'Players in room' is one small line. // v23: NOT RESET warning also checks the room's last game on an earlier day (since the reset checklist was set up) and 'sent back' rooms from earlier days; header fits on phones; session badge shows 'Sat 28 Nov'. // v22: the All Timers reset/complete buttons show an error if the save fails; timer saves that fail are written to the error log. // v21: NOT RESET warning also shows when a room was sent back as 'not reset' in Task Hub, with the reason.
 
 
@@ -806,6 +810,7 @@ async function checkActiveBooking() {
                 if(!r.ok) throw new Error(await r.text());
                 const data = await r.json();
 
+                if (window.btbPast) await btbPast.fill(data); // v35: past customers' old bookings (code lock)
                 todaysRoomBookings = data || [];
 
                 document.getElementById("loading-game-screen").classList.add("hidden");
@@ -921,6 +926,16 @@ async function checkActiveBooking() {
             } else {
                 document.getElementById("booking-notes-box").classList.add("hidden");
             }
+
+            // v35: 'Played before' and the notes about the group
+            const pastBox = document.getElementById("booking-past-box");
+            pastBox.classList.add("hidden");
+            if (window.btbPast && booking.client_id) btbPast.history([booking.id]).then(h => {
+                const html = btbPast.historyHtml(h[booking.id]);
+                if (!html || currentBooking !== booking) return;
+                document.getElementById("booking-past-content").innerHTML = html;
+                pastBox.classList.remove("hidden");
+            });
 
             // Autofill metrics capture input modules configuration defaults
             document.getElementById("input-players").value = booking.players_actual || booking.players_booked || 0;
@@ -1349,6 +1364,7 @@ async function resetTimer(){
     </script>
 <script>window.BTB_ACCESS={tab:'control_room'};</script><script src="btb_access.js?v=1.0.0"></script>
 <script src="btb_password.js?v=1.1.0"></script>
+<script src="btb_past_lock.js?v=1.0.0"></script>
 <script src="btb_help.js?v=1.1.0"></script>
 <script src="btb_nav.js?v=1.0.1"></script>
 </body>

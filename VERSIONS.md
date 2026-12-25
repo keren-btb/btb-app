@@ -6,6 +6,14 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Code lock on past customers (26 Dec 2026)
+btb_past_lock.js 1.0.0 (new), btb_qr.js (new), btb_app 16.12.0, clients 1.5.40, clients_mobile 1.3.33, client_profile 1.1.10, pos 1.12.1, control_room 35, front_desk 1.14.3, reports 1.0.29, invoices 1.8.8, activity_log 1.0.6, btb-admin v35 (edge function), sql/2026-12-26_past_customer_lock.sql, help.html, manuals
+- Keren wants to keep every past customer (past games, how good or fun a group is, birthdays, messages) but safely. She picked Option A, the code lock, and said "Build it".
+- Past customers (no booking, message or new record in 30 days) are hidden until Keren or Joolz types a code from their authenticator app. One hour, that device only. They open by themselves when they book or get in touch.
+- "Played before" with past games and the notes about the group on calendar cards, Control Room and front desk booking details.
+- Staff bookings and vouchers find a locked past customer by exact phone or email, so no second client is made.
+- The lock is OFF until both owners have a working code and Keren says to switch it on. Nothing deleted, no feature removed.
+
 ## Voucher on Ready to pay, big Back (25 Dec 2026)
 pos 1.12.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren couldn't find the voucher button after tapping the owing badge: "Should we take stripe off of ready to pay screen and put voucher there? Back and ready to pay seem a bit weird in middle of screen, I was looking top and bottom". She said yes to the change below.

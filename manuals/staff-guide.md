@@ -120,6 +120,19 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Bookings card (every booking and total booked; tap to open that day). Invoices card for admins and managers (status, overdue, owing).
 - Customer emails that come in show here and alert the owners.
 
+### Past customers and the code lock (from 26 Dec 2026)
+- A past customer is someone with no booking in the last 30 days or coming up, who wasn't added and sent no message in that time, and has no open to-do. Nothing about them is deleted.
+- Once the lock is on, their name, phone, email, messages and old booking notes are hidden. Their old games stay on the calendar and in Reports, with every figure, as "🔒 Past customer".
+- Only Keren and Joolz can open them. Press Unlock at the top of Clients, type the 6 numbers from your authenticator app (the entry is called "BtB past customers"), and they stay open on that device for an hour. "Lock now" closes them sooner.
+- They open again by themselves when they book or get in touch. If you're taking the booking, type their exact phone or email: the app finds their record and doesn't make a second client.
+- If you see "This is a past customer, so they are locked", check the phone or email you typed, or ask Keren or Joolz.
+
+### Setting up your code (Keren and Joolz)
+- Open Clients and press "Set up my code" at the top. Do it on a computer, so your phone is free to scan the square.
+- In your authenticator app press +, scan the square, then type the 6 numbers it shows. On the same phone, use "Tap here to add it" instead.
+- Then press My devices › Add a device and do the same on a tablet or second phone, in case you lose the first one.
+- 5 wrong codes means a 15 minute wait. Never share the square or a code with anyone.
+
 ### Sending an email to a client
 - Pick a template, or tick paragraphs to build a message. A ticked paragraph goes where your cursor is.
 - First name, game, date, time and players fill in from the client's next booking. It won't send while a field is still blank.
@@ -204,6 +217,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - After the game: clues given (− / +), time taken, review status, group name for the photo, game master log and room notes. "Save & Complete Session" marks it done.
 - Then it asks who's resetting the room: "I'll reset it now" (opens the checklist), "Someone else" (a person or anyone, sends them a phone alert), or "Later".
 - Ask for help button.
+- "Played before" shows the group's past games, times and clues, and the notes about them, so you can add a puzzle or an extra clue. Phone numbers and emails never show there. It's on the calendar's booking cards and the front desk's booking details too (from 26 Dec 2026).
 
 ## Task Hub
 - On a phone (Task Hub 2.14, 20 Dec 2026) it opens on big tiles with counts: Rooms, Today's jobs, To-dos, Issues, Health & safety, Given to you, History, Checklists and Settings (if you can edit checklists) and Cash-up (owners and logins ticked for it). Tap a tile to open it; Back at the top (or the phone's own Back button) returns to the tiles. On the tiles screen the top left goes back to the BtB App. Tap your initial (top right) for BtB App, Help and Sign out.
@@ -274,6 +288,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 
 ## Activity log (owners)
 - Settings › Activity log (card near the bottom, just above About): every add, change and delete by everyone, who and when, old → new. Filter by person, time, what and kind of change.
+- Entries about locked past customers show only after Unlock. Every unlock is in the log too.
 
 ## Settings (BtB App)
 - Top cards: Staff Portal, Control Room.

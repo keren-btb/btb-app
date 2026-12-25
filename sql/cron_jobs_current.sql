@@ -46,3 +46,4 @@ $$);
 select cron.schedule('client-auto-statuses', '30 13 * * *', $$
 select public.refresh_client_auto_statuses(id) from public.clients where auto_statuses <> '{}' or id in (select client_id from public.game_bookings where status='confirmed' and client_id is not null)
 $$);
+-- past-lock-tidy (26 Dec 2026, sql/2026-12-26_past_customer_lock.sql): 40 13 * * *  select public.past_lock_tidy()

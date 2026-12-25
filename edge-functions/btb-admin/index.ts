@@ -1,6 +1,8 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 
+// v35 (2026-12-26): code lock on past customers — 'confirmation_email' won't show or send a past customer's
+// confirmation (their name and email are in it) to a login that can't see that customer just now.
 // v34 (2026-12-21): Keren's rule for receipt and voucher emails: "only owners, admin & managers can send email
 // from their own device, with ability to add own wording. Others can send from front desk POS with a pin with no
 // personal wording." Admin, manager and owner logins: unchanged. Any other login: only the front desk login
@@ -168,6 +170,14 @@ Deno.serve(async (req) => {
     if (action === 'confirmation_email') {
       const bookingId = String(body.bookingId || '')
       if (!/^[0-9a-f-]{36}$/i.test(bookingId)) return json({ error: 'Missing booking' }, 400)
+      // v35: a booking over 30 days old whose customer this login can't see = a locked past customer
+      const asCaller = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: authHeader } } })
+      const { data: seen, error: seenErr } = await asCaller.from('game_bookings').select('client_id, booking_date, clients(id)').eq('id', bookingId).maybeSingle()
+      if (seenErr) return json({ error: 'Could not check this booking: ' + seenErr.message }, 500)
+      const old = seen?.booking_date && seen.booking_date < new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10)
+      if (!seen || (old && seen.client_id && !seen.clients)) {
+        return json({ error: 'This is a past customer, so their details are locked. Keren or Joolz can unlock past customers on the Clients page.' }, 403)
+      }
       const r = await fetch(`${supabaseUrl}/functions/v1/btb-booking-confirmation`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${serviceKey}` },

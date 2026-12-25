@@ -46,6 +46,8 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 ### Shared scripts
 - btb_access.js: page access check. Each page sets window.BTB_ACCESS = {tab:'pos'} or {roles:[…], owners:true}. Admins always get in. Never locks out when offline.
 - btb_password.js: "new password at next login" screen on every staff page. From v1.1.0 (25 Dec 2026) it also puts a "See password" / "Hide password" button under the sign-in password box (id loginPass) on every staff page and under the two boxes on the new password screen; btbSeePassword('id') adds it to a box made later (used by the front desk's Make the front desk login). It switches the box between type password and text without moving it, so saved passwords still fill in, and goes back to hidden on Enter or when another button is pressed. PIN boxes don't have it.
+- btb_past_lock.js v1.0.0 (26 Dec 2026): the code lock on past customers. The bar at the top (always on clients, clients_mobile, client_profile and activity_log; on other pages only when a locked booking is on the screen), the code box, set-up and My devices, and shared helpers: btbPast.find(email, phone) (staff_find_client_id), btbPast.fill(rows) (booking_private notes and the '🔒 Past customer' label), btbPast.history(ids) (booking_history). If the database functions are missing it falls back to the old look-up and shows nothing.
+- btb_qr.js: qrcode-generator 1.4.4 (MIT), draws the set-up square on the device. Loaded only on the set-up screen.
 - btb_stepper.js: big − / + buttons beside any number box marked data-stepper.
 - btb_help.js v1.1.0 (20 Dec 2026): Help is for owners only at the moment (Keren's ask). OWNERS_ONLY = true at the top of btb_help.js: the ? button, any other link to help.html on a page (e.g. Task Hub's phone menu) and the tab bar's More › Help only show for a login whose staff record is_owner (btb-admin get_my_role, then staff.is_owner; kept in sessionStorage btb_owner_check). help.html loads btb_help.js too and covers the page with a lock screen unless an owner is signed in; signed out it says to sign in, and if the check can't run it stays locked. The guide's words are still in the page source and in the public GitHub repo (manuals/ and help.html). Set OWNERS_ONLY = false to open Help to all staff again.
 - btb_nav.js (20 Dec 2026): Keren's Option C tab bar along the bottom of every staff page (Calendar, Front desk, POS, Tasks, More). Loaded before </body> on btb_app, pos, task_hub, staff_portal, clients, clients_mobile, client_profile, reports, invoices, receipt_capture, control_room, smart_devices, activity_log, site_faqs, site_reviews, site_rooms, front_desk, shift_offer and help (help via manuals/help_template.html). Shows only when signed in (btb_staff_session), hides for the front desk login, and asks btb-admin get_my_role once per login (kept in sessionStorage btbnav_role) to show only allowed tabs; if that fails it shows every tab. Calendar goes to btb_app.html?date= from localStorage btb_cal_day, which btb_app saves in renderEvents (ignored after 12 hours). Adds html.btbnav-on and --bn (bar height) and moves each page's bottom items (help ?, Front desk pills, Task Hub +, Staff Portal bottom bar, Receipts save bar, toasts) up by --bn; full-height pages (POS, Staff Portal, Clients, Reports, Front desk) are made shorter by --bn. To turn it off (e.g. to go to Option A), set ON = false at the top of btb_nav.js.
@@ -134,6 +136,17 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - cl_cashups: direct insert needs can_manage_money; front desk and Task Hub save through save_cashup_with_pin(staff, pin, row), which checks the PIN and sets done_by to that person.
 - Tested 21 Dec 2026 as Jorja (casual GM), the front desk login and an owner, inside a rolled-back transaction.
 
+### Past customer code lock (26 Dec 2026, Keren's Option A, sql/2026-12-26_past_customer_lock.sql, btb-admin v35)
+- On or off: past_lock_settings.enabled (days 30, minutes 60). Switch with select past_lock_switch(true or false) in the SQL editor, only on Keren's word. It refuses to switch on until every active owner has a working code. false is the full undo: everything visible, old booking notes put back.
+- Open customers = past_open_client_ids(): added, booked (any status) or a message since past_lock_since(), or an open to-do. Everyone else is past.
+- Rules (restrictive, do nothing while off): past_lock_clients, past_lock_messages, past_lock_activity (past_log_visible), booking_private_read. past_unlocked() = is_owner() and a row in past_lock_unlocks for this login's session_id that hasn't run out, so an unlock covers one device only.
+- Codes: normal authenticator codes (TOTP, SHA-1, 30 seconds, one step either side, never twice) checked by _past_check_code; secrets in Supabase Vault, devices in past_lock_devices. 5 wrong in 15 minutes or 20 in a day means a wait. Supabase's own 2-step login isn't used because it signs the person out of every other device each time a code is typed.
+- First device only while the lock is off; more devices only after a code. If an owner loses every device: with their yes, delete their past_lock_devices rows in the SQL editor, switch the lock off, let them set up again, switch it on.
+- Staff bookings: staff_find_client_id(email, phone) gives only the id, and lets that login link that one customer for an hour (past_lock_lookups, 20 an hour). Trigger before_past_client_guard stops a login opening a past customer by putting a booking on them without it. Online bookings are not affected.
+- Old booking text (notes_when_booked, staff_notes, gm_notes, special person, venue, deposit_ref, photo group) of past customers, and of old bookings with no client, moves to booking_private by past_lock_tidy() (nightly, job past-lock-tidy) and goes back when the customer returns. These moves are left out of the Activity log (btb.skip_activity).
+- booking_history(ids): past games, times, clues, game master log and the client's notes for bookings from a week ago onwards that the login can see. No phone or email.
+- Not covered: details typed on invoices, waivers, vouchers and quick sales; the Supabase and GitHub logins and the nightly backups, which need their own 2-step login; edge functions (service role).
+
 ### Extra locks added 20 Dec 2026
 - Casual game master logins (Dean, Sean, James, Janet, Jorja, Nadia) can't open or resend booking confirmations or email any address; they see "Please ask Keren or Joolz". Front desk, Liam and owners are unchanged.
 - Shift claim and unclaim: staff can change only who has a shift, its status and the reason.
@@ -150,6 +163,7 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 ### Bookings and customers
 - game_bookings: every booking, request, waitlist, enquiry, hire and package row (group_booking_id links a package). Holds price (total_amount), deposit fields, payments (JSON), tags, game masters, hire fields, public_token, created_by_staff, time_tbc.
 - clients, client_interactions (emails, calls, notes, to-dos), game_wishlist, waivers, vouchers.
+- booking_private: old booking notes of past customers (see Past customer code lock). past_lock_settings, past_lock_devices, past_lock_unlocks, past_lock_tries, past_lock_lookups: the lock itself, no direct access.
 - booking_request_offers: who was asked to run a requested booking.
 - cal_events: meetings and appointments on the calendar.
 
@@ -218,6 +232,7 @@ The code of every function is kept in edge-functions/ in this repo. On 22 Dec 20
 - sync-calendar-availability: every 20 minutes.
 - weekly-availability-email: every hour at :05 (sends on Sunday).
 - client-auto-statuses: once a night (13:30 UTC).
+- past-lock-tidy: once a night (13:40 UTC), moves or puts back old booking notes; does nothing while the lock is off.
 - The current list is in sql/cron_jobs_current.sql.
 
 ## Other services
