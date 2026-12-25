@@ -418,6 +418,23 @@ textarea.psa-field{height:84px;padding:10px 14px;resize:vertical}
 .pos-section-back{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid #e5e7eb;background:#f8fafc;flex-shrink:0}
 .pos-section-back-btn{background:none;border:none;cursor:pointer;font-size:13px;font-weight:600;color:#07b4c5;font-family:inherit;display:flex;align-items:center;gap:4px;padding:0}
 .pos-section-title{font-size:13px;font-weight:700;color:#374151}
+/* v1.12.0: Ready to pay and Use voucher — name at the top, big Back fixed at the bottom, everything else scrolls between them */
+.pos-sect-top{flex-shrink:0;background:#07b4c5;color:#1a1035;font-size:18px;font-weight:800;padding:11px 16px}
+.pos-sect-body{flex:1 1 auto;min-height:0;overflow-y:auto}
+.pos-sect-body .action-panel-scroll{overflow:visible;flex:none}
+.pos-sect-foot{flex-shrink:0;background:#fff;border-top:2px solid #1a1035;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.pos-sect-foot button{width:100%;min-height:54px;font-size:18px;font-weight:800;font-family:inherit;color:#1a1035;background:#fff;border:2px solid #1a1035;border-radius:12px;cursor:pointer}
+.drawer-scroll.framed{display:flex;flex-direction:column;overflow:hidden;min-height:0;padding:0}
+/* phones: room for the floating front desk button (it sits higher when the bottom bar shows) */
+@media(max-width:680px){html:not(.btbnav-on) .pos-sect-foot.fd{padding-left:178px}html.btbnav-on .pos-sect-body.fd{padding-bottom:56px}}
+/* short computer and touch screens: tighter, so Record still shows above Back without scrolling */
+@media(min-width:681px) and (max-height:820px){
+  .pos-sect-top{padding:6px 16px;font-size:17px}
+  .pos-sect-foot{padding:6px 16px}
+  .pos-sect-foot button{min-height:46px}
+  .pos-sect-body .pos-cart-summary{margin:6px 14px 2px;padding:6px 16px}
+  .pos-sect-body .action-panel-scroll{padding-top:6px!important;padding-bottom:6px!important}
+}
 
 /* Voucher section */
 .voucher-row{display:flex;gap:6px;margin-bottom:8px}
@@ -1096,7 +1113,7 @@ async function callEdgeFunction(action,params={},token=null){
 
 // BUILD VERSION — bump this each time this file is shipped, so you can
 // confirm in the header (and browser console) which copy you're looking at.
-const BUILD_VERSION = '1.11.3'; // v1.11.3 (23 Dec 2026): every emailed receipt (bookings, packages, the sale screen, Split, front desk) shows BtB's GST number 132-864-330 under the heading, an 'Includes GST (15%)' line with the GST amount under the total, and the IRD wording that GST is included. Keren asked for the GST number on receipts. Nothing removed. | v1.11.2 (21 Dec 2026, overnight tidy-up): teal buttons and chips have dark navy text instead of white (easier to read); on iPhones, boxes no longer make the page zoom in when tapped; tapping your name asks before signing out; a bar offers Reload when a newer copy of this page is live. Nothing removed. | v1.11.1: Fix: the POS stopped working from 1.10.0 because the Personal message lock looked at the login before the page had set it up (error 'Cannot access currentUser before initialization'). It now waits until you're signed in. Nothing else changed. | v1.11.0: v1.11.0: Keren's Option B for money records (21 Dec 2026): only owners and managers change prices, mark a voucher paid or change its value, cancel or mark it unpaid, and change past sales. At the front desk, Mark paid and a Paid now voucher ask 'Who took this payment?' and the staff PIN; the database checks it and writes 'Marked paid by NAME (staff PIN)' in the voucher's notes, and the voucher email straight after doesn't ask again. Giveaway vouchers are owners and managers only. Selling, stock, Will pay later vouchers and using a voucher work as before. Database messages show as plain words. | v1.10.0: v1.10.0: Keren's rule for receipt and voucher emails (21 Dec 2026): owners, admins and managers send them from any device as before, with their own wording. Any other login can only send them from the front desk POS: it asks 'Who is sending this?' and the staff member's PIN, the voucher email uses the standard message (the Personal message box is read-only for them), and the server records who sent every receipt and voucher email in the Activity log. Casual GM logins on their own phones get 'Receipt and voucher emails are sent from the front desk POS with your staff PIN'. Nothing else changed. | v1.9.65: Product names, sub-names, descriptions, player counts and ages on the product buttons, Quick Sale, the cart and the board game info box are shown as plain text, so text typed into a product can't run as code on someone else's screen (security). Cancelling a voucher now says 'Press OK to cancel the voucher, or Cancel to keep it'. Nothing removed. | v1.9.64: Vouchers: new 🎁 Giveaway choice beside Paid now / Will pay later, for free vouchers (prizes, giveaways): works straight away, $0 paid, shows a 🎁 Giveaway badge. Nothing removed. | v1.9.63: opens faster: settings, staff, training, products and invoices are all asked for at the same time (nothing else changed). | v1.9.60: Attach design & send also takes your own backgrounds (add a 1200×600 picture, the app writes the words on it; guide picture to download) — needs SQL 2026-12-18_voucher_backgrounds.sql. Ready-made designs (Christmas, Birthday, Any occasion) drawn with the voucher's recipient, game or value, message, from and code; your own image still works. | v1.9.59: a used voucher whose booking is still to come shows 'Booked for <date, time>' until the game starts. // v1.9.58: The 'Email a receipt' tick on a booking (and 'Email a combined receipt' on a package) no longer sends straight away: while it is ticked, the receipt goes by itself once the booking is fully paid (Record, Full balance via bank, or the last person in Split), and the Fully paid box says it was sent instead of asking again (if the tick is off, it still asks as before). 'Send now' stays, for a receipt before it's paid (it says it will show what is still owing) or to send it again once paid. Every receipt the POS emails (bookings, packages, the sale screen, Split) is also saved on the customer's Emails list on their client page, with its wording. | v1.9.57: v1.9.57: Vouchers: a voucher only takes off what is owing, and if it is worth more, staff are asked first ('This voucher is worth $X but only $Y is owing. The rest ($Z) will be lost. Use it anyway?'); taking a voucher or money off a booking again puts back only what it took off (older ones never push the price above what the game and its lines come to). Product sales mark the voucher used before saving the sale, so one voucher can't be used twice (put back if the sale doesn't save). Reinstate and Cancel voucher ask first, check it saved, and warn when the voucher's booking still has its discount. A custom item with a minus amount needs the staff PIN, like Take money off. Record payment, a package's Record and Issue voucher can't save twice from a double tap. Amounts owing show cents ($52.40 fills in $52.40, not $52), and under half a cent counts as Paid. Undo payment (↩) and Full balance via bank ask first, showing the amount. Sales summary leaves out cancelled, unfinished, enquiry and request bookings and uses each sale's saved total. The Bookings list leaves out enquiries, requests, time requests and the waitlist (a booking opened from a link still shows). Deposit received checks it really saved. Opening POS from a client's Voucher button or ?cat= no longer jumps back to POS home. Game Wishlist QR code and button open the form in /book/. Stock counts down from the number on the database, so two tills don't overwrite each other. | v1.9.56: Waiver button opens the waiver in /book/ (moving the app out of /test/). | v1.9.55: This sale: a booking line shows its players with − / + (per game) and changing them changes what is owed, saved on the booking straight away like the Bookings screen. Money off and vouchers can come off the booking or the products ('Take it off'); on the booking they are saved onto the booking when it is paid or Split starts. Money off now asks 'Who is giving this?': pick your name, type your own 4-number PIN (Staff Portal › My profile); the line, the sale notes and the booking show who gave it. The Bookings screen's Take money off asks the same. Eftpos, Cash and Split between people sit on one row; Split has a border, no fill. Needs SQL 2026-12-14_staff_pins.sql (applied). | v1.9.54: v1.9.54: On the Bookings screen, Invoice (one booking, a whole package, and a person in Split) now asks the same questions as the booking email's invoice form (name or company, contact, email, phone, PO, what the invoice should say, how they'd like to pay, billing address, anything else), filled in from the customer and the booking. Picking deposit or full amount fills in the amount. Saving records the invoice on the booking as before and also adds an invoice request (Invoices page, 'From the POS') and a to-do note on the customer, the same way as the customer's own form. | v1.9.53: This sale can hold a booking: 'Booking payment' now lists bookings with money owing (today first, with search) and 'Add' puts what is still owing into the sale next to any products (the old Bookings screen is one tap away: 'Open the Bookings screen instead'); paying saves the booking part on the booking (or across its package) like Take payment, and the products as a product sale. New 'Split between people': each person pays their own part (their items and players, an equal share, or an amount) by Eftpos, cash, Stripe or bank transfer, with an optional name and their own emailed receipt; stopping part way keeps what's paid. Invoice now asks the booking email's invoice questions (name or company, contact, email, phone, PO, what it should say, how they'll pay, billing address, anything else), filled in where known, and saves an invoice request on the Invoices page plus a to-do note on the customer, linked to the sale. | v1.9.52: v1.9.52: This sale: Use voucher, Money off and Add money now sit under the total, just above Eftpos and Cash; 'Add comment' tick box on the same line as 'Email a receipt' — ticking it opens the comment box with 'Put on receipt' (comments save with the sale as before). | v1.9.51: sale screen: '← Front desk' stands on its own on the left, with no category buttons under it; category buttons are all about the same width (long names go onto two lines on bigger screens; phones keep one row that slides sideways). | v1.9.50: smaller − / + circles on This sale (44px, still easy to tap; phones 42px) and smaller × ; new 'Comment (optional)' box on This sale — saved with the sale's notes, and printed on the emailed receipt when 'Put on receipt' is ticked. | v1.9.49: the purple inside the sale panel's border is a little lighter (#2a1c56, was #1a1035). | v1.9.48: the sale panel and the booking receipt have a clear border; 'Email a receipt' tick box with an email box on the sale screen (sent when the sale is saved), on bookings and on packages (was a link / button); emailed receipts now list every way it was paid — deposit (how, when, and the invoice number if paid on an invoice), cash (with change), Eftpos, Stripe, POLi, bank transfer, split between people, refunds, vouchers, invoices not paid yet — and what is still to pay; bookings show their invoices (paid / sent / draft) with a link to open them, and a reminder to record it on an open invoice if they pay here. | v1.9.47: 'Hide sold out' is now 'Show sold out': sold-out items are hidden unless it's ticked (sale screen and Quick Sale) | v1.9.46: POS product tiles never cut anything off: the full game name always shows (the tile grows to fit), stock sits small on the same line as the price | v1.9.45: POS sale screen: smaller category pills (still easy to tap); product tiles are compact and even with a coloured edge (no grey dot), names up to 2 lines, nothing cut off; 'Enter price' for type-your-price items and 'No price set' for $0 items instead of $0.00 | v1.9.44: Bookings list date headers are a lighter teal (#7dd8e3) so the dark text is easier to read. | v1.9.43: Bookings list date headers are a solid teal block (past days pale teal, today marked with a dark bar); grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.9.42: new sell screen for the 14" touch screen and phones (the 'split till' Keren picked): big category pills, big product tiles with the price and stock, this sale on the right with big − / + buttons and a big total, Eftpos and Cash buttons (Cash works out the change), Other ways for Stripe, bank transfer or invoice, big number pad for money off, add money and type-the-price items, a 'Sale saved' screen, and taps can't save a sale twice. Phones: two columns of tiles and a teal bar at the bottom that opens the sale. Sales save exactly as before. | v1.9.41: a booking whose total is $0 (e.g. fully paid by a voucher) now shows as Fully paid — before, a saved $0 total was read as 'no price' and the normal game price showed as owing. | v1.9.40: works with the front desk screen (?from=front_desk): a '← Front desk' button in the corner; ?cat= opens VR, Vouchers, Board games or General sale; ?product= puts that game in the cart; Take payment shows only that booking (or its package); after a booking is fully paid, a product sale or a voucher it goes back to the front desk. Nothing changes when POS is opened any other way. | v1.9.39: group bookings have an 'Add a product' button (drinks, VR casual, games).
+const BUILD_VERSION = '1.12.0'; // v1.12.0 (25 Dec 2026): Ready to pay has a Voucher button (one booking or a package) that opens Use voucher and comes back to Ready to pay after; it took the Stripe button's place on that screen only, on Keren's yes. 'Ready to pay' and 'Use voucher' are headings at the top, with a big Back fixed at the bottom. A voucher on a package is shared over its games. Stripe stays for deposits, Split, the sale screen and refunds, and old Stripe payments still show. | v1.11.3 (23 Dec 2026): every emailed receipt (bookings, packages, the sale screen, Split, front desk) shows BtB's GST number 132-864-330 under the heading, an 'Includes GST (15%)' line with the GST amount under the total, and the IRD wording that GST is included. Keren asked for the GST number on receipts. Nothing removed. | v1.11.2 (21 Dec 2026, overnight tidy-up): teal buttons and chips have dark navy text instead of white (easier to read); on iPhones, boxes no longer make the page zoom in when tapped; tapping your name asks before signing out; a bar offers Reload when a newer copy of this page is live. Nothing removed. | v1.11.1: Fix: the POS stopped working from 1.10.0 because the Personal message lock looked at the login before the page had set it up (error 'Cannot access currentUser before initialization'). It now waits until you're signed in. Nothing else changed. | v1.11.0: v1.11.0: Keren's Option B for money records (21 Dec 2026): only owners and managers change prices, mark a voucher paid or change its value, cancel or mark it unpaid, and change past sales. At the front desk, Mark paid and a Paid now voucher ask 'Who took this payment?' and the staff PIN; the database checks it and writes 'Marked paid by NAME (staff PIN)' in the voucher's notes, and the voucher email straight after doesn't ask again. Giveaway vouchers are owners and managers only. Selling, stock, Will pay later vouchers and using a voucher work as before. Database messages show as plain words. | v1.10.0: v1.10.0: Keren's rule for receipt and voucher emails (21 Dec 2026): owners, admins and managers send them from any device as before, with their own wording. Any other login can only send them from the front desk POS: it asks 'Who is sending this?' and the staff member's PIN, the voucher email uses the standard message (the Personal message box is read-only for them), and the server records who sent every receipt and voucher email in the Activity log. Casual GM logins on their own phones get 'Receipt and voucher emails are sent from the front desk POS with your staff PIN'. Nothing else changed. | v1.9.65: Product names, sub-names, descriptions, player counts and ages on the product buttons, Quick Sale, the cart and the board game info box are shown as plain text, so text typed into a product can't run as code on someone else's screen (security). Cancelling a voucher now says 'Press OK to cancel the voucher, or Cancel to keep it'. Nothing removed. | v1.9.64: Vouchers: new 🎁 Giveaway choice beside Paid now / Will pay later, for free vouchers (prizes, giveaways): works straight away, $0 paid, shows a 🎁 Giveaway badge. Nothing removed. | v1.9.63: opens faster: settings, staff, training, products and invoices are all asked for at the same time (nothing else changed). | v1.9.60: Attach design & send also takes your own backgrounds (add a 1200×600 picture, the app writes the words on it; guide picture to download) — needs SQL 2026-12-18_voucher_backgrounds.sql. Ready-made designs (Christmas, Birthday, Any occasion) drawn with the voucher's recipient, game or value, message, from and code; your own image still works. | v1.9.59: a used voucher whose booking is still to come shows 'Booked for <date, time>' until the game starts. // v1.9.58: The 'Email a receipt' tick on a booking (and 'Email a combined receipt' on a package) no longer sends straight away: while it is ticked, the receipt goes by itself once the booking is fully paid (Record, Full balance via bank, or the last person in Split), and the Fully paid box says it was sent instead of asking again (if the tick is off, it still asks as before). 'Send now' stays, for a receipt before it's paid (it says it will show what is still owing) or to send it again once paid. Every receipt the POS emails (bookings, packages, the sale screen, Split) is also saved on the customer's Emails list on their client page, with its wording. | v1.9.57: v1.9.57: Vouchers: a voucher only takes off what is owing, and if it is worth more, staff are asked first ('This voucher is worth $X but only $Y is owing. The rest ($Z) will be lost. Use it anyway?'); taking a voucher or money off a booking again puts back only what it took off (older ones never push the price above what the game and its lines come to). Product sales mark the voucher used before saving the sale, so one voucher can't be used twice (put back if the sale doesn't save). Reinstate and Cancel voucher ask first, check it saved, and warn when the voucher's booking still has its discount. A custom item with a minus amount needs the staff PIN, like Take money off. Record payment, a package's Record and Issue voucher can't save twice from a double tap. Amounts owing show cents ($52.40 fills in $52.40, not $52), and under half a cent counts as Paid. Undo payment (↩) and Full balance via bank ask first, showing the amount. Sales summary leaves out cancelled, unfinished, enquiry and request bookings and uses each sale's saved total. The Bookings list leaves out enquiries, requests, time requests and the waitlist (a booking opened from a link still shows). Deposit received checks it really saved. Opening POS from a client's Voucher button or ?cat= no longer jumps back to POS home. Game Wishlist QR code and button open the form in /book/. Stock counts down from the number on the database, so two tills don't overwrite each other. | v1.9.56: Waiver button opens the waiver in /book/ (moving the app out of /test/). | v1.9.55: This sale: a booking line shows its players with − / + (per game) and changing them changes what is owed, saved on the booking straight away like the Bookings screen. Money off and vouchers can come off the booking or the products ('Take it off'); on the booking they are saved onto the booking when it is paid or Split starts. Money off now asks 'Who is giving this?': pick your name, type your own 4-number PIN (Staff Portal › My profile); the line, the sale notes and the booking show who gave it. The Bookings screen's Take money off asks the same. Eftpos, Cash and Split between people sit on one row; Split has a border, no fill. Needs SQL 2026-12-14_staff_pins.sql (applied). | v1.9.54: v1.9.54: On the Bookings screen, Invoice (one booking, a whole package, and a person in Split) now asks the same questions as the booking email's invoice form (name or company, contact, email, phone, PO, what the invoice should say, how they'd like to pay, billing address, anything else), filled in from the customer and the booking. Picking deposit or full amount fills in the amount. Saving records the invoice on the booking as before and also adds an invoice request (Invoices page, 'From the POS') and a to-do note on the customer, the same way as the customer's own form. | v1.9.53: This sale can hold a booking: 'Booking payment' now lists bookings with money owing (today first, with search) and 'Add' puts what is still owing into the sale next to any products (the old Bookings screen is one tap away: 'Open the Bookings screen instead'); paying saves the booking part on the booking (or across its package) like Take payment, and the products as a product sale. New 'Split between people': each person pays their own part (their items and players, an equal share, or an amount) by Eftpos, cash, Stripe or bank transfer, with an optional name and their own emailed receipt; stopping part way keeps what's paid. Invoice now asks the booking email's invoice questions (name or company, contact, email, phone, PO, what it should say, how they'll pay, billing address, anything else), filled in where known, and saves an invoice request on the Invoices page plus a to-do note on the customer, linked to the sale. | v1.9.52: v1.9.52: This sale: Use voucher, Money off and Add money now sit under the total, just above Eftpos and Cash; 'Add comment' tick box on the same line as 'Email a receipt' — ticking it opens the comment box with 'Put on receipt' (comments save with the sale as before). | v1.9.51: sale screen: '← Front desk' stands on its own on the left, with no category buttons under it; category buttons are all about the same width (long names go onto two lines on bigger screens; phones keep one row that slides sideways). | v1.9.50: smaller − / + circles on This sale (44px, still easy to tap; phones 42px) and smaller × ; new 'Comment (optional)' box on This sale — saved with the sale's notes, and printed on the emailed receipt when 'Put on receipt' is ticked. | v1.9.49: the purple inside the sale panel's border is a little lighter (#2a1c56, was #1a1035). | v1.9.48: the sale panel and the booking receipt have a clear border; 'Email a receipt' tick box with an email box on the sale screen (sent when the sale is saved), on bookings and on packages (was a link / button); emailed receipts now list every way it was paid — deposit (how, when, and the invoice number if paid on an invoice), cash (with change), Eftpos, Stripe, POLi, bank transfer, split between people, refunds, vouchers, invoices not paid yet — and what is still to pay; bookings show their invoices (paid / sent / draft) with a link to open them, and a reminder to record it on an open invoice if they pay here. | v1.9.47: 'Hide sold out' is now 'Show sold out': sold-out items are hidden unless it's ticked (sale screen and Quick Sale) | v1.9.46: POS product tiles never cut anything off: the full game name always shows (the tile grows to fit), stock sits small on the same line as the price | v1.9.45: POS sale screen: smaller category pills (still easy to tap); product tiles are compact and even with a coloured edge (no grey dot), names up to 2 lines, nothing cut off; 'Enter price' for type-your-price items and 'No price set' for $0 items instead of $0.00 | v1.9.44: Bookings list date headers are a lighter teal (#7dd8e3) so the dark text is easier to read. | v1.9.43: Bookings list date headers are a solid teal block (past days pale teal, today marked with a dark bar); grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.9.42: new sell screen for the 14" touch screen and phones (the 'split till' Keren picked): big category pills, big product tiles with the price and stock, this sale on the right with big − / + buttons and a big total, Eftpos and Cash buttons (Cash works out the change), Other ways for Stripe, bank transfer or invoice, big number pad for money off, add money and type-the-price items, a 'Sale saved' screen, and taps can't save a sale twice. Phones: two columns of tiles and a teal bar at the bottom that opens the sale. Sales save exactly as before. | v1.9.41: a booking whose total is $0 (e.g. fully paid by a voucher) now shows as Fully paid — before, a saved $0 total was read as 'no price' and the normal game price showed as owing. | v1.9.40: works with the front desk screen (?from=front_desk): a '← Front desk' button in the corner; ?cat= opens VR, Vouchers, Board games or General sale; ?product= puts that game in the cart; Take payment shows only that booking (or its package); after a booking is fully paid, a product sale or a voucher it goes back to the front desk. Nothing changes when POS is opened any other way. | v1.9.39: group bookings have an 'Add a product' button (drinks, VR casual, games).
 // Previous build: 1.9.37 — v1.9.37: Activate voucher has a 'Date paid' box (defaults to today), and the voucher card shows the date paid.
 // Previous build: 1.9.36 — // v1.9.36: pos.html?voucher_code=<code> opens Vouchers with that voucher found (from the Vouchers box on a client). | v1.9.35: pos.html?voucher_client=<id> (the Voucher button on a client) opens Vouchers with that client's name, phone and email filled in, links the voucher to that client, and shows a Back to client link. | v1.9.34: Players boxes (voucher by players, add a room to a group) have big − / + buttons (btb_stepper.js). | v1.9.33: every voucher email (quick send on issue, Activate, Attach/Resend design) now also logs to the linked client's Emails/Calls/Notes timeline, the same way enquiry emails do — it wasn't doing this before, so sent vouchers never showed up there.
 // Previous build: 1.9.32 — // v1.9.32: hover tooltip now shows above the cursor by default (falling back below only if there's no room above) instead of below-right, so a larger mouse pointer doesn't sit over/hide the text.
@@ -2282,6 +2299,45 @@ function buildActionTilesHTML(b){
   </div>`;
 }
 
+// v1.12.0: Ready to pay and Use voucher have their name at the top of the panel and a big Back fixed at the bottom
+// (Keren looked at the top and bottom of the screen and missed the small Back in the middle).
+function posSectFrame(key,title,backCall,backLabel,inner){
+  return`<div class="pos-sect-top">${title}</div>
+  <div class="pos-sect-body${fromFrontDesk?' fd':''}" data-key="${key}">${inner}</div>
+  <div class="pos-sect-foot${fromFrontDesk?' fd':''}"><button onclick="${backCall}">${backLabel}</button></div>`;
+}
+// Draws the panel; a framed section stays scrolled where it was when the same section is redrawn
+function posSetPanel(el,html){
+  const old=el.querySelector('.pos-sect-body'),key=old?.dataset.key,top=old?.scrollTop||0;
+  el.innerHTML=html;
+  const now=el.querySelector('.pos-sect-body');
+  if(el.id==='drawerContent')el.classList.toggle('framed',!!now);
+  if(now&&now.dataset.key===key)now.scrollTop=top;
+}
+// The payment buttons on Ready to pay (one booking or a package). Voucher took Stripe's place on 25 Dec 2026 (Keren's yes);
+// it isn't a payment method, it opens Use voucher. Stripe stays everywhere else (deposits, Split, the sale screen, refunds).
+const POS_PAY_BTNS=[['cash','Cash','#374151','#f8fafc','#cbd5e1'],['eftpos','Eftpos','#0369a1','#f0f9ff','#bae6fd'],['voucher','Voucher','#92400e','#fffbeb','#f59e0b'],['poli','PoLi','#c2410c','#fff7ed','#fed7aa'],['bank_transfer','Bank','#15803d','#f0fdf4','#bbf7d0'],['invoice','Invoice','#be185d','#fdf2f8','#fbcfe8']];
+function posPayBtnsHTML(currentMethod,pickCall,voucherCall){
+  return POS_PAY_BTNS.map(([m,label,color,bg,border])=>{
+    const on=currentMethod===m;
+    return`<button ${m==='voucher'?`onclick="${voucherCall}"`:`data-method="${m}" onclick="${pickCall(m)}"`}
+            style="font-size:14px;padding:11px 4px;border:2px solid ${on?color:border};border-radius:9px;background:${on?color:bg};color:${on?'#fff':color};font-weight:700;cursor:pointer;font-family:inherit;transition:all .12s">
+            ${label}
+          </button>`}).join('');
+}
+// The Use voucher boxes: id is a booking's id, or 'G:'+the package's id
+function posVoucherBoxHTML(id){
+  return`<div class="action-panel-scroll" style="padding:14px 16px">
+      ${id.startsWith('G:')?'<div style="font-size:14px;color:#111827;margin-bottom:10px">The voucher comes off what is owing on the whole package.</div>':''}
+      <div class="voucher-row">
+        <input type="text" id="voucher-${id}" class="voucher-input" placeholder="Code, buyer or recipient name…" oninput="onVoucherInput('${id}',this.value)">
+        <button class="voucher-apply-btn" onclick="applyVoucher('${id}')">Apply</button>
+      </div>
+      <div id="voucher-results-${id}" style="display:none;margin-top:8px;max-height:240px;overflow-y:auto"></div>
+      <div id="voucher-msg-${id}" style="font-size:13px;font-weight:600;min-height:16px"></div>
+    </div>`;
+}
+
 function buildSectionHTML(b,sect){
   const players=b.players_booked||parseInt((b.meta||'').split(' ')[0])||1;
   const addons=b.addons?JSON.parse(b.addons):[];
@@ -2315,15 +2371,7 @@ function buildSectionHTML(b,sect){
   }
 
   if(sect==='voucher'){
-    return backBar('Use voucher')+`
-    <div class="action-panel-scroll" style="padding:14px 16px">
-      <div class="voucher-row">
-        <input type="text" id="voucher-${b.id}" class="voucher-input" placeholder="Code, buyer or recipient name…" oninput="onVoucherInput('${b.id}',this.value)">
-        <button class="voucher-apply-btn" onclick="applyVoucher('${b.id}')">Apply</button>
-      </div>
-      <div id="voucher-results-${b.id}" style="display:none;margin-top:8px;max-height:240px;overflow-y:auto"></div>
-      <div id="voucher-msg-${b.id}" style="font-size:11px;min-height:16px"></div>
-    </div>`;
+    return posVoucherBoxHTML(b.id);
   }
 
   if(sect==='discount'){
@@ -2367,11 +2415,7 @@ if(sect==='pay'){
       ${quickChecks}
 
       <div id="method-btns-${b.id}" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px">
-        ${[['cash','Cash','#374151','#f8fafc','#cbd5e1'],['eftpos','Eftpos','#0369a1','#f0f9ff','#bae6fd'],['stripe','Stripe','#6d28d9','#f5f3ff','#ddd6fe'],['poli','PoLi','#c2410c','#fff7ed','#fed7aa'],['bank_transfer','Bank','#15803d','#f0fdf4','#bbf7d0'],['invoice','Invoice','#be185d','#fdf2f8','#fbcfe8']].map(([m,label,color,bg,border])=>`
-          <button data-method="${m}" onclick="selectPayMethod('${b.id}','${m}')"
-            style="font-size:14px;padding:11px 4px;border:2px solid ${currentMethod===m?color:border};border-radius:9px;background:${currentMethod===m?color:bg};color:${currentMethod===m?'#fff':color};font-weight:700;cursor:pointer;font-family:inherit;transition:all .12s">
-            ${label}
-          </button>`).join('')}
+        ${posPayBtnsHTML(currentMethod,m=>`selectPayMethod('${b.id}','${m}')`,`openPayVoucher('${b.id}')`)}
       </div>
 
       <div id="invoice-email-wrap-${b.id}" style="display:${currentMethod==='invoice'?'':'none'};margin-bottom:8px">
@@ -2386,7 +2430,7 @@ if(sect==='pay'){
       <div id="pay-msg-${b.id}" style="font-size:12px;margin-top:6px;min-height:18px;text-align:center;font-weight:500"></div>
     `;
 
-    return backBar('Ready to pay') + `
+    return `
     <div class="action-panel-scroll" style="padding:14px 16px">
       <div style="font-size:15px;font-weight:700;color:${balance===0?'#1d9e75':'#ef9f27'};margin-bottom:10px">${balance===0?'✓ Fully paid':'$'+posAmt(balance)+' owing'}</div>
 
@@ -2402,19 +2446,61 @@ if(sect==='pay'){
 function buildActionPanelHTML(b){
   const sect=openPanelSection[b.id]||null;
   const cartHTML=buildCartSummaryHTML(b);
+  if(sect==='pay'||sect==='voucher'){ // v1.12.0
+    const fromPay=sect==='voucher'&&voucherFromPay.has(b.id);
+    return posSectFrame(sect+b.id,sect==='pay'?'Ready to pay':'Use voucher',`closePanelSect('${b.id}')`,fromPay?'← Back to Ready to pay':'← Back',cartHTML+buildSectionHTML(b,sect));
+  }
   if(sect){
     return cartHTML+buildSectionHTML(b,sect);
   }
   return cartHTML+buildActionTilesHTML(b);
 }
 
+// v1.12.0: bookings (or 'G:'+package) whose Use voucher was opened from Ready to pay, so Back and a used voucher go back there
+const voucherFromPay=new Set();
 function openPanelSect(id,sect){
+  voucherFromPay.delete(id);
   openPanelSection[id]=sect;
   refreshPanel();
 }
 function closePanelSect(id){
-  delete openPanelSection[id];
+  if(openPanelSection[id]==='voucher'&&voucherFromPay.delete(id))openPanelSection[id]='pay';
+  else delete openPanelSection[id];
   refreshPanel();
+}
+function openPayVoucher(id){
+  voucherFromPay.add(id);
+  openPanelSection[id]='voucher';
+  refreshPanel();
+  visibleById('voucher-'+id)?.focus();
+}
+function openGroupPayVoucher(gid){
+  openGroupPanelSection[gid]='voucher';
+  refreshGroupPanel(gid);
+  visibleById('voucher-G:'+gid)?.focus();
+}
+// After a voucher is used: back on Ready to pay, with what is still owing (or the Fully paid box when nothing is)
+function posVoucherDone(id){
+  if(id.startsWith('G:')){
+    const gid=id.slice(2);
+    if(openGroupPanelSection[gid]!=='voucher'||selectedBookingId!=='GROUP:'+gid)return;
+    openGroupPanelSection[gid]='pay';refreshGroupPanel(gid);
+    if(posGroupOwing(gid)<=0)backAfterPaid(gid,null,true);
+    return;
+  }
+  const back=openPanelSection[id]==='voucher'&&voucherFromPay.delete(id);
+  if(back)openPanelSection[id]='pay';
+  refreshPanel();
+  const b=bookings.find(x=>x.id===id);
+  if(back&&b&&selectedBookingId===id&&posOwingOf(b)<=0)backAfterPaid(id,null);
+}
+function posGroupOwing(gid){return psaR2(bookings.filter(m=>m.group_booking_id===gid).reduce((s,m)=>s+psaBkOwing(m),0))}
+
+// What the package owes, on its row in the list and in the totals
+function posGroupBadge(gid){
+  const row=document.querySelector(`.brow[data-bid="GROUP:${gid}"] .brow-status`),left=posGroupOwing(gid);
+  if(row){row.className=`brow-status ${left<=0?'full':'owing'}`;row.textContent=left<=0?'✓ Paid':'$'+posAmt(left)+' owing'}
+  updatePOSTotals(bookings.filter(b=>!b.isEnquiry&&b.status!=='cancelled'));
 }
 
 function renderActionPanel(b,target='desktop'){
@@ -2424,7 +2510,7 @@ function renderActionPanel(b,target='desktop'){
     document.getElementById('panelEmpty').style.display='none';
     const pc=document.getElementById('desktopPanelContent');
     pc.style.display='flex';
-pc.innerHTML=`
+posSetPanel(pc,`
       <div class="action-panel-header">
         <div>
           <div style="font-size:14px;font-weight:700;color:#111827">${escapeHtml(b.customer)||'—'}</div>
@@ -2432,9 +2518,9 @@ pc.innerHTML=`
         </div>
       </div>
       ${groupBackLink}
-      ${html}`;
+      ${html}`);
   } else {
-    document.getElementById('drawerContent').innerHTML=`${groupBackLink}${html}`;
+    posSetPanel(document.getElementById('drawerContent'),`${groupBackLink}${html}`);
   }
 }
 
@@ -2459,7 +2545,7 @@ function closeDrawer(){
 // room's own full panel (waiver/voucher/products/split-by-person) exactly
 // as before, with a "← Back to group booking" link to return. See
 // VERSIONS.md for the group-invoice build notes.
-let openGroupPanelSection={}; // group_booking_id -> section name ('pay'|'additem')
+let openGroupPanelSection={}; // group_booking_id -> section name ('pay'|'voucher'|'additem')
 let groupPayMethod={}; // group_booking_id -> selected payment method
 
 function openGroupDrawer(members){
@@ -2477,16 +2563,16 @@ function renderGroupActionPanel(members,target='desktop'){
     document.getElementById('panelEmpty').style.display='none';
     const pc=document.getElementById('desktopPanelContent');
     pc.style.display='flex';
-    pc.innerHTML=`
+    posSetPanel(pc,`
       <div class="action-panel-header">
         <div>
           <div style="font-size:14px;font-weight:700;color:#111827">${escapeHtml(first.customer)||'—'} <span style="background:#07b4c5;color:#1a1035;font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;margin-left:4px;vertical-align:middle">GROUP</span></div>
           <div style="font-size:11px;color:#4b5563">${fmt12(first.time)} · ${members.length} items</div>
         </div>
       </div>
-      ${html}`;
+      ${html}`);
   } else {
-    document.getElementById('drawerContent').innerHTML=html;
+    posSetPanel(document.getElementById('drawerContent'),html);
   }
 }
 
@@ -2498,12 +2584,19 @@ function refreshGroupPanel(gid){
 }
 
 function openGroupPanelSect(gid,sect){openGroupPanelSection[gid]=sect;refreshGroupPanel(gid);}
-function closeGroupPanelSect(gid){delete openGroupPanelSection[gid];refreshGroupPanel(gid);}
+function closeGroupPanelSect(gid){
+  if(openGroupPanelSection[gid]==='voucher')openGroupPanelSection[gid]='pay'; // v1.12.0: a package's Use voucher only opens from Ready to pay
+  else delete openGroupPanelSection[gid];
+  refreshGroupPanel(gid);
+}
 
 function buildGroupActionPanelHTML(members){
   const gid=members[0].group_booking_id;
   const sect=openGroupPanelSection[gid]||null;
   const cartHTML=buildGroupCartSummaryHTML(members);
+  if(sect==='pay'||sect==='voucher'){ // v1.12.0
+    return posSectFrame(sect+gid,sect==='pay'?'Ready to pay (combined)':'Use voucher (whole package)',`closeGroupPanelSect('${gid}')`,sect==='pay'?'← Back':'← Back to Ready to pay',cartHTML+buildGroupSectionHTML(members,sect));
+  }
   if(sect){
     return cartHTML+buildGroupSectionHTML(members,sect);
   }
@@ -2616,6 +2709,8 @@ function buildGroupSectionHTML(members,sect){
     </div>`;
   }
 
+  if(sect==='voucher')return posVoucherBoxHTML('G:'+gid); // v1.12.0
+
   if(sect==='pay'){
     let combinedTotal=0,collected=0;
     members.forEach(m=>{
@@ -2635,11 +2730,7 @@ function buildGroupSectionHTML(members,sect){
           style="width:100%;box-sizing:border-box;font-size:22px;padding:10px 12px;border:2px solid #07b4c5;border-radius:10px;font-weight:700;background:#f0fafb;color:#0e7490;outline:none">
       </div>
       <div id="gmethod-btns-${gid}" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px">
-        ${[['cash','Cash','#374151','#f8fafc','#cbd5e1'],['eftpos','Eftpos','#0369a1','#f0f9ff','#bae6fd'],['stripe','Stripe','#6d28d9','#f5f3ff','#ddd6fe'],['poli','PoLi','#c2410c','#fff7ed','#fed7aa'],['bank_transfer','Bank','#15803d','#f0fdf4','#bbf7d0'],['invoice','Invoice','#be185d','#fdf2f8','#fbcfe8']].map(([m,label,color,bg,border])=>`
-          <button data-method="${m}" onclick="selectGroupPayMethod('${gid}','${m}')"
-            style="font-size:14px;padding:11px 4px;border:2px solid ${currentMethod===m?color:border};border-radius:9px;background:${currentMethod===m?color:bg};color:${currentMethod===m?'#fff':color};font-weight:700;cursor:pointer;font-family:inherit;transition:all .12s">
-            ${label}
-          </button>`).join('')}
+        ${posPayBtnsHTML(currentMethod,m=>`selectGroupPayMethod('${gid}','${m}')`,`openGroupPayVoucher('${gid}')`)}
       </div>
       <div id="ginvoice-email-wrap-${gid}" style="display:${currentMethod==='invoice'?'':'none'};margin-bottom:8px">
         <div id="bpinv-g_${gid}">${currentMethod==='invoice'?bpInvFormHTML('g_'+gid):''}</div>
@@ -2648,7 +2739,7 @@ function buildGroupSectionHTML(members,sect){
       <div id="gpay-msg-${gid}" style="font-size:12px;margin-top:6px;min-height:18px;text-align:center;font-weight:500"></div>
       <div style="font-size:11px;color:#4b5563;margin-top:8px">This is split proportionally across the ${members.length} linked items so each game's reporting stays accurate.</div>`:'';
 
-    return backBar('Ready to pay (combined)')+`
+    return `
     <div class="action-panel-scroll" style="padding:14px 16px">
       <div style="font-size:15px;font-weight:700;color:${balance===0?'#1d9e75':'#ef9f27'};margin-bottom:10px">${balance===0?'✓ Fully paid':'$'+posAmt(balance)+' owing'}</div>
       ${payUI}
@@ -3259,6 +3350,8 @@ async function toggleDepositPaid(id,paid){
 // Helper: re-render panel without full list reload
 function refreshPanel(){
   if(!selectedBookingId)return;
+  // v1.12.0: a package's panel is redrawn too (before, taking off a voucher or undoing a payment there didn't show until it was reopened)
+  if(selectedBookingId.startsWith('GROUP:')){const gid=selectedBookingId.slice(6);refreshGroupPanel(gid);posGroupBadge(gid);return}
   const b=bookings.find(x=>x.id===selectedBookingId);if(!b)return;
   const isDesktop=window.innerWidth>680;
   if(isDesktop)renderActionPanel(b,'desktop');
@@ -3537,7 +3630,50 @@ function applyVoucherDirect(bookingId,code){
 }
 
 // ── VOUCHER APPLICATION ────────────────────────────
+// v1.12.0: a voucher on a whole package (from Ready to pay (combined)). It is shared over the package's games and saved
+// by psaBkApplyAdj, the same as a voucher on a package in This sale, so one game's price doesn't limit it.
+async function applyGroupVoucher(id){
+  const gid=id.slice(2);
+  const input=visibleById('voucher-'+id);
+  const say=(t,c)=>{const m=visibleById('voucher-msg-'+id);if(m){m.style.color=c||'#dc2626';m.textContent=t}};
+  const code=(input?.value||'').trim().toUpperCase();
+  if(!code){say('Enter a voucher code.');return}
+  if(payBusy.has(id))return;
+  payBusy.add(id);
+  try{
+    const members=()=>bookings.filter(m=>m.group_booking_id===gid);
+    if(members().some(m=>posArr(m.addons).some(a=>a.voucher===code))){say('Already applied.');return}
+    say('Looking up…','#4b5563');
+    const r=await fetch(`${SB_URL}/rest/v1/vouchers?code=eq.${encodeURIComponent(code)}&select=*`,{headers:H()});
+    if(!r.ok)throw new Error(await r.text());
+    const v=(await r.json())[0];
+    if(!v){say('Code not found.');return}
+    if(v.status==='used'){say('Already used.');return}
+    if(v.status==='expired'||v.status==='cancelled'){say('Voucher is '+v.status+'.');return}
+    if(v.status!=='active'){say(v.status==='requested'?'This voucher hasn\'t been paid for yet — mark it paid in Vouchers first.':'This voucher isn\'t active.');return}
+    const pl=parseInt(v.players)||1;
+    const worth=v.type==='amount'?(parseFloat(v.value)||0):(parseFloat(v.value)||calcPrice(v.game_id,pl)||0);
+    let label=v.type==='amount'?`Voucher ${code} ($${worth} off)`:`Voucher ${code} (${pl}p${v.game_name?' — '+v.game_name:''})`;
+    if(worth<=0){say('Could not calculate value.');return}
+    for(const m of members())await reloadPOSBooking(m.id);
+    const owing=posGroupOwing(gid);
+    if(owing<=0){say('Nothing is owing on this package, so the voucher was not used.');return}
+    const use=psaR2(Math.min(worth,owing));
+    if(worth>owing+0.004&&!confirm(posVoucherTooBigMsg(worth,owing))){say('Voucher not used.','#4b5563');return}
+    if(use<worth-0.004)label+=` — $${posAmt(use)} of it used`;
+    const sale=prodSaleCart; // a sale being made on the sell screen is left exactly as it is
+    try{await psaBkApplyAdj({bk:{ids:members().map(m=>m.id)}},[{price:-use,qty:1,name:label,voucherId:v.id,voucherCode:code,voucherLabel:label}])}
+    catch(e){for(const m of members())await reloadPOSBooking(m.id);refreshGroupPanel(gid);if(input){const i2=visibleById('voucher-'+id);if(i2)i2.value=code}say('Not finished: '+e.message+'.');return}
+    finally{prodSaleCart=sale;renderProdSaleCart()}
+    if(input)input.value='';
+    say(`✓ ${label}`,'#15803d');
+    posGroupBadge(gid);
+    setTimeout(()=>posVoucherDone(id),600);
+  }catch(e){say('Error: '+e.message);console.error(e)}
+  finally{payBusy.delete(id)}
+}
 async function applyVoucher(bookingId){
+  if(bookingId.startsWith('G:'))return applyGroupVoucher(bookingId);
   const input=document.getElementById('voucher-'+bookingId);
   const msgEl=document.getElementById('voucher-msg-'+bookingId);
   const code=input?.value.trim().toUpperCase();
@@ -3577,7 +3713,7 @@ async function applyVoucher(bookingId){
       await fetch(`${SB_URL}/rest/v1/vouchers?id=eq.${v.id}`,{method:'PATCH',headers:H(),body:JSON.stringify({status:'active',used_at:null,used_on_booking:null})}).catch(()=>{});
       if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent='Not saved — the voucher has not been used. Please try again.'}return}
     if(msgEl){msgEl.style.color='#15803d';msgEl.textContent=`✓ ${label}`}
-    setTimeout(()=>refreshPanel(),600);
+    setTimeout(()=>posVoucherDone(bookingId),600);
   }catch(e){if(msgEl){msgEl.style.color='#dc2626';msgEl.textContent='Error: '+e.message}console.error(e)}
 }
 

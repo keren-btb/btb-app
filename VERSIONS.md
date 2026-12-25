@@ -6,6 +6,15 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Voucher on Ready to pay, big Back (25 Dec 2026)
+pos 1.12.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren couldn't find the voucher button after tapping the owing badge: "Should we take stripe off of ready to pay screen and put voucher there? Back and ready to pay seem a bit weird in middle of screen, I was looking top and bottom". She said yes to the change below.
+- Ready to pay (one booking, and a package's combined one): Voucher takes Stripe's place in the buttons. It opens the same Use voucher search. Back, or using the voucher, returns to Ready to pay with what is still owing; when nothing is owing the usual Fully paid box shows.
+- 'Ready to pay' and 'Use voucher' are teal headings at the top of the panel. Back is a big button fixed at the bottom; the part between scrolls.
+- Package: the voucher comes off the whole package's owing, shared over its games (saved by psaBkApplyAdj, as This sale already did), so nothing is lost when it is worth more than one game.
+- Fixed on the way: taking a voucher off, or undoing a payment, on a package's screen now shows straight away. Before, the screen didn't change until the package was reopened.
+- Stripe is only off that one row of buttons, with Keren's yes. It stays for deposits, Split, the sale screen, product sales and refunds, and old Stripe payments still show. PoLi stays. No database change.
+
 ## See password on every sign-in screen (25 Dec 2026)
 btb_password.js 1.1.0, front_desk 1.14.2, help.html, manuals/staff-guide.md, manuals/technical-guide.md; every staff page's btb_password.js link moved to ?v=1.1.0 (no other change, BUILD_VERSIONs unchanged)
 - Keren: "Can you add see password to login screen". A "See password" / "Hide password" button now sits under the password box on all 17 staff sign-in screens, on the "Choose a new password" screen (one button for both boxes) and on the front desk's "Make the front desk login" box.

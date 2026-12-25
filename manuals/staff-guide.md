@@ -53,7 +53,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Pick a day to see its bookings. Bookings at the same time are grouped under one time label.
 - Each day has a teal header; today has a dark bar on the left.
 - Booking cards show the game, time, customer first name, players, game master, tags (Birthday, Corporate…) and a payment badge.
-- Payment badge: "Paid", or a red "$X owing". Part-paid bookings also show "✓ $35 paid". Tap the red badge to open the POS on that booking, ready to pay.
+- Payment badge: "Paid", or a red "$X owing". Part-paid bookings also show "✓ $35 paid". Tap the red badge to open the POS on that booking, on Ready to pay. A Voucher button is there too.
 - Room tags on today's cards: red "Not reset" / green "✓ Reset", red "Not set up" / green "✓ Set up". Tap a red tag to open that room's checklist.
 - "▶ Run game" shows from 30 minutes before a game until it ends; it opens the game in Control Room.
 - Waitlist requests show yellow with a WAITLIST badge. Booking requests (waiting for a game master) show purple "🙋 REQUEST — finding a GM". Time requests show light blue "⏰ TIME REQUEST". Group requests show "👥 Group request — not confirmed yet".
@@ -150,6 +150,9 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Bookings list (today first, search). Open one to see the price, deposit, payments and what's left.
 - Players − / + changes what's owed and saves straight away.
 - Record a payment, Deposit received (amount, date, method, bank reference), Give a refund (amount, how, reason).
+- Ready to pay: type the amount, pick Cash, Eftpos, PoLi, Bank or Invoice, then Record. The big Back button is at the bottom of the screen. (Stripe isn't on this screen from 25 Dec 2026; it's still there for deposits, Split and shop sales.)
+- Use a voucher: tap Voucher on Ready to pay (or the orange Use voucher tile). Type the code, or the buyer's or recipient's name, then pick it or tap Apply. From Ready to pay, it comes back there showing what's still owing. If nothing is owing, the green Fully paid box shows.
+- A voucher on a package comes off the whole package and is shared over its games, so it can show as a line on more than one game. To take it off again, tap × on every one of those lines. To use a voucher on one game only, tap that game's name first.
 - Split: each person pays their share or an amount, by any method, with their own receipt. Earlier deposits count as players already paid.
 - Add a product, vouchers, money off (with your PIN), add money.
 - Group bookings and packages pay as one bill; "+ Add item" adds another room, VR or café.
