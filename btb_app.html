@@ -2793,7 +2793,7 @@ function buildGroupReqCard(g){
       <span style="font-size:17px;font-weight:700;color:#111827">${fmt12(g.time||'00:00')} · ${g.rooms} rooms</span>
     </div>
     <div style="font-size:15px;font-weight:700;color:#111827">${escapeHtml(g.customer||'Customer')}</div>
-    <div style="font-size:13px;color:#374151;margin:2px 0 6px">${g.phone?`<a href="tel:${escapeHtml(g.phone.replace(/[^\d+]/g,''))}" style="color:#0f766e">${escapeHtml(g.phone)}</a>`:''}${g.phone&&g.email?' · ':''}${g.email?`<a href="mailto:${escapeHtml(g.email)}" style="color:#0f766e">${escapeHtml(g.email)}</a>`:''}</div>
+    <div style="font-size:13px;color:#374151;margin:2px 0 6px">${g.phone?`<a href="tel:${escapeHtml(g.phone.replace(/[^\d+]/g,''))}" style="color:#0f766e">${escapeHtml(g.phone)}</a>`:''}${g.phone&&g.email?' · ':''}${g.email?`<a href="#" role="button" title="Email from the app" onclick="emailGroupRequest('${g.gid}');return false" style="color:#0f766e">${escapeHtml(g.email)}</a>`:''}</div>
     ${g.occasion?`<div style="font-size:13px;color:#374151">Occasion: ${escapeHtml(g.occasion)}${g.special?' — '+escapeHtml(g.special):''}</div>`:''}
     ${lines.map(l=>`<div style="font-size:13px;color:#374151;white-space:pre-wrap">${escapeHtml(l)}</div>`).join('')}
     <div style="font-size:11px;color:#9a3412;margin-top:4px">Sent in ${escapeHtml(recv)}${ref?' · '+escapeHtml(ref):''}</div>
@@ -3403,6 +3403,11 @@ function emailCustomer(id){
   // v16.16.0: the client page's email box, sent from the app (was: the device's own mail program)
   const day=`${b.year}-${String(b.month).padStart(2,'0')}-${String(b.date).padStart(2,'0')}`;
   btbEmail.open({clientId:b.clientId,email:b.customerEmail,name:b.customer,bookingKey:b.groupId?b.groupId+'|'+day:b.id});
+}
+// v16.16.0: a group request that isn't booked yet, both looks
+function emailGroupRequest(gid){
+  const g=groupRequests.find(x=>x.gid===gid);if(!g||!g.email)return;
+  btbEmail.open({clientId:g.clientId,email:g.email,name:g.customer});
 }
 function toggleExpandFromMenu(id){closeBookingActions();togglePanel(id)}
 // Deep-links to this booking's dashboard in control_room.html (same folder),

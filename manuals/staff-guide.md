@@ -158,7 +158,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - 5 wrong codes means a 15 minute wait. Never share the square or a code with anyone.
 
 ### Sending an email to a client
-- Start from the client's page, or press Email in a booking's 3-dot menu. Both open the same box.
+- Start from the client's page, or press Email in a booking's 3-dot menu. Both open the same box. Pressing the email address at the top of the client's page opens it too.
 - Pick a template, or tick paragraphs to build a message. A ticked paragraph goes where your cursor is.
 - First name, game, date, time and players fill in from the client's next booking. It won't send while a field is still blank.
 - Save sets of ticks as ready-made emails. Owners and managers can edit the paragraphs.

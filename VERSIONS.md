@@ -7,9 +7,11 @@ Newest entry per file goes at the top of that file's list.
 ---
 
 ## Email on a booking sends from the app (26 Dec 2026)
-btb_email_box.js 1.0.0 (new), btb_app 16.16.0, btb_calendar_new.js 1.1.1, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+btb_email_box.js 1.0.0 (new), btb_app 16.16.0, btb_calendar_new.js 1.1.1, clients 1.5.42, clients_mobile 1.3.35, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "3dot menu and email on customer booking tries to open outlook but it needs to use the email in the profile via resend."
-- Email in a booking's 3-dot menu, in both looks, and on a group request in the new look, opens the same email box as the customer's page: paragraphs, templates, booking and voucher details. It starts with the subject "Your booking at Beyond the Box" and "Hi" with their first name, as before.
+- Email in a booking's 3-dot menu, in both looks, and on a group request in both looks, opens the same email box as the customer's page: paragraphs, templates, booking and voucher details. It starts with the subject "Your booking at Beyond the Box" and "Hi" with their first name, as before.
+- Keren: "Also check for other things like this". Every staff page was checked. Pressing the email address at the top of a customer's page (Clients and Client Inbox) now opens the Email box on that page. No staff page opens the device's mail program any more.
+- Still opens the phone's own messages, because the app can't send texts: Text on a booking (new look) and Text invoice form.
 - Nothing is sent until Send email is pressed. The email goes out from enquiries@mail.btbescaperooms.co.nz and is saved on the customer's page.
 - Only logins that can already email from a customer's page can use it. Others see "Your login can't email customers. Please ask Keren or Joolz."
 - Closing a started email asks before it is lost.

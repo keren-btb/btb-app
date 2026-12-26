@@ -703,7 +703,7 @@ const GO={
  res:id=>box('res',id),chg:id=>box('chg',id),can:id=>box('can',id),group:id=>{if(sheet)close();startAddToGroup(id)},
  tacc:id=>answerTimeRequest(id,'accept'),tsug:id=>answerTimeRequest(id,'suggest'),tdec:id=>answerTimeRequest(id,'decline'),wyes:id=>confirmWaitlistBooking(id),wno:id=>removeWaitlist(id),
  hedit:id=>startHireEdit(id),hcan:id=>cancelHire(id),gbook:id=>{if(sheet)close();bookGroupRequest(id)},gclose:id=>closeGroupRequest(id),
- gcall:id=>{const g=groupRequests.find(x=>x.gid===id);if(g)location.href='tel:'+g.phone.replace(/[^\d+]/g,'')},gmail:id=>{const g=groupRequests.find(x=>x.gid===id);if(g)btbEmail.open({clientId:g.clientId,email:g.email,name:g.customer})},
+ gcall:id=>{const g=groupRequests.find(x=>x.gid===id);if(g)location.href='tel:'+g.phone.replace(/[^\d+]/g,'')},gmail:id=>emailGroupRequest(id),
  medit:id=>{if(sheet)close();openMeetForm(id)},mcan:id=>cancelMeeting(id),unlock:()=>window.btbPast&&btbPast.open(),
  bpage:()=>window.open('../book/booking_widget.html','_blank'),gpage:()=>window.open('/book/gift_voucher_request.html','_blank'),out:()=>doLogout()
 };
