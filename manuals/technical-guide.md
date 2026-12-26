@@ -60,6 +60,9 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - sw.js + manifest.json: installable app and phone notifications (VAPID keys are Supabase secrets).
 - Error logger (copied into each page): sends uncaught errors to error_logs, shown in Settings › Errors (max 20 per page load).
 
+### My week: Copy to next week (26 Dec 2026, staff_portal 2.14.0)
+- `weekCopyStart()` compares the shown week with the one after and lists the days that differ. `weekCopyGo('will')` writes them and `weekCopyGo('was')` is Undo. A changed day copies as a changed day (staff_free_times scope 'date' plus staff_free_day_overrides); a day on the usual week goes back to the usual week. `weekCopyWrite()` adds the new rows and markers first and removes the old rows last, like the free-time editor.
+
 ### Booking config: unsaved changes (26 Dec 2026, btb_app 16.14.0)
 - The panel's buttons change bookingConfig in memory straight away. `cfgSnap` keeps the panel's fields (`CFG_KEYS`, plus the boxes in `CFG_INPUTS`) as they were when it opened or last saved, and `cfgDirty()` compares them. A new field on this panel must be added to one of those lists, or it won't be noticed.
 - `cfgAsk()` is the Save / Don't save / Stay question. It is asked by `closePanel('pConfig')` and by a click listener on the whole page that catches buttons and links outside the panel, then carries on with the same click. `beforeunload` covers closing and reloading. `cfgUndo()` puts the fields back.

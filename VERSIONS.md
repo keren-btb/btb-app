@@ -6,6 +6,13 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## My week: Copy to next week (26 Dec 2026)
+staff_portal 2.14.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren asked for the week of 4 January to be copied into the week after, then said yes to a button for it.
+- Staff Portal > My week has Copy to next week. It lists each day that will change, with what is there now, and copies nothing until you press Copy. Then it shows the week it went into, with Undo.
+- It copies free times only, for the person being shown. Shifts, games and calendar items are not touched, and days that already match are left alone. Everyone has the button for their own week; owners for anyone's.
+- No database change.
+
 ## Booking config: Save at the top, and no leaving with changes not saved (26 Dec 2026)
 btb_app 16.14.0, btb_app.css, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren took Fri 1 Jan off the closed days but it never saved, because Save config was at the bottom: "save needs to be further up - and doesn't let you leave page until you save or say don't save".
