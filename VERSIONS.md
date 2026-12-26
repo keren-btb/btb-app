@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Booking page: date and time no longer overlap with bigger text (27 Dec 2026)
+booking_widget 1.8.12
+- Keren's phone (bigger text size) showed the ticket's date and time running into each other ("Sun 27 Dec" over "1:30 PM"). She said "Put it live".
+- The date, time and cost now wrap onto a second line inside their own box instead of spilling over. Nothing removed.
+
 ## Booking page tries again by itself before showing a message (26 Dec 2026)
 booking_widget 1.8.11, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "make booking page try again before telling users".
