@@ -17,6 +17,13 @@ btb_email_box.js 1.0.0 (new), btb_app 16.16.0, btb_calendar_new.js 1.1.1, client
 - Closing a started email asks before it is lost.
 - No database or server change.
 
+## Changing players keeps the booked price (26 Dec 2026)
+pos 1.13.2, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Players − / + moved the total by today's price list, so a booking made at an older price came out wrong (The Cube booked for 4 at $35 went to $112 for 3). Keren picked Option A: the list price when the new group size has its own price, otherwise the booked price per person.
+- Works the same on the Bookings screen and on a booking in This sale, going up or down. Add-ons, vouchers and money off stay on. Going back to the first number gives the first price.
+- Also fixed: with a voucher for 4 and only 3 players, pressing − then + left $35 owing. Two quick taps could take a player's price off twice.
+- Nothing removed. No database change.
+
 ## Booked price on each game's line (26 Dec 2026)
 pos 1.13.1, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "Yes, fix the prices". A package booked at The Cube's old price showed today's price on its line ($148) while the total was right ($140 for that game).

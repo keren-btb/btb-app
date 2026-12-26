@@ -187,6 +187,8 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 ### Bookings in the POS
 - Bookings list (today first, search). Open one to see the price, deposit, payments and what's left.
 - Players − / + changes what's owed and saves straight away.
+- Which price Players − / + uses (from 26 Dec 2026): if the new group size has its own price on the price list, that price. If not, the price per person they booked at, even if the list has changed since. Example: The Cube booked for 4 at $35 each ($140) becomes $120 for 3, because 3 people have their own price of $40 each.
+- If fewer people come than a voucher was for, the voucher's line shows only what it covers. Add the person back and it covers them again.
 - Each game's line shows the price it was booked at, even if the price list has changed since. The lines on screen and on the emailed receipt add up to the total. (From 26 Dec 2026.)
 - Record a payment, Deposit received (amount, date, method, bank reference), Give a refund (amount, how, reason).
 - Ready to pay: type the amount, pick Cash, Eftpos, PoLi, Bank or Invoice, then Record. The big Back button is at the bottom of the screen. (Stripe isn't on this screen from 25 Dec 2026; it's still there for deposits, Split and shop sales.)
