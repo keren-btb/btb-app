@@ -6,6 +6,16 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## The calendar opens faster (27 Dec 2026)
+btb_app 16.17.0, help.html, manuals/technical-guide.md
+- Keren: "check speed when opening app. Calendar view especially needs to open super fast", then "Add it now".
+- Bookings are asked for as soon as the page starts to load, not after all of it has loaded. If the login needs renewing, that starts straight away too.
+- Bookings, meetings, group requests and invoices are asked for at the same time. Before, half of them waited for the bookings.
+- The calendar shows as soon as those are in. Room tags (reset, set up, shut down) and Played before fill in just after, and wait if someone is typing.
+- Changing month is quicker in the same way.
+- "Opening your calendar" shows while it opens, instead of a blank page.
+- Same information, same screens. Nothing removed. No database change.
+
 ## Booking page: date and time no longer overlap with bigger text (27 Dec 2026)
 booking_widget 1.8.12
 - Keren's phone (bigger text size) showed the ticket's date and time running into each other ("Sun 27 Dec" over "1:30 PM"). She said "Put it live".
