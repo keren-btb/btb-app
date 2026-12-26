@@ -478,7 +478,7 @@ const H = (k) => {
 // v1.0.25: time requests (asked-for times not yet confirmed) are left out too
 function isRealBooking(b){return !['cancelled','enquiry','abandoned','waitlist','requested','group_request','time_request'].includes(b.status)}
 function isNoShow(b){return !!b.no_show||b.status==='no_show'}
-const BUILD_VERSION = '1.0.29'; // v1.0.29 (26 Dec 2026): code lock on past customers (btb_past_lock.js). Old bookings of locked customers show '🔒 Past customer'; all figures stay the same. Nothing removed. | v1.0.28: If part of a report doesn't load, a red banner says which part and that totals may be too low; tap it to try again (before, it quietly showed $0). | v1.0.25: Time requests no longer count as bookings or revenue. Bookings list leaves out unfinished online bookings, requests and waitlist entries (cancelled ones are still listed, marked Cancelled), and Total bookings / Total players count real bookings only. Customers counts (bookings, total spent, last booking, returning clients) use real bookings only, and 'New this period' uses the NZ date the client was added. Payments: money given back shows as Refund, and a note says payments are shown on the game's date. | v1.0.24: 'Sales with comments' shows just the comment for a sale split between people on the POS (the split details aren't shown as part of the comment). | v1.0.23: v1.0.23: Products report has a 'Sales with comments' table — each POS sale with a comment (date, items, total, how paid, who sold it, the comment). | v1.0.22: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.0.21: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.0.20: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.0.19: requests (not yet confirmed), waitlist entries and group placeholders no longer count as revenue or bookings; no-shows are recognised by the no-show tick. // v1.0.18: Payments list shows a deposit on the date it was received (and its bank reference) when that was recorded.
+const BUILD_VERSION = '1.0.30'; // v1.0.30 (26 Dec 2026): safer display of customer text in the tables. Looks and works the same. | v1.0.29 (26 Dec 2026): code lock on past customers (btb_past_lock.js). Old bookings of locked customers show '🔒 Past customer'; all figures stay the same. Nothing removed. | v1.0.28: If part of a report doesn't load, a red banner says which part and that totals may be too low; tap it to try again (before, it quietly showed $0). | v1.0.25: Time requests no longer count as bookings or revenue. Bookings list leaves out unfinished online bookings, requests and waitlist entries (cancelled ones are still listed, marked Cancelled), and Total bookings / Total players count real bookings only. Customers counts (bookings, total spent, last booking, returning clients) use real bookings only, and 'New this period' uses the NZ date the client was added. Payments: money given back shows as Refund, and a note says payments are shown on the game's date. | v1.0.24: 'Sales with comments' shows just the comment for a sale split between people on the POS (the split details aren't shown as part of the comment). | v1.0.23: v1.0.23: Products report has a 'Sales with comments' table — each POS sale with a comment (date, items, total, how paid, who sold it, the comment). | v1.0.22: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.0.21: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.0.20: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.0.19: requests (not yet confirmed), waitlist entries and group placeholders no longer count as revenue or bookings; no-shows are recognised by the no-show tick. // v1.0.18: Payments list shows a deposit on the date it was received (and its bank reference) when that was recorded.
 
 // Previous build: 1.0.17 — // v1.0.17: Phone layout — menu is a slim icon bar that opens over the page.
 
@@ -896,7 +896,7 @@ function renderRevenue(){
       <td><span class="badge ${t.type==='Booking'?'badge-green':t.type==='Voucher'?'badge-purple':'badge-amber'}">${t.type}</span></td>
       <td>${escapeHtml(t.customer)}</td>
       <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis" title="${escapeHtml(t.details)}">${escapeHtml(t.details)}</td>
-      <td><span class="method-pill mp-${t.method}">${METHOD_LABELS[t.method]||t.method}</span></td>
+      <td><span class="method-pill mp-${escapeHtml(t.method)}">${escapeHtml(METHOD_LABELS[t.method]||t.method)}</span></td>
       <td>${fmtMoney(t.total)}</td>
       <td><span class="badge ${t.status==='paid'||t.status==='confirmed'||t.status==='completed'?'badge-green':'badge-amber'}">${t.status}</span></td>
     </tr>`).join(''):'<tr><td colspan="7" style="text-align:center;color:#4b5563;padding:24px">No transactions in this period.</td></tr>';
@@ -986,9 +986,9 @@ function renderPayments(){
     <td style="font-size:11px;color:var(--muted)">${t.booking?t.booking.slice(0,8)+'…':'—'}</td>
     <td>${escapeHtml(t.game)}</td>
 <td>${escapeHtml(t.customer)}</td>
-<td><span class="method-pill mp-${t.method}">${METHOD_LABELS[t.method]||t.method}</span></td>
+<td><span class="method-pill mp-${escapeHtml(t.method)}">${escapeHtml(METHOD_LABELS[t.method]||t.method)}</span></td>
     <td>${fmtMoney(t.amount)}</td>
-    <td><span class="badge ${t.type==='Invoice (pending)'?'badge-amber':t.type==='Refund'?'badge-red':'badge-green'}">${t.type}</span></td>
+    <td><span class="badge ${t.type==='Invoice (pending)'?'badge-amber':t.type==='Refund'?'badge-red':'badge-green'}">${escapeHtml(t.type)}</span></td>
   </tr>`).join(''):'<tr><td colspan="7" style="text-align:center;color:#4b5563;padding:24px">No transactions in this period.</td></tr>';
 
   lastCSVData=txns.map(t=>({Date:t.date,Game:t.game,Customer:t.customer,Method:METHOD_LABELS[t.method]||t.method,Amount:t.amount.toFixed(2),Type:t.type}));
@@ -1006,7 +1006,7 @@ function renderBookings(){
 
   const sel=document.getElementById('bk-game-filter');
   const games=[...new Set(listed.map(b=>b.game_name))].sort();
-  sel.innerHTML='<option value="">All games</option>'+games.map(g=>`<option value="${g}">${g}</option>`).join('');
+  sel.innerHTML='<option value="">All games</option>'+games.map(g=>`<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
 
   const total=confirmed.length;
   const completed=confirmed.filter(b=>b.status==='completed'||b.done).length;
@@ -1112,7 +1112,7 @@ function renderBySlot(){
       <td>${bySlot[s].count}</td>
       <td>${bySlot[s].players}</td>
       <td>${fmtMoney(bySlot[s].revenue)}</td>
-      <td>${topGame?topGame[0]:'—'}</td>
+      <td>${topGame?escapeHtml(topGame[0]):'—'}</td>
     </tr>`;
   }).join('');
 
@@ -1144,7 +1144,7 @@ function renderOccasions(){
   makeChart('occRevChart','bar',occs.map(o=>o[0]),[{data:occs.map(o=>o[1].revenue),backgroundColor:'rgba(7,180,197,0.7)',borderRadius:4}]);
 
   document.getElementById('occ-tbody').innerHTML=occs.map(([o,d])=>`<tr>
-    <td>${o}</td><td>${d.count}</td>
+    <td>${escapeHtml(o)}</td><td>${d.count}</td>
     <td>${total?Math.round(d.count/total*100):0}%</td>
     <td>${fmtMoney(d.revenue)}</td>
     <td>${d.count?(d.players/d.count).toFixed(1):'—'}</td>
@@ -1282,10 +1282,10 @@ function renderStaffBookings(){
   makeChart('stChart','bar',rows.map(r=>r.name),[{data:rows.map(r=>r.count),backgroundColor:'rgba(7,180,197,0.7)',borderRadius:4}]);
 
   document.getElementById('st-tbody').innerHTML=rows.length?rows.map(r=>`<tr>
-    <td><strong>${r.name}</strong></td>
+    <td><strong>${escapeHtml(r.name)}</strong></td>
     <td>${r.count}</td>
     <td>${r.players}</td>
-    <td>${Object.entries(r.games).sort((a,b)=>b[1]-a[1]).map(([g,c])=>`${g} (${c})`).join(', ')}</td>
+    <td>${Object.entries(r.games).sort((a,b)=>b[1]-a[1]).map(([g,c])=>`${escapeHtml(g)} (${c})`).join(', ')}</td>
   </tr>`).join(''):'<tr><td colspan="4" style="text-align:center;color:#4b5563;padding:24px">No staff bookings data.</td></tr>';
 
   lastCSVData=rows.map(r=>({Name:r.name,Bookings:r.count,Players:r.players,Games:Object.entries(r.games).map(([g,c])=>`${g}:${c}`).join('|')}));
@@ -1383,7 +1383,7 @@ function renderProducts(){
   makeChart('prodChart','bar',top10.map(r=>r.name),[{data:top10.map(r=>r.revenue),backgroundColor:'rgba(7,180,197,0.7)',borderRadius:4}],{extra:{indexAxis:'y'}});
 
   document.getElementById('prod-tbody').innerHTML=rows.length?rows.map(r=>`<tr>
-    <td><strong>${r.name}</strong></td>
+    <td><strong>${escapeHtml(r.name)}</strong></td>
     <td>${r.category||'—'}</td>
     <td>${r.units}</td>
     <td>${fmtMoney(r.revenue)}</td>

@@ -6,6 +6,13 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Wishlist form saves again, and safer display of customer text (26 Dec 2026)
+pos 1.13.3, reports 1.0.30, btb_app 16.16.1, sql/2026-12-26_wishlist_form_saves_again.sql, help.html, manuals/technical-guide.md
+- Keren: "Yes, put both live".
+- Game wishlist form: requests save again and show on the customer's page. This part is in the database and is already live.
+- POS, Reports and the old calendar's Schedule list: safer display of customer text. They look and work the same.
+- Nothing removed.
+
 ## Email on a booking sends from the app (26 Dec 2026)
 btb_email_box.js 1.0.0 (new), btb_app 16.16.0, btb_calendar_new.js 1.1.1, clients 1.5.42, clients_mobile 1.3.35, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "3dot menu and email on customer booking tries to open outlook but it needs to use the email in the profile via resend."
