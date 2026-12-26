@@ -6,6 +6,14 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Take money off a whole package (26 Dec 2026)
+pos 1.13.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren couldn't find money off on a package's screen: "yes add money off to package, we might generally want to take money off. I know that if I want to take a person off I go into the game itself."
+- A package's screen has a red Take money off (whole package). Same rules as one booking: a reason, never more than the total, your name and PIN, and a warning if the customer has now paid too much. The big Back is at the bottom, and it asks before you leave with it half typed.
+- It shows as one line on the package and on the receipt, with who gave it. × puts all of it back.
+- It comes off the game owing the most first. Tapping a game's name still opens it by itself for players, waiver, voucher, or money off that game only.
+- Nothing removed. No database change.
+
 ## Asks before you leave without saving, on every staff page (26 Dec 2026)
 btb_unsaved.js 1.0.0 (new), btb_app 16.15.0, staff_portal 2.15.0, task_hub 2.22.0, pos 1.12.2, front_desk 1.14.4, clients 1.5.41, clients_mobile 1.3.34, client_profile 1.1.11, invoices 1.8.9, receipt_capture 1.3.3, site_rooms 1.0.7, site_faqs 1.0.9, site_reviews 1.0.9, smart_devices 1.0.4, control_room, btb_app.css, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "check all pages where i change things and do warning for leaving page without saving".

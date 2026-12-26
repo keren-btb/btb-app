@@ -191,6 +191,9 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - A voucher on a package comes off the whole package and is shared over its games, so it can show as a line on more than one game. To take it off again, tap × on every one of those lines. To use a voucher on one game only, tap that game's name first.
 - Split: each person pays their share or an amount, by any method, with their own receipt. Earlier deposits count as players already paid.
 - Add a product, vouchers, money off (with your PIN), add money.
+- Take money off a whole package: open the package and tap the red Take money off (whole package). Type the reason and the amount, tap Apply discount, then tap your name and type your PIN. It shows as one line on the package and on the receipt. Tap × on that line to put all of it back. It can't be more than the package's total. (From 26 Dec 2026.)
+- To take money off just one game, or to change its players, tap that game's name on the package first.
+- If you take off more than is still owing, it tells you how much the customer has paid over. To give that back, tap the game it names and use Give a refund.
 - Group bookings and packages pay as one bill; "+ Add item" adds another room, VR or café.
 - When fully paid, a green box offers to email the receipt. Receipts list every way it was paid.
 - Every emailed receipt shows BtB's GST number (132-864-330), the GST included in the total (15%) and a line saying GST is included, so businesses can claim the GST back (from 23 Dec 2026).
