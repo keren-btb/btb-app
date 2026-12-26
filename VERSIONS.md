@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Booking page: date and time no longer overlap with bigger text (26 Dec 2026)
+booking_widget 1.8.11
+- Keren's phone (bigger text size) showed the ticket's date and time running into each other ("Sun 27 Dec" over "1:30 PM").
+- The date, time and cost now wrap onto a second line inside their own box instead of spilling over. Nothing removed.
+
 ## Changing players keeps the booked price (26 Dec 2026)
 pos 1.13.2, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Players − / + moved the total by today's price list, so a booking made at an older price came out wrong (The Cube booked for 4 at $35 went to $112 for 3). Keren picked Option A: the list price when the new group size has its own price, otherwise the booked price per person.
