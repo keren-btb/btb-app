@@ -187,12 +187,16 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 ### Bookings in the POS
 - Bookings list (today first, search). Open one to see the price, deposit, payments and what's left.
 - Players − / + changes what's owed and saves straight away.
+- Each game's line shows the price it was booked at, even if the price list has changed since. The lines on screen and on the emailed receipt add up to the total. (From 26 Dec 2026.)
 - Record a payment, Deposit received (amount, date, method, bank reference), Give a refund (amount, how, reason).
 - Ready to pay: type the amount, pick Cash, Eftpos, PoLi, Bank or Invoice, then Record. The big Back button is at the bottom of the screen. (Stripe isn't on this screen from 25 Dec 2026; it's still there for deposits, Split and shop sales.)
 - Use a voucher: tap Voucher on Ready to pay (or the orange Use voucher tile). Type the code, or the buyer's or recipient's name, then pick it or tap Apply. From Ready to pay, it comes back there showing what's still owing. If nothing is owing, the green Fully paid box shows.
 - A voucher on a package comes off the whole package and is shared over its games, so it can show as a line on more than one game. To take it off again, tap × on every one of those lines. To use a voucher on one game only, tap that game's name first.
 - Split: each person pays their share or an amount, by any method, with their own receipt. Earlier deposits count as players already paid.
 - Add a product, vouchers, money off (with your PIN), add money.
+- Take money off a whole package: open the package and tap the red Take money off (whole package). Type the reason and the amount, tap Apply discount, then tap your name and type your PIN. It shows as one line on the package and on the receipt. Tap × on that line to put all of it back. It can't be more than the package's total. (From 26 Dec 2026.)
+- To take money off just one game, or to change its players, tap that game's name on the package first.
+- If you take off more than is still owing, it tells you how much the customer has paid over. To give that back, tap the game it names and use Give a refund.
 - Group bookings and packages pay as one bill; "+ Add item" adds another room, VR or café.
 - When fully paid, a green box offers to email the receipt. Receipts list every way it was paid.
 - Every emailed receipt shows BtB's GST number (132-864-330), the GST included in the total (15%) and a line saying GST is included, so businesses can claim the GST back (from 23 Dec 2026).
