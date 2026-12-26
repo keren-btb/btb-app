@@ -6,6 +6,15 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Email on a booking sends from the app (26 Dec 2026)
+btb_email_box.js 1.0.0 (new), btb_app 16.16.0, btb_calendar_new.js 1.1.1, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "3dot menu and email on customer booking tries to open outlook but it needs to use the email in the profile via resend."
+- Email in a booking's 3-dot menu, in both looks, and on a group request in the new look, opens the same email box as the customer's page: paragraphs, templates, booking and voucher details. It starts with the subject "Your booking at Beyond the Box" and "Hi" with their first name, as before.
+- Nothing is sent until Send email is pressed. The email goes out from enquiries@mail.btbescaperooms.co.nz and is saved on the customer's page.
+- Only logins that can already email from a customer's page can use it. Others see "Your login can't email customers. Please ask Keren or Joolz."
+- Closing a started email asks before it is lost.
+- No database or server change.
+
 ## Asks before you leave without saving, on every staff page (26 Dec 2026)
 btb_unsaved.js 1.0.0 (new), btb_app 16.15.0, staff_portal 2.15.0, task_hub 2.22.0, pos 1.12.2, front_desk 1.14.4, clients 1.5.41, clients_mobile 1.3.34, client_profile 1.1.11, invoices 1.8.9, receipt_capture 1.3.3, site_rooms 1.0.7, site_faqs 1.0.9, site_reviews 1.0.9, smart_devices 1.0.4, control_room, btb_app.css, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "check all pages where i change things and do warning for leaving page without saving".

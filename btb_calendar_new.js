@@ -1,4 +1,5 @@
-// btb_calendar_new.js v1.1.0 (26 Dec 2026): smaller all over, after Keren saw it on her phone, with Small, Medium or Big in My view; the green $ says
+// btb_calendar_new.js v1.1.1 (26 Dec 2026): Email opens the client page's email box (btb_email_box.js) and sends from the app, not the device's mail program.
+// v1.1.0 (26 Dec 2026): smaller all over, after Keren saw it on her phone, with Small, Medium or Big in My view; the green $ says
 // how a booking was paid ("Paid by voucher"); a week across two months shows both names.
 // v1.0.0 (26 Dec 2026): the new calendar look, on the real bookings.
 // Keren built this look as a mockup on 26 Dec 2026 (looks D to G mixed) and asked for it live: "I want to make this page live
@@ -16,7 +17,7 @@
 // - My view, the chosen buttons and which new bookings you've seen are kept per login on the device.
 (function(){
 if(window.__btbNew)return;window.__btbNew=true;
-const VERSION='1.1.0',LOOK='btb_look';
+const VERSION='1.1.1',LOOK='btb_look';
 let root=null,host=null,live=false;
 const $=i=>root.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -695,7 +696,6 @@ function build(){
 
 /* ---- what each button does. Saves all go through the old calendar's own functions ---- */
 const bk=id=>bookings.find(b=>b.id===id);
-const mailto=(e,n)=>{location.href=`mailto:${e}?subject=${encodeURIComponent('Your booking at Beyond the Box')}&body=${encodeURIComponent(`Hi ${n||''},\n\n`)}`};
 const GO={
  call:id=>callCustomer(id),text:id=>{const b=bk(id);if(b?.customerPhone)location.href='sms:'+String(b.customerPhone).replace(/[^\d+]/g,'')},email:id=>emailCustomer(id),
  pos:id=>openInPOS(id),pay:id=>openInPOS(id,true),inv:id=>window.open('invoices.html?booking='+encodeURIComponent(id),'_blank'),tinv:id=>textInvoiceForm(id),conf:id=>openConfirmEmail(id),
@@ -703,7 +703,7 @@ const GO={
  res:id=>box('res',id),chg:id=>box('chg',id),can:id=>box('can',id),group:id=>{if(sheet)close();startAddToGroup(id)},
  tacc:id=>answerTimeRequest(id,'accept'),tsug:id=>answerTimeRequest(id,'suggest'),tdec:id=>answerTimeRequest(id,'decline'),wyes:id=>confirmWaitlistBooking(id),wno:id=>removeWaitlist(id),
  hedit:id=>startHireEdit(id),hcan:id=>cancelHire(id),gbook:id=>{if(sheet)close();bookGroupRequest(id)},gclose:id=>closeGroupRequest(id),
- gcall:id=>{const g=groupRequests.find(x=>x.gid===id);if(g)location.href='tel:'+g.phone.replace(/[^\d+]/g,'')},gmail:id=>{const g=groupRequests.find(x=>x.gid===id);if(g)mailto(g.email,g.customer)},
+ gcall:id=>{const g=groupRequests.find(x=>x.gid===id);if(g)location.href='tel:'+g.phone.replace(/[^\d+]/g,'')},gmail:id=>{const g=groupRequests.find(x=>x.gid===id);if(g)btbEmail.open({clientId:g.clientId,email:g.email,name:g.customer})},
  medit:id=>{if(sheet)close();openMeetForm(id)},mcan:id=>cancelMeeting(id),unlock:()=>window.btbPast&&btbPast.open(),
  bpage:()=>window.open('../book/booking_widget.html','_blank'),gpage:()=>window.open('/book/gift_voucher_request.html','_blank'),out:()=>doLogout()
 };

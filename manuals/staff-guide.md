@@ -112,6 +112,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 
 ### The booking ⋯ menu
 - Call, Email, Customer details.
+- Email (from 26 Dec 2026): opens the same email box as the customer's page, over the calendar. It goes from Beyond the Box, not your own mail app, and is saved on the customer's page. Nothing is sent until you press Send email. If your login can't email customers, it says to ask Keren or Joolz.
 - Reschedule (date and time, with the clash warning).
 - Cancel booking (optionally emails the customer, noted on their client record).
 - Change game / split rooms: change to another game (price recalculated), or split into two linked rooms with their own game, players and start time.
@@ -157,6 +158,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - 5 wrong codes means a 15 minute wait. Never share the square or a code with anyone.
 
 ### Sending an email to a client
+- Start from the client's page, or press Email in a booking's 3-dot menu. Both open the same box.
 - Pick a template, or tick paragraphs to build a message. A ticked paragraph goes where your cursor is.
 - First name, game, date, time and players fill in from the client's next booking. It won't send while a field is still blank.
 - Save sets of ticks as ready-made emails. Owners and managers can edit the paragraphs.
