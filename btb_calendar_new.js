@@ -1,4 +1,5 @@
-// btb_calendar_new.js v1.1.1 (26 Dec 2026): Email opens the client page's email box (btb_email_box.js) and sends from the app, not the device's mail program.
+// btb_calendar_new.js v1.1.2 (27 Dec 2026): the calendar isn't shown until its styles are in. On a slow connection it showed for a moment as a page of plain boxes.
+// v1.1.1 (26 Dec 2026): Email opens the client page's email box (btb_email_box.js) and sends from the app, not the device's mail program.
 // v1.1.0 (26 Dec 2026): smaller all over, after Keren saw it on her phone, with Small, Medium or Big in My view; the green $ says
 // how a booking was paid ("Paid by voucher"); a week across two months shows both names.
 // v1.0.0 (26 Dec 2026): the new calendar look, on the real bookings.
@@ -17,7 +18,7 @@
 // - My view, the chosen buttons and which new bookings you've seen are kept per login on the device.
 (function(){
 if(window.__btbNew)return;window.__btbNew=true;
-const VERSION='1.1.1',LOOK='btb_look';
+const VERSION='1.1.2',LOOK='btb_look';
 let root=null,host=null,live=false;
 const $=i=>root.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -691,7 +692,11 @@ function build(){
     <button class="round help" type="button" data-a="help" aria-label="Ask for help">${ic('help',28)}</button><button class="round" id="meBtn" type="button" data-a="me" aria-label="Your profile menu"></button></header>
     <slot name="past"></slot><slot name="timer"></slot><div class="pills" id="pills"></div><main id="main"></main></div>
     <nav class="nav" aria-label="Go to"><div id="nav"></div></nav></div><div id="over"></div><div class="sr" id="live" role="status" aria-live="polite"></div><div class="toast" id="toast" role="status" aria-live="polite"></div></div>`;
-  document.body.appendChild(host);wire();root.querySelector('link').addEventListener('load',()=>{if(live){setSize();hdr(false)}});
+  // v1.1.2: until the styles are in, an 'Opening your calendar' note covers it. If they can't be loaded, or take over 5 seconds, it shows anyway
+  const cover=document.createElement('div');cover.id='ncOpening';cover.setAttribute('role','status');cover.style.cssText='position:fixed;inset:0;z-index:301;background:#f4f6f8;color:#111827;font-family:inherit';
+  cover.innerHTML='<div style="background:#1a1035;color:#fff;font-size:22px;font-weight:800;letter-spacing:2px;text-align:center;padding:16px">BtB APP</div><div style="padding:48px 20px;text-align:center;font-size:17px;font-weight:700">Opening your calendar…</div>';
+  const uncover=()=>{clearTimeout(coverT);cover.remove();host.style.visibility='';if(live){setSize();hdr(false)}},coverT=setTimeout(uncover,5000);
+  host.style.visibility='hidden';document.body.append(host,cover);wire();const css=root.querySelector('link');css.addEventListener('load',uncover);css.addEventListener('error',uncover);
 }
 
 /* ---- what each button does. Saves all go through the old calendar's own functions ---- */
@@ -817,7 +822,7 @@ function enter(){
   if(S.day===undefined){S=fresh();prefs();loadSeen();loaded.add(`${viewYear}-${String(viewMonth).padStart(2,'0')}`);loadTaskAreas().then(redraw);loadFree()}
   if(sc)S.mode='sched';setDay(ymd(viewYear,viewMonth,selectedDate));setSize();draw();hdr(false);if(inForm())forms();poll();
 }
-function away(){if(!live)return;if(sheet)close();live=false;giveBack();document.body.classList.remove('nc-on');document.documentElement.classList.remove('nc-on')}
+function away(){if(!live)return;$f('ncOpening')?.remove();if(sheet)close();live=false;giveBack();document.body.classList.remove('nc-on');document.documentElement.classList.remove('nc-on')}
 function oldLook(){setLook('old');away();O.setView('cal');buildCalendar();updateHeader();showTab('calendar',document.querySelector('.nav-btn[data-tab="calendar"]'))}
 function newLook(){setLook('new');enter()}
 /* Settings keeps the look it has now: it opens on the old page, and Calendar there brings you back here */

@@ -6,6 +6,13 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## No more page of plain boxes while the calendar opens (27 Dec 2026)
+btb_app 16.17.1, btb_calendar_new.js 1.1.2, help.html, manuals/technical-guide.md
+- Keren: "When it was slow, it did seem to show a page of boxes. do you know what that was and why?"
+- The new calendar look was put on the screen before its styles had arrived, so on a slow connection it showed for a moment as plain boxes. Its styles are now fetched early, and "Opening your calendar" stays up until they are in.
+- If the styles can't be loaded, or take over 5 seconds, the calendar shows anyway.
+- Nothing removed.
+
 ## The calendar opens faster (27 Dec 2026)
 btb_app 16.17.0, help.html, manuals/technical-guide.md
 - Keren: "check speed when opening app. Calendar view especially needs to open super fast", then "Add it now".
