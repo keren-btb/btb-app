@@ -138,6 +138,25 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>Unfinished (abandoned) online checkouts are left off the calendar.</li>
 </ul>
 </div>
+<div class="sub"><h3>The new look (from 26 Dec 2026)</h3>
+<ul>
+<li>Press "New look" beside Calendar and Schedule to try it. To go back, press your initial at the top right, then "Old look". It's also at the bottom of More. Your choice is kept on that device, and each person chooses for themselves.</li>
+<li>Both looks show the same bookings. Anything you change in one shows in the other. It's all real, so a saved change is a saved change.</li>
+<li>Dates: tap a day, swipe sideways for the next week, or press "Whole month". A red dot means something new that day.</li>
+<li>Rooms today: a box for each room, with what's happening now and the games still to come. Tap a box for that room's games and checklists. Tap the small plus to quick book. Press "Rooms today" to close or open the boxes. The filter also shows which rooms are free at a time you pick.</li>
+<li>Tickets: one for each booking, written as game, then customer, players and game master. Finished games fold to one line; tap the line to open it.</li>
+<li>The 3 dots under the time open everything: call, text, email, POS, invoice, reschedule, change game, cancel, comments, game masters, tags, and all the customer's details and past games.</li>
+<li>"Reset done" and "Set up done": tap one if it isn't really done. Say what's wrong and who should fix it. They get a notification and the room shows as not done again.</li>
+<li>Search (the magnifying glass): type a page, setting, room, customer, phone number or booking.</li>
+<li>New, at the bottom: booking, package deal, meeting or gift voucher.</li>
+<li>The red number on Calendar counts new bookings you haven't seen and requests waiting for an answer. Press Calendar to go to each one.</li>
+<li>The red question mark asks for help: pick where you are and everyone at work gets an alert.</li>
+<li>My view (your initial, then My view): Full shows everything, Compact shows less, or switch each part on or off. "Your buttons" chooses what's at the top, at the bottom and in More.</li>
+<li>In Compact, small marks replace words: $ is money (red owing, green paid, blue invoiced), the circling arrow is reset, the up or down arrow is set up, the yellow mark is a staff comment and the white mark is a customer's note. Tap one to see its words.</li>
+<li>If your login only shows your own games, you see "My rooms" with just the rooms you're running.</li>
+<li>Settings still opens in the old look. Press Calendar to come back.</li>
+</ul>
+</div>
 <div class="sub"><h3>Quick book</h3>
 <ul>
 <li>Tap a game's icon on the calendar to see that day's open times. Each time has Walk in (book now) and 🔗 Link (email the customer a link locked to that game, day and time, or copy it to text them).</li>
@@ -551,6 +570,18 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>invoice_render.js + invoice_letterhead.png: tax invoice layout.</li>
 <li>sw.js + manifest.json: installable app and phone notifications (VAPID keys are Supabase secrets).</li>
 <li>Error logger (copied into each page): sends uncaught errors to error_logs, shown in Settings › Errors (max 20 per page load).</li>
+</ul>
+</div>
+<div class="sub"><h3>The new calendar look (26 Dec 2026, btb_calendar_new.js and .css, btb_app 16.13.0)</h3>
+<ul>
+<li>A second screen drawn over btb_app.html's calendar. The old calendar's code isn't changed. Switch: localStorage `btb_look` = `new` or `old`, per device; nothing saved means the old look. The front desk login never gets it.</li>
+<li>It draws from the page's own `bookings`, `meetings`, `groupRequests`, `resetInfo`, `setupInfo` and `shutdownInfo`, and every save calls the page's own functions (toggleGM, saveNote, confirmReschedule and so on). Reset, set-up and shut-down marks are read from the old card's own functions, so the rules live in one place.</li>
+<li>It lives in a shadow root (`#ncHost`), so its styles can't touch other screens. The New booking, Package and Meeting forms, the timer strip and the past-customer bar are the old elements, moved in while it's open and put back on leaving. Reschedule, cancel, change game and edit hire use the old boxes from buildCard and buildHireEditor.</li>
+<li>While it's open it stands in for renderEvents, renderSchedule, setView, scrollDetailsIntoView, showApp and showTab. If one of those is renamed, change the end of btb_calendar_new.js too.</li>
+<li>Kept per login on the device: `btb_nc_view_&lt;user id&gt;` (My view, buttons, room boxes) and `btb_nc_seen_&lt;user id&gt;` (new bookings already seen). It checks for new bookings once a minute.</li>
+<li>Rooms shown: every active escape game and the VR games that can be booked or hired. No box for the cafe or casual VR rides. Short names, order and types are the SN, ORD and KIND lists at the top; a new room works without being added there.</li>
+<li>Sending a reset back adds a cl_runs row noted "Sent back by", as Task Hub does. Sending a set up back reopens that set-up run (as Task Hub's Edit answers does).</li>
+<li>To turn it off for everyone: remove its script line from btb_app.html.</li>
 </ul>
 </div>
 <div class="sub"><h3>Login and session</h3>

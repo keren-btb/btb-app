@@ -6,6 +6,15 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## New calendar look, with a switch back (26 Dec 2026)
+btb_calendar_new.js 1.0.0 (new), btb_calendar_new.css (new), btb_app 16.13.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren mixed looks D to G into a mockup, tweaked it all day, then said "I want to make this page live so that I can work it on real data. I presume we can come back to look i have now if needed".
+- A "New look" button beside Calendar and Schedule opens it. "Old look" is in the new look's profile menu and in More. Each person chooses, on each device. Nobody is moved over: with nothing chosen it's the old look.
+- The old calendar's code is not changed and nothing is removed. Both looks read the same bookings and save through the same functions, so they always agree. The booking, package and meeting forms are the same ones.
+- New in this look: room boxes with every game still to come, a filter for rooms free at a time, search for pages, bookings and customers, My view (Full or Compact), your own buttons, occasion and experience marks, a red number for new bookings and requests, and "Reset done" or "Set up done" can be sent back as not done.
+- Joolz's login starts on Compact with the room boxes closed. Logins that only see their own games get "My rooms" and no free times, because they can't see other people's bookings. The front desk login never sees it.
+- No database change. To turn it off for everyone, take the btb_calendar_new.js line out of btb_app.html.
+
 ## Code lock on past customers (26 Dec 2026)
 btb_past_lock.js 1.0.0 (new), btb_qr.js (new), btb_app 16.12.0, clients 1.5.40, clients_mobile 1.3.33, client_profile 1.1.10, pos 1.12.1, control_room 35, front_desk 1.14.3, reports 1.0.29, invoices 1.8.8, activity_log 1.0.6, btb-admin v35 (edge function), sql/2026-12-26_past_customer_lock.sql, help.html, manuals
 - Keren wants to keep every past customer (past games, how good or fun a group is, birthdays, messages) but safely. She picked Option A, the code lock, and said "Build it".

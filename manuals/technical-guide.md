@@ -60,6 +60,16 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - sw.js + manifest.json: installable app and phone notifications (VAPID keys are Supabase secrets).
 - Error logger (copied into each page): sends uncaught errors to error_logs, shown in Settings › Errors (max 20 per page load).
 
+### The new calendar look (26 Dec 2026, btb_calendar_new.js and .css, btb_app 16.13.0)
+- A second screen drawn over btb_app.html's calendar. The old calendar's code isn't changed. Switch: localStorage `btb_look` = `new` or `old`, per device; nothing saved means the old look. The front desk login never gets it.
+- It draws from the page's own `bookings`, `meetings`, `groupRequests`, `resetInfo`, `setupInfo` and `shutdownInfo`, and every save calls the page's own functions (toggleGM, saveNote, confirmReschedule and so on). Reset, set-up and shut-down marks are read from the old card's own functions, so the rules live in one place.
+- It lives in a shadow root (`#ncHost`), so its styles can't touch other screens. The New booking, Package and Meeting forms, the timer strip and the past-customer bar are the old elements, moved in while it's open and put back on leaving. Reschedule, cancel, change game and edit hire use the old boxes from buildCard and buildHireEditor.
+- While it's open it stands in for renderEvents, renderSchedule, setView, scrollDetailsIntoView, showApp and showTab. If one of those is renamed, change the end of btb_calendar_new.js too.
+- Kept per login on the device: `btb_nc_view_<user id>` (My view, buttons, room boxes) and `btb_nc_seen_<user id>` (new bookings already seen). It checks for new bookings once a minute.
+- Rooms shown: every active escape game and the VR games that can be booked or hired. No box for the cafe or casual VR rides. Short names, order and types are the SN, ORD and KIND lists at the top; a new room works without being added there.
+- Sending a reset back adds a cl_runs row noted "Sent back by", as Task Hub does. Sending a set up back reopens that set-up run (as Task Hub's Edit answers does).
+- To turn it off for everyone: remove its script line from btb_app.html.
+
 ### Login and session
 - Supabase Auth with email and password; a username without @ gets @btbescaperooms.co.nz added.
 - One shared session in localStorage key btb_staff_session across all staff pages.

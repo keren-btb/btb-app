@@ -62,6 +62,23 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Meetings and appointments show on the calendar too; people in a meeting count as busy for online bookings.
 - Unfinished (abandoned) online checkouts are left off the calendar.
 
+### The new look (from 26 Dec 2026)
+- Press "New look" beside Calendar and Schedule to try it. To go back, press your initial at the top right, then "Old look". It's also at the bottom of More. Your choice is kept on that device, and each person chooses for themselves.
+- Both looks show the same bookings. Anything you change in one shows in the other. It's all real, so a saved change is a saved change.
+- Dates: tap a day, swipe sideways for the next week, or press "Whole month". A red dot means something new that day.
+- Rooms today: a box for each room, with what's happening now and the games still to come. Tap a box for that room's games and checklists. Tap the small plus to quick book. Press "Rooms today" to close or open the boxes. The filter also shows which rooms are free at a time you pick.
+- Tickets: one for each booking, written as game, then customer, players and game master. Finished games fold to one line; tap the line to open it.
+- The 3 dots under the time open everything: call, text, email, POS, invoice, reschedule, change game, cancel, comments, game masters, tags, and all the customer's details and past games.
+- "Reset done" and "Set up done": tap one if it isn't really done. Say what's wrong and who should fix it. They get a notification and the room shows as not done again.
+- Search (the magnifying glass): type a page, setting, room, customer, phone number or booking.
+- New, at the bottom: booking, package deal, meeting or gift voucher.
+- The red number on Calendar counts new bookings you haven't seen and requests waiting for an answer. Press Calendar to go to each one.
+- The red question mark asks for help: pick where you are and everyone at work gets an alert.
+- My view (your initial, then My view): Full shows everything, Compact shows less, or switch each part on or off. "Your buttons" chooses what's at the top, at the bottom and in More.
+- In Compact, small marks replace words: $ is money (red owing, green paid, blue invoiced), the circling arrow is reset, the up or down arrow is set up, the yellow mark is a staff comment and the white mark is a customer's note. Tap one to see its words.
+- If your login only shows your own games, you see "My rooms" with just the rooms you're running.
+- Settings still opens in the old look. Press Calendar to come back.
+
 ### Quick book
 - Tap a game's icon on the calendar to see that day's open times. Each time has Walk in (book now) and 🔗 Link (email the customer a link locked to that game, day and time, or copy it to text them).
 - "Any other time" lets you book or send a link for a time that isn't on the usual list.
