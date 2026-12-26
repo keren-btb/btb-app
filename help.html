@@ -76,7 +76,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>If an owner has set "New password at next login", you'll be asked to choose a new password first.</li>
 <li>The app does not sign you out when the internet drops or the system is down; it tries again a minute later.</li>
 <li>If you open a page your login isn't allowed to use, you see a "No access" screen with a button back to a page you can use.</li>
-<li>In POS, tapping your name at the top asks "Sign out of the BtB app?" first. Signing out signs out every open BtB page on that device.</li>
+<li>In POS, tapping your name at the top asks "Sign out of the BtB app?" first. Signing out signs out every open BtB page on that device. It also ends that login for good, so a copy of it can't be used later. Your other phones and computers stay signed in (27 Dec 2026).</li>
 </ul>
 </div>
 <div class="sub"><h3>The top menu (BtB App)</h3>
@@ -177,6 +177,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>The heading shows the day it will be saved on, with "(today)" or a red "(past date!)" warning.</li>
 <li>Already a client? As you type a name, phone or email, matching clients from Clients show under the boxes. Tap "Use this client" and the booking goes on their record (a green box says so; "Not them" takes it off). Only staff see this list; the public booking page has nothing like it.</li>
 <li>Links the booking to the customer's client record (finds them by email or phone, or adds them). A name with no phone or email still makes a name-only client, so pick them from the list if they're already in Clients.</li>
+<li>Casual game masters (Own games): type the customer's name, phone and email, and the booking is added with a new customer. The app doesn't say if that person is already in Clients. An owner merges the two later (27 Dec 2026).</li>
 <li>Price is worked out for you and saved with the booking.</li>
 <li>"Deposit to ask for": blank = the standard $35 per game, 0 = no deposit. A deposit only counts as paid once you pick how it was paid.</li>
 <li>"Don't send confirmation email" tick.</li>
@@ -223,6 +224,8 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>The app puts Booked, Awaiting payment, Deposit paid and Fully paid on clients by itself from their bookings, and takes them off after the booking day once paid. "from bookings" shows beside these. Statuses you tick by hand stay.</li>
 <li>Gift voucher statuses change by themselves when a voucher is paid, whoever marks it paid (POS, front desk with a PIN, or Claude recording a bank payment): "Voucher sent - awaiting payment" becomes "Voucher paid for &amp; sent". "Awaiting payment" becomes "Fully paid" if the voucher hasn't been emailed yet, then "Voucher paid for &amp; sent" once it is. Nothing changes while the client still has another voucher waiting for payment. Mark unpaid puts the awaiting payment status back (22 Dec 2026).</li>
 <li>Clients with the same company are grouped.</li>
+<li>Customers who may be in twice (owners, 27 Dec 2026): a note at the top of the BtB App and Clients says how many. Press Check to see the two records next to each other. Same person: tap the details to keep, press "Same person: merge", check the summary, then "Yes, merge". Everything from both goes on one customer, and a different phone, email or name is kept in the notes. "Not the same person" stops the app asking about those two. Later hides the note for today.</li>
+<li>A merge can be undone for 30 days: press Check (or Recent merges) at the top of Clients, then Undo.</li>
 <li>New client form.</li>
 </ul>
 </div>
@@ -512,7 +515,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <ul>
 <li>Roles: Game master (own games), Front desk, Manager, Admin, Owner, and any role you add. Each role has page ticks and a database level (Own games, All games, Manager, Admin).</li>
 <li>Game masters on "Own games" only see bookings they run, made or were asked to run, and those customers.</li>
-<li>PINs: every staff member sets their own 4-number PIN in My profile; all PINs are different; 5 wrong tries locks it for 5 minutes. The 3rd lock within a day, and any after it, lasts an hour, and Keren and Joolz get a Task Hub to-do saying whose PIN and on which login. An owner setting a new PIN for that person unlocks it straight away (27 Dec 2026). Used for money off in the POS and for cash-up (front desk screen and Task Hub).</li>
+<li>PINs: every staff member sets their own 4-number PIN in My profile; two people can have the same one, because your name is always picked first (27 Dec 2026); 5 wrong tries locks it for 5 minutes. The 3rd lock within a day, and any after it, lasts an hour, and Keren and Joolz get a Task Hub to-do saying whose PIN and on which login. An owner setting a new PIN for that person unlocks it straight away (27 Dec 2026). Used for money off in the POS and for cash-up (front desk screen and Task Hub).</li>
 </ul>
 </div>
 </section></div>
@@ -580,6 +583,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>btb_access.js: page access check. Each page sets window.BTB_ACCESS = {tab:'pos'} or {roles:[…], owners:true}. Admins always get in. Never locks out when offline.</li>
 <li>btb_password.js: "new password at next login" screen on every staff page. From v1.1.0 (25 Dec 2026) it also puts a "See password" / "Hide password" button under the sign-in password box (id loginPass) on every staff page and under the two boxes on the new password screen; btbSeePassword('id') adds it to a box made later (used by the front desk's Make the front desk login). It switches the box between type password and text without moving it, so saved passwords still fill in, and goes back to hidden on Enter or when another button is pressed. PIN boxes don't have it.</li>
 <li>btb_past_lock.js v1.0.0 (26 Dec 2026): the code lock on past customers. The bar at the top (always on clients, clients_mobile, client_profile and activity_log; on other pages only when a locked booking is on the screen), the code box, set-up and My devices, and shared helpers: btbPast.find(email, phone) (staff_find_client_id), btbPast.fill(rows) (booking_private notes and the '🔒 Past customer' label), btbPast.history(ids) (booking_history). If the database functions are missing it falls back to the old look-up and shows nothing.</li>
+<li>btb_duplicates.js v1.0.0 (27 Dec 2026): customers who may be in twice, for owners. See Casual logins' bookings and merging customers.</li>
 <li>btb_qr.js: qrcode-generator 1.4.4 (MIT), draws the set-up square on the device. Loaded only on the set-up screen.</li>
 <li>btb_stepper.js: big − / + buttons beside any number box marked data-stepper.</li>
 <li>btb_help.js v1.1.0 (20 Dec 2026): Help is for owners only at the moment (Keren's ask). OWNERS_ONLY = true at the top of btb_help.js: the ? button, any other link to help.html on a page (e.g. Task Hub's phone menu) and the tab bar's More › Help only show for a login whose staff record is_owner (btb-admin get_my_role, then staff.is_owner; kept in sessionStorage btb_owner_check). help.html loads btb_help.js too and covers the page with a lock screen unless an owner is signed in; signed out it says to sign in, and if the check can't run it stays locked. The guide's words are still in the page source and in the public GitHub repo (manuals/ and help.html). Set OWNERS_ONLY = false to open Help to all staff again.</li>
@@ -666,7 +670,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 </div>
 <div class="sub"><h3>PINs</h3>
 <ul>
-<li>staff_pins holds scrambled PINs; nobody can read it directly. set_my_pin, set_staff_pin, staff_pin_list, check_staff_pin. Every PIN unique; 5 wrong tries locks it for 5 minutes. From 27 Dec 2026 (sql/2026-12-27_staff_pin_lockout.sql, undo beside it) the 3rd and later lock within 24 hours lasts an hour and adds an owners-only cl_todos row (one a day per person). staff_pins has lockouts and last_lockout_at for this. A right PIN or a new PIN clears them. The pages show the message the function returns, so no page changed.</li>
+<li>staff_pins holds scrambled PINs; nobody can read it directly. set_my_pin, set_staff_pin, staff_pin_list, check_staff_pin. Two people can have the same PIN from 27 Dec 2026 (sql/2026-12-27_staff_pins_may_match.sql, undo beside it): every check asks for the person first. 5 wrong tries locks it for 5 minutes. From 27 Dec 2026 (sql/2026-12-27_staff_pin_lockout.sql, undo beside it) the 3rd and later lock within 24 hours lasts an hour and adds an owners-only cl_todos row (one a day per person). staff_pins has lockouts and last_lockout_at for this. A right PIN or a new PIN clears them. The pages show the message the function returns, so no page changed.</li>
 <li>Control Room PIN (settings key btb_control_room_pin): only owners can read or change it, and the database checks a typed PIN itself. 5 wrong tries locks it for 15 minutes (20 Dec 2026).</li>
 </ul>
 </div>
@@ -681,6 +685,22 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>GST on receipts (POS 1.11.3, 23 Dec 2026): rcptEmailHTML in pos.html builds every emailed receipt. It shows RCPT_SELLER (Beyond the Box Escape Rooms, GST number 132-864-330, the same number as invoice_render.js SELLER.gst and BtB's Xero invoices), an 'Includes GST (15%)' line (total × 3/23, rounded to the cent; left off when the total is $0 or less) and the IRD statement that GST is included. That meets IRD's taxable supply information for sales over $200. If the GST number ever changes, change it in both pos.html and invoice_render.js.</li>
 <li>Every receipt and voucher email writes an activity_log row (action 'emailed', table emails or vouchers, who = the PIN's person "(at Front desk)" or the login's name, row_data: to, sent_by, login). Voucher notes say who sent it.</li>
 <li>POS: callEdgeFunction asks btbAskStaffPin (btb_staff_pin.js 1.0.1, which now also hands back the typed PIN, never saved) before these two actions for other logins; the Personal message boxes are read-only for them. Activity log page 1.0.4 shows 'emailed' entries.</li>
+</ul>
+</div>
+<div class="sub"><h3>Signing out and browser safety settings (27 Dec 2026)</h3>
+<ul>
+<li>btb_nav.js 1.1.0 (loaded by all 19 staff pages) wraps localStorage.removeItem: when a page removes 'btb_staff_session' (every Log out, Sign out and the no-access screen's Log out), it first sends POST /auth/v1/logout?scope=local with that login's token (keepalive, errors ignored), so Supabase ends that login's refresh token; other devices stay signed in. A login that had already run out is renewed once first (token?grant_type=refresh_token), because Supabase only ends a login with a working token. The access token already handed out still works until it expires (up to an hour). It runs even if the tab bar is turned off.</li>
+<li>Browser safety settings in app.htaccess (/app/): Strict-Transport-Security max-age 30 days (no includeSubDomains), X-Content-Type-Options nosniff, Referrer-Policy strict-origin-when-cross-origin, Content-Security-Policy frame-ancestors 'self' and both btbescaperooms.co.nz hosts. /book/ gets book.htaccess (deploy.sh, falls back to app.htaccess): the same minus frame-ancestors, so the website can still show the booking page. No Permissions-Policy, so the receipt camera is unaffected.</li>
+<li>To undo: take the '# 3. Browser safety settings' block out of app.htaccess and book.htaccess, or the removeItem block out of btb_nav.js.</li>
+<li>Tested 27 Dec: signing out on all 19 staff pages in a test browser, with a login that works and one that has run out; headers on a local Apache 2.4.</li>
+</ul>
+</div>
+<div class="sub"><h3>Casual logins' bookings and merging customers (27 Dec 2026)</h3>
+<ul>
+<li>sql/2026-12-27_casual_bookings_and_merge.sql (undo beside it). For logins without sees_all_bookings(), staff_find_client_id only gives back a customer that login can already see, so the booking form adds a new clients row. Trigger before_own_client_guard on game_bookings (insert, or a changed client_id) lets those logins use only a customer they can see, or one already on a booking of theirs that day.</li>
+<li>Owners only (is_owner() checked inside): client_duplicate_count() for the note at the top (null for anyone else), client_duplicates() for the list, client_not_same_person(), merge_clients(keep, gone, take[]) and undo_client_merge(id). Two records are a pair when they share an email, a phone (past_phone, 7 numbers or more) or a full first and last name.</li>
+<li>merge_clients finds every table with a foreign key to clients by itself, so a new table is covered, as long as it has an id column. It fills blanks, puts details not kept in the notes, moves everything, then removes the second record. client_merges keeps both records as they were and what moved, for the undo. client_not_same keeps the "not the same person" answers. Neither table can be read directly. A locked past customer can't be merged until unlocked.</li>
+<li>btb_duplicates.js 1.0.0: the note and the box, on btb_app, clients and clients_mobile. Loads 2.5 seconds after the page, asks again after half an hour. The older record is always the one kept. Does nothing if the functions aren't in the database.</li>
 </ul>
 </div>
 <div class="sub"><h3>Overnight tidy-up and flow fixes (21 Dec 2026)</h3>
@@ -1029,6 +1049,6 @@ async function checkOwner(){
 checkOwner().then(()=>{openHash();if(document.getElementById('q').value)runSearch()});
 </script>
 <script src="btb_help.js?v=1.1.0"></script>
-<script src="btb_nav.js?v=1.0.1"></script>
+<script src="btb_nav.js?v=1.1.0"></script>
 </body>
 </html>

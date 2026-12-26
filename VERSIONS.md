@@ -6,6 +6,27 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Two people can have the same PIN (27 Dec 2026)
+staff_portal 2.15.1, sql/2026-12-27_staff_pins_may_match.sql (and _undo), help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "okay keep name and let it have same pin as someone else".
+- Setting a PIN no longer says it is taken. You still pick your name first, then type your own PIN.
+- Nothing removed: staff still set and change their own PIN.
+
+## Logging out ends the login (27 Dec 2026)
+btb_nav.js 1.1.0 (every staff page), app.htaccess, book.htaccess, deploy.sh, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren picked 2A.
+- Log out now ends that login for good, not only on the device. Other phones and computers stay signed in. It looks the same.
+- The server also sends browsers a few standard safety settings with each page. The booking page still works inside the website.
+- Nothing removed.
+
+## Casual game masters add new customers, and owners can merge (27 Dec 2026)
+btb_app 16.18.0, clients 1.5.43, clients_mobile 1.3.36, btb_duplicates.js 1.0.0 (new), btb_calendar_new.js 1.1.3, sql/2026-12-27_casual_bookings_and_merge.sql (and _undo), help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "They can add all the details and it won't check for duplicates until an owner opens app and gets notification to merge".
+- A casual game master's booking gets a new customer, with the details they typed.
+- Owners see a note at the top of the BtB App and Clients when someone may be in twice. Check shows both records, with Same person: merge, Not the same person, and Skip.
+- A merge keeps everything from both, and can be undone for 30 days.
+- Nothing removed.
+
 ## Staff PINs lock for longer (27 Dec 2026)
 sql/2026-12-27_staff_pin_lockout.sql (and _undo), help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "Fix the pin issue".

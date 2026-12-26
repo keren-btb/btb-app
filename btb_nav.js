@@ -1,4 +1,5 @@
-// btb_nav.js v1.0.1 — 20 Dec 2026 (v1.0.1: More › Help only for owners while btb_help.js has OWNERS_ONLY = true)
+// btb_nav.js v1.1.0 — 27 Dec 2026 (v1.1.0: signing out also ends the login on the server; Keren: 2A)
+// v1.0.1 — 20 Dec 2026 (More › Help only for owners while btb_help.js has OWNERS_ONLY = true)
 // v1.0.0 — 20 Dec 2026
 // Keren's Option C from the app review: the same tab bar along the bottom of every staff page.
 //   Calendar · Front desk · POS · Tasks · More
@@ -12,6 +13,42 @@
 // - Nothing else on a page was taken away: every page's own links still work.
 // To go back to Option A later, or to turn the bar off: set ON = false below (or take the
 // <script src="btb_nav.js"> line off a page).
+// ---- v1.1.0: signing out ends the login on the server too (Keren: 2A, 27 Dec 2026) ----
+// Before: Log out only forgot the login on that device. The login itself stayed valid on Supabase, so a copy of it
+// (for example from a shared or lost device's saved data) could keep being renewed for weeks.
+// Now: whenever a page removes the saved login ('btb_staff_session'), which is what every Log out, Sign out and
+// "Log out" on the no-access screen does, this tells Supabase to end that login (only that device's login:
+// other devices stay signed in). It runs on its own, whatever the tab bar below is set to, and never stops a
+// page from signing out: if Supabase can't be reached the page still signs out as before.
+(function () {
+  if (window.__btbServerLogout) return; window.__btbServerLogout = true;
+  const SB = 'https://dcksohetvlonijtcbjwe.supabase.co';
+  const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRja3NvaGV0dmxvbmlqdGNiandlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NTQ1NzgsImV4cCI6MjA5NjQzMDU3OH0.M_oDB2e0upZUYZijNmigsmXtcKaAFx8iF-nn5FZUkzk';
+  const KEY = 'btb_staff_session';
+  let store, orig;
+  try { store = window.localStorage; orig = Storage.prototype.removeItem; } catch (e) { return; }
+  function post(path, token, body) {
+    const h = { apikey: ANON, 'Content-Type': 'application/json' }; if (token) h.Authorization = 'Bearer ' + token;
+    return fetch(SB + '/auth/v1/' + path, { method: 'POST', keepalive: true, headers: h, body: body ? JSON.stringify(body) : undefined });
+  }
+  // A login that has run out (over an hour without the page open) has to be renewed once before it can be ended.
+  function endOnServer(raw) {
+    let s = null; try { s = JSON.parse(raw || 'null'); } catch (e) {}
+    const token = (s && (s.token || s.access_token)) || '', renew = (s && (s.refreshToken || s.refresh_token)) || '';
+    if (!token) return;
+    const renewed = () => !renew ? null : post('token?grant_type=refresh_token', '', { refresh_token: renew })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { return d && d.access_token ? post('logout?scope=local', d.access_token) : null; });
+    try {
+      const old = s.expiresAt && s.expiresAt - Date.now() < 5000;
+      (old ? Promise.resolve(renewed()) : post('logout?scope=local', token).then(function (r) { return r.status === 401 || r.status === 403 ? renewed() : null; })).catch(function () {});
+    } catch (e) {}
+  }
+  Storage.prototype.removeItem = function (k) {
+    try { if (this === store && k === KEY) endOnServer(store.getItem(KEY)); } catch (e) {}
+    return orig.apply(this, arguments);
+  };
+})();
+
 (function () {
   const ON = true;
   if (!ON || window.__btbNav) return; window.__btbNav = true;

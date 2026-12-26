@@ -15,7 +15,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - If an owner has set "New password at next login", you'll be asked to choose a new password first.
 - The app does not sign you out when the internet drops or the system is down; it tries again a minute later.
 - If you open a page your login isn't allowed to use, you see a "No access" screen with a button back to a page you can use.
-- In POS, tapping your name at the top asks "Sign out of the BtB app?" first. Signing out signs out every open BtB page on that device.
+- In POS, tapping your name at the top asks "Sign out of the BtB app?" first. Signing out signs out every open BtB page on that device. It also ends that login for good, so a copy of it can't be used later. Your other phones and computers stay signed in (27 Dec 2026).
 
 ### The top menu (BtB App)
 - POS (green), Waiver (purple), Calendar, Clients, Task Hub, Settings.
@@ -94,6 +94,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - The heading shows the day it will be saved on, with "(today)" or a red "(past date!)" warning.
 - Already a client? As you type a name, phone or email, matching clients from Clients show under the boxes. Tap "Use this client" and the booking goes on their record (a green box says so; "Not them" takes it off). Only staff see this list; the public booking page has nothing like it.
 - Links the booking to the customer's client record (finds them by email or phone, or adds them). A name with no phone or email still makes a name-only client, so pick them from the list if they're already in Clients.
+- Casual game masters (Own games): type the customer's name, phone and email, and the booking is added with a new customer. The app doesn't say if that person is already in Clients. An owner merges the two later (27 Dec 2026).
 - Price is worked out for you and saved with the booking.
 - "Deposit to ask for": blank = the standard $35 per game, 0 = no deposit. A deposit only counts as paid once you pick how it was paid.
 - "Don't send confirmation email" tick.
@@ -134,6 +135,8 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - The app puts Booked, Awaiting payment, Deposit paid and Fully paid on clients by itself from their bookings, and takes them off after the booking day once paid. "from bookings" shows beside these. Statuses you tick by hand stay.
 - Gift voucher statuses change by themselves when a voucher is paid, whoever marks it paid (POS, front desk with a PIN, or Claude recording a bank payment): "Voucher sent - awaiting payment" becomes "Voucher paid for & sent". "Awaiting payment" becomes "Fully paid" if the voucher hasn't been emailed yet, then "Voucher paid for & sent" once it is. Nothing changes while the client still has another voucher waiting for payment. Mark unpaid puts the awaiting payment status back (22 Dec 2026).
 - Clients with the same company are grouped.
+- Customers who may be in twice (owners, 27 Dec 2026): a note at the top of the BtB App and Clients says how many. Press Check to see the two records next to each other. Same person: tap the details to keep, press "Same person: merge", check the summary, then "Yes, merge". Everything from both goes on one customer, and a different phone, email or name is kept in the notes. "Not the same person" stops the app asking about those two. Later hides the note for today.
+- A merge can be undone for 30 days: press Check (or Recent merges) at the top of Clients, then Undo.
 - New client form.
 
 ### A client's page
@@ -351,4 +354,4 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 ## Logins, roles and PINs
 - Roles: Game master (own games), Front desk, Manager, Admin, Owner, and any role you add. Each role has page ticks and a database level (Own games, All games, Manager, Admin).
 - Game masters on "Own games" only see bookings they run, made or were asked to run, and those customers.
-- PINs: every staff member sets their own 4-number PIN in My profile; all PINs are different; 5 wrong tries locks it for 5 minutes. The 3rd lock within a day, and any after it, lasts an hour, and Keren and Joolz get a Task Hub to-do saying whose PIN and on which login. An owner setting a new PIN for that person unlocks it straight away (27 Dec 2026). Used for money off in the POS and for cash-up (front desk screen and Task Hub).
+- PINs: every staff member sets their own 4-number PIN in My profile; two people can have the same one, because your name is always picked first (27 Dec 2026); 5 wrong tries locks it for 5 minutes. The 3rd lock within a day, and any after it, lasts an hour, and Keren and Joolz get a Task Hub to-do saying whose PIN and on which login. An owner setting a new PIN for that person unlocks it straight away (27 Dec 2026). Used for money off in the POS and for cash-up (front desk screen and Task Hub).

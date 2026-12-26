@@ -1,0 +1,42 @@
+# BtB app speed - written by deploy.sh into public_html/book/.htaccess. Edit book.htaccess in GitHub, not on the server.
+# Keep this first line: deploy.sh only replaces an .htaccess that starts with it.
+
+# 1. Compression: pages, styles and scripts are sent squeezed (about a quarter of the size) and the phone un-squeezes them.
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/x-javascript application/json application/manifest+json image/svg+xml
+</IfModule>
+
+# The app's own small icon font (btb-icons.woff2), sent as a font.
+<IfModule mod_mime.c>
+  AddType font/woff2 .woff2
+</IfModule>
+
+# 2. Caching: the phone keeps a copy of each file.
+# Files are checked by their saved date only (compression spoils the other check, so the phone would download again).
+FileETag None
+<IfModule mod_headers.c>
+  # Pages, styles and scripts: the phone checks with the server each time and only downloads the file again if it
+  # has changed (otherwise it gets a tiny "not changed" answer). So an update shows as soon as it is pulled.
+  <FilesMatch "\.(html|css|js|json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # Pictures and fonts: kept for one day without checking.
+  <FilesMatch "\.(png|jpg|jpeg|gif|svg|ico|otf|woff|woff2)$">
+    Header set Cache-Control "max-age=86400"
+  </FilesMatch>
+</IfModule>
+
+# 3. Browser safety settings (27 Dec 2026, security plan Option 2 from the app review).
+# - Strict-Transport-Security: once a phone has opened the app over https, it won't open it over plain http for 30 days.
+#   This site only (no includeSubDomains), so mail and other parts of the domain aren't affected.
+# - X-Content-Type-Options: the browser only runs a file as a script if the server says it is one.
+# - Referrer-Policy: other sites the app links to (Stripe, Google, email links) only learn "btbescaperooms.co.nz",
+#   never the page or anything after the ? (the same as most browsers already do).
+# - No frame-ancestors here (the staff pages' app.htaccess has it): the booking page must still work inside the
+#   website, and any other site that shows it.
+# Nothing here limits the camera, pictures, Stripe, Supabase or anything the pages load.
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=2592000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

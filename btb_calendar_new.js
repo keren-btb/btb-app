@@ -1,3 +1,4 @@
+// btb_calendar_new.js v1.1.3 (27 Dec 2026): the note about customers who may be in twice (btb_duplicates.js) shows at the top of this look too.
 // btb_calendar_new.js v1.1.2 (27 Dec 2026): the calendar isn't shown until its styles are in. On a slow connection it showed for a moment as a page of plain boxes.
 // v1.1.1 (26 Dec 2026): Email opens the client page's email box (btb_email_box.js) and sends from the app, not the device's mail program.
 // v1.1.0 (26 Dec 2026): smaller all over, after Keren saw it on her phone, with Small, Medium or Big in My view; the green $ says
@@ -18,7 +19,7 @@
 // - My view, the chosen buttons and which new bookings you've seen are kept per login on the device.
 (function(){
 if(window.__btbNew)return;window.__btbNew=true;
-const VERSION='1.1.2',LOOK='btb_look';
+const VERSION='1.1.3',LOOK='btb_look';
 let root=null,host=null,live=false;
 const $=i=>root.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -808,11 +809,11 @@ const look=()=>{try{return localStorage.getItem(LOOK)}catch(e){return null}};
 function setLook(v){try{localStorage.setItem(LOOK,v)}catch(e){}}
 function lend(){ // the old page's forms, timer strip and past-customer bar move in here
   LENT.forEach(i=>{const e=$f(i);if(!e||home[i])return;home[i]=document.createComment(i);e.before(home[i]);if(i==='timerBanner'){e.slot='timer';host.appendChild(e)}else $f('ncForms').appendChild(e)});
-  $f('ncPast').innerHTML='<div id="btbPastBar"></div>';const b=$f('bplBar');if(b)$f('btbPastBar').appendChild(b);
+  $f('ncPast').innerHTML='<div id="btbPastBar"></div>';['bplBar','bduBar'].forEach(i=>{const b=$f(i);if(b)$f('btbPastBar').appendChild(b)}); // bduBar: the note about customers in twice
 }
 function giveBack(){
   LENT.forEach(i=>{const e=$f(i);if(!e||!home[i])return;e.removeAttribute('slot');home[i].replaceWith(e);delete home[i]});
-  const b=$f('bplBar');if(b)document.querySelector('#mainApp div.header')?.insertAdjacentElement('afterend',b);$f('ncPast').innerHTML='';
+  ['bplBar','bduBar'].forEach(i=>{const b=$f(i);if(b)document.querySelector('#mainApp div.header')?.insertAdjacentElement('afterend',b)});$f('ncPast').innerHTML='';
 }
 function enter(){
   if(live||!currentUser||isFrontDeskLogin())return;
