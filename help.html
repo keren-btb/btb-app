@@ -94,6 +94,13 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>Each page's own menus and "BtB App" links still work as before.</li>
 </ul>
 </div>
+<div class="sub"><h3>If you leave without saving (from 26 Dec 2026)</h3>
+<ul>
+<li>If you've typed or changed something and not saved it, the app asks before you leave: Save, Don't save, or Stay on this page. This is on every staff page.</li>
+<li>Forms that send, book or take money ask Stay and finish, or Leave without saving, so nothing goes out by accident.</li>
+<li>Closing or reloading the page shows your browser's own warning. A Cancel button doesn't ask.</li>
+</ul>
+</div>
 <div class="sub"><h3>Help alerts</h3>
 <ul>
 <li>Ask for help sends an alert to staff phones and shows a banner on the BtB App, Control Room and the front desk screen. Tap Got it to clear it.</li>
@@ -461,7 +468,9 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>POS settings: Products (add, export/import CSV, search, edit, stock, track stock, variable price, trade show), POS Categories, Surcharge.</li>
 <li>Booking &amp; Enquiry: Tags, Statuses.</li>
 <li>Initial Setup: Games (add, rename, price, players, icon, Live switch, hireable), Shift Times, Booking Config (hours, slot times, call-to-book cutoff, casual shift overrun, deposit), Pricing Presets, Page Text, Personalised, Logins &amp; Roles, Training Levels, Email templates.</li>
-<li>Booking Config: Save is at the top and stays in view. If anything has changed it says "Not saved yet", and the booking page keeps the old settings until you press Save. Going back or to another page asks you to Save, choose Don't save, or stay. To open a day on the Closed days list, press Remove, then Save.</li>
+<li>Booking Config: Save is at the top and stays in view. If anything has changed it says "Not saved yet", and the booking page keeps the old settings until you press Save. To open a day on the Closed days list, press Remove, then Save.</li>
+<li>Games &gt; "On the booking page, customers can": choose Pick a time and book online, or Only ask about it (they send an enquiry instead). It shows for escape games that are Live. The Cube starts as Only ask about it.</li>
+<li>Pricing Presets: each price list shows its rows from the smallest group to the biggest. "What they pay" under it shows the price for each group size. Press Save when you've finished.</li>
 <li>Public pages &amp; inbox: links to the booking page, gift voucher, game wishlist, Client Inbox, Front Desk, Escape Room Portable.</li>
 <li>Website: Reviews, Room pages, FAQs, Business details, Website photos, Website wording, Check booking slots.</li>
 <li>Finance: Reports, Invoices, Receipts.</li>
@@ -580,10 +589,24 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>`weekCopyStart()` compares the shown week with the one after and lists the days that differ. `weekCopyGo('will')` writes them and `weekCopyGo('was')` is Undo. A changed day copies as a changed day (staff_free_times scope 'date' plus staff_free_day_overrides); a day on the usual week goes back to the usual week. `weekCopyWrite()` adds the new rows and markers first and removes the old rows last, like the free-time editor.</li>
 </ul>
 </div>
-<div class="sub"><h3>Booking config: unsaved changes (26 Dec 2026, btb_app 16.14.0)</h3>
+<div class="sub"><h3>Not saved yet: btb_unsaved.js (26 Dec 2026, on every staff page with something to change)</h3>
 <ul>
-<li>The panel's buttons change bookingConfig in memory straight away. `cfgSnap` keeps the panel's fields (`CFG_KEYS`, plus the boxes in `CFG_INPUTS`) as they were when it opened or last saved, and `cfgDirty()` compares them. A new field on this panel must be added to one of those lists, or it won't be noticed.</li>
-<li>`cfgAsk()` is the Save / Don't save / Stay question. It is asked by `closePanel('pConfig')` and by a click listener on the whole page that catches buttons and links outside the panel, then carries on with the same click. `beforeunload` covers closing and reloading. `cfgUndo()` puts the fields back.</li>
+<li>Load it before btb_nav.js. It remembers what each box held before a person touched it, and asks when something still differs as they leave. Boxes that the page fills in by itself don't count, nor do boxes that are hidden.</li>
+<li>What counts as leaving: links, the tab and menu buttons (showTab, switchTab, setView, location.href, log out, `data-tab`, `data-bn`), and a close or back button for what is inside its own box. A button labelled Cancel never asks. `beforeunload` covers closing and reloading.</li>
+<li>What counts as saved: a press on a Save button (or a box that saves itself) followed by a write to the database that worked. A failed save stays "not saved".</li>
+<li>Each page can set `window.BTB_UNSAVED` before loading it. `forms` names a form and its Save button (`save: null` means it sends, books or charges, so the question offers no Save). `states` watches settings that are kept in memory until Save, like Booking Config (`CFG_KEYS`), Pricing Presets and Page Text. `flags` uses a page's own "changed" marker. `skip` lists boxes to ignore, such as searches and filters. `nav` and `stays` add to or take from the leaving buttons.</li>
+<li>When you add a form that has a normal Save button beside its boxes, it works with no set-up. Add new search or filter boxes to `skip`, and a new Booking Config field to `CFG_KEYS`.</li>
+<li>Not loaded on Reports, Activity log or the shift offer page.</li>
+</ul>
+</div>
+<div class="sub"><h3>Ask only, or book online (26 Dec 2026, btb_app 16.15.0)</h3>
+<ul>
+<li>`enquiryOnlyGames` in the booking config is the list of game ids customers can only ask about. If it isn't set, The Cube (`g_hire_cube`) is the only one. `isEnquiryOnly()` in booking_widget.html reads it, and `setGameEnquiryOnly()` in btb_app.html writes it from the Games screen.</li>
+</ul>
+</div>
+<div class="sub"><h3>Price list order</h3>
+<ul>
+<li>A price list uses the first row that fits the group size, or the last row if none does. So the stored order matters. The Pricing Presets screen sorts only what it shows, and must never save the sorted order. `tiersPay()` works out the "What they pay" line with the same rule.</li>
 </ul>
 </div>
 <div class="sub"><h3>The new calendar look (26 Dec 2026, btb_calendar_new.js and .css, btb_app 16.13.0)</h3>

@@ -6,6 +6,15 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Asks before you leave without saving, on every staff page (26 Dec 2026)
+btb_unsaved.js 1.0.0 (new), btb_app 16.15.0, staff_portal 2.15.0, task_hub 2.22.0, pos 1.12.2, front_desk 1.14.4, clients 1.5.41, clients_mobile 1.3.34, client_profile 1.1.11, invoices 1.8.9, receipt_capture 1.3.3, site_rooms 1.0.7, site_faqs 1.0.9, site_reviews 1.0.9, smart_devices 1.0.4, control_room, btb_app.css, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "check all pages where i change things and do warning for leaving page without saving".
+- If something has been typed or changed and not saved, leaving (a menu, a tab, Back, X, a link, log out) asks: Save, Don't save, or Stay on this page. Forms that send, book or take money ask Stay and finish, or Leave without saving, so nothing is sent by accident. Closing or reloading shows the browser's own warning. Buttons that say Cancel don't ask.
+- One shared file does it for every page. It replaces the one made for Booking Config in 16.14.0, and the separate checks on Room pages and Receipts.
+- Settings > Initial Setup > Games: each live escape game has "On the booking page, customers can: Pick a time and book online, or Only ask about it". The Cube starts as Only ask about it, as before.
+- Settings > Initial Setup > Pricing Presets: each price list shows its rows from the smallest group to the biggest, with a "What they pay" line for each group size. The saved order, and so every price, is unchanged. Save now says so if a price list didn't save.
+- No database change.
+
 ## My week: Copy to next week (26 Dec 2026)
 staff_portal 2.14.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren asked for the week of 4 January to be copied into the week after, then said yes to a button for it.

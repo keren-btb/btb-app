@@ -63,9 +63,19 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 ### My week: Copy to next week (26 Dec 2026, staff_portal 2.14.0)
 - `weekCopyStart()` compares the shown week with the one after and lists the days that differ. `weekCopyGo('will')` writes them and `weekCopyGo('was')` is Undo. A changed day copies as a changed day (staff_free_times scope 'date' plus staff_free_day_overrides); a day on the usual week goes back to the usual week. `weekCopyWrite()` adds the new rows and markers first and removes the old rows last, like the free-time editor.
 
-### Booking config: unsaved changes (26 Dec 2026, btb_app 16.14.0)
-- The panel's buttons change bookingConfig in memory straight away. `cfgSnap` keeps the panel's fields (`CFG_KEYS`, plus the boxes in `CFG_INPUTS`) as they were when it opened or last saved, and `cfgDirty()` compares them. A new field on this panel must be added to one of those lists, or it won't be noticed.
-- `cfgAsk()` is the Save / Don't save / Stay question. It is asked by `closePanel('pConfig')` and by a click listener on the whole page that catches buttons and links outside the panel, then carries on with the same click. `beforeunload` covers closing and reloading. `cfgUndo()` puts the fields back.
+### Not saved yet: btb_unsaved.js (26 Dec 2026, on every staff page with something to change)
+- Load it before btb_nav.js. It remembers what each box held before a person touched it, and asks when something still differs as they leave. Boxes that the page fills in by itself don't count, nor do boxes that are hidden.
+- What counts as leaving: links, the tab and menu buttons (showTab, switchTab, setView, location.href, log out, `data-tab`, `data-bn`), and a close or back button for what is inside its own box. A button labelled Cancel never asks. `beforeunload` covers closing and reloading.
+- What counts as saved: a press on a Save button (or a box that saves itself) followed by a write to the database that worked. A failed save stays "not saved".
+- Each page can set `window.BTB_UNSAVED` before loading it. `forms` names a form and its Save button (`save: null` means it sends, books or charges, so the question offers no Save). `states` watches settings that are kept in memory until Save, like Booking Config (`CFG_KEYS`), Pricing Presets and Page Text. `flags` uses a page's own "changed" marker. `skip` lists boxes to ignore, such as searches and filters. `nav` and `stays` add to or take from the leaving buttons.
+- When you add a form that has a normal Save button beside its boxes, it works with no set-up. Add new search or filter boxes to `skip`, and a new Booking Config field to `CFG_KEYS`.
+- Not loaded on Reports, Activity log or the shift offer page.
+
+### Ask only, or book online (26 Dec 2026, btb_app 16.15.0)
+- `enquiryOnlyGames` in the booking config is the list of game ids customers can only ask about. If it isn't set, The Cube (`g_hire_cube`) is the only one. `isEnquiryOnly()` in booking_widget.html reads it, and `setGameEnquiryOnly()` in btb_app.html writes it from the Games screen.
+
+### Price list order
+- A price list uses the first row that fits the group size, or the last row if none does. So the stored order matters. The Pricing Presets screen sorts only what it shows, and must never save the sorted order. `tiersPay()` works out the "What they pay" line with the same rule.
 
 ### The new calendar look (26 Dec 2026, btb_calendar_new.js and .css, btb_app 16.13.0)
 - A second screen drawn over btb_app.html's calendar. The old calendar's code isn't changed. Switch: localStorage `btb_look` = `new` or `old`, per device; nothing saved means the old look. The front desk login never gets it.

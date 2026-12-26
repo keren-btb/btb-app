@@ -28,6 +28,11 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - You only see the tabs your login can use. The front desk login doesn't get the bar; it stays on the front desk screen.
 - Each page's own menus and "BtB App" links still work as before.
 
+### If you leave without saving (from 26 Dec 2026)
+- If you've typed or changed something and not saved it, the app asks before you leave: Save, Don't save, or Stay on this page. This is on every staff page.
+- Forms that send, book or take money ask Stay and finish, or Leave without saving, so nothing goes out by accident.
+- Closing or reloading the page shows your browser's own warning. A Cancel button doesn't ask.
+
 ### Help alerts
 - Ask for help sends an alert to staff phones and shows a banner on the BtB App, Control Room and the front desk screen. Tap Got it to clear it.
 
@@ -314,7 +319,9 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - POS settings: Products (add, export/import CSV, search, edit, stock, track stock, variable price, trade show), POS Categories, Surcharge.
 - Booking & Enquiry: Tags, Statuses.
 - Initial Setup: Games (add, rename, price, players, icon, Live switch, hireable), Shift Times, Booking Config (hours, slot times, call-to-book cutoff, casual shift overrun, deposit), Pricing Presets, Page Text, Personalised, Logins & Roles, Training Levels, Email templates.
-- Booking Config: Save is at the top and stays in view. If anything has changed it says "Not saved yet", and the booking page keeps the old settings until you press Save. Going back or to another page asks you to Save, choose Don't save, or stay. To open a day on the Closed days list, press Remove, then Save.
+- Booking Config: Save is at the top and stays in view. If anything has changed it says "Not saved yet", and the booking page keeps the old settings until you press Save. To open a day on the Closed days list, press Remove, then Save.
+- Games > "On the booking page, customers can": choose Pick a time and book online, or Only ask about it (they send an enquiry instead). It shows for escape games that are Live. The Cube starts as Only ask about it.
+- Pricing Presets: each price list shows its rows from the smallest group to the biggest. "What they pay" under it shows the price for each group size. Press Save when you've finished.
 - Public pages & inbox: links to the booking page, gift voucher, game wishlist, Client Inbox, Front Desk, Escape Room Portable.
 - Website: Reviews, Room pages, FAQs, Business details, Website photos, Website wording, Check booking slots.
 - Finance: Reports, Invoices, Receipts.
