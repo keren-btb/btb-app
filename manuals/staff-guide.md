@@ -15,7 +15,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - If an owner has set "New password at next login", you'll be asked to choose a new password first.
 - The app does not sign you out when the internet drops or the system is down; it tries again a minute later.
 - If you open a page your login isn't allowed to use, you see a "No access" screen with a button back to a page you can use.
-- In POS, tapping your name at the top asks "Sign out of the BtB app?" first. Signing out signs out every open BtB page on that device.
+- In POS, tapping your name at the top asks "Sign out of the BtB app?" first. Signing out signs out every open BtB page on that device. From security plan Option 2 (built 27 Dec 2026, waiting for Keren's yes), signing out also ends that login on the server, so a copy of it can't be used again. Other phones and computers stay signed in.
 
 ### The top menu (BtB App)
 - POS (green), Waiver (purple), Calendar, Clients, Task Hub, Settings.
