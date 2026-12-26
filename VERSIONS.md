@@ -6,6 +6,13 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Staff PINs lock for longer (27 Dec 2026)
+sql/2026-12-27_staff_pin_lockout.sql (and _undo), help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "Fix the pin issue".
+- 5 wrong tries still lock a PIN for 5 minutes. The 3rd lock within a day, and any after it, lasts an hour, and the owners get a Task Hub to-do.
+- An owner setting a new PIN for that person unlocks it straight away.
+- This is in the database and is already live. No page changed. Nothing removed.
+
 ## No more page of plain boxes while the calendar opens (27 Dec 2026)
 btb_app 16.17.1, btb_calendar_new.js 1.1.2, help.html, manuals/technical-guide.md
 - Keren: "When it was slow, it did seem to show a page of boxes. do you know what that was and why?"

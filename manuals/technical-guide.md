@@ -116,7 +116,7 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - btb_security_review.md holds the full security review and fixes.
 
 ### PINs
-- staff_pins holds scrambled PINs; nobody can read it directly. set_my_pin, set_staff_pin, staff_pin_list, check_staff_pin. Every PIN unique; 5 wrong tries locks it for 5 minutes.
+- staff_pins holds scrambled PINs; nobody can read it directly. set_my_pin, set_staff_pin, staff_pin_list, check_staff_pin. Every PIN unique; 5 wrong tries locks it for 5 minutes. From 27 Dec 2026 (sql/2026-12-27_staff_pin_lockout.sql, undo beside it) the 3rd and later lock within 24 hours lasts an hour and adds an owners-only cl_todos row (one a day per person). staff_pins has lockouts and last_lockout_at for this. A right PIN or a new PIN clears them. The pages show the message the function returns, so no page changed.
 - Control Room PIN (settings key btb_control_room_pin): only owners can read or change it, and the database checks a typed PIN itself. 5 wrong tries locks it for 15 minutes (20 Dec 2026).
 
 ### Receipt and voucher emails (21 Dec 2026, btb-admin v34, POS 1.10.0)
