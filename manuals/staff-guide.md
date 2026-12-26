@@ -348,4 +348,4 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 ## Logins, roles and PINs
 - Roles: Game master (own games), Front desk, Manager, Admin, Owner, and any role you add. Each role has page ticks and a database level (Own games, All games, Manager, Admin).
 - Game masters on "Own games" only see bookings they run, made or were asked to run, and those customers.
-- PINs: every staff member sets their own 4-number PIN in My profile; all PINs are different; 5 wrong tries locks it for 5 minutes. Used for money off in the POS and for cash-up (front desk screen and Task Hub).
+- PINs: every staff member sets their own 4-number PIN in My profile; all PINs are different; 5 wrong tries locks it for 5 minutes. If it gets locked 3 times in a day, it locks for an hour instead, and Keren and Joolz get a Task Hub to-do saying whose PIN and on which login. An owner setting a new PIN for that person unlocks it straight away. Used for money off in the POS and for cash-up (front desk screen and Task Hub). (Hour lock: security plan Option 1, built 27 Dec 2026, waiting for Keren's yes.)
