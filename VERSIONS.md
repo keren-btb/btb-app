@@ -6,6 +6,15 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## New look: smaller, and how it was paid (26 Dec 2026)
+btb_calendar_new.js 1.1.0, btb_calendar_new.css, btb_app 16.13.1, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren on her phone: "I think it is all too big. I love big and clear but it is too big." Her phone enlarges words by about a quarter, so the new look came out bigger than it was drawn. That is now measured and taken off, and everything is a tenth smaller on ordinary phones.
+- My view has Size: Small, Medium or Big, kept per login on the device. Medium is where everyone starts.
+- Keren: "When I click on green flag inLisa it should say paid by voucher". Pressing the green $ now says how a booking was paid (voucher, cash, Eftpos, bank transfer, Stripe), and each part when it was paid more than one way. The 3 dots show the price before the voucher.
+- A week across two months shows both ("Dec - Jan"). Two-line tickets are shorter.
+- The gaps in the lines around the room boxes stay: "I think I like those gaps - makes it friendlier".
+- No database change.
+
 ## New calendar look, with a switch back (26 Dec 2026)
 btb_calendar_new.js 1.0.0 (new), btb_calendar_new.css (new), btb_app 16.13.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren mixed looks D to G into a mockup, tweaked it all day, then said "I want to make this page live so that I can work it on real data. I presume we can come back to look i have now if needed".

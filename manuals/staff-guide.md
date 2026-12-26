@@ -74,8 +74,9 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - New, at the bottom: booking, package deal, meeting or gift voucher.
 - The red number on Calendar counts new bookings you haven't seen and requests waiting for an answer. Press Calendar to go to each one.
 - The red question mark asks for help: pick where you are and everyone at work gets an alert.
-- My view (your initial, then My view): Full shows everything, Compact shows less, or switch each part on or off. "Your buttons" chooses what's at the top, at the bottom and in More.
-- In Compact, small marks replace words: $ is money (red owing, green paid, blue invoiced), the circling arrow is reset, the up or down arrow is set up, the yellow mark is a staff comment and the white mark is a customer's note. Tap one to see its words.
+- Too big or too small? My view (your initial, then My view) has Size: Small, Medium or Big. It only changes your own screen.
+- My view also has Full and Compact: Full shows everything, Compact shows less, or switch each part on or off. "Your buttons" chooses what's at the top, at the bottom and in More.
+- In Compact, small marks replace words: $ is money (red owing, green paid, blue invoiced), the circling arrow is reset, the up or down arrow is set up, the yellow mark is a staff comment and the white mark is a customer's note. Tap one to see its words. The green $ says how it was paid, like "Paid by voucher".
 - If your login only shows your own games, you see "My rooms" with just the rooms you're running.
 - Settings still opens in the old look. Press Calendar to come back.
 

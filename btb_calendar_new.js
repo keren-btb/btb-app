@@ -1,4 +1,6 @@
-// btb_calendar_new.js v1.0.0 (26 Dec 2026): the new calendar look, on the real bookings.
+// btb_calendar_new.js v1.1.0 (26 Dec 2026): smaller all over, after Keren saw it on her phone, with Small, Medium or Big in My view; the green $ says
+// how a booking was paid ("Paid by voucher"); a week across two months shows both names.
+// v1.0.0 (26 Dec 2026): the new calendar look, on the real bookings.
 // Keren built this look as a mockup on 26 Dec 2026 (looks D to G mixed) and asked for it live: "I want to make this page live
 // so that I can work it on real data. I presume we can come back to the look I have now if needed".
 //
@@ -14,7 +16,7 @@
 // - My view, the chosen buttons and which new bookings you've seen are kept per login on the device.
 (function(){
 if(window.__btbNew)return;window.__btbNew=true;
-const VERSION='1.0.0',LOOK='btb_look';
+const VERSION='1.1.0',LOOK='btb_look';
 let root=null,host=null,live=false;
 const $=i=>root.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -55,7 +57,7 @@ const P={
  plug:'<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>',
  moon:'<path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10z"/>',exit:'<path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/>'
 };
-const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const ic=(n,s=20)=>`<svg class="i" style="--w:${s}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 
 /* ---- time and dates: today and now come from the clock in New Zealand ---- */
 let NOW=0,TODAY=nzToday();
@@ -116,7 +118,8 @@ const occT=b=>b.occasion?b.occasion+(b.name_of_special_person?', for '+b.name_of
 function moneyOf(ms){
   let paid=0,left=0,total=0;ms.forEach(m=>{const p=getPaymentStatus(m);if(!p)return;paid+=p.paid;left+=p.owing;total+=p.owing>0?p.owing+p.paid:m.total_amount!=null&&m.total_amount!==''?+m.total_amount:p.paid});
   const inv=left>0.004?invOf(ms):null;
-  return{total,paid,left,owe:inv?inv.door:left,inv,pays:paysT(ms)};
+  const parts=partsOf(ms),v=parts.filter(p=>p.m==='voucher'&&p.k==='pay').reduce((a,p)=>a+p.a,0),pl=ms.some(m=>listOf(m.payments).some(p=>p.method==='voucher'))?0:v; // a voucher was taken off the saved total, so it's added back here
+  return{total:total+pl,paid:paid+pl,left,owe:inv?inv.door:left,inv,parts,pays:parts.map(partW).join(', ')};
 }
 function invOf(ms){
   const L={},on=new Set();ms.forEach(m=>(bookingInvoices[m.id]||[]).filter(i=>i.kind!=='deposit').forEach(i=>{L[i.invoice_number]=i;on.add(m.id)}));
@@ -125,11 +128,27 @@ function invOf(ms){
     return(o?`Invoice ${n} overdue, was due ${fmtDueDay(i.due_date)}`:`Invoiced ${n}${i.due_date?', due '+fmtDueDay(i.due_date):''}`)+((+i.paid_amount||0)>0?`, ${money(lf)} still to pay on it`:'')});
   return{t:t.join('. '),late,done,door:ms.filter(m=>!on.has(m.id)).reduce((a,m)=>a+(getPaymentStatus(m)?.owing||0),0)};
 }
-function paysT(ms){
-  const o=[];ms.forEach(m=>{if(m.deposit_paid){const a=m.deposit_amount!=null?+m.deposit_amount:+(bookingConfig.depositAmount??35);if(a)o.push(money(a)+' deposit')}
-    let l=m.payments;if(typeof l==='string'){try{l=JSON.parse(l)}catch(e){l=[]}}(Array.isArray(l)?l:[]).filter(p=>!(p.method==='invoice'&&p.status==='pending')).forEach(p=>{if(+p.amount)o.push(money(+p.amount)+(p.method?' '+String(p.method).replace(/_/g,' '):''))})});
-  return o.join(', ');
+/* what's been paid and how, one entry for each way: deposit or not, method, amount. A voucher is saved as money off the total, so it's read from there */
+const PM={cash:'in cash',eftpos:'by Eftpos',stripe:'by Stripe',bank_transfer:'by bank transfer',poli:'by PoLi',voucher:'by voucher',invoice:'by invoice'};
+const how=m=>m?PM[m]||'by '+String(m).replace(/_/g,' '):'';
+const listOf=l=>{if(typeof l==='string'){try{l=JSON.parse(l)}catch(e){l=[]}}return Array.isArray(l)?l:[]};
+function partsOf(ms){
+  const M=new Map(),put=(k,m,a)=>{if(!(a>0.004))return;const o=M.get(k+'|'+m)||{k,m,a:0};o.a+=a;M.set(k+'|'+m,o)};
+  ms.forEach(m=>{
+    if(m.deposit_paid)put('dep',m.deposit_method||'',m.deposit_amount!=null?+m.deposit_amount:+(bookingConfig.depositAmount??35));
+    listOf(m.payments).filter(p=>!(p.method==='invoice'&&p.status==='pending')).forEach(p=>put('pay',p.method||'',+p.amount||0));
+    listOf(m.addons).filter(a=>+a.amount<0).forEach(a=>put(a.voucher||a.voucherId||/^voucher/i.test(a.label||'')?'pay':/^refund/i.test(a.label||'')?'ref':'off',/^(discount|refund)/i.test(a.label||'')||!(a.voucher||a.voucherId||/^voucher/i.test(a.label||''))?'':'voucher',a.applied!=null?+a.applied:-a.amount));
+  });
+  return[...M.values()];
 }
+const partW=p=>`${money(p.a)}${p.k==='dep'?' deposit':p.k==='off'?' money off':p.k==='ref'?' refunded':''}${how(p.m)?' '+how(p.m):''}`;
+/* "Paid by voucher" when it was all paid one way, or each part when it wasn't */
+function paidW(b){
+  const l=(b.parts||[]).filter(p=>p.k==='dep'||p.k==='pay'),m=uniq(l.map(p=>p.m));
+  if(!l.length)return b.total>0||!(b.parts||[]).length?'Paid':'Nothing to pay';
+  return m.length===1&&l.every(p=>p.m)?'Paid '+how(m[0]):l.length===1&&l[0].k==='pay'?'Paid':'Paid: '+l.map(partW).join(', ');
+}
+const partPaid=b=>(b.parts||[]).filter(p=>p.k==='dep'||p.k==='pay').map(p=>`<span class="chip ok">${esc(p.k==='dep'?money(p.a)+' deposit paid'+(how(p.m)?' '+how(p.m):''):money(p.a)+' paid'+(how(p.m)?' '+how(p.m):''))}</span>`).join('');
 function conv(b){
   const h=playedBefore[b.id],lock=!!(window.btbPast&&b.customer===btbPast.LABEL),L=EXL(),ex=L.map((l,i)=>String(b.experience||'').includes(l[1])||String(b.experience||'')===l[0]?i:-1).filter(i=>i>=0),notes=(b.notes||[]).map(String);
   const kind=b.isRequest?'request':b.isTimeReq?'timereq':b.isWaitlist?'waitlist':'booking';
@@ -149,7 +168,7 @@ function pkgOf(g,ms){
 function hireOf(g,ms){
   const a=conv(ms[0]),m=ms[0],w=gameWindow(m.game_id,m.time||'00:00',{dropoff:m.dropoffTime,pickup:m.pickupTime}),tm1=t=>t?' at '+tm(mins(t)):'';
   const cs=ms.map(conv),nx=[],nr=[];cs.forEach(c=>c.notes.forEach((n,i)=>{if(!nx.includes(n)){nx.push(n);nr.push([c.id,i])}}));
-  const ex=ms.flatMap(x=>x.hireExtras||[]),fee=ms.reduce((s,x)=>s+(x.gmFee||0),0),tr=ms.reduce((s,x)=>s+(x.travelFee||0),0),own1=x=>(parseFloat(x.total_amount)||0)-(x.gmFee||0)-(x.travelFee||0)-(x.hireExtras||[]).reduce((q,e)=>q+(+e.amount||0),0);
+  const ex=ms.flatMap(x=>x.hireExtras||[]),fee=ms.reduce((s,x)=>s+(x.gmFee||0),0),tr=ms.reduce((s,x)=>s+(x.travelFee||0),0),own1=x=>(parseFloat(x.total_amount)||0)+partsOf([x]).filter(p=>p.m==='voucher').reduce((q,p)=>q+p.a,0)-(x.gmFee||0)-(x.travelFee||0)-(x.hireExtras||[]).reduce((q,e)=>q+(+e.amount||0),0);
   return{...a,ms,id:'hire-'+g,kind:'hire',t:w[0],len:Math.max(30,w[1]-w[0]-R(m.game_id).buf),game:ms.map(x=>sname(x.name)).join(' + '),tbc:!!m.timeTbc,out:mins(m.time),selfrun:m.gmAttends===false,
     staff:uniq(cs.flatMap(c=>c.staff)),sids:uniq(cs.flatMap(c=>c.sids)),notes:nx,nref:nr,venue:m.venueAddress,vph:m.venuePhone,
     drop:m.dropoffMethod==='we_drop_off'?'Drop off'+tm1(m.dropoffTime):m.dropoffMethod?'They collect'+tm1(m.dropoffTime):'',pick:m.pickupMethod==='we_pick_up'?'Pick up'+tm1(m.pickupTime):m.pickupMethod?'They return it'+tm1(m.pickupTime):'',
@@ -251,7 +270,7 @@ const leave=()=>{S.kept={}};
 let io;function watch(){io?.disconnect();io=new IntersectionObserver(l=>l.forEach(x=>{const e=x.target;clearTimeout(e._t);if(x.isIntersecting)e._t=setTimeout(()=>{if(!e.isConnected||sheet)return;const{b}=find(e.dataset.t);if(b?.isnew){sawIt(b);mark()}},1200)}),{root:$('scroll'),threshold:.6});qa('[data-new]').forEach(e=>io.observe(e))}
 
 /* ---- state ---- */
-const fresh=()=>({kept:{},uw:'',bar:BAR0(),mode:'cal',rc:false,sf:'all',span:14,v:{...VIEWS.full},show:{},went:[],pastOpen:false,time:null,day:TODAY,view:TODAY,open:{},pg:'',month:false,filter:'next',menu:false});
+const fresh=()=>({kept:{},uw:'',bar:BAR0(),mode:'cal',rc:false,sf:'all',span:14,v:{...VIEWS.full},show:{},went:[],pastOpen:false,time:null,day:TODAY,view:TODAY,open:{},pg:'',month:false,filter:'next',menu:false,size:'m'});
 /* my view: what each person chooses to see. It only hides; everything stays one tap away */
 const VIEWS={full:{pills:1,line2:1,tiles:6,staff:1,cust:1,tags:1,who:1,ok:1,words:1,past:1},compact:{pills:0,line2:0,tiles:6,staff:0,cust:0,tags:0,who:1,ok:1,words:0,past:0}};
 const VL=[['pills','Top buttons','When hidden, they move into More.'],['line2','Finishing times on rooms','Like "Ends 3:15pm". The game times always show.'],['staff','Staff comments','When hidden, a yellow mark shows there is one.'],['cust','Customer notes','When hidden, a white mark shows there is one.'],['tags','Tags','Like Birthday or Corporate.'],['who','Occasion and experience','Like a cake for a birthday, and a padlock that fills up with experience.'],['words','Money, reset and set up in words','When off, small icons. Green is done, red or orange still needs doing.'],['ok','Paid and done marks','The green ones. When hidden, no mark means all is well.'],['past','Finished games',"Today's finished games, one line each."]];
@@ -270,9 +289,19 @@ let S={v:{},bar:{top:[],bot:[]}};
 const SK=()=>'btb_nc_view_'+currentUser?.id;
 function prefs(){ // Joolz starts on the shorter view with the room boxes closed, as Keren set up on the mockup
   if(/^joolz$/i.test(myName())){S.v={...VIEWS.compact};S.rc=true}
-  try{const o=JSON.parse(localStorage.getItem(SK())||'{}');for(const k in S.v)if(k in(o.v||{}))S.v[k]=o.v[k];if('rc'in o)S.rc=!!o.rc;if(o.bar){const s=new Set(),ok=a=>(Array.isArray(a)?a:[]).filter(k=>BT[k]&&!s.has(k)&&s.add(k)).slice(0,HOLD);S.bar={bot:ok(o.bar.bot),top:ok(o.bar.top)}}}catch(e){}
+  try{const o=JSON.parse(localStorage.getItem(SK())||'{}');for(const k in S.v)if(k in(o.v||{}))S.v[k]=o.v[k];if('rc'in o)S.rc=!!o.rc;if(o.bar){const s=new Set(),ok=a=>(Array.isArray(a)?a:[]).filter(k=>BT[k]&&!s.has(k)&&s.add(k)).slice(0,HOLD);S.bar={bot:ok(o.bar.bot),top:ok(o.bar.top)}}if(SZ[o.size])S.size=o.size}catch(e){}
 }
-const keep=()=>{try{localStorage.setItem(SK(),JSON.stringify({v:S.v,rc:S.rc,bar:S.bar}))}catch(e){}};
+/* size: each person picks Small, Medium or Big. Phones set to show bigger words made this look a quarter bigger than it was drawn, so that is
+   measured and taken off, and the person's own choice here decides instead. The forms from the old page keep the phone's setting. */
+const SZ={s:['Small',.9],m:['Medium',1],b:['Big',1.2]};
+function phoneText(){const e=document.createElement('span');e.className='probe';e.textContent='MMMMMMMMMM';root.appendChild(e);let k=1;
+  try{const c=document.createElement('canvas').getContext('2d');c.font='100px Arial,sans-serif';const w=c.measureText(e.textContent).width,a=w?e.getBoundingClientRect().width/w:1,h=e.offsetHeight/100;k=Math.abs(a-1)>Math.abs(h-1)?a:h}catch(x){}e.remove();return k>1.03&&k<3||k<.97&&k>.5?k:1}
+function setSize(){
+  if(!root)return;const w=$('app').clientWidth,k=phoneText(),phone=w>372&&w<800; // the narrowest phones already have their own smaller sizes
+  const u=(phone?.9:1)*(w<=372?Math.min(1.08,SZ[S.size][1]):SZ[S.size][1]);
+  host.style.setProperty('--u',u.toFixed(3));host.style.setProperty('--f',(u/k).toFixed(4));host.style.setProperty('--m',((S.size==='s'?11:12)/k).toFixed(2)+'px');
+}
+const keep=()=>{try{localStorage.setItem(SK(),JSON.stringify({v:S.v,rc:S.rc,bar:S.bar,size:S.size}))}catch(e){}};
 function find(id){for(const k of new Set([S.day,TODAY,...idx().keys()]))for(const b of dayList(k)){if(b.id===id)return{b,k};const x=b.games?.find(y=>y.id===id);if(x)return{b:x,pkg:b,k}}return{}}
 function setDay(k){ // the old page's chosen day moves too, because its forms book onto that day
   S.day=S.view=k;const[y,m,d]=k.split('-').map(Number);viewYear=y;viewMonth=m;selectedDate=d;
@@ -338,6 +367,7 @@ function roomsHtml(){
    ${T?T.html:(show.length?`<div class="rooms">${show.map(o=>tile(o.r,o.c,o.s,o.x,o.e)).join('')}</div>`:`<div class="empty">No rooms fit this filter.</div>`)+(show.length<all.length?`<button class="tb more" data-a="filter" data-v="all">Show all ${all.length} rooms${(w=>w&&S.filter==='next'?`, ${w} need${w>1?'':'s'} attention`:'')(all.filter(o=>o.att&&!show.includes(o)).length)}</button>`:all.length>S.v.tiles&&S.filter==='all'?`<button class="tb more" data-a="filter" data-v="next">Show the main rooms only</button>`:'')}</section>`;
 }
 /* ---- dates ---- */
+const wkName=k=>{const a=dt(mon(k)),b=dt(add(mon(k),6)),n=d=>MN[d.getMonth()].slice(0,3);return a.getMonth()===b.getMonth()?n(a)+' '+a.getFullYear():n(a)+' - '+n(b)};
 function datesHtml(){
   const v=dt(S.view),y=v.getFullYear(),m=v.getMonth();
   const nw=new Set(news().map(x=>x.k));const cell=(k,dow)=>{if(!have(k))ensure(k);const n=count(k),sh=isShut(k),L=have(k),w=!L?'...':sh&&!n?'shut':n+' on';return`<button class="day${sh&&!n?' shut':''}${k===TODAY?' today':''}${k===S.day?' sel':''}" data-a="day" data-v="${k}" aria-pressed="${k===S.day}" aria-label="${long(k)}, ${!L?'loading':sh&&!n?'shut':n+' bookings'}${nw.has(k)?', something new':''}">${dow?`<span>${DN[dt(k).getDay()].slice(0,3)}</span>`:''}<span class="big">${dt(k).getDate()}</span><span>${w}</span>${nw.has(k)?ND:''}</button>`};
@@ -346,7 +376,7 @@ function datesHtml(){
     const first=key(new Date(y,m,1)),pad=(dt(first).getDay()+6)%7,len=new Date(y,m+1,0).getDate();
     grid=`<div class="dwrap"><div class="days month">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="dow">${d}</div>`).join('')}${'<span class="day none"></span>'.repeat(pad)}${Array.from({length:len},(_,i)=>cell(add(first,i),0)).join('')}</div></div>`;
   }else{const w=mon(S.view);grid=`<div class="dwrap"><div class="days">${Array.from({length:7},(_,i)=>cell(add(w,i),1)).join('')}</div></div>`}
-  return`<section aria-label="Dates"><div class="mrow"><button class="ib" data-a="step" data-v="-1" aria-label="${S.month?'Month':'Week'} before">${ic('left')}</button><div class="mname">${MN[m].slice(0,3)} ${y}</div><button class="ib" data-a="step" data-v="1" aria-label="Next ${S.month?'month':'week'}">${ic('right')}</button><span class="gap"></span>${S.day!==TODAY||(S.month?S.view.slice(0,7)!==TODAY.slice(0,7):mon(S.view)!==mon(TODAY))?'<button class="tb" data-a="today">Today</button>':''}<button class="tb" data-a="month" aria-expanded="${S.month}">${S.month?'One week':'Whole month'} ${ic(S.month?'up':'down',18)}</button></div>${grid}</section>`;
+  return`<section aria-label="Dates"><div class="mrow"><button class="ib" data-a="step" data-v="-1" aria-label="${S.month?'Month':'Week'} before">${ic('left')}</button><div class="mname">${S.month?MN[m].slice(0,3)+' '+y:wkName(S.view)}</div><button class="ib" data-a="step" data-v="1" aria-label="Next ${S.month?'month':'week'}">${ic('right')}</button><span class="gap"></span>${S.day!==TODAY||(S.month?S.view.slice(0,7)!==TODAY.slice(0,7):mon(S.view)!==mon(TODAY))?'<button class="tb" data-a="today">Today</button>':''}<button class="tb" data-a="month" aria-expanded="${S.month}">${S.month?'One week':'Whole month'} ${ic(S.month?'up':'down',18)}</button></div>${grid}</section>`;
 }
 /* ---- tickets ---- */
 const owing=b=>b.owe>0.004?b.owe:0;
@@ -362,9 +392,9 @@ const lastOn=b=>{const l=S.day===TODAY?flat(TODAY).filter(x=>x.room===b.room&&x.
 const rstW=b=>{const c=rc(b);return c.ok?lastOn(b)?`<button class="chip ok" data-a="undo" data-v="r|${b.room}" aria-label="Reset done. Press to mark ${esc(R(b.room).sn)} as not reset">Reset done</button>`:'<span class="chip ok">Reset done</span>':`<button class="chip bad" data-a="press" data-v="r|${b.id}">Not reset</button>${backNote(b.room)?`<span class="chip">${esc(backNote(b.room))}</span>`:''}`};
 const rst=b=>{const ok=rc(b).ok;return S.v.words?rstW(b):stIc(ok?'yes':'no',ic(ok?'undone':'undo',19),ok?'Reset done':'Not reset',b.id+'|r')};
 const invW=b=>b.inv?`<span class="chip ${invC(b)}">${esc(b.inv.t)}</span>`:'';
-const payChip=b=>{const p=b.total>0||b.raw&&getPaymentStatus(b.raw);if(!S.v.words)return b.inv?(owing(b)?owe(b):b.inv.done&&!S.v.ok?'':stIc(invI(b),'$',b.inv.t,b.id+'|$')):owing(b)?owe(b):p&&S.v.ok?stIc('yes','$','Paid',b.id+'|$'):'';
-  return invW(b)+(owing(b)?owe(b):'')+(b.inv?'':owing(b)?(b.paid>0&&S.v.ok?`<span class="chip ok">${money(b.paid)} paid</span>`:''):p&&S.v.ok?'<span class="chip ok">Paid</span>':'')};
-const openW=b=>{if(S.v.words)return'';const h=(S.v.who&&S.show[b.id+'|o']&&occI(b)?ocW(b):'')+(S.v.who&&S.show[b.id+'|x']&&hasX(b)?xpW(b):'')+(S.show[b.id+'|$']?invW(b)+(owing(b)?oweW(b)+(b.paid>0?`<span class="chip ok">${money(b.paid)} paid</span>`:''):b.inv?'':`<span class="chip ok">${money(b.total)} paid</span>`):'')+(S.show[b.id+'|r']&&rc(b)?rstW(b):'')+(S.show[b.id+'|u']&&uc(b)?setW(b):'');return h?`<div class="chips rw">${h}</div>`:''};
+const payChip=b=>{const p=b.total>0||b.raw&&getPaymentStatus(b.raw);if(!S.v.words)return b.inv?(owing(b)?owe(b):b.inv.done&&!S.v.ok?'':stIc(invI(b),'$',b.inv.t,b.id+'|$')):owing(b)?owe(b):p&&S.v.ok?stIc('yes','$',paidW(b),b.id+'|$'):'';
+  return invW(b)+(owing(b)?owe(b):'')+(b.inv?'':owing(b)?(b.paid>0&&S.v.ok?`<span class="chip ok">${money(b.paid)} paid</span>`:''):p&&S.v.ok?`<span class="chip ok">${esc(paidW(b))}</span>`:'')};
+const openW=b=>{if(S.v.words)return'';const h=(S.v.who&&S.show[b.id+'|o']&&occI(b)?ocW(b):'')+(S.v.who&&S.show[b.id+'|x']&&hasX(b)?xpW(b):'')+(S.show[b.id+'|$']?invW(b)+(owing(b)?oweW(b)+partPaid(b):b.inv?'':`<span class="chip ok">${esc(paidW(b))}</span>`):'')+(S.show[b.id+'|r']&&rc(b)?rstW(b):'')+(S.show[b.id+'|u']&&uc(b)?setW(b):'');return h?`<div class="chips rw">${h}</div>`:''};
 // Full keeps the words with the tags; Compact puts the icons at the right of the name
 const inl=h=>S.v.words?h:'';
 const notes=b=>!S.v.staff&&!S.show[b.id+'|s']?'':b.notes.map(n=>`<div class="say staff"><b>Staff:</b> ${esc(n)}</div>`).join('');
@@ -396,7 +426,7 @@ const occI=b=>(OCC.find(([k])=>(b.occ||'').startsWith(k))||[])[1];
 const LV=[['First time','never done an escape room'],['Beginner','done one or two'],['Intermediate','a few under their belt'],['Experienced','pretty experienced'],['Expert','escape room enthusiasts']];
 const hasX=b=>!!(!b.lock&&b.ex&&b.ex.length);
 const xpT=b=>!hasX(b)?'':b.ex.length>1?'Mixed: '+b.ex.map(i=>LV[i][0].toLowerCase()).join(' and '):LV[b.ex[0]].join(': ');
-const xpI=(b,z=24)=>{const lo=Math.min(...b.ex),hi=Math.max(...b.ex);return`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="1.500" y="10" width="21" height="12" rx="2.500"/><path d="${lo===4?'M7.500 10V6a4.300 4.300 0 0 1 8.300-1.500':'M7.500 10V6.500a4.500 4.500 0 0 1 9 0V10'}"/>${[0,1,2,3,4].map(i=>i>hi?'':`<rect x="${4.2+i*3.24}" y="12.800" width="2.640" height="6.400" rx=".6" fill="currentColor" stroke="none"${i>lo?' opacity=".4"':''}/>`).join('')}</svg>`};
+const xpI=(b,z=24)=>{const lo=Math.min(...b.ex),hi=Math.max(...b.ex);return`<svg class="i" style="--w:${z}" width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="1.500" y="10" width="21" height="12" rx="2.500"/><path d="${lo===4?'M7.500 10V6a4.300 4.300 0 0 1 8.300-1.500':'M7.500 10V6.500a4.500 4.500 0 0 1 9 0V10'}"/>${[0,1,2,3,4].map(i=>i>hi?'':`<rect x="${4.2+i*3.24}" y="12.800" width="2.640" height="6.400" rx=".6" fill="currentColor" stroke="none"${i>lo?' opacity=".4"':''}/>`).join('')}</svg>`};
 const whoB=b=>!S.v.who||S.v.words?'':[occI(b)&&['oc',ic(occI(b),20),b.occ,'o'],hasX(b)&&['xp',xpI(b),'Experience, '+xpT(b),'x']].filter(Boolean).map(([c,x,l,k])=>`<button class="cic ${c}" data-a="show" data-v="${b.id}|${k}" aria-expanded="${!!S.show[b.id+'|'+k]}" aria-label="${esc(l)}" title="${esc(l)}">${x}</button>`).join('');
 const ocW=b=>`<span class="chip oc">${ic(occI(b),17)}${esc(b.occ)}</span>`,xpW=b=>`<span class="chip xp">${xpI(b,19)}${esc(xpT(b))}</span>`;
 const whoW=b=>{const h=S.v.who&&S.v.words?(occI(b)?ocW(b):'')+(hasX(b)?xpW(b):''):'';return h?`<div class="chips">${h}</div>`:''};
@@ -605,6 +635,7 @@ const SH={
  undo:([v])=>undoSheet(v),form:([f])=>formWrap(FT[f],f==='meetForm'?'':long(S.day)),box:([k,id])=>{const b=bookings.find(x=>x.id===id)||{};return formWrap(k==='can'&&b.isRequest?'Turn down request':BXT[k],[sname(b.name),b.customer,b.time&&t12(mins(b.time))].filter(Boolean).join(', '))},
  find:()=>`<div class="veil fv" data-a="veil"><div class="sheet fs" role="dialog" aria-modal="true" aria-label="Search"><div class="sh">${ic('find',22)}<input id="findIn" type="search" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Page, room or name" aria-label="Search pages, bookings and customers" value="${esc(q)}"><button class="ib" data-a="close" id="xBtn" aria-label="Close">${ic('x')}</button></div><div class="sb" id="sb">${results()}</div></div></div>`,
  view:()=>{const m=vmode();return wrap('My view',"Only changes what you see. Nothing is lost.",`<div class="vw">${[['full','Full','Every detail on the screen'],['compact','Compact','Just what you need, tap for the rest']].map(([v,l,d])=>`<button data-a="vmode" data-v="${v}" aria-pressed="${m===v}"><b>${l}</b>${d}</button>`).join('')}</div>
+  <h3>Size</h3><div class="vw sz">${Object.entries(SZ).map(([k,[l]])=>`<button data-a="size" data-v="${k}" aria-pressed="${S.size===k}"><b>${l}</b></button>`).join('')}</div>
   <h3>${m?'Or choose each part':'Your own mix'}</h3>${VL.map(([k,l,d])=>`<button class="sw" role="switch" aria-checked="${!!S.v[k]}" data-a="vset" data-v="${k}"><span><b>${l}</b>${d}</span><i></i></button>`).join('')}
   <h3>Your buttons</h3><button class="tb more" data-a="bars">${ic('pen',18)}Choose top, bottom or More</button>
   <h3>Rooms</h3><button class="sw" role="switch" aria-checked="${!S.rc}" data-a="rc"><span><b>Room boxes</b>Or press "Rooms today" on the calendar to open and close them.</span><i></i></button><h3>Boxes to show first</h3><div class="tog">${[[4,'4'],[6,'6'],[99,'All']].map(([v,l])=>`<button data-a="vtiles" data-v="${v}" aria-pressed="${S.v.tiles===v}">${l}</button>`).join('')}</div>
@@ -659,7 +690,7 @@ function build(){
     <button class="round help" type="button" data-a="help" aria-label="Ask for help">${ic('help',28)}</button><button class="round" id="meBtn" type="button" data-a="me" aria-label="Your profile menu"></button></header>
     <slot name="past"></slot><slot name="timer"></slot><div class="pills" id="pills"></div><main id="main"></main></div>
     <nav class="nav" aria-label="Go to"><div id="nav"></div></nav></div><div id="over"></div><div class="sr" id="live" role="status" aria-live="polite"></div><div class="toast" id="toast" role="status" aria-live="polite"></div></div>`;
-  document.body.appendChild(host);wire();
+  document.body.appendChild(host);wire();root.querySelector('link').addEventListener('load',()=>{if(live){setSize();hdr(false)}});
 }
 
 /* ---- what each button does. Saves all go through the old calendar's own functions ---- */
@@ -699,6 +730,7 @@ const A={
  step(v){if(S.month){const d=dt(S.view);S.view=key(new Date(d.getFullYear(),d.getMonth()+ +v,1))}else S.view=add(S.view,7*v);draw();root.querySelector('.days').classList.add(v>0?'fromR':'fromL')},
  fmenu(){S.menu=!S.menu;draw()},filter(v){S.filter=v;S.time=null;S.menu=false;draw()},
  time(v){if(v==='any'){const m=/^(\d+):(\d+)/.exec($('fT').value);if(!m){$('fT').focus();return}v=m[1]*60+ +m[2]}S.time=+v;S.menu=false;draw()},notime(){S.time=null;draw()},
+ size(v){S.size=v;keep();setSize();draw();hdr(false);drawSheet()},
  sched(){S.mode='sched';S.menu=false;draw();$('scroll').scrollTop=0;hdr(false)},cal(){S.mode='cal';S.menu=false;S.view=S.day;draw();$('scroll').scrollTop=0;hdr(false)},
  sf(v){S.sf=v;S.menu=false;draw()},span(){S.span+=14;draw()},totop(){$('scroll').scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},
  sopen(v,e){const{k,g,to}=e.dataset;if(k!==S.day){leave();setDay(k)}S.pg=g||'';open('more',v);const h=to&&$(to);if(h)h.scrollIntoView({block:'start'})},
@@ -727,7 +759,7 @@ let sw=null,swiped=false,wx=0,wt=0,wDone=false;
 const drop=()=>{const d=sw?.el.firstElementChild;if(d){d.classList.add('back');d.style.transform=''}sw?.el.classList.remove('drag');sw=null};
 function wire(){
  $('scroll').addEventListener('scroll',()=>{const y=$('scroll').scrollTop,wide=$('app').clientWidth>=800;if(wide||y<50||y<ly-6){hdr(false);ly=y}else if(y>ly+6){hdr(true);ly=y}stick()},{passive:true});
- addEventListener('resize',()=>{if(live){hdr($('top').classList.contains('up'));stick()}});
+ addEventListener('resize',()=>{if(live){setSize();hdr($('top').classList.contains('up'));stick()}});
  $('top').addEventListener('focusin',()=>hdr(false));
  /* swipe the dates: finger, mouse drag or sideways scroll. Up and down still scrolls the page */
  $('main').addEventListener('pointerdown',ev=>{const el=ev.target.closest('.dwrap');if(!el||ev.button||!ev.isPrimary)return;swiped=false;sw={el,x:ev.clientX,y:ev.clientY,id:ev.pointerId,on:false}});
@@ -783,7 +815,7 @@ function enter(){
   if(!host)build();lend();live=true;document.body.classList.add('nc-on');document.documentElement.classList.add('nc-on');
   flush();const sc=calView==='sched';if(sc){calView='cal'}
   if(S.day===undefined){S=fresh();prefs();loadSeen();loaded.add(`${viewYear}-${String(viewMonth).padStart(2,'0')}`);loadTaskAreas().then(redraw);loadFree()}
-  if(sc)S.mode='sched';setDay(ymd(viewYear,viewMonth,selectedDate));draw();hdr(false);if(inForm())forms();poll();
+  if(sc)S.mode='sched';setDay(ymd(viewYear,viewMonth,selectedDate));setSize();draw();hdr(false);if(inForm())forms();poll();
 }
 function away(){if(!live)return;if(sheet)close();live=false;giveBack();document.body.classList.remove('nc-on');document.documentElement.classList.remove('nc-on')}
 function oldLook(){setLook('old');away();O.setView('cal');buildCalendar();updateHeader();showTab('calendar',document.querySelector('.nav-btn[data-tab="calendar"]'))}

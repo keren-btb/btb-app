@@ -66,6 +66,8 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - It lives in a shadow root (`#ncHost`), so its styles can't touch other screens. The New booking, Package and Meeting forms, the timer strip and the past-customer bar are the old elements, moved in while it's open and put back on leaving. Reschedule, cancel, change game and edit hire use the old boxes from buildCard and buildHireEditor.
 - While it's open it stands in for renderEvents, renderSchedule, setView, scrollDetailsIntoView, showApp and showTab. If one of those is renamed, change the end of btb_calendar_new.js too.
 - Kept per login on the device: `btb_nc_view_<user id>` (My view, buttons, room boxes) and `btb_nc_seen_<user id>` (new bookings already seen). It checks for new bookings once a minute.
+- Sizes: every measure in the css is a multiple of `--u` (boxes) or `--f` (words), set by setSize() from Size in My view. Phones that enlarge words are measured with a hidden line of text (phoneText) and that is taken off, so `--f` is `--u` divided by the phone's own enlargement. The old forms shown inside keep the phone's setting.
+- How it was paid: partsOf() reads the deposit (deposit_method), `payments`, and vouchers, which POS saves in `addons` as money off the total.
 - Rooms shown: every active escape game and the VR games that can be booked or hired. No box for the cafe or casual VR rides. Short names, order and types are the SN, ORD and KIND lists at the top; a new room works without being added there.
 - Sending a reset back adds a cl_runs row noted "Sent back by", as Task Hub does. Sending a set up back reopens that set-up run (as Task Hub's Edit answers does).
 - To turn it off for everyone: remove its script line from btb_app.html.
