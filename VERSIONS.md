@@ -6,6 +6,14 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Booking config: Save at the top, and no leaving with changes not saved (26 Dec 2026)
+btb_app 16.14.0, btb_app.css, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren took Fri 1 Jan off the closed days but it never saved, because Save config was at the bottom: "save needs to be further up - and doesn't let you leave page until you save or say don't save".
+- Settings > Booking Config has a Save button at the top that stays in view. It turns teal, with a yellow "Not saved yet" line, as soon as anything changes. The Save config button at the bottom is still there.
+- Leaving with changes (Back, Calendar, the bottom bar, a link, log out) asks: Save, Don't save, or Stay on this page. Closing or reloading the browser shows the browser's own warning. Don't save puts everything back, so a later save elsewhere can't send it by accident.
+- Fixed: the opening hours list ran off the side of the screen from the second open day on.
+- No database change.
+
 ## New look: smaller, and how it was paid (26 Dec 2026)
 btb_calendar_new.js 1.1.0, btb_calendar_new.css, btb_app 16.13.1, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren on her phone: "I think it is all too big. I love big and clear but it is too big." Her phone enlarges words by about a quarter, so the new look came out bigger than it was drawn. That is now measured and taken off, and everything is a tenth smaller on ordinary phones.

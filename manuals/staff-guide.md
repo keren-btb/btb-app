@@ -313,6 +313,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - POS settings: Products (add, export/import CSV, search, edit, stock, track stock, variable price, trade show), POS Categories, Surcharge.
 - Booking & Enquiry: Tags, Statuses.
 - Initial Setup: Games (add, rename, price, players, icon, Live switch, hireable), Shift Times, Booking Config (hours, slot times, call-to-book cutoff, casual shift overrun, deposit), Pricing Presets, Page Text, Personalised, Logins & Roles, Training Levels, Email templates.
+- Booking Config: Save is at the top and stays in view. If anything has changed it says "Not saved yet", and the booking page keeps the old settings until you press Save. Going back or to another page asks you to Save, choose Don't save, or stay. To open a day on the Closed days list, press Remove, then Save.
 - Public pages & inbox: links to the booking page, gift voucher, game wishlist, Client Inbox, Front Desk, Escape Room Portable.
 - Website: Reviews, Room pages, FAQs, Business details, Website photos, Website wording, Check booking slots.
 - Finance: Reports, Invoices, Receipts.

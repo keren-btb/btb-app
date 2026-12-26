@@ -60,6 +60,10 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - sw.js + manifest.json: installable app and phone notifications (VAPID keys are Supabase secrets).
 - Error logger (copied into each page): sends uncaught errors to error_logs, shown in Settings › Errors (max 20 per page load).
 
+### Booking config: unsaved changes (26 Dec 2026, btb_app 16.14.0)
+- The panel's buttons change bookingConfig in memory straight away. `cfgSnap` keeps the panel's fields (`CFG_KEYS`, plus the boxes in `CFG_INPUTS`) as they were when it opened or last saved, and `cfgDirty()` compares them. A new field on this panel must be added to one of those lists, or it won't be noticed.
+- `cfgAsk()` is the Save / Don't save / Stay question. It is asked by `closePanel('pConfig')` and by a click listener on the whole page that catches buttons and links outside the panel, then carries on with the same click. `beforeunload` covers closing and reloading. `cfgUndo()` puts the fields back.
+
 ### The new calendar look (26 Dec 2026, btb_calendar_new.js and .css, btb_app 16.13.0)
 - A second screen drawn over btb_app.html's calendar. The old calendar's code isn't changed. Switch: localStorage `btb_look` = `new` or `old`, per device; nothing saved means the old look. The front desk login never gets it.
 - It draws from the page's own `bookings`, `meetings`, `groupRequests`, `resetInfo`, `setupInfo` and `shutdownInfo`, and every save calls the page's own functions (toggleGM, saveNote, confirmReschedule and so on). Reset, set-up and shut-down marks are read from the old card's own functions, so the rules live in one place.
