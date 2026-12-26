@@ -6,6 +6,16 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Booking page tries again by itself before showing a message (26 Dec 2026)
+booking_widget 1.8.11, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "make booking page try again before telling users".
+- If a visitor's connection drops while the booking page is loading, the page tries again by itself, up to 4 times. Only if every try fails do they see the Try again message or the backup request form, which are the same as before.
+- While it is trying, times say "Checking which times are free" and then appear by themselves. No time is shown as free before the bookings have loaded.
+- Tapping a game type before the games have loaded shows "One moment, still loading" and then opens it. A "Book this room" link opens its game without waiting for the times.
+- Only loading is tried again. A booking, request or message is still sent once only.
+- Settings › Errors only gets an entry when every try failed. If trying again worked, nothing is logged.
+- Nothing removed.
+
 ## Wishlist form saves again, and safer display of customer text (26 Dec 2026)
 pos 1.13.3, reports 1.0.30, btb_app 16.16.1, sql/2026-12-26_wishlist_form_saves_again.sql, help.html, manuals/technical-guide.md
 - Keren: "Yes, put both live".

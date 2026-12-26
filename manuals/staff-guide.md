@@ -341,6 +341,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 
 ## Customer pages
 - Booking page (/book/booking_widget.html): by game or by date; Available, Request, Call us or Full; Sundays and Mondays show only when an owner has free time that day (see My week); waitlist (Notify me); group booking request; enquiries; gift voucher code; booking policy tick; Invoice me. If the page can't load the free times (it tries twice), it shows a red box asking the customer to refresh or call.
+- If a customer's connection drops while the booking page is loading, it tries again by itself for up to about 25 seconds, and the times say "Checking which times are free" until they are in. If it still can't load, they see a Try again button with our phone number, or a form to send us their details (26 Dec 2026).
 - On the booking page, the phone's Back button goes back one screen (for example from Your details to the times) and keeps what was typed. After a booking is finished, Back starts a new booking.
 - The deposit choice says "💳 Card or eftpos in person": no card payment is taken on the page.
 - Voucher codes on the booking page: after 10 wrong codes in an hour, the page asks the customer to call us. If a customer calls about this, check their code in POS › Vouchers (21 Dec 2026).
