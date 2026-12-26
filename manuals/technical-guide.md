@@ -129,6 +129,12 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - Every receipt and voucher email writes an activity_log row (action 'emailed', table emails or vouchers, who = the PIN's person "(at Front desk)" or the login's name, row_data: to, sent_by, login). Voucher notes say who sent it.
 - POS: callEdgeFunction asks btbAskStaffPin (btb_staff_pin.js 1.0.1, which now also hands back the typed PIN, never saved) before these two actions for other logins; the Personal message boxes are read-only for them. Activity log page 1.0.4 shows 'emailed' entries.
 
+### Signing out and browser safety settings (security plan Option 2, 27 Dec 2026, side copy, NOT LIVE until Keren's yes)
+- btb_nav.js 1.1.0 (loaded by all 19 staff pages) wraps localStorage.removeItem: when a page removes 'btb_staff_session' (every Log out, Sign out and the no-access screen's Log out), it first sends POST /auth/v1/logout?scope=local with that login's token (keepalive, errors ignored), so Supabase ends that login's refresh token; other devices stay signed in. The access token already handed out still works until it expires (up to an hour). It runs even if the tab bar is turned off.
+- Browser safety settings in app.htaccess (/app/): Strict-Transport-Security max-age 30 days (no includeSubDomains), X-Content-Type-Options nosniff, Referrer-Policy strict-origin-when-cross-origin, Content-Security-Policy frame-ancestors 'self' and both btbescaperooms.co.nz hosts. /book/ gets book.htaccess (deploy.sh, falls back to app.htaccess): the same minus frame-ancestors, so the website can still show the booking page. No Permissions-Policy, so the receipt camera is unaffected.
+- To undo: take the '# 3. Browser safety settings' block out of app.htaccess and book.htaccess, or the removeItem block out of btb_nav.js.
+- Tested 27 Dec: sign-out wrapper 11/11 in a test browser; headers on a local Apache 2.4 (right headers, compression and caching unchanged, booking page can still be shown in the website); 19 staff pages load with no new errors. Not tested on the real server (Crazy Domains) or against live Supabase.
+
 ### Overnight tidy-up and flow fixes (21 Dec 2026)
 - Navy text (#1a1035) instead of white on teal buttons and chips: 79 places on 16 staff pages (white on #07b4c5 was 2.5:1, navy 7.1:1). Customer pages left as they were.
 - iPhone zoom: every page with a box has `<style id="btbIosZoom">`: on iPhones only (`@supports (-webkit-touch-callout:none)`, under 820px wide) inputs, selects and textareas are 16px. Help gets it from manuals/help_template.html.

@@ -44,8 +44,10 @@ fi
 # ---- /book/.htaccess: the same compression and caching for the customer pages (added 21 Dec 2026, side copy) ----
 # The booking page is about 440 KB; squeezed it is about 115 KB, so it opens faster on phones. Same rule: only written
 # when /book/ has no .htaccess yet, or when the one there is the one this file wrote before.
+# From 27 Dec 2026 (security plan Option 2) /book/ gets book.htaccess: the same, minus the rule that stops staff pages
+# being shown inside other sites, so the booking page still works inside the website. Falls back to app.htaccess.
 if [ ! -f "$BOOK/.htaccess" ] || head -n 1 "$BOOK/.htaccess" | grep -q '^# BtB app speed'; then
-  cp app.htaccess "$BOOK/.htaccess"
+  if [ -f book.htaccess ]; then cp book.htaccess "$BOOK/.htaccess"; else cp app.htaccess "$BOOK/.htaccess"; fi
 fi
 
 # ---- old /test/ links ----

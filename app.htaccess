@@ -25,3 +25,20 @@ FileETag None
     Header set Cache-Control "max-age=86400"
   </FilesMatch>
 </IfModule>
+
+# 3. Browser safety settings (27 Dec 2026, security plan Option 2 from the app review).
+# - Strict-Transport-Security: once a phone has opened the app over https, it won't open it over plain http for 30 days.
+#   This site only (no includeSubDomains), so mail and other parts of the domain aren't affected.
+# - X-Content-Type-Options: the browser only runs a file as a script if the server says it is one.
+# - Referrer-Policy: other sites the app links to (Stripe, Google, email links) only learn "btbescaperooms.co.nz",
+#   never the page or anything after the ? (the same as most browsers already do).
+# - frame-ancestors: staff pages can only be shown inside a BtB page (the website or the app itself), not inside
+#   someone else's page that could trick staff into tapping things. Customer pages in /book/ use book.htaccess,
+#   which leaves this out so the booking page still works inside the website.
+# Nothing here limits the camera, pictures, Stripe, Supabase or anything the pages load.
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=2592000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Content-Security-Policy "frame-ancestors 'self' https://btbescaperooms.co.nz https://www.btbescaperooms.co.nz"
+</IfModule>
