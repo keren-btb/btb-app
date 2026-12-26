@@ -6,6 +6,13 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Booked price on each game's line (26 Dec 2026)
+pos 1.13.1, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "Yes, fix the prices". A package booked at The Cube's old price showed today's price on its line ($148) while the total was right ($140 for that game).
+- One booking, a package and every emailed receipt now show the price each game was booked at, worked out from the saved total, so the lines add up to the total. The Invoices page already did this.
+- Also fixed: a hired-out booking's lines didn't add up once it had an add-on, a voucher or money off.
+- Only what is shown changed. Saved totals, payments and the price list are as they were. No database change.
+
 ## Take money off a whole package (26 Dec 2026)
 pos 1.13.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren couldn't find money off on a package's screen: "yes add money off to package, we might generally want to take money off. I know that if I want to take a person off I go into the game itself."

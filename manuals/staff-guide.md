@@ -185,6 +185,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 ### Bookings in the POS
 - Bookings list (today first, search). Open one to see the price, deposit, payments and what's left.
 - Players − / + changes what's owed and saves straight away.
+- Each game's line shows the price it was booked at, even if the price list has changed since. The lines on screen and on the emailed receipt add up to the total. (From 26 Dec 2026.)
 - Record a payment, Deposit received (amount, date, method, bank reference), Give a refund (amount, how, reason).
 - Ready to pay: type the amount, pick Cash, Eftpos, PoLi, Bank or Invoice, then Record. The big Back button is at the bottom of the screen. (Stripe isn't on this screen from 25 Dec 2026; it's still there for deposits, Split and shop sales.)
 - Use a voucher: tap Voucher on Ready to pay (or the orange Use voucher tile). Type the code, or the buyer's or recipient's name, then pick it or tap Apply. From Ready to pay, it comes back there showing what's still owing. If nothing is owing, the green Fully paid box shows.
