@@ -48,7 +48,12 @@ textarea.in{min-height:90px;resize:vertical;line-height:1.45}
 .room:hover{border-color:var(--teal)}
 .room img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#e5e7eb;display:block}
 .room .b{padding:10px 12px}.room .n{font-weight:700}.room .s{font-size:12px;color:var(--muted)}
+.room .b{display:flex;flex-direction:column;flex:1;width:100%}
+.room .tap{margin-top:auto;padding-top:8px;font-size:14px;font-weight:700;color:#0e5a66;display:flex;align-items:center;gap:6px}
 .room.off{opacity:.6}
+.fromgame{background:#e0f7fa;border:2px solid var(--teal);border-radius:10px;padding:10px 12px;margin:6px 0 10px;font-size:14px;line-height:1.5;color:var(--text)}
+.fromgame dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:6px 0}.fromgame dt{font-weight:700}
+.notshown{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px}
 .switch{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;font-weight:700;user-select:none}
 .switch input{display:none}
 .switch .tr{width:44px;height:26px;border-radius:99px;background:#d1d5db;position:relative;transition:background .2s;flex:none}
@@ -87,7 +92,7 @@ textarea.in{min-height:90px;resize:vertical;line-height:1.45}
   <header class="topbar">
     <a href="btb_app.html"><i class="ti ti-chevron-left"></i> BtB App</a>
     <div class="topbar-title"><i class="ti ti-door"></i> Website rooms <span id="ver" style="font-size:10px;color:#8a9bb5;font-weight:400"></span></div>
-    <a class="btn" style="color:var(--text)" href="https://btb-app.pages.dev/test/new-site/demo/#rooms" target="_blank" rel="noreferrer"><i class="ti ti-external-link"></i> See on website</a>
+    <a class="btn" id="seeSite" style="color:var(--text)" href="https://www.btbescaperooms.co.nz/#rooms" target="_blank" rel="noreferrer"><i class="ti ti-external-link"></i> See on website</a>
   </header>
   <div class="content">
     <div id="listView">
@@ -116,16 +121,22 @@ textarea.in{min-height:90px;resize:vertical;line-height:1.45}
 // Words, facts, "Great for", booking button, main photo and spoiler photos (uploaded to the public 'site-photos'
 // bucket, shrunk first). Removing a photo just stops it showing — files are never deleted.
 // The website reads shown rooms via public_site_rooms() (sql/2026-11-27_site_rooms.sql). Admin / manager / owner only.
-const BUILD_VERSION = '1.0.7'; // v1.0.6 (21 Dec 2026, overnight tidy-up): teal buttons and chips have dark navy text instead of white (easier to read); on iPhones, boxes no longer make the page zoom in when tapped; saving says '✓ Saved' the same way as other pages. Nothing removed. | v1.0.3: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.0.2: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). (admin/manager/owner) | v1.0.1: no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once.
+const BUILD_VERSION = '1.0.8'; // v1.0.8 (28 Dec 2026, Keren): photos show for every room; each room says Tap to change; See on website opens the real website; the Fact box shows which facts come from the game's settings. Nothing removed. | v1.0.6 (21 Dec 2026, overnight tidy-up): teal buttons and chips have dark navy text instead of white (easier to read); on iPhones, boxes no longer make the page zoom in when tapped; saving says '✓ Saved' the same way as other pages. Nothing removed. | v1.0.3: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.0.2: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). (admin/manager/owner) | v1.0.1: no longer signs you out when the internet drops or Supabase is down; login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once.
 const SB_URL='https://dcksohetvlonijtcbjwe.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRja3NvaGV0dmxvbmlqdGNiandlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NTQ1NzgsImV4cCI6MjA5NjQzMDU3OH0.M_oDB2e0upZUYZijNmigsmXtcKaAFx8iF-nn5FZUkzk';
 const SB_AUTH=`${SB_URL}/auth/v1`;
 const BUCKET='site-photos';
 // The website's own photos, used until a new main photo is uploaded here
 const SITE_PHOTO={sherlock:'sherlock.jpg',christmas:'christmas.jpg',gregg:'gregg.jpg',cube:'the-cube.jpg',pirates:'pirates-cove.jpg'};
-const sitePhoto=id=>SITE_PHOTO[id]?`new-site/images/${SITE_PHOTO[id]}`:'';
+// v1.0.8: the website's own pictures and word list. The live app (/app/) has no new-site folder, so there they come
+// from the website itself; the Cloudflare backup copy (pages.dev) and a computer copy use the new-site folder.
+const SITE_FILES=/(^|\.)btbescaperooms\.co\.nz$/.test(location.hostname)?'/':/(^|\.)pages\.dev$/.test(location.hostname)?'/test/new-site/':'new-site/';
+const sitePhoto=id=>SITE_PHOTO[id]?`${SITE_FILES}images/${SITE_PHOTO[id]}`:'';
+// See on website: these rooms are in the website's 'Escape rooms in a box' part, the others in 'Escape rooms'
+const BOX_ROOMS=['gregg','cube','pirates'];
+const seeSite=id=>{document.getElementById('seeSite').href='https://www.btbescaperooms.co.nz/#'+(BOX_ROOMS.includes(id)?'portable':'rooms')};
 const ICONS=[['time','⏱ Time'],['players','👥 Players'],['price','🎟 Price'],['level','🧩 Style'],['place','📍 Where']];
-let currentUser=null,tokenTimer=null,rooms=[],games=[],cur=null,dirty=false;
+let currentUser=null,tokenTimer=null,rooms=[],games=[],allGames=[],config={},cur=null,dirty=false;
 const H=()=>({'Content-Type':'application/json','Authorization':`Bearer ${currentUser?.token||SB_ANON}`,'apikey':SB_ANON});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function api(path,opts={}){
@@ -156,7 +167,9 @@ async function upload(file,room){
 async function load(){
   try{
     rooms=await api('site_rooms?select=*&order=sort_order,id')||[];
-    try{const s=await api('settings?key=eq.btb_games&select=value');games=JSON.parse(s?.[0]?.value||'[]').filter(g=>g.active!==false)}catch(e){games=[]}
+    try{const s=await api('settings?key=in.(btb_games,btb_booking_config)&select=key,value');
+      const val=(k,d)=>{const v=(s||[]).find(x=>x.key===k)?.value;return v==null?d:typeof v==='string'?JSON.parse(v):v};
+      allGames=val('btb_games',[]);games=allGames.filter(g=>g.active!==false);config=val('btb_booking_config',{})||{}}catch(e){allGames=[];games=[];config={}}
     renderList();
   }catch(e){document.getElementById('rooms').innerHTML=`<div class="empty err">Couldn't load the rooms: ${esc(e.message)}</div>`;btbLogError('load rooms',e)}
 }
@@ -164,19 +177,20 @@ function renderList(){
   document.getElementById('rooms').innerHTML=rooms.map(r=>`
     <button class="room ${r.show_page?'':'off'}" onclick="openRoom('${r.id}')">
       <img src="${esc(r.main_photo_url||sitePhoto(r.id))}" alt="" loading="lazy">
-      <div class="b"><div class="n">${esc(r.name)}</div><div class="s">${r.show_page?'Page showing':'Page hidden'} · ${(r.spoilers||[]).length} spoiler photo${(r.spoilers||[]).length===1?'':'s'}</div></div>
+      <div class="b"><div class="n">${esc(r.name)}</div><div class="s">${r.show_page?'Page showing':'Page hidden'} · ${(r.spoilers||[]).length} spoiler photo${(r.spoilers||[]).length===1?'':'s'}</div>
+        <div class="tap"><i class="ti ti-edit"></i> Tap to change</div></div>
     </button>`).join('')||'<div class="empty">No rooms yet.</div>';
 }
 
 // ───────── EDITOR ─────────
 function openRoom(id){
   const r=rooms.find(x=>x.id===id);if(!r)return;
-  cur=JSON.parse(JSON.stringify(r));cur.facts=cur.facts||[];cur.spoilers=cur.spoilers||[];dirty=false;
+  cur=JSON.parse(JSON.stringify(r));cur.facts=cur.facts||[];cur.spoilers=cur.spoilers||[];dirty=false;seeSite(id);
   document.getElementById('listView').style.display='none';renderEd();document.getElementById('ed').classList.add('show');window.scrollTo(0,0);
 }
 function closeEd(){
   if(dirty&&!confirm('You have changes that aren\'t saved. Leave without saving?'))return;
-  cur=null;document.getElementById('ed').classList.remove('show');document.getElementById('listView').style.display='';renderList();
+  cur=null;seeSite();document.getElementById('ed').classList.remove('show');document.getElementById('listView').style.display='';renderList();
 }
 const mark=()=>{dirty=true;const m=document.getElementById('edMsg');if(m)m.innerHTML='<span style="color:var(--amber)">Not saved yet</span>'};
 function bind(id,key,fn){const el=document.getElementById(id);el.addEventListener('input',()=>{cur[key]=fn?fn(el.value):el.value;mark()})}
@@ -197,6 +211,7 @@ function renderEd(){
     <input class="in" id="eTip" value="${esc(r.tip)}" maxlength="240">
 
     <div class="sec">Fact box</div>
+    <div id="fromGame"></div>
     <div id="facts"></div>
     <button class="btn" onclick="cur.facts.push({icon:'level',label:'',value:''});mark();renderFacts()"><i class="ti ti-plus"></i> Add a fact</button>
 
@@ -231,17 +246,47 @@ function renderEd(){
   bind('eName','name');bind('eKicker','kicker');bind('eStory','story');bind('eTip','tip');
   bind('eGood','good_for',v=>v.split('\n').map(s=>s.trim()).filter(Boolean));
   bind('eBookLabel','book_label');bind('eCall','call_label');
-  document.getElementById('eBookGame').addEventListener('change',e=>{cur.book_game_id=e.target.value||null;mark()});
+  document.getElementById('eBookGame').addEventListener('change',e=>{cur.book_game_id=e.target.value||null;mark();renderFacts()});
   document.getElementById('eShow').addEventListener('change',e=>{cur.show_page=e.target.checked;mark()});
   renderFacts();renderSpoilers();
 }
+// What the website shows from the game's settings (Settings > Initial Setup > Games). Same rules as the website itself
+// (HR() in live-site/assets/index-*.js): with a game picked, Time, Players and Price come from the game, and any typed
+// here are not shown. If the website's rules change, change this too.
+const GAME_FACTS=['time','players','price'];
+const linkedGame=()=>cur&&cur.book_game_id?allGames.find(g=>g.id===cur.book_game_id)||null:null;
+function gameFacts(g){
+  const money=a=>{const n=Math.round((Number(a)||0)*100)/100;return '$'+(Number.isInteger(n)?n:n.toFixed(2))};
+  const preset=(config.pricingPresets||[]).find(p=>p.id===g.pricingPresetId),out={};
+  const a=g.playTimeMin,b=g.playTimeMax;
+  if(a&&b&&a!==b)out.time=`${a}–${b} minutes`;else if(g.duration)out.time=`${g.duration} minutes`;
+  const mn=Number(g.minPlayers)||0,mx=Number(g.maxPlayers)||0;
+  if(mn&&mx)out.players=mx>=50?`${mn}+`:mn===mx?`${mn}`:`${mn}–${mx}`;else if(mx)out.players=`Up to ${mx}`;
+  const type=g.pricingType||'per_person_tiered';
+  if(type==='per_hour_flat'){const p=(config.gameFlatPrice||{})[g.id]??preset?.amount;if(p!=null)out.price=`${money(p)} per session`}
+  else if(type==='per_person_per_hour'){const p=(config.gamePerPersonPerHour||{})[g.id]??preset?.rate;if(p!=null)out.price=`${money(p)} per person per hour`}
+  else{const t=((config.gamePriceTiers||{})[g.id]||preset?.tiers||[]).filter(x=>(!mx||x.min<=mx)&&(!mn||x.max>=mn));
+    if(t.length){const low=Math.min(...t.map(x=>x.pp)),more=t.filter(x=>x.pp!==low).map(x=>`${money(x.pp)} pp for ${x.min===x.max?x.min:x.min+'–'+x.max} players`);
+      out.price=`${money(low)} per person${more.length?` (${more.join(', ')})`:''}`}}
+  return out;
+}
+function renderFromGame(){
+  const el=document.getElementById('fromGame'),g=linkedGame();
+  if(!g){el.innerHTML='<p class="help" style="color:var(--text);font-size:13px">The website shows the facts you type here.</p>';return}
+  const f=gameFacts(g);
+  el.innerHTML=`<div class="fromgame"><b>Time, Players and Price come from ${esc(g.name)}'s game settings.</b> The website shows:
+    <dl>${[['Time',f.time],['Players',f.players],['Price',f.price]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    To change them, go to BtB App › Settings › Initial Setup › Games › ${esc(g.name)}. Time is its Play time, or its Duration if Play time is blank. Prices shared by several games are in Pricing Presets.</div>`;
+}
 function renderFacts(){
+  renderFromGame();const g=linkedGame();
   document.getElementById('facts').innerHTML=cur.facts.map((f,i)=>`
     <div class="fact">
-      <select class="in" onchange="cur.facts[${i}].icon=this.value;mark()">${ICONS.map(([k,l])=>`<option value="${k}" ${f.icon===k?'selected':''}>${l}</option>`).join('')}</select>
+      <select class="in" onchange="cur.facts[${i}].icon=this.value;mark();renderFacts()">${ICONS.map(([k,l])=>`<option value="${k}" ${f.icon===k?'selected':''}>${l}</option>`).join('')}</select>
       <input class="in" value="${esc(f.label)}" placeholder="Label" maxlength="30" oninput="cur.facts[${i}].label=this.value;mark()">
       <input class="in" value="${esc(f.value)}" placeholder="What it says" maxlength="60" oninput="cur.facts[${i}].value=this.value;mark()">
       <button class="btn btn-danger" title="Remove this fact" onclick="cur.facts.splice(${i},1);mark();renderFacts()"><i class="ti ti-x"></i></button>
+      ${g&&GAME_FACTS.includes(f.icon)?`<div class="notshown">Not shown on the website: ${esc(g.name)}'s game settings are used instead.</div>`:''}
     </div>`).join('')||'<p class="help">No facts yet.</p>';
 }
 function renderSpoilers(){

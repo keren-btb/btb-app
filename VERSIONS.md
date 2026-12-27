@@ -6,6 +6,18 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Play times customers see, hired-out games, and Website rooms (28 Dec 2026)
+btb_app 16.18.1, booking_widget 1.8.13, booking_widget_classic 1.7.82, site_rooms 1.0.8, site_faqs 1.0.10, edge function btb-booking-confirmation v1.10.0, sql/2026-12-28_hire_notes_and_cube_hire_price.sql, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "I would like the booking page to say 60-75 as 4 players will be closer to 60 and 2 closer to 75".
+- The booking page shows a game's play time range when it has one (The Cube: 60–75 min). Times, clashes and the calendar still use the Duration (75).
+- The Cube's confirmation email says 60–75 minutes of gameplay instead of up to an hour. Other games' emails are the same as before.
+- Settings > Games: Play time is next to Duration on every game. It used to show only on games that can be hired out.
+- Hired-out games can have a note about the time ("Allow a bit longer, as it depends on when you use your clues."). It shows on the New booking and Package forms and in the hire's confirmation email.
+- A game's hire price can follow its own price for a number of players. Set for The Cube: 4 players. Staff can clear or type over the price on each booking (before, clearing the box filled it in again).
+- Website rooms: every room's photo shows, each room says Tap to change, See on website opens the real website, and the Fact box says which facts come from the game's settings.
+- Website photos and Website wording find the website's own pictures and words again. They were looking in a folder the live app doesn't have.
+- Nothing removed.
+
 ## Two people can have the same PIN (27 Dec 2026)
 staff_portal 2.15.1, sql/2026-12-27_staff_pins_may_match.sql (and _undo), help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "okay keep name and let it have same pin as someone else".

@@ -1,5 +1,8 @@
 // btb-booking-confirmation
-// BUILD VERSION: v1.9.0 — 2026-12-07
+// BUILD VERSION: v1.10.0 — 2026-12-28
+// v1.10.0 changes: 'How long have I got in the room?' gives the game's play time range when it has one (The Cube: 60–75
+//   minutes); other games still say up to an hour. A hired-out game with a note about its time (BtB App > Settings > Games,
+//   saved in btb_booking_config.hireNotes) shows its play time and that note.
 // v1.9.0 changes: booking policy — 'Need to change or cancel' now lists the deposit rules (7+ days refund; under 7 days
 //   moved to a new date with 24h notice for one room / 48h for groups and multi-room; later or no-show not refunded);
 //   'fewer people' answers: one room minimum 3 players; packages at least 4 per room booked (a game master per room).
@@ -43,7 +46,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
-const BUILD_VERSION = 'v1.9.0'
+const BUILD_VERSION = 'v1.10.0'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -197,7 +200,7 @@ const SIGN_OFF = `
 function buildEmailHtml(opts: {
   firstName: string; gameName: string; dateDisplay: string; timeDisplay: string; players: number;
   total: string; depositAmount: number; depositMethod: string | null; invoiceUrl?: string; inv?: InvInfo | null;
-  depositPaid?: boolean;
+  depositPaid?: boolean; playTime?: string; hireTime?: string;
 }): string {
   const greeting = opts.firstName ? `Hi ${esc(opts.firstName)},` : 'Hi there,'
   const deposit = formatMoney(opts.depositAmount)
@@ -249,8 +252,8 @@ function buildEmailHtml(opts: {
     <p style="font-size:14px;margin:0 0 4px"><strong>What time should I arrive?</strong></p>
     <p style="font-size:14px;color:#374151;margin:0 0 12px">Briefing starts at your booking time — doors open 5 minutes before.</p>
 
-    <p style="font-size:14px;margin:0 0 4px"><strong>How long have I got in the room?</strong></p>
-    <p style="font-size:14px;color:#374151;margin:0 0 12px">A brief intro, then up to an hour of gameplay.</p>
+    <p style="font-size:14px;margin:0 0 4px"><strong>${opts.hireTime ? 'How long does the game take?' : 'How long have I got in the room?'}</strong></p>
+    <p style="font-size:14px;color:#374151;margin:0 0 12px">${opts.hireTime ? esc(opts.hireTime) : opts.playTime ? `A brief intro, then ${esc(opts.playTime)} minutes of gameplay.` : 'A brief intro, then up to an hour of gameplay.'}</p>
 
     <p style="font-size:14px;margin:0 0 4px"><strong>Can I bring more people than I booked for?</strong></p>
     <p style="font-size:14px;color:#374151;margin:0 0 12px">Yes, up to the room maximum — extra guests can pay individually.</p>
@@ -271,7 +274,7 @@ function parseList(v: unknown): any[] {
 const td = 'padding:8px 6px;font-size:14px;border-bottom:1px solid #f1f5f9;vertical-align:top'
 const tdR = td + ';text-align:right;white-space:nowrap'
 
-export function buildPackageHtml(o: { firstName: string; dateDisplay: string; rows: Row[]; durations: Record<string, number>; invoiceUrl?: string; inv?: InvInfo | null }): { html: string; total: number } {
+export function buildPackageHtml(o: { firstName: string; dateDisplay: string; rows: Row[]; durations: Record<string, number>; invoiceUrl?: string; inv?: InvInfo | null; hireTimes?: Record<string, string> }): { html: string; total: number } {
   const rows = o.rows
   const greeting = o.firstName ? `Hi ${esc(o.firstName)},` : 'Hi there,'
   const isHire = rows.some(r => r.play_location === 'hire')
@@ -292,7 +295,7 @@ export function buildPackageHtml(o: { firstName: string; dateDisplay: string; ro
     const gamePrice = rowTotal - extrasSum - fees
     const when = r.play_location === 'hire' ? (r.time_tbc ? 'time to be confirmed' : `from ${formatTime(r.slot_time)}`) : formatTime(r.slot_time)
     const who = r.play_location === 'hire' ? 'hired out' : `${r.players_booked} player${r.players_booked === 1 ? '' : 's'}`
-    gameLines.push(`<tr><td style="${td}"><strong>${gameEmoji(r.game_name || '')}${esc(r.game_name)}</strong><br><span style="color:#6b7280;font-size:13px">${when} · ${who}</span></td><td style="${tdR}">${formatMoney(gamePrice)}</td></tr>`)
+    gameLines.push(`<tr><td style="${td}"><strong>${gameEmoji(r.game_name || '')}${esc(r.game_name)}</strong><br><span style="color:#6b7280;font-size:13px">${when} · ${who}</span>${r.play_location === 'hire' && o.hireTimes?.[r.game_id] ? `<br><span style="color:#374151;font-size:13px">${esc(o.hireTimes[r.game_id])}</span>` : ''}</td><td style="${tdR}">${formatMoney(gamePrice)}</td></tr>`)
     for (const x of addons) extraLines.push(`<tr><td style="${td}">${esc(x.label || 'Extra')}</td><td style="${tdR}">${formatMoney(x.amount)}</td></tr>`)
     if (Number(r.gm_fee || 0)) extraLines.push(`<tr><td style="${td}">Game master</td><td style="${tdR}">${formatMoney(r.gm_fee)}</td></tr>`)
     if (Number(r.travel_fee || 0)) extraLines.push(`<tr><td style="${td}">Travel</td><td style="${tdR}">${formatMoney(r.travel_fee)}</td></tr>`)
@@ -410,9 +413,23 @@ Deno.serve(async (req) => {
     }
 
     const gameIds = [...new Set(members.map(m => m.game_id))]
-    const { data: gameRows } = await admin.from('games').select('id, duration').in('id', gameIds)
+    const { data: gameRows } = await admin.from('games').select('id, duration, play_time_min, play_time_max').in('id', gameIds)
     const durations: Record<string, number> = {}
     for (const g of gameRows || []) durations[g.id] = g.duration || 60
+    // v1.10.0: play time ranges, and the owners' note about the time for hired-out games
+    const playTimes: Record<string, string> = {}
+    for (const g of gameRows || []) if (g.play_time_min && g.play_time_max && g.play_time_min !== g.play_time_max) playTimes[g.id] = `${g.play_time_min}–${g.play_time_max}`
+    const hireTimes: Record<string, string> = {}
+    if (members.some(m => m.play_location === 'hire')) {
+      try {
+        const { data: cfg } = await admin.from('settings').select('value').eq('key', 'btb_booking_config').maybeSingle()
+        const notes = JSON.parse(cfg?.value || '{}').hireNotes || {}
+        for (const id of gameIds) {
+          const note = String(notes[id] || '').trim()
+          if (note) hireTimes[id] = `${playTimes[id] ? `Play time is about ${playTimes[id]} minutes. ` : ''}${note}`
+        }
+      } catch (e) { console.error('Hire notes not read:', (e as Error).message) } // the email still goes without them
+    }
 
     const dateDisplay = formatDate(booking.booking_date)
     // v1.7.0: is this booking/package already on a sent (or paid) invoice?
@@ -429,7 +446,7 @@ Deno.serve(async (req) => {
     const invoiceUrl = `${PUBLIC_BASE}invoice_request.html?b=${booking.id}&t=${booking.public_token}`
     let html: string, subject: string, ics: string
     if (isPackage) {
-      html = buildPackageHtml({ firstName: client?.first_name || '', dateDisplay, rows: members, durations, invoiceUrl, inv }).html
+      html = buildPackageHtml({ firstName: client?.first_name || '', dateDisplay, rows: members, durations, invoiceUrl, inv, hireTimes }).html
       subject = '🔑 Your Beyond the Box booking is confirmed!'
       const start = members.map(m => m.slot_time).sort()[0]
       const end = Math.max(...members.map(m => toMins(m.slot_time) + (durations[m.game_id] || 60)))
@@ -447,6 +464,8 @@ Deno.serve(async (req) => {
         depositMethod: booking.deposit_method,
         invoiceUrl,
         inv,
+        playTime: playTimes[booking.game_id],
+        hireTime: booking.play_location === 'hire' ? hireTimes[booking.game_id] : undefined,
       })
       subject = '🔑 Your Beyond the Box booking is confirmed!'
       ics = buildIcs({ uid: booking.id, gameName: booking.game_name, dateStr: booking.booking_date, startTime: booking.slot_time, durationMins: durations[booking.game_id] || 60, address: VENUE_ADDRESS })
