@@ -263,7 +263,7 @@ The code of every function is kept in edge-functions/ in this repo. On 22 Dec 20
 
 ### Customer-facing and background
 - btb-public: no login; voucher check and redeem, invoice form, invoice request, invoice view (checked against the private token).
-- btb-booking-confirmation: confirmation emails (single and package), deposit and booking policy.
+- btb-booking-confirmation: confirmation emails (single and package), deposit and booking policy. v1.11.0 (28 Dec 2026): hired-out rows (play_location 'hire') get hireLines() (dropoff/pickup method and time, gm_attends) in place of the BtB questions, and hireGroups() puts rows with the same venue and arrangements together. Empty fields are left out. A pick-up time earlier than the start is the next day, as on the calendar. time_tbc shows 'To be confirmed' and makes an all-day calendar entry. A group with both kinds gets both parts and one .ics for each place. Preview, send and re-send all use this function, and there is no other customer email about a hire.
 - customer-alert: alerts owners when a customer writes in.
 - btb-inbound-email: customer emails into client history.
 - calcom-booking-intake and fillout-intake: older intake from cal.com and Fillout.

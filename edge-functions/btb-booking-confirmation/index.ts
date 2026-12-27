@@ -1,5 +1,11 @@
 // btb-booking-confirmation
-// BUILD VERSION: v1.10.0 — 2026-12-28
+// BUILD VERSION: v1.11.0 — 2026-12-28
+// v1.11.0 changes: HIRED-OUT GAMES (Keren: 'Fix the hire email'). A hired-out game no longer tells the customer to come to
+//   BtB, arrive 5 minutes early, or about room player limits. It shows the venue, how it gets there and back (with times),
+//   whether a game master is coming, and the play time note. A detail the booking doesn't have is left out. Time not agreed
+//   yet = 'To be confirmed' and an all-day calendar entry. Hire packages get the same lines. A group with games at BtB AND
+//   hired out gets both parts, each naming its games, and one calendar invite for each. The calendar invite for a hire has
+//   the venue and no 'arrive early'. Emails for games played at BtB are unchanged.
 // v1.10.0 changes: 'How long have I got in the room?' gives the game's play time range when it has one (The Cube: 60–75
 //   minutes); other games still say up to an hour. A hired-out game with a note about its time (BtB App > Settings > Games,
 //   saved in btb_booking_config.hireNotes) shows its play time and that note.
@@ -46,7 +52,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
-const BUILD_VERSION = 'v1.10.0'
+const BUILD_VERSION = 'v1.11.0'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -123,6 +129,32 @@ function buildIcs(opts: { uid: string; gameName: string; dateStr: string; startT
   ].join('\r\n')
 }
 
+// v1.11.0: calendar entry for a hired-out game. Its own venue and details; no time agreed yet = an all-day entry.
+function icsText(v: string): string { return v.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([,;])/g, '\\$1') }
+function buildHireIcs(o: { uid: string; gameName: string; dateStr: string; startTime: string; durationMins: number; tbc: boolean; address: string; details: string[] }): string {
+  const dtStamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
+  const next = new Date(o.dateStr + 'T00:00:00Z'); next.setUTCDate(next.getUTCDate() + 1)
+  const endMins = toMins(o.startTime) + o.durationMins // past midnight = the next day
+  const endDate = endMins >= 1440 ? next.toISOString().slice(0, 10) : o.dateStr
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Beyond the Box//Booking Confirmation//EN',
+    'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    `UID:${o.uid}@btbescaperooms.co.nz`,
+    `DTSTAMP:${dtStamp}`,
+    ...(o.tbc
+      ? [`DTSTART;VALUE=DATE:${o.dateStr.replace(/-/g, '')}`, `DTEND;VALUE=DATE:${next.toISOString().slice(0, 10).replace(/-/g, '')}`]
+      : [`DTSTART;TZID=Pacific/Auckland:${icsTimestamp(o.dateStr, o.startTime)}`, `DTEND;TZID=Pacific/Auckland:${icsTimestamp(endDate, addMinutes(o.startTime, o.durationMins))}`]),
+    `SUMMARY:${icsText(o.gameName)} — Beyond the Box hire${o.tbc ? ' (time to be confirmed)' : ''}`,
+    ...(o.address ? [`LOCATION:${icsText(o.address)}`] : []),
+    `DESCRIPTION:${icsText(['Your Beyond the Box hire.', ...o.details].join(' '))}`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n')
+}
+
 function utf8ToBase64(str: string): string {
   const bytes = new TextEncoder().encode(str)
   let binary = ''
@@ -131,6 +163,7 @@ function utf8ToBase64(str: string): string {
 }
 
 const VENUE_ADDRESS = 'Upstairs, 105 Market Street North, Hastings'
+const COLLECT_ADDRESS = '105 Market Street North, Hastings (upstairs)'
 // Where the customer pages live (change when the app moves from /test/ to the live site)
 const PUBLIC_BASE = 'https://www.btbescaperooms.co.nz/book/'
 function invoiceBox(url: string): string {
@@ -150,6 +183,39 @@ function invoicePayBox(inv: InvInfo): string {
       <p style="margin:0;font-size:14px;color:#374151">We've emailed you invoice <strong>${esc(inv.number)}</strong> for ${formatMoney(inv.total)}${inv.email ? ` (sent to ${esc(inv.email)})` : ''}. Please pay it${inv.due ? ` by <strong>${esc(inv.due)}</strong>` : ''} using the bank details on the invoice. No separate deposit is needed.</p>
     </div>`
 }
+
+// v1.11.0: what a hire customer needs to know, from what the booking holds. A detail that isn't on the booking is left out.
+// 'many' = more than one game going out together (it / them).
+type HireLine = { q: string; a: string }
+function hireLines(r: Record<string, any>, many = false): HireLine[] {
+  const it = many ? 'them' : 'it'
+  const at = (t: string | null, nextDay = false) => t ? ` at ${formatTime(t)}${nextDay ? ' the next day' : ''}` : ''
+  const lines: HireLine[] = []
+  if (r.dropoff_method === 'we_drop_off') lines.push({ q: `How ${many ? 'do they' : 'does it'} get to me?`, a: `We'll drop ${it} off to you${at(r.dropoff_time)}.` })
+  else if (r.dropoff_method === 'customer_collects') lines.push({ q: `How ${many ? 'do they' : 'does it'} get to me?`, a: `Please pick ${it} up from us${at(r.dropoff_time)}. We're at ${COLLECT_ADDRESS}. Look for the pathway sign with Beyond the Box on it.` })
+  // a time to come back that is earlier than the start means the next day, the same as the BtB App calendar
+  const from = Math.min(...[r.time_tbc ? null : r.slot_time, r.dropoff_time].filter(Boolean).map(toMins))
+  const nextDay = !!r.pickup_time && Number.isFinite(from) && toMins(r.pickup_time) <= from
+  if (r.pickup_method === 'we_pick_up') lines.push({ q: `How ${many ? 'do they' : 'does it'} get back to you?`, a: `We'll pick ${it} up from you${at(r.pickup_time, nextDay)}.` })
+  else if (r.pickup_method === 'customer_returns') lines.push({ q: `How ${many ? 'do they' : 'does it'} get back to you?`, a: `Please bring ${it} back to us${at(r.pickup_time, nextDay)}.` })
+  if (r.gm_attends === true) lines.push({ q: `Who runs ${it}?`, a: `A game master comes with ${it} and runs ${it} for you.` })
+  else if (r.gm_attends === false) lines.push({ q: `Who runs ${it}?`, a: `You run ${it} yourselves. No game master comes with ${it}.` })
+  return lines
+}
+function faqHtml(lines: HireLine[]): string {
+  return lines.map(l => `<p style="font-size:14px;margin:0 0 4px"><strong>${esc(l.q)}</strong></p>
+    <p style="font-size:14px;color:#374151;margin:0 0 12px">${esc(l.a)}</p>`).join('\n\n    ')
+}
+// Hired-out games with the same venue, date and arrangements go together; different arrangements are listed separately.
+function hireGroups(rows: Record<string, any>[]): Record<string, any>[][] {
+  const m = new Map<string, Record<string, any>[]>()
+  for (const r of rows.filter(x => x.play_location === 'hire')) {
+    const k = JSON.stringify([r.booking_date, r.venue_address || '', r.dropoff_method, r.dropoff_time, r.pickup_method, r.pickup_time, r.gm_attends, !!r.time_tbc, r.time_tbc ? '' : r.slot_time])
+    m.set(k, [...(m.get(k) || []), r])
+  }
+  return [...m.values()]
+}
+const TBC_TEXT = "To be confirmed. We'll be in touch."
 
 // Emoji shown before the game name (only games listed here get one)
 function gameEmoji(gameName: string): string {
@@ -200,7 +266,7 @@ const SIGN_OFF = `
 function buildEmailHtml(opts: {
   firstName: string; gameName: string; dateDisplay: string; timeDisplay: string; players: number;
   total: string; depositAmount: number; depositMethod: string | null; invoiceUrl?: string; inv?: InvInfo | null;
-  depositPaid?: boolean; playTime?: string; hireTime?: string;
+  depositPaid?: boolean; playTime?: string; hireTime?: string; hire?: Record<string, any> | null;
 }): string {
   const greeting = opts.firstName ? `Hi ${esc(opts.firstName)},` : 'Hi there,'
   const deposit = formatMoney(opts.depositAmount)
@@ -223,6 +289,11 @@ function buildEmailHtml(opts: {
       <p style="margin:0 0 4px;font-size:15px;color:#111827"><strong>Please pay your ${deposit} deposit</strong></p>
       <p style="margin:0;font-size:14px;color:#374151">${depositText}</p>
     </div>`
+  // v1.11.0: a hired-out game has its own questions and answers
+  const hireQs = opts.hire ? [...hireLines(opts.hire), ...(opts.hireTime ? [{ q: 'How long does the game take?', a: opts.hireTime }] : [])] : []
+  const hireFaq = hireQs.length ? `<h2 style="font-size:15px;color:#111827;margin:0 0 8px">About your hire</h2>
+
+    ${faqHtml(hireQs)}` : ''
   return `
   <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#111827">
     <p style="font-size:14px;margin:0 0 12px;color:#4b5563">${greeting}</p>
@@ -234,8 +305,9 @@ function buildEmailHtml(opts: {
     <table style="width:100%;border-collapse:collapse;margin-bottom:16px">
       <tr><td style="padding:4px 0;color:#6b7280;font-size:14px">📅 Date</td><td style="padding:4px 0;font-size:14px"><strong>${opts.dateDisplay}</strong></td></tr>
       <tr><td style="padding:4px 0;color:#6b7280;font-size:14px">🕐 Time</td><td style="padding:4px 0;font-size:14px"><strong>${opts.timeDisplay}</strong></td></tr>
-      <tr><td style="padding:4px 0;color:#6b7280;font-size:14px">👥 Players</td><td style="padding:4px 0;font-size:14px"><strong>${opts.players}</strong></td></tr>
-    </table>
+${opts.hire && opts.hire.venue_address ? `      <tr><td style="padding:4px 0;color:#6b7280;font-size:14px">📍 Venue</td><td style="padding:4px 0;font-size:14px"><strong>${esc(opts.hire.venue_address)}</strong></td></tr>
+` : ''}${opts.hire && !(opts.players > 1) ? '' : `      <tr><td style="padding:4px 0;color:#6b7280;font-size:14px">👥 Players</td><td style="padding:4px 0;font-size:14px"><strong>${opts.players}</strong></td></tr>
+`}    </table>
 
     <p style="font-size:18px;margin:0"><strong>Total: ${opts.total}</strong></p>
     ${opts.inv ? invoicePayBox(opts.inv) : depositLine}
@@ -244,7 +316,7 @@ function buildEmailHtml(opts: {
     <hr style="border:none;border-top:1px solid #e5e7eb;margin:20px 0">
     ${opts.inv ? '' : PAYMENT_OPTIONS}
 
-    <h2 style="font-size:15px;color:#111827;margin:0 0 8px">FAQ</h2>
+    ${opts.hire ? hireFaq : `<h2 style="font-size:15px;color:#111827;margin:0 0 8px">FAQ</h2>
 
     <p style="font-size:14px;margin:0 0 4px"><strong>Where should I come?</strong></p>
     <p style="font-size:14px;color:#374151;margin:0 0 12px">${VENUE_ADDRESS}. Look for the pathway sign with Beyond the Box on it.</p>
@@ -252,14 +324,14 @@ function buildEmailHtml(opts: {
     <p style="font-size:14px;margin:0 0 4px"><strong>What time should I arrive?</strong></p>
     <p style="font-size:14px;color:#374151;margin:0 0 12px">Briefing starts at your booking time — doors open 5 minutes before.</p>
 
-    <p style="font-size:14px;margin:0 0 4px"><strong>${opts.hireTime ? 'How long does the game take?' : 'How long have I got in the room?'}</strong></p>
-    <p style="font-size:14px;color:#374151;margin:0 0 12px">${opts.hireTime ? esc(opts.hireTime) : opts.playTime ? `A brief intro, then ${esc(opts.playTime)} minutes of gameplay.` : 'A brief intro, then up to an hour of gameplay.'}</p>
+    <p style="font-size:14px;margin:0 0 4px"><strong>How long have I got in the room?</strong></p>
+    <p style="font-size:14px;color:#374151;margin:0 0 12px">${opts.playTime ? `A brief intro, then ${esc(opts.playTime)} minutes of gameplay.` : 'A brief intro, then up to an hour of gameplay.'}</p>
 
     <p style="font-size:14px;margin:0 0 4px"><strong>Can I bring more people than I booked for?</strong></p>
     <p style="font-size:14px;color:#374151;margin:0 0 12px">Yes, up to the room maximum — extra guests can pay individually.</p>
 
     <p style="font-size:14px;margin:0 0 4px"><strong>Can I bring fewer people than I booked for?</strong></p>
-    <p style="font-size:14px;color:#374151;margin:0 0 12px">Yes — we charge for the people who come on the day, down to a minimum of 3 players for one room.</p>
+    <p style="font-size:14px;color:#374151;margin:0 0 12px">Yes — we charge for the people who come on the day, down to a minimum of 3 players for one room.</p>`}
     ${SIGN_OFF}
   </div>`
 }
@@ -277,10 +349,16 @@ const tdR = td + ';text-align:right;white-space:nowrap'
 export function buildPackageHtml(o: { firstName: string; dateDisplay: string; rows: Row[]; durations: Record<string, number>; invoiceUrl?: string; inv?: InvInfo | null; hireTimes?: Record<string, string> }): { html: string; total: number } {
   const rows = o.rows
   const greeting = o.firstName ? `Hi ${esc(o.firstName)},` : 'Hi there,'
-  const isHire = rows.some(r => r.play_location === 'hire')
+  // v1.11.0: games here at BtB and games hired out each get their own part of the email
+  const here = rows.filter(r => r.play_location !== 'hire')
+  const groups = hireGroups(rows)
+  const isHire = !here.length
+  const mixed = here.length > 0 && groups.length > 0
+  const names = (l: Row[]) => l.map(r => r.game_name).join(' + ')
   const times = [...new Set(rows.map(r => r.slot_time))]
   const sameTime = times.length === 1
-  const tbc = rows.some(r => r.time_tbc)
+  const timed = rows.filter(r => !r.time_tbc)
+  const tbc = !timed.length
 
   const gameLines: string[] = []
   const extraLines: string[] = []
@@ -309,10 +387,10 @@ export function buildPackageHtml(o: { firstName: string; dateDisplay: string; ro
   const depositStill = Math.max(0, Math.min(depositDue, total) - depositPaid)
   const balance = Math.max(0, total - Math.max(depositPaid, Math.min(depositDue, total)))
 
-  const start = rows.map(r => r.slot_time).sort()[0]
-  const whenLine = isHire
-    ? (tbc ? 'Time: to be confirmed — we\'ll be in touch' : `Starting ${formatTime(start)}`)
-    : sameTime ? `All games start at ${formatTime(start)}` : `Starting ${formatTime(start)} — times for each game below`
+  const start = (tbc ? rows : timed).map(r => r.slot_time).sort()[0]
+  const whenLine = tbc ? TBC_TEXT
+    : isHire && sameTime && timed.length === rows.length ? `Starting ${formatTime(start)}`
+    : sameTime && timed.length === rows.length ? `All games start at ${formatTime(start)}` : `Starting ${formatTime(start)} — times for each game below`
 
   const depositBox = depositDue <= 0 ? '' : depositStill > 0
     ? `<div style="margin:14px 0 0;padding:12px 14px;background:#ecfeff;border:1px dashed #07b4c5;border-radius:8px">
@@ -320,6 +398,17 @@ export function buildPackageHtml(o: { firstName: string; dateDisplay: string; ro
         <p style="margin:0;font-size:14px;color:#374151">${standardDeposit ? `That's ${formatMoney(DEPOSIT_REQUEST_AMOUNT)} per game${depositPaid ? ` (less the ${formatMoney(depositPaid)} already paid — thank you)` : ''}. ` : depositPaid ? `(Less the ${formatMoney(depositPaid)} already paid — thank you.) ` : ''}Please pay it as soon as you can using one of the options below. The rest is due on the day.</p></div>`
     : `<div style="margin:14px 0 0;padding:12px 14px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px">
         <p style="margin:0;font-size:14px;color:#166534"><strong>Deposit received — thank you!</strong> The rest is due on the day.</p></div>`
+
+  // One venue for every hired-out game goes at the top; different venues are given with their own games below.
+  const venues = [...new Set(groups.map(g => String(g[0].venue_address || '').trim()))]
+  const oneVenue = venues.length === 1 ? venues[0] : ''
+  const hireHtml = groups.map(g => {
+    const lines = [...(mixed || !oneVenue ? (g[0].venue_address ? [{ q: `Where ${g.length > 1 ? 'are they' : 'is it'} going?`, a: String(g[0].venue_address) }] : []) : []), ...hireLines(g[0], g.length > 1)]
+    if (!lines.length) return ''
+    return `<h2 style="font-size:15px;color:#111827;margin:0 0 8px">About your hire${mixed || groups.length > 1 ? `: ${esc(names(g))}` : ''}</h2>
+    ${faqHtml(lines)}`
+  }).filter(Boolean).join('\n    ')
+  const hereTitle = mixed ? `Your game${here.length > 1 ? 's' : ''} at BtB: ${esc(names(here))}` : 'FAQ'
 
   const html = `
   <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#111827">
@@ -331,7 +420,7 @@ export function buildPackageHtml(o: { firstName: string; dateDisplay: string; ro
     <table style="width:100%;border-collapse:collapse;margin-bottom:6px">
       <tr><td style="padding:3px 0;color:#6b7280;font-size:14px;width:80px">📅 Date</td><td style="padding:3px 0;font-size:14px"><strong>${o.dateDisplay}</strong></td></tr>
       <tr><td style="padding:3px 0;color:#6b7280;font-size:14px">🕐 Time</td><td style="padding:3px 0;font-size:14px"><strong>${whenLine}</strong></td></tr>
-      ${isHire && rows[0].venue_address ? `<tr><td style="padding:3px 0;color:#6b7280;font-size:14px">📍 Venue</td><td style="padding:3px 0;font-size:14px"><strong>${esc(rows[0].venue_address)}</strong></td></tr>` : ''}
+      ${isHire && oneVenue ? `<tr><td style="padding:3px 0;color:#6b7280;font-size:14px">📍 Venue</td><td style="padding:3px 0;font-size:14px"><strong>${esc(oneVenue)}</strong></td></tr>` : ''}
     </table>
 
     <h2 style="font-size:15px;color:#111827;margin:18px 0 4px">Your booking</h2>
@@ -350,15 +439,15 @@ export function buildPackageHtml(o: { firstName: string; dateDisplay: string; ro
     <hr style="border:none;border-top:1px solid #e5e7eb;margin:20px 0">
     ${o.inv ? '' : PAYMENT_OPTIONS}
 
-    <h2 style="font-size:15px;color:#111827;margin:0 0 8px">FAQ</h2>
-    ${isHire ? '' : `<p style="font-size:14px;margin:0 0 4px"><strong>Where should I come?</strong></p>
+    ${isHire ? '' : `<h2 style="font-size:15px;color:#111827;margin:0 0 8px">${hereTitle}</h2>
+    <p style="font-size:14px;margin:0 0 4px"><strong>Where should I come?</strong></p>
     <p style="font-size:14px;color:#374151;margin:0 0 12px">${VENUE_ADDRESS}. Look for the pathway sign with Beyond the Box on it.</p>
 
     <p style="font-size:14px;margin:0 0 4px"><strong>What time should I arrive?</strong></p>
-    <p style="font-size:14px;color:#374151;margin:0 0 12px">Briefing starts at your booking time — doors open 5 minutes before. Please arrive a few minutes before the first game.</p>`}
+    <p style="font-size:14px;color:#374151;margin:0 0 12px">Briefing starts at your booking time — doors open 5 minutes before. Please arrive a few minutes before the first game.</p>
 
     <p style="font-size:14px;margin:0 0 4px"><strong>Can numbers change?</strong></p>
-    <p style="font-size:14px;color:#374151;margin:0 0 12px">Yes — just let us know. Extra guests can pay on the day. If fewer people come, we charge for at least 4 players per room booked (e.g. 8 for two rooms), because each room needs its own game master. If your numbers drop, tell us at least 48 hours ahead and we can change your booking to fewer rooms.</p>
+    <p style="font-size:14px;color:#374151;margin:0 0 12px">Yes — just let us know. Extra guests can pay on the day. If fewer people come, we charge for at least 4 players per room booked (e.g. 8 for two rooms), because each room needs its own game master. If your numbers drop, tell us at least 48 hours ahead and we can change your booking to fewer rooms.</p>`}${hireHtml ? (isHire ? '' : '\n    ') + hireHtml : ''}
     ${SIGN_OFF}
   </div>`
   return { html, total }
@@ -426,7 +515,9 @@ Deno.serve(async (req) => {
         const notes = JSON.parse(cfg?.value || '{}').hireNotes || {}
         for (const id of gameIds) {
           const note = String(notes[id] || '').trim()
-          if (note) hireTimes[id] = `${playTimes[id] ? `Play time is about ${playTimes[id]} minutes. ` : ''}${note}`
+          const g = (gameRows || []).find((x: Row) => x.id === id)
+          const mins = playTimes[id] || g?.play_time_max || g?.duration // v1.11.0: one play time (60) shows too, so 'a bit longer' makes sense
+          if (note) hireTimes[id] = `${mins ? `Play time is about ${mins} minutes. ` : ''}${note}`
         }
       } catch (e) { console.error('Hire notes not read:', (e as Error).message) } // the email still goes without them
     }
@@ -444,19 +535,23 @@ Deno.serve(async (req) => {
       if (hit) inv = { number: hit.invoice_number, total: Number(hit.total || 0), due: hit.due_date ? formatDate(hit.due_date) : '', paid: hit.status === 'paid', email: hit.bill_email || '' }
     }
     const invoiceUrl = `${PUBLIC_BASE}invoice_request.html?b=${booking.id}&t=${booking.public_token}`
-    let html: string, subject: string, ics: string
+    let html: string, subject: string
+    const invites: string[] = []
     if (isPackage) {
       html = buildPackageHtml({ firstName: client?.first_name || '', dateDisplay, rows: members, durations, invoiceUrl, inv, hireTimes }).html
       subject = '🔑 Your Beyond the Box booking is confirmed!'
-      const start = members.map(m => m.slot_time).sort()[0]
-      const end = Math.max(...members.map(m => toMins(m.slot_time) + (durations[m.game_id] || 60)))
-      ics = buildIcs({ uid: booking.group_booking_id, gameName: members.map(m => m.game_name).join(' + '), dateStr: booking.booking_date, startTime: start, durationMins: end - toMins(start), address: members[0].play_location === 'hire' ? (members[0].venue_address || VENUE_ADDRESS) : VENUE_ADDRESS })
+      const here = members.filter(m => m.play_location !== 'hire')
+      if (here.length) {
+        const start = here.map(m => m.slot_time).sort()[0]
+        const end = Math.max(...here.map(m => toMins(m.slot_time) + (durations[m.game_id] || 60)))
+        invites.push(buildIcs({ uid: booking.group_booking_id, gameName: here.map(m => m.game_name).join(' + '), dateStr: here[0].booking_date, startTime: start, durationMins: end - toMins(start), address: VENUE_ADDRESS }))
+      }
     } else {
       html = buildEmailHtml({
         firstName: client?.first_name || '',
         gameName: booking.game_name,
         dateDisplay,
-        timeDisplay: formatTime(booking.slot_time),
+        timeDisplay: booking.play_location === 'hire' && booking.time_tbc ? TBC_TEXT : formatTime(booking.slot_time),
         players: booking.players_booked,
         total: formatMoney(booking.total_amount),
         depositAmount: depositAsk(booking),
@@ -466,10 +561,17 @@ Deno.serve(async (req) => {
         inv,
         playTime: playTimes[booking.game_id],
         hireTime: booking.play_location === 'hire' ? hireTimes[booking.game_id] : undefined,
+        hire: booking.play_location === 'hire' ? booking : null,
       })
       subject = '🔑 Your Beyond the Box booking is confirmed!'
-      ics = buildIcs({ uid: booking.id, gameName: booking.game_name, dateStr: booking.booking_date, startTime: booking.slot_time, durationMins: durations[booking.game_id] || 60, address: VENUE_ADDRESS })
+      if (booking.play_location !== 'hire') invites.push(buildIcs({ uid: booking.id, gameName: booking.game_name, dateStr: booking.booking_date, startTime: booking.slot_time, durationMins: durations[booking.game_id] || 60, address: VENUE_ADDRESS }))
     }
+    // v1.11.0: hired-out games: an invite at the venue for each set of games going out together
+    hireGroups(members).forEach((g, i) => invites.push(buildHireIcs({
+      uid: `${isPackage ? booking.group_booking_id : booking.id}-hire${i ? i + 1 : ''}`, gameName: g.map(m => m.game_name).join(' + '),
+      dateStr: g[0].booking_date, startTime: g[0].slot_time, durationMins: Math.max(...g.map(m => durations[m.game_id] || 60)),
+      tbc: !!g[0].time_tbc, address: g[0].venue_address || '', details: hireLines(g[0], g.length > 1).map(l => l.a),
+    })))
 
     if (preview) return json({ ok: true, preview: true, subject, to: client?.email || null, html, version: BUILD_VERSION, invoice: inv?.number || null })
 
@@ -481,7 +583,7 @@ Deno.serve(async (req) => {
         to: [client!.email],
         subject,
         html,
-        attachments: [{ filename: 'booking.ics', content: utf8ToBase64(ics) }],
+        attachments: invites.map((x, i) => ({ filename: i ? `booking-${i + 1}.ics` : 'booking.ics', content: utf8ToBase64(x) })),
       }),
     })
     const sendData = await sendRes.json()

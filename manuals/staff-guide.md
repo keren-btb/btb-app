@@ -121,6 +121,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Edit details & prices (hire cards): each game's price, game master fee, travel, venue, drop-off/pick-up, extra charges.
 - Go to POS, Open in Control Room.
 - Confirmation email: preview, then Send (also re-sends).
+- Hired-out games: the email shows the venue, how the game gets there and back with the times, whether a game master goes, and the note about the time. Anything you leave blank on the booking is left out, so check the hire details first. If the group also plays at BtB, the email has a part for each (28 Dec 2026).
 - Invoice: opens or makes the invoice for this booking.
 - Add to game wishlist (opens the wishlist form filled in with the customer's details).
 - Waitlist cards: Confirm booking, Remove from waitlist.

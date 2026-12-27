@@ -6,6 +6,14 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Confirmation email for hired-out games (28 Dec 2026)
+edge function btb-booking-confirmation v1.11.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "Fix the hire email".
+- The email for a hired-out game told the customer to come to BtB and arrive 5 minutes early. It now shows the venue, how the game gets there and back (with times), who runs it, and the note about the time. Details the booking doesn't have are left out.
+- The calendar invite for a hire is at the venue, not BtB. A hire with no agreed time says "To be confirmed" and is an all-day entry.
+- Hire packages: the same lines, and no more "charge for at least 4 players per room". A group with games at BtB and hired out gets a part and a calendar invite for each.
+- Emails for games played at BtB are the same as before.
+
 ## Play times customers see, hired-out games, and Website rooms (28 Dec 2026)
 btb_app 16.18.1, booking_widget 1.8.13, booking_widget_classic 1.7.82, site_rooms 1.0.8, site_faqs 1.0.10, edge function btb-booking-confirmation v1.10.0, sql/2026-12-28_hire_notes_and_cube_hire_price.sql, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "I would like the booking page to say 60-75 as 4 players will be closer to 60 and 2 closer to 75".
