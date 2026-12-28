@@ -6,6 +6,14 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Shared games, training by part, and booking online with a shared game master (29 Dec 2026)
+btb_app 16.22.0, btb_calendar_new 1.2.0, staff_portal 2.17.0, front_desk 1.16.0, control_room 36, booking_widget 1.8.18, btb_gm_parts.js 1.0.0 (new), sql/2026-12-29_shared_games.sql (run before the pages go up), help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: two game masters each doing part of a game. With two or more ticked, choose who does the welcome, the room and the debrief, and who takes over the room and when. Calendar (both looks) shows three boxes, her pick (option B); front desk, Control Room, Today's bookings and the roster say it in words.
+- The roster and owners' own shifts count each person only for their own part.
+- Training: Can do alone (Welcome, Room, Debrief) on every escape room, with who set it and when.
+- Online booking: a time opens when someone rostered on can run the room and an owner is there with another room and can do the welcome.
+- Nothing removed. A game with no parts chosen works as before.
+
 ## Who Owes Money (29 Dec 2026)
 reports 1.2.0, btb_booking_details.js 1.0.1, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren chose Option A: Outstanding Balances and Who to Chase are one report, Who Owes Money, with everyone who owes in groups. Upcoming games with a deposit paid were on neither before.
