@@ -6,6 +6,14 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Smaller room circles, with Opening and Close of Day (29 Dec 2026)
+task_hub 2.29.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: the circles were too big for a small phone, Opening and Close of Day should be with the rooms as they need doing once a day, and more games are coming.
+- Room circles are smaller, three to a row on a phone, so eight rooms fit on a small phone's screen.
+- Opening and Close of Day sit at the top of the rooms panel (phone Rooms page, computer Today page). Opening goes once it's done. Close of Day stays, with who did it and when. On a computer they no longer show a second time in Today's jobs; on a phone they are in both.
+- Start a checklist opens with its groups closed; searching opens whatever matches. Set-up looks the same as Reset and Shut down (it was filled in, and looked already chosen).
+- Nothing removed. No database change.
+
 ## Today's line at the top of the website (29 Dec 2026) — on main on Keren's "Put it live"
 btb_open_today.js 1.0.0 (new), btb_today_line.js 1.0.0 (new), btb_app 16.24.0, booking_widget 1.8.19, staff_portal 2.19.0, live-site/assets/routes-WawdxrL4.js, live-site/README.txt, sql/2026-12-29_store_hours_line.sql (+ undo), help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "could we say at top that we are open today and the hours", "I love that it can update itself daily too", "Choice 1. Option B with a small date in bottom RH corner", "Tick box only".
