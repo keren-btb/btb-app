@@ -6,6 +6,16 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Roster: tap a shift to change it (28 Dec 2026)
+staff_portal 2.16.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "Can I click on the shift to edit it", "Add tap to edit".
+- On the Shift list, tap a shift or its new Edit button to change who, the day, times or notes, or to unassign or delete it. It is the Week plan's editor, opened over the list. Unassign, Assign, Add slot, Delete series and the bin on the cards work as before.
+- Shifts for several people: the time or Edit changes everyone; a name changes only that person. People whose times differ show as separate cards.
+- Someone on such a shift who has been asked and hasn't answered now shows as "Asked", not as an empty spot. The shift can't be moved until that is sorted out.
+- An offered shift opens its offer. A shift added from an owner's game bookings says that a change makes it stop following the booking.
+- Fixed in the editor, for the Week plan too: a time not on the quarter hour, or a person who is no longer active, stays as it is; saving with no change sends nothing; someone who claimed the shift a moment ago keeps it.
+- Nothing removed. No database change.
+
 ## Roster: tap a day to add a shift (28 Dec 2026)
 staff_portal 2.15.3, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "In staff portal, rosters, can we click on day header to create a shift".

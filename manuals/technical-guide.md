@@ -247,6 +247,7 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - assigned_shifts (shifts, status open/taken/offered), shift_offers, staff_shifts (routine shift times), timesheets (timesheet_paid_time works out paid time), hours_requests.
 - Availability: staff_free_times, staff_free_day_overrides, staff_week_confirmations, staff_availability, staff_recurring_availability, staff_recurring_blocks, staff_calendar_busy, staff_calendar_busy_details, staff_recurring_event_review, staff_week_email_log.
 - Shift list day headers (staff_portal 2.15.3): renderAdminShifts() draws each day with shiftDayButton(); addShiftOnDay(date) fills in newShiftDate only and moves to #newShiftCard; backToShiftDay() goes back to the day (data-day). Same form and same save as before; no database change.
+- Changing a shift from the Shift list (staff_portal 2.16.0): openShiftFromList(id, all) opens the Week plan's editor (rosterEdit, rosterRenderEditor, rosterSaveShift) in #shiftEditPanel; saveWholeShift() saves the day, times and notes for everyone on a shift. shiftGroupRows() treats people as one shift only while slot_group_id, day and times all match. trg_keep_hand_edited_shift turns auto_gm off when an owner's booking shift is changed by hand. No database change.
 - sync_owner_gm_shifts makes owners' shifts from their game master bookings (30 minutes either side); hand-made shifts are never changed.
 
 ### Task Hub
