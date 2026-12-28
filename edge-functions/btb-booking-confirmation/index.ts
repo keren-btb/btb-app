@@ -471,7 +471,7 @@ Deno.serve(async (req) => {
     const force = body.force === true
     if (!bookingId) return json({ error: 'Missing booking_id' }, 400)
 
-    const COLS = 'id, client_id, game_id, game_name, booking_date, slot_time, players_booked, total_amount, deposit_amount, deposit_paid, deposit_method, skip_confirmation_email, confirmation_email_sent_at, status, group_booking_id, addons, hire_extras, gm_fee, travel_fee, play_location, venue_address, time_tbc, created_at, public_token'
+    const COLS = 'id, client_id, game_id, game_name, booking_date, slot_time, players_booked, total_amount, deposit_amount, deposit_paid, deposit_method, skip_confirmation_email, confirmation_email_sent_at, status, group_booking_id, addons, hire_extras, gm_fee, travel_fee, play_location, venue_address, time_tbc, gm_attends, dropoff_method, dropoff_time, pickup_method, pickup_time, created_at, public_token'
     const { data: booking, error: bErr } = await admin.from('game_bookings').select(COLS).eq('id', bookingId).maybeSingle()
     if (bErr) return json({ error: bErr.message }, 500)
     if (!booking) return json({ error: 'Booking not found' }, 404)
