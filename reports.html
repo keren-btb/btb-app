@@ -772,7 +772,7 @@ async function loadData(from,to,fails){
     get('vouchers',`vouchers?order=issued_at.desc`),
     get('shop sales',`quick_sales?sold_at=gte.${nzLocalToUtcISO(from,'00:00:00')}&sold_at=lte.${nzLocalToUtcISO(to,'23:59:59')}&order=sold_at.desc`),
     get('settings',`settings?key=in.(btb_booking_config,btb_tags)&select=key,value`),
-    get('invoices',`invoices?status=neq.draft&select=id,invoice_number,status,booking_ids,group_booking_id,bill_to,contact_name,client_id,total,sent_at,due_date`),
+    get('invoices',`invoices?status=neq.draft&select=id,invoice_number,kind,status,booking_ids,group_booking_id,bill_to,contact_name,client_id,total,paid_amount,sent_at,due_date`),
     get('invoice requests',`invoice_requests?select=booking_id,group_booking_id,org_name`),
     get('upcoming bookings',`game_bookings?booking_date=gte.${today}&status=eq.confirmed&order=booking_date.asc,slot_time.asc&select=*,clients(first_name,last_name,email,phone,source,company)`),
     get('cancelled bookings',`game_bookings?or=(status.eq.cancelled,no_show.is.true)&select=id,client_id,booking_date,status,no_show,group_booking_id,notes_when_booked`),
@@ -1094,10 +1094,12 @@ function chaseList(){
   const today=toStr(nzNow()),out=[];
   upcomingRows.filter(b=>isRealBooking(b)&&!isNoShow(b)&&!b.done).forEach(b=>{
     const m=moneyState(b);if(m.noPrice||m.owing<=0||m.paid>0)return;
-    const booked=nzDate(b.created_at),age=daysBetween(booked,today),left=daysBetween(today,b.booking_date),none=noDepositExpected(b),dep=none?0:r2(b.deposit_amount??usualDeposit(b));
-    const c=b.clients||{},inv=/^Invoice sent/.test(m.label);
-    out.push({b,booked,age,none,group:inv?'invoice':none?'day':age>=CHASE_AFTER_DAYS||left<=1?'late':'new',customer:customerName(b),
-      what:b.game_name,date:b.booking_date,soon:left===0?'today':left===1?'tomorrow':'',amount:dep>0?dep:m.total,amountNote:dep>0?'deposit, of '+fmtMoney(m.total):none?'full amount, on the day':'full price',
+    const booked=nzDate(b.created_at),age=daysBetween(booked,today),left=daysBetween(today,b.booking_date),inv=/^Invoice sent/.test(m.label)?invoicesOf(b).find(i=>i.sent_at&&i.status!=='paid'):null,
+      none=noDepositExpected(b)&&(!inv||tickedNoDeposit(b)),dep=none?0:r2(b.deposit_amount??usualDeposit(b));
+    const c=b.clients||{};
+    out.push({b,booked,age,none,group:none?'day':inv?'invoice':age>=CHASE_AFTER_DAYS||left<=1?'late':'new',customer:customerName(b),
+      what:b.game_name,date:b.booking_date,soon:left===0?'today':left===1?'tomorrow':'',amount:none?m.total:inv?r2(inv.total-(parseFloat(inv.paid_amount)||0)):dep>0?dep:m.total,
+      amountNote:none?'full amount, on the day'+(inv?', also on invoice '+inv.invoice_number:''):inv?(inv.kind==='deposit'?'deposit, on invoice ':'on invoice ')+inv.invoice_number+((inv.booking_ids||[]).length>1?`, for ${inv.booking_ids.length} bookings`:''):dep>0?'deposit, of '+fmtMoney(m.total):'full price',
       by:b.deposit_method?METHOD_LABELS[b.deposit_method]||b.deposit_method:'Not said',phone:c.phone||'',email:c.email||''});
   });
   allVouchers.filter(v=>['requested','active'].includes(v.status)&&!(parseFloat(v.paid_amount)>0)&&v.how_paid!=='giveaway'&&parseFloat(v.value)>0).forEach(v=>{
@@ -1126,13 +1128,15 @@ function renderChase(){
       <td data-l="To pay"><strong>${fmtMoney(r.amount)}</strong><span class="sub2">${escapeHtml(r.amountNote)}</span></td>
       <td data-l="Said they'd pay by">${escapeHtml(r.by)}</td>
       <td data-l="Contact">${r.phone?`<a class="bk-link" href="tel:${escapeHtml(r.phone.replace(/[^+\d]/g,''))}" onclick="event.stopPropagation()">${escapeHtml(r.phone)}</a>`:''}${r.email?`<span class="sub2">${escapeHtml(r.email)}</span>`:''}${!r.phone&&!r.email?'—':''}</td>
-      <td data-l="">${r.b&&r.group!=='invoice'?`<label class="no-dep"><input type="checkbox" data-nodep="${escapeHtml(r.b.id)}" ${r.none?'checked':''}><span>No deposit, paying in full on the day</span></label>`:''}</td>
+      <td data-l="">${r.b?`<label class="no-dep"><input type="checkbox" data-nodep="${escapeHtml(r.b.id)}" ${r.none?'checked':''}><span>No deposit, paying in full on the day</span></label>`:''}</td>
     </tr>`;
   });
   document.getElementById('chase-tbody').innerHTML=h||'<tr><td colspan="7" style="text-align:center;color:#111827;padding:24px">Nobody to chase. Every upcoming game and voucher has something paid.</td></tr>';
   lastCSVData=rows.map(r=>({What:{late:'Chase now',new:'Just booked',invoice:'Invoice sent',day:'Paying in full on the day'}[r.group],Booked:r.booked,DaysAgo:r.age,Customer:r.customer,For:r.what,GameDate:r.date,ToPay:r.amount.toFixed(2),SaidTheydPayBy:r.by,Phone:r.phone,Email:r.email}));
   lastCSVFilename='who_to_chase_'+toStr(nzNow());
 }
+// On a game with an invoice sent, a deposit of 0 can just mean it's all on the invoice, so there it counts as ticked only if someone ticked it here
+function tickedNoDeposit(b){return/^No deposit expected/.test((safeJSON(b.staff_notes)||[]).filter(n=>/^(No deposit expected|Deposit expected again)/.test(n)).pop()||'')}
 // v1.2.0 (Keren): "a tickbox to say no deposit expected, full amount on day". Saves deposit_amount 0 and a staff comment saying who
 // ticked it. Unticking puts back the deposit that was asked for (kept in that comment), or blank for the usual one.
 async function setNoDeposit(id,on){

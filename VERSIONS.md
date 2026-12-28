@@ -10,6 +10,7 @@ Newest entry per file goes at the top of that file's list.
 reports 1.2.0, btb_booking_details.js 1.0.1, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "on the who to chase, can i have a tickbox to say no deposit expected, full amount on day".
 - Ticked bookings move from Chase now to their own list at the end, and the front desk stops counting them as a deposit owed. A staff comment says who ticked it. Untick to undo.
+- Games with an invoice sent have the tickbox too, and To pay shows the invoice's amount and number (it showed the deposit before, which was misleading).
 - A booking with no deposit amount saved shows the usual deposit, the same as the front desk (it said the full price before).
 
 ## Clearer reports (29 Dec 2026)
