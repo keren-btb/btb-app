@@ -6,6 +6,12 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Skip questions takes who did it from your login (29 Dec 2026)
+task_hub 2.25.0, btb_app 16.20.2
+- Skip questions & confirm done says 'Done by <your name>' from your login, with a box to write a name if someone else did it. The front desk's shared login has no one person behind it, so it must write a name.
+- A written name shows wherever the app shows who finished a list: Task Hub's rooms, Done today, History, the record and the History download, and the calendar's ✓ tags.
+- 'Who did these?' (taken as done) still picks from the staff list. Nothing removed. No database change.
+
 ## Upload from Excel: no more false "didn't go in" (29 Dec 2026)
 task_hub 2.24.1, btb_checklist_file.js 1.0.1
 - Keren's first upload said "Saved, but 1 change didn't go in", but everything had been saved. A step moved up past one that was switched off was counted as still to do.
