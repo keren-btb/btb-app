@@ -261,6 +261,7 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 
 ### Task Hub
 - cl_areas, cl_templates, cl_items, cl_runs, cl_answers, cl_issues, cl_issue_steps, cl_incidents, cl_hazards, cl_todos (owners_only, assigned_staff_id, photo_path: path in the task-photos storage bucket under todos/, added 20 Dec 2026).
+- Checklists in Excel (29 Dec 2026): btb_checklist_file.js (loaded by task_hub.html) makes the file with ExcelJS 4.4.0 and reads it with SheetJS 0.18.5, both from cdn.jsdelivr.net when first needed. Each row carries its cl_items id, each teal bar carries LIST + the cl_templates id, and the hidden sheet 'App copy' holds every item as it was at download, so the comparison is against that copy and an older file can't undo later changes in the app. Saving is one request to cl_items (on_conflict=id, merge-duplicates), so all of it goes in or none of it does; it needs can_edit_task_config() like the editor. Items taken out get active=false, never a delete. Owners' jobs and lists moved to To-dos are left out. Every change shows in the Activity log.
 - Older task tables kept for history: task_templates, task_template_fields, task_instances, task_instance_responses, task_checklist_types, daily_task_categories, daily_task_instances, general_task_tags, general_task_templates, general_task_instances, personal_tasks.
 
 ### Website and settings

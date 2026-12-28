@@ -6,6 +6,13 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Checklists in Excel (29 Dec 2026)
+task_hub 2.24.0, btb_checklist_file.js 1.0.0 (new), help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "can you give me a spreadsheet download of all checklists so I can edit in that format and reupload?", "Is this able to be part of the app as well?"
+- Task Hub > Checklists: Download to Excel (every checklist in one file, a tab for each room) and Upload from Excel. The upload shows what will be added, changed, moved and switched off, and saves only after Save these changes.
+- An item missing from the file is asked about and stays as it is unless ticked. Items are switched off, never deleted. A change made in the app after the download is kept, or shown if the file changes the same thing.
+- Same people as the Checklists page (admins, managers, and logins ticked to edit checklists). Import from Excel inside one checklist is unchanged. Nothing removed. No database change.
+
 ## The Cube: one person can play, for the price of two (29 Dec 2026)
 btb-booking-confirmation 1.12.1, booking_widget 1.8.17, booking_widget_classic 1.7.85, sql/2026-12-29_cube_one_person_faqs.sql
 - Keren: one person can play The Cube, for $100. The confirmation email, the booking policy and two website answers now say so.
