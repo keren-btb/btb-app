@@ -1,3 +1,4 @@
+// btb_calendar_new.js v1.1.4 (28 Dec 2026): Quick book lists the moved times for a game whose start times slide to fit (The Cube; btb_slide_times.js).
 // btb_calendar_new.js v1.1.3 (27 Dec 2026): the note about customers who may be in twice (btb_duplicates.js) shows at the top of this look too.
 // btb_calendar_new.js v1.1.2 (27 Dec 2026): the calendar isn't shown until its styles are in. On a slow connection it showed for a moment as a page of plain boxes.
 // v1.1.1 (26 Dec 2026): Email opens the client page's email box (btb_email_box.js) and sends from the app, not the device's mail program.
@@ -19,7 +20,7 @@
 // - My view, the chosen buttons and which new bookings you've seen are kept per login on the device.
 (function(){
 if(window.__btbNew)return;window.__btbNew=true;
-const VERSION='1.1.3',LOOK='btb_look';
+const VERSION='1.1.4',LOOK='btb_look';
 let root=null,host=null,live=false;
 const $=i=>root.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -205,9 +206,15 @@ const dowSlots=(w,id)=>{const c=(bookingConfig.slotTimes||{})[w]||{};return Arra
 const closedW=k=>{const w=dt(k).getDay();return!dowOpen(w)&&!dowSlots(w).length};
 function freeW(k){if(!FREE)return[];const w=dt(k).getDay()||7;return FREE.own.flatMap(s=>(FREE.o.some(o=>o.staff_id===s&&o.free_date===k)?FREE.t.filter(r=>r.scope==='date'&&r.staff_id===s&&r.free_date===k):FREE.t.filter(r=>r.scope==='usual'&&r.staff_id===s&&r.day_of_week===w)).map(r=>[mins(r.start_time),mins(r.end_time)]))}
 function slots(k,id){ // the usual start times that day, in minutes
-  if(shutDate(k))return[];const w=dt(k).getDay();if(!closedW(k))return dowSlots(w,id).map(mins).sort((a,b)=>a-b);
+  if(shutDate(k))return[];const w=dt(k).getDay(),fit=l=>slideTo(k,id,l);if(!closedW(k))return fit(dowSlots(w,id)).map(mins).sort((a,b)=>a-b);
   const f=freeW(k);if(!f.length)return[];const b=(w===0||w===6?[6,5,4,3,2]:[w+1,w-1,w+2,w-2,w+3,6]).find(x=>x>=0&&x<7&&dowOpen(x)&&dowSlots(x).length);
-  const len=id?R(id).len:60;return b==null?[]:dowSlots(b,id).map(mins).filter(t=>f.some(([s,e])=>s<=t&&t+len<=e)).sort((a,b)=>a-b);
+  const len=id?R(id).len:60;return b==null?[]:fit(dowSlots(b,id)).map(mins).filter(t=>f.some(([s,e])=>s<=t&&t+len<=e)).sort((a,b)=>a-b);
+}
+/* a game whose times slide to fit (The Cube): its times that day, moved beside its other bookings, the same as the booking page lists */
+const MV={}; // day + game + moved time: the usual time it came from
+function slideTo(k,id,l){
+  const g=id&&window.btbSlide&&games.find(x=>x.id===id);if(!g||!btbSlide.on(bookingConfig,g))return l;
+  return btbSlide.fit(g,l,(idx().get(k)||[]).filter(b=>b.game_id===id&&['confirmed','completed','requested'].includes(b.status))).map(x=>{if(x.moved)MV[k+id+mins(x.t)]=mins(x.from);else delete MV[k+id+mins(x.t)];return x.t});
 }
 const isShut=k=>shutDate(k)||closedW(k)&&!slots(k).length;
 
@@ -558,7 +565,7 @@ function quickSheet(id){
   if(r.type==='off')return wrap('Hire out '+r.name,long(S.day),`<p class="hint">This one goes out to the customer, so it needs the hire form: venue, drop off, pick up and price.</p>${hire}`);
   const f=S.day<TODAY?[]:freeTimes(r).filter(t=>t!==S.time),pk=S.time!=null&&!noDay(S.time)&&!block(r,S.time),none=slots(S.day,r.id).length;
   const row=(l,v,lab)=>`<div class="slot">${l}<button class="tb pri" data-a="walk" data-v="${v}" data-r="${id}" aria-label="Book ${lab}">Book</button><button class="tb" data-a="send" data-v="${v}" data-r="${id}" aria-label="Send a link for ${lab}">Send link</button></div>`;
-  return wrap('Quick book '+r.name,'Free times '+(S.day===TODAY?'today':'on '+long(S.day)),`${pk?`<h3>The time you picked</h3>${row(`<span class="big">${hm(S.time)} ${ap(S.time)}</span>`,S.time,t12(S.time))}<h3>Other free times</h3>`:''}${f.length?f.map(t=>row(`<span class="big">${hm(t)} ${ap(t)}</span>`,t,t12(t))).join(''):`<div class="empty">${isShut(S.day)?'BtB is closed that day.':S.day<TODAY?'That day has passed.':pk?'No other usual times are free.':none?'No usual times are free.':'No usual times are set for this day.'}</div>`}<h3>Any other time</h3>${row('<input type="time" id="anyT" aria-label="Any other time">','any','another time')}${r.type.includes('off')?`<h3>Hire it out instead</h3>${hire}`:''}`);
+  return wrap('Quick book '+r.name,'Free times '+(S.day===TODAY?'today':'on '+long(S.day)),`${pk?`<h3>The time you picked</h3>${row(`<span class="big">${hm(S.time)} ${ap(S.time)}</span>`,S.time,t12(S.time))}<h3>Other free times</h3>`:''}${f.length?f.map(t=>row(`<span class="big">${hm(t)} ${ap(t)}${MV[S.day+id+t]!=null?`<small style="display:block;font-size:.62em;font-weight:600">moved from ${tm(MV[S.day+id+t])}</small>`:''}</span>`,t,t12(t))).join(''):`<div class="empty">${isShut(S.day)?'BtB is closed that day.':S.day<TODAY?'That day has passed.':pk?'No other usual times are free.':none?'No usual times are free.':'No usual times are set for this day.'}</div>`}<h3>Any other time</h3>${row('<input type="time" id="anyT" aria-label="Any other time">','any','another time')}${r.type.includes('off')?`<h3>Hire it out instead</h3>${hire}`:''}`);
 }
 function roomSheet(id){
   const o=roomNow(R(id)),r=o.r,all=flat(S.day).filter(b=>b.room===id).sort((a,b)=>a.t-b.t),td=S.day===TODAY,rs=roomReset(id),n=td&&all.find(b=>uc(b)),u=n&&uc(n),sd=td&&all.map(b=>[b,dc(b)]).filter(x=>x[1]).at(-1),B=(a,v,i,l)=>`<button data-a="${a}" data-v="${v}">${ic(i)}${l}</button>`;

@@ -6,6 +6,15 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## The Cube's start times slide to fit (28 Dec 2026)
+btb_slide_times.js 1.0.0 (new), booking_widget 1.8.15, btb_app 16.19.0, btb_calendar_new.js 1.1.4, front_desk 1.14.5, deploy.sh, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "Can't reset in 15. Need to have flexible start times possibly", then "Option A".
+- The Cube keeps the usual start times. When another Cube booking is in the way, the time beside it moves just enough to leave the 30 minute reset: with a 6:30 PM game, 5:00 becomes 4:45 and 8:00 becomes 8:15. Never more than 45 minutes, and it goes back by itself if the booking is cancelled or moved.
+- A moved time still needs a free game master, and 8 PM or later on weekdays is still a request.
+- The same times show on the booking page, Check booking slots, New booking, Reschedule and Quick book. Staff can still type any time.
+- Settings > Games: each game has a "Start times slide to fit" tick. Only The Cube is ticked.
+- Other games' times are the same as before. No database change. Nothing removed.
+
 ## Spaces in email addresses (28 Dec 2026)
 btb_email_check.js 1.0.0 (new), booking_widget 1.8.14, booking_widget_classic 1.7.83, gift_voucher_request 1.1.16, game_wishlist_form 1.1.3, invoice_request 1.1.4, waiver 1.0.11, btb_app 16.18.2, btb_email_box.js 1.1.0, clients 1.5.44, clients_mobile 1.3.37, client_profile 1.1.12, pos 1.13.4, invoices 1.8.10, staff_portal 2.15.2, edge functions btb-admin v36 and btb-public v10, sql/2026-12-28_clean_email_addresses.sql (and _undo), deploy.sh, .cpanel.yml, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "it hasn't sent as she typed her address with a space in it ... give me a way to cope with this in the future".
