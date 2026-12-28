@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## The Cube: one person can play, for the price of two (29 Dec 2026)
+btb-booking-confirmation 1.12.1, booking_widget 1.8.17, booking_widget_classic 1.7.85, sql/2026-12-29_cube_one_person_faqs.sql
+- Keren: one person can play The Cube, for $100. The confirmation email, the booking policy and two website answers now say so.
+- Nothing removed. Prices are unchanged.
+
 ## Roster: no more double shifts (29 Dec 2026)
 staff_portal 2.16.1, sql/2026-12-29_owner_shifts_fit.sql, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Create shift, and giving an open shift to someone, no longer put a second shift on top of one that person already has. The app says which shift to change instead.
