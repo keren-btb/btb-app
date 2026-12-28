@@ -155,6 +155,8 @@ tr.open-bk{cursor:pointer}tr.open-bk:hover td{background:#e0f7f9}tr.open-bk:focu
 .sub2{display:block;font-size:12px;color:#374151;white-space:normal}
 .wrap{white-space:normal;min-width:150px;max-width:300px}
 .table-card th{white-space:normal;vertical-align:bottom}
+.no-dep{display:flex;align-items:center;gap:8px;min-height:44px;max-width:190px;font-size:14px;line-height:1.3;color:#111827;white-space:normal;cursor:pointer}
+.no-dep input{width:22px;height:22px;flex:none;margin:0;accent-color:#0e7490;cursor:pointer}
 .note{font-size:14px;color:#111827;padding:10px 12px;max-width:760px;white-space:normal}
 .range-info{flex-basis:100%;font-size:13px;color:#111827;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .range-info button{font:inherit;font-weight:700;color:#0e7490;background:none;border:none;text-decoration:underline;cursor:pointer;padding:6px 2px}
@@ -298,7 +300,8 @@ tr.grp td{background:#f3f4f6;font-weight:700;cursor:pointer}tr.grp:hover td{back
         <div class="table-card">
           <div class="table-header"><span class="table-title">Nothing paid yet</span></div>
           <div class="note">Every upcoming game and gift voucher with no money recorded, whatever dates are picked above. Tap a booking to see everything about it.</div>
-          <div class="table-wrap"><table class="cards"><thead><tr><th>Booked</th><th>Customer</th><th>What for</th><th>To pay</th><th>Said they'd pay by</th><th>Contact</th></tr></thead><tbody id="chase-tbody"></tbody></table></div>
+          <div id="chase-msg" class="note" role="status" style="display:none;font-weight:700"></div>
+          <div class="table-wrap"><table class="cards"><thead><tr><th>Booked</th><th>Customer</th><th>What for</th><th>To pay</th><th>Said they'd pay by</th><th>Contact</th><th>Paying on the day</th></tr></thead><tbody id="chase-tbody"></tbody></table></div>
         </div>
       </div>
 
@@ -527,7 +530,7 @@ const H = (k) => {
 // v1.0.25: time requests (asked-for times not yet confirmed) are left out too
 function isRealBooking(b){return !['cancelled','enquiry','abandoned','waitlist','requested','group_request','time_request'].includes(b.status)}
 function isNoShow(b){return !!b.no_show||b.status==='no_show'}
-const BUILD_VERSION = '1.1.0'; // v1.1.0 (29 Dec 2026, Keren): every report says how much is really paid (Paid in full, Deposit paid, Part paid, Not paid yet, Paid by voucher) in place of 'confirmed'; new Who to Chase; tap a booking for everything about it (btb_booking_details.js); products grouped by kind; corporate shown; no-shows and cancelled apart; occasions charts leave out 'no occasion'; date buttons always show the dates pressed; keeps itself up to date; tables close together. Nothing removed. | v1.0.30 (26 Dec 2026): safer display of customer text in the tables. Looks and works the same. | v1.0.29 (26 Dec 2026): code lock on past customers (btb_past_lock.js). Old bookings of locked customers show '🔒 Past customer'; all figures stay the same. Nothing removed. | v1.0.28: If part of a report doesn't load, a red banner says which part and that totals may be too low; tap it to try again (before, it quietly showed $0). | v1.0.25: Time requests no longer count as bookings or revenue. Bookings list leaves out unfinished online bookings, requests and waitlist entries (cancelled ones are still listed, marked Cancelled), and Total bookings / Total players count real bookings only. Customers counts (bookings, total spent, last booking, returning clients) use real bookings only, and 'New this period' uses the NZ date the client was added. Payments: money given back shows as Refund, and a note says payments are shown on the game's date. | v1.0.24: 'Sales with comments' shows just the comment for a sale split between people on the POS (the split details aren't shown as part of the comment). | v1.0.23: v1.0.23: Products report has a 'Sales with comments' table — each POS sale with a comment (date, items, total, how paid, who sold it, the comment). | v1.0.22: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.0.21: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.0.20: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.0.19: requests (not yet confirmed), waitlist entries and group placeholders no longer count as revenue or bookings; no-shows are recognised by the no-show tick. // v1.0.18: Payments list shows a deposit on the date it was received (and its bank reference) when that was recorded.
+const BUILD_VERSION = '1.2.0'; // v1.2.0 (29 Dec 2026, Keren): Who to Chase has a tickbox on each booking, 'No deposit, paying in full on the day'. Ticked ones move out of Chase now to their own list at the end. A booking with no deposit amount saved shows the usual deposit, as the front desk does. Nothing removed. | v1.1.0 (29 Dec 2026, Keren): every report says how much is really paid (Paid in full, Deposit paid, Part paid, Not paid yet, Paid by voucher) in place of 'confirmed'; new Who to Chase; tap a booking for everything about it (btb_booking_details.js); products grouped by kind; corporate shown; no-shows and cancelled apart; occasions charts leave out 'no occasion'; date buttons always show the dates pressed; keeps itself up to date; tables close together. Nothing removed. | v1.0.30 (26 Dec 2026): safer display of customer text in the tables. Looks and works the same. | v1.0.29 (26 Dec 2026): code lock on past customers (btb_past_lock.js). Old bookings of locked customers show '🔒 Past customer'; all figures stay the same. Nothing removed. | v1.0.28: If part of a report doesn't load, a red banner says which part and that totals may be too low; tap it to try again (before, it quietly showed $0). | v1.0.25: Time requests no longer count as bookings or revenue. Bookings list leaves out unfinished online bookings, requests and waitlist entries (cancelled ones are still listed, marked Cancelled), and Total bookings / Total players count real bookings only. Customers counts (bookings, total spent, last booking, returning clients) use real bookings only, and 'New this period' uses the NZ date the client was added. Payments: money given back shows as Refund, and a note says payments are shown on the game's date. | v1.0.24: 'Sales with comments' shows just the comment for a sale split between people on the POS (the split details aren't shown as part of the comment). | v1.0.23: v1.0.23: Products report has a 'Sales with comments' table — each POS sale with a comment (date, items, total, how paid, who sold it, the comment). | v1.0.22: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.0.21: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.0.20: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.0.19: requests (not yet confirmed), waitlist entries and group placeholders no longer count as revenue or bookings; no-shows are recognised by the no-show tick. // v1.0.18: Payments list shows a deposit on the date it was received (and its bank reference) when that was recorded.
 
 // Previous build: 1.0.17 — // v1.0.17: Phone layout — menu is a slim icon bar that opens over the page.
 
@@ -794,10 +797,15 @@ let depositCfg={type:'fixed',amount:35};
 function depositPaidAmount(b){
   if(!b.deposit_paid)return 0;
   if(b.deposit_amount!=null&&b.deposit_amount!=='')return parseFloat(b.deposit_amount)||0;
+  return usualDeposit(b);
+}
+function usualDeposit(b){
   const total=parseFloat(b.total_amount)||0;
   if(depositCfg.type==='percent')return Math.round(total*depositCfg.amount/100*100)/100;
   return Math.min(depositCfg.amount,total);
 }
+// v1.2.0: a deposit of 0 means none is expected (the front desk and invoices read it the same way). Blank means the usual one.
+const noDepositExpected=b=>b.deposit_amount!=null&&b.deposit_amount!==''&&!(parseFloat(b.deposit_amount)>0);
 // v1.0.15: gift vouchers paid for in this date range (by the date they were paid; older ones by issue date).
 // Cancelled vouchers are left out (treated as refunded). When a voucher is later used on a booking, that
 // booking's total is reduced by the voucher, so counting the sale here doesn't count the money twice.
@@ -870,7 +878,7 @@ function corporateOf(b,invs){
 // A table row that opens the booking (tap, or Enter)
 const openAttr=b=>`class="open-bk" data-bk="${escapeHtml(b.id)}"`;
 const nameLink=(b,t)=>`<a href="#" class="bk-link" data-bk="${escapeHtml(b.id)}">${escapeHtml(t)}</a>`;
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#content [data-bk]');if(!a||!window.btbStory)return;e.preventDefault();btbStory.open(a.dataset.bk)});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.no-dep'))return;const a=e.target.closest&&e.target.closest('#content [data-bk]');if(!a||!window.btbStory)return;e.preventDefault();btbStory.open(a.dataset.bk)});
 
 function safeJSON(v){
   if(!v)return null;
@@ -1086,17 +1094,17 @@ function chaseList(){
   const today=toStr(nzNow()),out=[];
   upcomingRows.filter(b=>isRealBooking(b)&&!isNoShow(b)&&!b.done).forEach(b=>{
     const m=moneyState(b);if(m.noPrice||m.owing<=0||m.paid>0)return;
-    const booked=nzDate(b.created_at),age=daysBetween(booked,today),left=daysBetween(today,b.booking_date),dep=r2(b.deposit_amount);
+    const booked=nzDate(b.created_at),age=daysBetween(booked,today),left=daysBetween(today,b.booking_date),none=noDepositExpected(b),dep=none?0:r2(b.deposit_amount??usualDeposit(b));
     const c=b.clients||{},inv=/^Invoice sent/.test(m.label);
-    out.push({b,booked,age,group:inv?'invoice':age>=CHASE_AFTER_DAYS||left<=1?'late':'new',customer:customerName(b),
-      what:b.game_name,date:b.booking_date,soon:left===0?'today':left===1?'tomorrow':'',amount:dep>0?dep:m.total,amountNote:dep>0?'deposit, of '+fmtMoney(m.total):'full price, no deposit asked for',
+    out.push({b,booked,age,none,group:inv?'invoice':none?'day':age>=CHASE_AFTER_DAYS||left<=1?'late':'new',customer:customerName(b),
+      what:b.game_name,date:b.booking_date,soon:left===0?'today':left===1?'tomorrow':'',amount:dep>0?dep:m.total,amountNote:dep>0?'deposit, of '+fmtMoney(m.total):none?'full amount, on the day':'full price',
       by:b.deposit_method?METHOD_LABELS[b.deposit_method]||b.deposit_method:'Not said',phone:c.phone||'',email:c.email||''});
   });
   allVouchers.filter(v=>['requested','active'].includes(v.status)&&!(parseFloat(v.paid_amount)>0)&&v.how_paid!=='giveaway'&&parseFloat(v.value)>0).forEach(v=>{
     const booked=nzDate(v.issued_at||v.created_at),age=daysBetween(booked,today),c=allClients.find(x=>x.id===v.client_id)||{};
     out.push({v,booked,age,group:age>=CHASE_AFTER_DAYS?'late':'new',customer:v.purchased_by||'—',what:'Gift voucher '+v.code,date:'',soon:'',amount:r2(v.value),amountNote:'voucher',by:v.how_paid?METHOD_LABELS[v.how_paid]||v.how_paid:'Not said',phone:c.phone||'',email:c.email||''});
   });
-  const o={late:0,new:1,invoice:2};
+  const o={late:0,new:1,invoice:2,day:3};
   return out.sort((a,b)=>o[a.group]-o[b.group]||(a.date||a.booked).localeCompare(b.date||b.booked));
 }
 function renderChase(){
@@ -1104,12 +1112,13 @@ function renderChase(){
   document.getElementById('chase-stats').innerHTML=`
     <div class="stat-card red"><div class="stat-label">Chase now</div><div class="stat-value">${n('late').length}</div><div class="stat-sub">${fmtMoney(sum(n('late')))} to ask for</div></div>
     <div class="stat-card teal"><div class="stat-label">Just booked, wait</div><div class="stat-value">${n('new').length}</div><div class="stat-sub">${fmtMoney(sum(n('new')))}, booked in the last day or so</div></div>
-    ${n('invoice').length?`<div class="stat-card"><div class="stat-label">Invoice sent</div><div class="stat-value">${n('invoice').length}</div><div class="stat-sub">not paid yet</div></div>`:''}`;
-  const heads={late:`Chase now: booked ${CHASE_AFTER_DAYS} or more days ago, or playing today or tomorrow`,new:'Just booked: give them time',invoice:'Invoice sent, not paid yet'};
+    ${n('invoice').length?`<div class="stat-card"><div class="stat-label">Invoice sent</div><div class="stat-value">${n('invoice').length}</div><div class="stat-sub">not paid yet</div></div>`:''}
+    ${n('day').length?`<div class="stat-card"><div class="stat-label">Paying on the day</div><div class="stat-value">${n('day').length}</div><div class="stat-sub">${fmtMoney(sum(n('day')))}, no deposit expected</div></div>`:''}`;
+  const heads={late:`Chase now: booked ${CHASE_AFTER_DAYS} or more days ago, or playing today or tomorrow`,new:'Just booked: give them time',invoice:'Invoice sent, not paid yet',day:'No deposit expected: paying in full on the day'};
   const ago=a=>a<=0?'today':a===1?'yesterday':a+' days ago';
   let h='',last='';
   rows.forEach(r=>{
-    if(r.group!==last){last=r.group;h+=`<tr><td colspan="6" class="who" style="background:${r.group==='late'?'#fee2e2':r.group==='new'?'#e0f7f9':'#fef3c7'};font-weight:700;padding:9px">${heads[r.group]}</td></tr>`}
+    if(r.group!==last){last=r.group;h+=`<tr><td colspan="7" class="who" style="background:${r.group==='late'?'#fee2e2':r.group==='new'?'#e0f7f9':r.group==='day'?'#dcfce7':'#fef3c7'};font-weight:700;padding:9px">${heads[r.group]}</td></tr>`}
     h+=`<tr ${r.b?openAttr(r.b):''}>
       <td data-l="${r.v?'Asked for':'Booked'}">${fmtDay(r.booked)}<span class="sub2">${ago(r.age)}</span></td>
       <td class="who" style="order:-1">${r.b?nameLink(r.b,r.customer):`<a class="bk-link" href="pos.html?voucher_code=${encodeURIComponent(r.v.code)}">${escapeHtml(r.customer)}</a>`}</td>
@@ -1117,12 +1126,39 @@ function renderChase(){
       <td data-l="To pay"><strong>${fmtMoney(r.amount)}</strong><span class="sub2">${escapeHtml(r.amountNote)}</span></td>
       <td data-l="Said they'd pay by">${escapeHtml(r.by)}</td>
       <td data-l="Contact">${r.phone?`<a class="bk-link" href="tel:${escapeHtml(r.phone.replace(/[^+\d]/g,''))}" onclick="event.stopPropagation()">${escapeHtml(r.phone)}</a>`:''}${r.email?`<span class="sub2">${escapeHtml(r.email)}</span>`:''}${!r.phone&&!r.email?'—':''}</td>
+      <td data-l="">${r.b&&r.group!=='invoice'?`<label class="no-dep"><input type="checkbox" data-nodep="${escapeHtml(r.b.id)}" ${r.none?'checked':''}><span>No deposit, paying in full on the day</span></label>`:''}</td>
     </tr>`;
   });
-  document.getElementById('chase-tbody').innerHTML=h||'<tr><td colspan="6" style="text-align:center;color:#111827;padding:24px">Nobody to chase. Every upcoming game and voucher has something paid.</td></tr>';
-  lastCSVData=rows.map(r=>({What:r.group==='late'?'Chase now':r.group==='new'?'Just booked':'Invoice sent',Booked:r.booked,DaysAgo:r.age,Customer:r.customer,For:r.what,GameDate:r.date,ToPay:r.amount.toFixed(2),SaidTheydPayBy:r.by,Phone:r.phone,Email:r.email}));
+  document.getElementById('chase-tbody').innerHTML=h||'<tr><td colspan="7" style="text-align:center;color:#111827;padding:24px">Nobody to chase. Every upcoming game and voucher has something paid.</td></tr>';
+  lastCSVData=rows.map(r=>({What:{late:'Chase now',new:'Just booked',invoice:'Invoice sent',day:'Paying in full on the day'}[r.group],Booked:r.booked,DaysAgo:r.age,Customer:r.customer,For:r.what,GameDate:r.date,ToPay:r.amount.toFixed(2),SaidTheydPayBy:r.by,Phone:r.phone,Email:r.email}));
   lastCSVFilename='who_to_chase_'+toStr(nzNow());
 }
+// v1.2.0 (Keren): "a tickbox to say no deposit expected, full amount on day". Saves deposit_amount 0 and a staff comment saying who
+// ticked it. Unticking puts back the deposit that was asked for (kept in that comment), or blank for the usual one.
+async function setNoDeposit(id,on){
+  const msg=document.getElementById('chase-msg'),say=(t,bad)=>{msg.textContent=t;msg.style.display=t?'block':'none';msg.style.color=bad?'#991b1b':'#111827'};
+  const u=`${SB_URL}/rest/v1/game_bookings?id=eq.${encodeURIComponent(id)}`,sel='&select=id,deposit_amount,deposit_paid,payments,staff_notes';
+  say('Saving…');
+  try{
+    const g=await fetch(u+sel,{headers:H()});if(!g.ok)throw new Error('HTTP '+g.status);
+    const now=(await g.json())[0];if(!now)throw new Error('booking not found');
+    if(now.deposit_paid||(safeJSON(now.payments)||[]).length){say('Something has just been paid on this one, so there was nothing to change.');await refreshReports();return renderChase()}
+    const notes=safeJSON(now.staff_notes)||[],stamp=new Date().toLocaleString('en-NZ',{timeZone:'Pacific/Auckland',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}),by=` (${currentUser?.name||'staff'}, ${stamp})`;
+    let amt,note;
+    if(on){amt=0;note='No deposit expected, paying in full on the day'+(parseFloat(now.deposit_amount)>0?`. Deposit was $${r2(now.deposit_amount).toFixed(2)}`:'')+by}
+    else{
+      const last=notes.filter(n=>/^No deposit expected/.test(n)).pop(),m=/Deposit was \$(\d+(?:\.\d+)?)/.exec(last||'');
+      amt=m?parseFloat(m[1]):null;note='Deposit expected again'+(m?': $'+m[1]:'')+by;
+    }
+    const r=await fetch(u+'&deposit_paid=not.is.true',{method:'PATCH',headers:{...H(),Prefer:'return=representation'},body:JSON.stringify({deposit_amount:amt,staff_notes:JSON.stringify([...notes,note])})});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const saved=(await r.json())[0];if(!saved)throw new Error('it was not saved');
+    [...upcomingRows,...allBookings].filter(b=>b.id===id).forEach(b=>{b.deposit_amount=saved.deposit_amount;b.staff_notes=saved.staff_notes});
+    renderChase();
+    const b=upcomingRows.find(b=>b.id===id);say('✓ Saved. '+(b?customerName(b):'This booking')+(on?' is paying in full on the day.':' is expected to pay a deposit again.'));
+  }catch(e){renderChase();say('Not saved: '+e.message+'. Please try again.',true)}
+}
+document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('[data-nodep]');if(!c)return;c.disabled=true;setNoDeposit(c.dataset.nodep,c.checked)});
 
 // ── PAYMENTS ──────────────────────────────────────────────────
 function renderPayments(){
@@ -1717,7 +1753,7 @@ if(currentUser.refreshToken){
 <script>window.BTB_ACCESS={tab:'reports'};</script><script src="btb_access.js?v=1.0.0"></script>
 <script src="btb_password.js?v=1.1.0"></script>
 <script src="btb_past_lock.js?v=1.0.0"></script>
-<script src="btb_booking_details.js?v=1.0.0"></script>
+<script src="btb_booking_details.js?v=1.0.1"></script>
 <script src="btb_help.js?v=1.1.0"></script>
 <script src="btb_nav.js?v=1.1.0"></script>
 </body>

@@ -338,7 +338,9 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 
 ### Who to Chase
 - Every upcoming game and gift voucher with nothing paid, whatever dates are picked, with when they booked, what to ask for, how they said they'd pay, and their phone and email.
-- **Chase now**: booked 2 or more days ago, or playing today or tomorrow. **Just booked**: give them time. Invoices already sent are listed on their own at the end.
+- **Chase now**: booked 2 or more days ago, or playing today or tomorrow. **Just booked**: give them time. Invoices already sent are listed on their own.
+- **No deposit, paying in full on the day**: tick this on a booking when you aren't expecting a deposit. It moves to its own list at the end, the front desk stops counting it as a deposit owed, and a staff comment says who ticked it and when. Untick it to expect the deposit again. It isn't there for gift vouchers or for games on an invoice.
+- A booking made with the deposit set to 0 is already ticked. One with the deposit left blank shows the usual deposit.
 
 ### Everything about one booking
 - Tap a booking in Revenue Overview, Outstanding Balances, Who to Chase, Payment Methods, Bookings List or No-Shows & Cancelled.

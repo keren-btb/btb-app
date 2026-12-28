@@ -1,4 +1,5 @@
-// btb_booking_details.js v1.0.0 (29 Dec 2026, Keren): everything about one booking in one box, opened from Reports
+// btb_booking_details.js v1.0.1 (29 Dec 2026, Keren): says when no deposit is expected (the tickbox in Who to Chase).
+// v1.0.0 (29 Dec 2026, Keren): everything about one booking in one box, opened from Reports
 // (tap a booking in any table). Keren: "basically every bit of information about this booking so that I can go back
 // and check if someone queries something".
 //   btbStory.open(id)          opens the box
@@ -56,7 +57,8 @@
       } else out.push('Deposit no longer marked as paid');
     } else {
       if (has('deposit_ref')) out.push('Deposit reference changed to ' + (c.deposit_ref[1] || 'nothing'));
-      if (has('deposit_amount')) out.push('Deposit changed from ' + (c.deposit_amount[0] == null ? 'nothing' : fmtMoney(c.deposit_amount[0])) + ' to ' + (c.deposit_amount[1] == null ? 'nothing' : fmtMoney(c.deposit_amount[1])));
+      if (has('deposit_amount') && c.deposit_amount[1] != null && !(parseFloat(c.deposit_amount[1]) > 0)) out.push('No deposit expected, paying in full on the day');
+      else if (has('deposit_amount')) out.push('Deposit changed from ' + (c.deposit_amount[0] == null ? 'nothing' : fmtMoney(c.deposit_amount[0])) + ' to ' + (c.deposit_amount[1] == null ? 'nothing' : fmtMoney(c.deposit_amount[1])));
       if (has('deposit_method') && c.deposit_method[1]) out.push('Deposit payment changed to ' + how(c.deposit_method[1]));
     }
     if (has('assigned_staff_ids')) out.push('Gamemaster changed from ' + names(c.assigned_staff_ids[0]) + ' to ' + names(c.assigned_staff_ids[1]));
@@ -154,7 +156,8 @@
     let dep = '';
     if (b.deposit_paid) dep = esc(fmtMoney(depositPaidAmount(b)) + ' paid, ' + how(b.deposit_method)) + (b.deposit_paid_at ? '<br>Received ' + esc(nzDay(utc(b.deposit_paid_at))) : '<br>Date not recorded') + (b.deposit_ref ? '<br>Reference: ' + esc(b.deposit_ref) : '') + (b.deposit_recorded_by ? '<br>Recorded by ' + esc(b.deposit_recorded_by) : '');
     else if (parseFloat(b.deposit_amount) > 0) dep = esc(fmtMoney(b.deposit_amount)) + ' asked for, <b>not paid as a deposit</b>' + (b.deposit_method ? '<br>Said they\'d pay by: ' + esc(how(b.deposit_method)) : '');
-    else dep = 'No deposit asked for';
+    else if (b.status === 'confirmed' && !(m.paid > 0) && m.owing > 0) dep = b.deposit_amount != null && b.deposit_amount !== '' ? 'None expected, paying in full on the day' : 'The usual deposit, <b>not paid yet</b>';
+    else dep = 'No deposit recorded';
     const inv = (x.invoices || []).map((i) => `<b>${esc(i.invoice_number)}</b>, ${esc(fmtMoney(i.total))} to ${esc(i.bill_to || '')}: ` + (i.sent_at ? 'sent ' + esc(when(i.sent_at)) : 'not sent') + (i.status === 'paid' ? ', paid ' + esc(i.paid_at ? nzDay(utc(i.paid_at)) : '') : i.status === 'void' ? ', cancelled' : ', <b>not paid yet</b>')).join('<br>');
     const ev = events(b, x), st = bookingState(b);
     return `<div class="bst-top"><div><h2 id="bstTitle">${esc(customerName(b))}</h2><p>${esc(b.game_name)} · ${esc(day(b.booking_date))}${b.time_tbc ? '' : ', ' + esc(fmt12((b.slot_time || '').slice(0, 5)))}</p></div><button class="bst-x" type="button" data-bst="close" aria-label="Close">✕</button></div>
