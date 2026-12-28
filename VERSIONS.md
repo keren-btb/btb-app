@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## New look reaches phones (29 Dec 2026)
+btb_app 16.20.1
+- btb_app.html now asks for btb_calendar_new.js and btb_calendar_new.css with ?v=1.1.5 (it still said 1.1.4), so phones that had the old new-look file load the new one, with Rooms today's 'Free after 12pm'. Nothing else changed.
+
 ## Reset and set-up taken as done once the game starts, Skip questions & confirm done (29 Dec 2026)
 task_hub 2.23.0, btb_app 16.20.0, front_desk 1.15.0
 - Keren's rules (29 Dec): a reset or set-up not ticked when the room's next game starts (timer started, or start time passed) is taken as done, because the game couldn't start without it. Task Hub lists it under 'Who did these?' to record who did it and answer the maintenance question.
