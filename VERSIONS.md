@@ -6,6 +6,15 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Today's line at the top of the website (29 Dec 2026)
+btb_open_today.js 1.0.0 (new), btb_today_line.js 1.0.0 (new), btb_app 16.20.0, booking_widget 1.8.16, staff_portal 2.17.0, live-site/assets/routes-WawdxrL4.js, live-site/README.txt, sql/2026-12-29_store_hours_line.sql (+ undo), help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "could we say at top that we are open today and the hours", "I love that it can update itself daily too", "Choice 1. Option B with a small date in bottom RH corner", "Tick box only".
+- A teal box under the "home of curious minds" line, with today's online booking times, the store hours and a small date. It works itself out each day.
+- Settings > Website wording > Today's line: on or off, the words, own words for one day, and store hours by hand for any of the next 7 days. It starts off.
+- Every shift has a tick, "Store open when no games are on", already ticked.
+- Saving Website wording now changes only the website words and Today's line, on top of the settings as they are at that moment.
+- Database: one new column (assigned_shifts.store_open) and one new function (public_store_hours). Run the SQL before these files go live. Nothing removed.
+
 ## Roster: tap a shift to change it (28 Dec 2026)
 staff_portal 2.16.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "Can I click on the shift to edit it", "Add tap to edit".

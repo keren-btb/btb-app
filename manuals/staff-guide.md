@@ -303,6 +303,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Roster: week view on a computer, one day on a phone. Free times (green), shifts (blue), bookings and open shifts per day. "Needs cover" lists bookings with no game master and who is free and trained. Groups: Owners, Contractors, Staff, Not rostered (tap a title to hide or show).
 - Add a shift from the Shift list: tap any day's header (it has a plus sign), even a closed day. Create shift opens with that date filled in, and anything you had already typed stays. "Back to Thursday 31 December" (next to Create shift) takes you back to that day in the list.
 - Change a shift from the Shift list: tap the shift (or its Edit button) to change who, the day, the times or the notes, then Save changes. They get a phone notification. Unassign, Add slot and the bin on the card work as before. An offered shift opens its offer instead.
+- Every shift has a tick, "Store open when no games are on", already ticked. It is used for the store hours at the top of the website. Untick it, when you add the shift or later, if the store stays shut for that shift. The shift then shows "Store stays shut". Changing only this tick doesn't send staff a message.
 - A shift for several people ("2 of 2 filled"): tap the shift's time to change the day, times or notes for everyone, or tap one name to change only that person. If their times end up different, they show as separate cards.
 - A shift "Added from your game bookings": once you change it by hand it stays as you set it and no longer follows the booking. If the game moves or is cancelled, change the shift too. If the booking is changed later, the app may add a shift for any game time yours doesn't cover.
 - Create shift: give it to someone, post it as open, or Ask them first (they get an email and phone alert with Yes / No / Question; tick "Send a copy to me"). "✕ Said no" notes stay on the roster.
@@ -357,6 +358,10 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Pricing Presets: each price list shows its rows from the smallest group to the biggest. "What they pay" under it shows the price for each group size. Press Save when you've finished.
 - Public pages & inbox: links to the booking page, gift voucher, game wishlist, Client Inbox, Front Desk, Escape Room Portable.
 - Website: Reviews, Room pages, FAQs, Business details, Website photos, Website wording, Check booking slots.
+- Today's line (Settings > Website wording, at the top) is the teal box near the top of the website: "Book escape rooms online 10:30am–5pm today" and "Store and walk-ins open 10am–2pm", with the date in the corner. It works itself out and changes by itself every day.
+  - Online times: the day's first game time, to the last time people can still book online. Late in the day, when nothing can be booked online any more, that part goes.
+  - Store hours: from the roster and the bookings. The store counts as open while someone on shift isn't running a game. It closes 15 minutes before a game and opens 15 minutes after. A stretch under an hour isn't shown, and neither is a day with nobody on. On-call shifts don't count, and neither does free time in My week: only shifts on the roster open the store.
+  - To change it: turn it on or off, change the words, write your own words for today or say nothing today, or tap the pencil beside a day to set its store hours yourself. Then press Save. Your own words last for that day only.
 - Finance: Reports, Invoices, Receipts.
 - Errors and Activity log: two cards at the bottom, just above About (Errors for admins and managers, Activity log for owners).
 - Errors: app problems from the last 14 days; Mark resolved.

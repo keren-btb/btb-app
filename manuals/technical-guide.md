@@ -69,6 +69,15 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 ### My week: Copy to next week (26 Dec 2026, staff_portal 2.14.0)
 - `weekCopyStart()` compares the shown week with the one after and lists the days that differ. `weekCopyGo('will')` writes them and `weekCopyGo('was')` is Undo. A changed day copies as a changed day (staff_free_times scope 'date' plus staff_free_day_overrides); a day on the usual week goes back to the usual week. `weekCopyWrite()` adds the new rows and markers first and removes the old rows last, like the free-time editor.
 
+### Today's line at the top of the website (29 Dec 2026, btb_app 16.20.0)
+
+- What it shows is put together by BtbOpenToday.make() in btb_open_today.js. The website runs a copy of that code inside live-site/assets/routes-WawdxrL4.js, between /*btb_open_today.js:start*/ and :end*/. Change both together. In the website source it must be added again before a rebuild (live-site/README.txt).
+- Store hours: database function public_store_hours(first day, how many days), up to 14 days ahead. It gives [{date, store: [{open, close}], auto, byHand, closedDay}], and "who" as well to a staff login. The rules are in sql/2026-12-29_store_hours_line.sql: 15 minutes away either side of a game, shortest stretch 60 minutes. Anyone can call it, since the website does.
+- Online times: only the booking page knows them. todayOnlineTimes() in booking_widget.html sends {type: 'btb-today-times', date, first, last} to the page it sits in, once loaded, every minute, and when asked with 'btb-today-times-please'. The website reads it from its own booking box; the app opens the booking page out of sight while the Website wording panel is open.
+- Settings: openLine in btb_booking_config: { on, words: { online, store }, days: [{ date, off, words, store }] }. Days that have gone are dropped at the next save. The panel is btb_today_line.js. saveConfigPart() in btb_app.html re-reads the settings and changes only siteText and openLine, so a page left open can't put older settings back.
+- If the store hours or the booking page can't be reached, that half is left off. With neither, there is no box.
+- Undo: turn it off in Settings. To take the database part out, sql/2026-12-29_store_hours_line_undo.sql.
+
 ### Not saved yet: btb_unsaved.js (26 Dec 2026, on every staff page with something to change)
 - Load it before btb_nav.js. It remembers what each box held before a person touched it, and asks when something still differs as they leave. Boxes that the page fills in by itself don't count, nor do boxes that are hidden.
 - What counts as leaving: links, the tab and menu buttons (showTab, switchTab, setView, location.href, log out, `data-tab`, `data-bn`), and a close or back button for what is inside its own box. A button labelled Cancel never asks. `beforeunload` covers closing and reloading.
@@ -248,6 +257,7 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - Availability: staff_free_times, staff_free_day_overrides, staff_week_confirmations, staff_availability, staff_recurring_availability, staff_recurring_blocks, staff_calendar_busy, staff_calendar_busy_details, staff_recurring_event_review, staff_week_email_log.
 - Shift list day headers (staff_portal 2.15.3): renderAdminShifts() draws each day with shiftDayButton(); addShiftOnDay(date) fills in newShiftDate only and moves to #newShiftCard; backToShiftDay() goes back to the day (data-day). Same form and same save as before; no database change.
 - Changing a shift from the Shift list (staff_portal 2.16.0): openShiftFromList(id, all) opens the Week plan's editor (rosterEdit, rosterRenderEditor, rosterSaveShift) in #shiftEditPanel; saveWholeShift() saves the day, times and notes for everyone on a shift. shiftGroupRows() treats people as one shift only while slot_group_id, day and times all match. trg_keep_hand_edited_shift turns auto_gm off when an owner's booking shift is changed by hand. No database change.
+- Store tick (staff_portal 2.17.0): assigned_shifts.store_open (default true) is "Store open when no games are on". The pages send it only when it is unticked or changed; changing only the tick sends no notification. The is_shop_duty column is old and not used.
 - sync_owner_gm_shifts makes owners' shifts from their game master bookings (30 minutes either side); hand-made shifts are never changed.
 
 ### Task Hub
