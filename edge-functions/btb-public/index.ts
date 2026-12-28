@@ -16,6 +16,37 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const clip = (v: unknown, n: number) => (v == null ? null : String(v).trim().slice(0, n) || null)
 const DEPOSIT_PER_GAME = 35
 
+// Spaces in email addresses (28 Dec 2026). The same rules as btb_email_check.js and the database's clean_email. Change all of them together.
+// cleanEmail takes out hidden characters, and a space only where it can't change whose address it is. It never guesses:
+// a space in the part before the @ stays, because it may be a name typed in front of the address.
+const HIDDEN_CHARS = /[\u0000-\u0008\u000E-\u001F\u007F-\u0084\u0086-\u009F\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFE00-\uFE0F\uFEFF]/g
+function cleanEmail(v: unknown): string {
+  const s = String(v ?? '').replace(HIDDEN_CHARS, '').replace(/[\s\u0085]+/g, ' ').trim()
+  if (!s.includes(' ')) return s
+  const p = s.split('@'); if (p.length !== 2) return s
+  const before = p[0].trim(); if (before.includes(' ')) return s
+  let after = ''
+  for (const bit of p[1].trim().split(' ')) {
+    if (!/[^.]\.[^.]/.test(after) || bit[0] === '.' || (after.endsWith('.') && /^[a-z]{2}$/i.test(bit))) after += bit; else return s
+  }
+  const out = `${before}@${after}`
+  return emailProblem(out) ? s : out
+}
+function emailProblem(v: string): string {
+  if (!v) return 'There is no email address.'
+  if (/[\s\u0085]/.test(v)) return 'There is a space in it.'
+  const p = v.split('@')
+  if (p.length < 2) return 'There is no @ in it.'
+  if (p.length > 2) return 'There is more than one @ in it.'
+  if (!p[0]) return 'There is nothing before the @.'
+  if (!p[1]) return 'There is nothing after the @.'
+  if (/[^A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]/.test(p[0]) || /[^A-Za-z0-9.-]/.test(p[1])) return "It has a character that can't be in an email address."
+  if (/^\.|\.$|\.\./.test(p[0]) || /^\.|\.$|\.\./.test(p[1])) return 'It has a dot in the wrong place.'
+  if (!/\.[A-Za-z][A-Za-z0-9-]*[A-Za-z0-9]$/.test(p[1])) return "The end isn't finished. It should finish with something like .com or .co.nz."
+  if (/(^|\.)-|-(\.|$)/.test(p[1])) return 'It has a dash in the wrong place.'
+  return ''
+}
+
 // v8: voucher checks — each visitor gets this many wrong codes an hour (Keren's Option A, 21 Dec 2026)
 const VOUCHER_WRONG_PER_HOUR = 10
 const VOUCHER_TOO_MANY = 'Too many voucher codes tried. Please call us on 022 053 7365 and we\'ll sort your voucher out.'
@@ -182,8 +213,9 @@ Deno.serve(async (req) => {
       const b = await bookingByToken()
       if (!b) return json({ ok: false, message: 'This link is not valid any more — please contact us.' }, 404)
       const f = body.fields || {}
-      const email = clip(f.email, 200)
-      if (!clip(f.org_name, 200) || !email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ ok: false, message: 'Please give the name to invoice and a valid email address.' }, 400)
+      const email = cleanEmail(clip(f.email, 200)) // v10: spaces come out by themselves
+      if (!clip(f.org_name, 200) || !email) return json({ ok: false, message: 'Please give the name to invoice and a valid email address.' }, 400)
+      if (emailProblem(email)) return json({ ok: false, message: 'Please check your email address. ' + emailProblem(email) }, 400)
       const what = ['deposit', 'full_now', 'full_after'].includes(f.invoice_what) ? f.invoice_what : 'full_now'
       const row = {
         booking_id: b.id, group_booking_id: b.group_booking_id, client_id: b.client_id,

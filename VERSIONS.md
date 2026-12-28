@@ -6,6 +6,16 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Spaces in email addresses (28 Dec 2026)
+btb_email_check.js 1.0.0 (new), booking_widget 1.8.14, booking_widget_classic 1.7.83, gift_voucher_request 1.1.16, game_wishlist_form 1.1.3, invoice_request 1.1.4, waiver 1.0.11, btb_app 16.18.2, btb_email_box.js 1.1.0, clients 1.5.44, clients_mobile 1.3.37, client_profile 1.1.12, pos 1.13.4, invoices 1.8.10, staff_portal 2.15.2, edge functions btb-admin v36 and btb-public v10, sql/2026-12-28_clean_email_addresses.sql (and _undo), deploy.sh, .cpanel.yml, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "it hasn't sent as she typed her address with a space in it ... give me a way to cope with this in the future".
+- Spaces and hidden characters come out of email addresses by themselves: on the website forms, in the app, when an email is sent, and in the database. It never guesses at a different address.
+- Customers are asked to check an address that still looks wrong.
+- The client's page, the Clients list, the email box and the confirmation email show an address that looks wrong, with a box to correct it.
+- When an email doesn't send, the app says why, keeps the message, and sends again once the address is corrected.
+- Vouchers: a failed voucher email can be sent again from the same place. A design email that failed is no longer marked as sent. Invoices: a failed email no longer says "Not saved" when the invoice was saved.
+- Nothing removed.
+
 ## Play times customers see, hired-out games, and Website rooms (28 Dec 2026)
 btb_app 16.18.1, booking_widget 1.8.13, booking_widget_classic 1.7.82, site_rooms 1.0.8, site_faqs 1.0.10, edge function btb-booking-confirmation v1.10.0, sql/2026-12-28_hire_notes_and_cube_hire_price.sql, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "I would like the booking page to say 60-75 as 4 players will be closer to 60 and 2 closer to 75".

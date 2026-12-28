@@ -1,4 +1,5 @@
-/* btb_email_box.js v1.0.0 (26 Dec 2026): the client page's email box, opened over the page you are on.
+/* btb_email_box.js v1.1.0 (28 Dec 2026): an address that looks wrong can be corrected in the box (btb_email_check.js), and a failed send
+   says why and keeps the message. v1.0.0 (26 Dec 2026): the client page's email box, opened over the page you are on.
    Keren: "3dot menu and email on customer booking tries to open outlook but it needs to use the email in the profile via resend."
    btbEmail.open({clientId, email, name, bookingKey}) draws the box. Opening it never sends anything: only Send email does.
    It sends the same way as the Clients page (btb-admin 'send_enquiry_template_email', through Resend), which also saves the
@@ -33,6 +34,11 @@
   const show = () => { if (!box) return; $('ebSubject').value = st.subject || ''; $('ebBody').value = st.body || ''; from(); };
   const from = () => { const t = (templates || []).find(x => x.id === st.templateId); $('ebFrom').textContent = 'From: ' + (t ? `${t.from_name} <${t.from_email}>` : FROM); };
   const say = (t, c) => { const m = $('ebMsg'); if (m) { m.textContent = t; m.style.color = c || '#374151'; } };
+  // correct the address here: saved on the customer's record, and the message stays as typed
+  const fixed = v => { if (!who) return; who.email = v; $('ebTo').textContent = 'To: ' + v; top(); if (who.onFixed) who.onFixed(who.clientId, v); };
+  const top = () => btbEmailCheck.fix($('ebToFix'), { email: who.email, clientId: who.clientId, then: fixed });
+  const again = (force, start) => btbEmailCheck.fix($('ebFix'), { email: who.email, clientId: who.clientId, force, start, title: force ? 'Check this email address' : '', reason: 'If it is wrong, correct it here.',
+    button: who.clientId ? 'Save address and send' : 'Send to this address', then: v => { fixed(v); if (box) send(); } });
   const first = () => (who && who.first) || 'there';
   const blank = () => { const body = `Hi ${first()},\n\n`; return { templateId: '', subject: SUBJECT, body, genBody: body, bookingKey: st.bookingKey, voucherKey: st.voucherKey }; };
 
@@ -60,19 +66,20 @@
     if (!allowed()) { alert(NO); return; }
     if (box) return;
     const mine = ++turn; back = document.activeElement; sending = false;
-    who = { clientId: o.clientId || null, email: o.email || '', name: (o.name || '').trim(), first: (o.name || '').trim().split(/\s+/)[0] };
+    who = { clientId: o.clientId || null, email: btbEmailCheck.clean(o.email), onFixed: o.onFixed, name: (o.name || '').trim(), first: (o.name || '').trim().split(/\s+/)[0] };
     st = { bookingKey: o.bookingKey }; st = blank();
     if (!$('ebCss')) { const c = document.createElement('style'); c.id = 'ebCss'; c.textContent = CSS; document.head.appendChild(c); }
     box = document.createElement('div'); box.id = 'btbEmailBox'; box.className = 'veil';
     box.innerHTML = `<div class="eb" role="dialog" aria-modal="true" aria-labelledby="ebTitle">
       <div class="eh"><div style="min-width:0"><h2 id="ebTitle" tabindex="-1">Email ${h(who.name || 'this customer')}</h2><div class="to" id="ebTo">To: ${h(who.email)}</div></div><button type="button" class="ex" aria-label="Close" onclick="btbEmail.close()">✕</button></div>
+      <div id="ebToFix"></div>
       <div id="ebBlocks"></div>
       <div class="form-row"><label class="form-label" for="ebTemplate">Template</label><select class="form-select" id="ebTemplate"><option value="">Free-form (write your own)</option></select></div>
       <div class="form-row"><label class="form-label" for="ebSubject">Subject</label><input class="form-input" type="text" id="ebSubject"></div>
       <label class="form-label" for="ebBody">Message</label><textarea class="em" id="ebBody"></textarea>
-      <div class="ef" id="ebFrom"></div><div class="ms" id="ebMsg" role="status"></div>
+      <div class="ef" id="ebFrom"></div><div class="ms" id="ebMsg" role="status"></div><div id="ebFix"></div>
       <div class="ea"><button type="button" class="es" id="ebSend"><i class="ti ti-send"></i> Send email</button><button type="button" class="ec" id="ebCancel">Cancel</button></div></div>`;
-    document.body.appendChild(box); show();
+    document.body.appendChild(box); show(); top();
     $('ebSubject').oninput = e => { st.subject = e.target.value; }; $('ebBody').oninput = e => { st.body = e.target.value; };
     $('ebTemplate').onchange = e => pick(e.target.value); $('ebSend').onclick = send; $('ebCancel').onclick = close;
     document.addEventListener('keydown', key, true); $('ebTitle').focus({ preventScroll: true });
@@ -81,9 +88,9 @@
     if (who.clientId) fetch(`${SB_URL}/rest/v1/clients?id=eq.${encodeURIComponent(who.clientId)}&select=id,first_name,last_name,email`, { headers: H() }).then(r => r.ok ? r.json() : []).then(rows => {
       const c = rows && rows[0]; if (!c || mine !== turn || !box || sending) return;
       const untouched = st.body === `Hi ${first()},\n\n`;
-      if (c.email) who.email = String(c.email).trim();
+      if (c.email) who.email = btbEmailCheck.clean(c.email);
       if (c.first_name) who.first = String(c.first_name).trim();
-      $('ebTo').textContent = 'To: ' + who.email;
+      $('ebTo').textContent = 'To: ' + who.email; top();
       if (untouched && !st.templateId) { st.body = st.genBody = `Hi ${first()},\n\n`; $('ebBody').value = st.body; }
     }).catch(() => {});
     if (!templates) try { templates = await callEdgeFunction('list_enquiry_templates', {}, currentUser.token); } catch (e) { templates = null; if (mine === turn && box) say('The templates could not load. You can still write your own.', '#b45309'); }
@@ -110,6 +117,8 @@
     if (body.trim() === `Hi ${first()},`) return say('Write your message first.', '#b91c1c');
     const left = BTBMail.unfilled(subject + '\n' + body);
     if (left.length) return say('Not sent. Fill in ' + left.join(', ') + ' first.', '#b91c1c');
+    if (btbEmailCheck.problem(who.email)) { const typed = $('ebToFix').querySelector('.btb-ec-in')?.value; $('ebToFix').innerHTML = ''; $('ebToFix')._ec = null; again(false, typed); return say('Not sent. Your message is still here.', '#b91c1c'); }
+    $('ebFix').innerHTML = ''; $('ebFix')._ec = null;
     const t = (Array.isArray(templates) ? templates : []).find(x => x.id === st.templateId), to = who.email, btns = box.querySelectorAll('button');
     sending = true; btns.forEach(b => { b.disabled = true; }); say('Sending…');
     try {
@@ -119,7 +128,7 @@
       }, currentUser.token);
       sending = false; close();
       showLinkCopiedToast('✉️ Email sent to ' + to + (r && r.interactionLogError ? ". It couldn't be saved on their client page" : ''));
-    } catch (e) { sending = false; if (box) { btns.forEach(b => { b.disabled = false; }); say('Not sent: ' + e.message, '#b91c1c'); } }
+    } catch (e) { sending = false; if (box) { btns.forEach(b => { b.disabled = false; }); const w = btbEmailCheck.why(e); say('Not sent. ' + w + ' Your message is still here.', '#b91c1c'); if (/address/i.test(w)) again(true); } }
   }
   window.btbEmail = { open, close, allowed, isOpen: () => !!box, draft: () => box ? (st.subject || '') + '\n' + (st.body || '') : '', NO };
 })();
