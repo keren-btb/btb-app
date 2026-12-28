@@ -6,6 +6,13 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Roster: tap a day to add a shift (28 Dec 2026)
+staff_portal 2.15.3, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "In staff portal, rosters, can we click on day header to create a shift".
+- On the Shift list, every day header is a button with a plus sign, closed days and days with no shifts too. It opens Create shift with that date filled in. Anything already typed in the form stays.
+- A Back button next to Create shift goes to that day in the list, before or after saving.
+- Works with the keyboard (Tab, then Enter or Space). Same people can use it as before. Nothing removed.
+
 ## The Cube's start times slide to fit (28 Dec 2026)
 btb_slide_times.js 1.0.0 (new), booking_widget 1.8.15, btb_app 16.19.0, btb_calendar_new.js 1.1.4, front_desk 1.14.5, deploy.sh, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "Can't reset in 15. Need to have flexible start times possibly", then "Option A".

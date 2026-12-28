@@ -246,6 +246,7 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - staff, staff_game_training (running and reset levels), staff_pins, staff_documents, staff_document_reads, staff_calendar_feeds.
 - assigned_shifts (shifts, status open/taken/offered), shift_offers, staff_shifts (routine shift times), timesheets (timesheet_paid_time works out paid time), hours_requests.
 - Availability: staff_free_times, staff_free_day_overrides, staff_week_confirmations, staff_availability, staff_recurring_availability, staff_recurring_blocks, staff_calendar_busy, staff_calendar_busy_details, staff_recurring_event_review, staff_week_email_log.
+- Shift list day headers (staff_portal 2.15.3): renderAdminShifts() draws each day with shiftDayButton(); addShiftOnDay(date) fills in newShiftDate only and moves to #newShiftCard; backToShiftDay() goes back to the day (data-day). Same form and same save as before; no database change.
 - sync_owner_gm_shifts makes owners' shifts from their game master bookings (30 minutes either side); hand-made shifts are never changed.
 
 ### Task Hub

@@ -301,6 +301,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 
 ### Team (owners, managers, admins)
 - Roster: week view on a computer, one day on a phone. Free times (green), shifts (blue), bookings and open shifts per day. "Needs cover" lists bookings with no game master and who is free and trained. Groups: Owners, Contractors, Staff, Not rostered (tap a title to hide or show).
+- Add a shift from the Shift list: tap any day's header (it has a plus sign), even a closed day. Create shift opens with that date filled in, and anything you had already typed stays. "Back to Thursday 31 December" (next to Create shift) takes you back to that day in the list.
 - Create shift: give it to someone, post it as open, or Ask them first (they get an email and phone alert with Yes / No / Question; tick "Send a copy to me"). "✕ Said no" notes stay on the roster.
 - Tap an offered shift: Ask again with a note, Offer to someone else, Post as open, Delete.
 - Waiting for you: group requests to confirm.
