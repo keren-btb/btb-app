@@ -168,6 +168,14 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Save sets of ticks as ready-made emails. Owners and managers can edit the paragraphs.
 - Manage templates (computer Clients page).
 
+### When an email address is wrong (28 Dec 2026)
+- Stray spaces come out by themselves, for example "sam@ gmail.com" becomes "sam@gmail.com". It works on the website forms, on every email box in the app, and when the app saves or sends.
+- The app never guesses at a different address. If someone types a name in front of their email, or leaves the end off, it's left as they typed it and the app says it looks wrong.
+- On the client's page, a yellow box says "This email address looks wrong" and why. Type the right address in the box and press Save address. The Clients list shows "Looks wrong" beside the address too, and so does the email box on the calendar.
+- If an email doesn't send, the app says why and keeps your message. If the address is the problem, correct it in the box under your message and press "Save address and send". You don't need to refresh or type it again.
+- If you type an address that looks wrong on a new booking, a client or a staff member, the app asks before it saves.
+- Not sure what the right address is? Ring or text the customer.
+
 ### Reminding someone to pay for a gift voucher
 - Open the client, tap Email and pick the template "Gift voucher payment reminder".
 - If the client has a voucher that isn't used yet, a "Voucher details from" box shows. Vouchers not paid yet come first. Pick the right one.
@@ -224,6 +232,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Issue a new voucher (by amount or by players), Activate when paid (amount, how paid, date paid, statement ref/comment), Mark unpaid, Cancel, Reinstate.
 - Email the voucher; unpaid vouchers include a How to pay box. CC a second address.
 - Attach design & send (upload a Canva design and email it), Resend design, Preview email, View design.
+- If the address looks wrong, the app says so before it saves or marks anything paid. If the email doesn't send, a box says why, keeps your message, and lets you send it again (28 Dec 2026).
 - Voucher codes only work once paid, and only once.
 
 ### Other POS tiles
@@ -353,6 +362,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - The deposit choice says "💳 Card or eftpos in person": no card payment is taken on the page.
 - Voucher codes on the booking page: after 10 wrong codes in an hour, the page asks the customer to call us. If a customer calls about this, check their code in POS › Vouchers (21 Dec 2026).
 - Messages from the booking page (enquiries, waitlist, asking for a time today) end with "🌐 Sent from the website form" in the customer's history, so you can tell they came from the website and weren't checked (21 Dec 2026).
+- Spaces in a customer's email address come out by themselves on every form. If the address still looks wrong, the form asks them to check it before it sends (28 Dec 2026).
 - Gift voucher request, Waiver (players sign before playing), Game wishlist, Invoice request and Invoice view (private links), Shift offer answer page (staff, from the email).
 
 ## Logins, roles and PINs

@@ -1,6 +1,9 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 
+// v36 (2026-12-28): Keren: "it hasn't sent as she typed her email address with a space in it". Every email sent from here has
+// the spaces taken out of its address first, an address that can't work is refused with the reason in plain words, and
+// the email service's own errors are put in plain words. New staff logins get the same clean address.
 // v35 (2026-12-26): code lock on past customers — 'confirmation_email' won't show or send a past customer's
 // confirmation (their name and email are in it) to a login that can't see that customer just now.
 // v34 (2026-12-21): Keren's rule for receipt and voucher emails: "only owners, admin & managers can send email
@@ -39,6 +42,48 @@ function json(data: unknown, status = 200) {
     status,
     headers: { ...CORS, 'Content-Type': 'application/json' },
   })
+}
+
+// Spaces in email addresses (28 Dec 2026). The same rules as btb_email_check.js and the database's clean_email. Change all of them together.
+// cleanEmail takes out hidden characters, and a space only where it can't change whose address it is. It never guesses:
+// a space in the part before the @ stays, because it may be a name typed in front of the address.
+const HIDDEN_CHARS = /[\u0000-\u0008\u000E-\u001F\u007F-\u0084\u0086-\u009F\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFE00-\uFE0F\uFEFF]/g
+function cleanEmail(v: unknown): string {
+  const s = String(v ?? '').replace(HIDDEN_CHARS, '').replace(/[\s\u0085]+/g, ' ').trim()
+  if (!s.includes(' ')) return s
+  const p = s.split('@'); if (p.length !== 2) return s
+  const before = p[0].trim(); if (before.includes(' ')) return s
+  let after = ''
+  for (const bit of p[1].trim().split(' ')) {
+    if (!/[^.]\.[^.]/.test(after) || bit[0] === '.' || (after.endsWith('.') && /^[a-z]{2}$/i.test(bit))) after += bit; else return s
+  }
+  const out = `${before}@${after}`
+  return emailProblem(out) ? s : out
+}
+function emailProblem(v: string): string {
+  if (!v) return 'There is no email address.'
+  if (/[\s\u0085]/.test(v)) return 'There is a space in it.'
+  const p = v.split('@')
+  if (p.length < 2) return 'There is no @ in it.'
+  if (p.length > 2) return 'There is more than one @ in it.'
+  if (!p[0]) return 'There is nothing before the @.'
+  if (!p[1]) return 'There is nothing after the @.'
+  if (/[^A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]/.test(p[0]) || /[^A-Za-z0-9.-]/.test(p[1])) return "It has a character that can't be in an email address."
+  if (/^\.|\.$|\.\./.test(p[0]) || /^\.|\.$|\.\./.test(p[1])) return 'It has a dot in the wrong place.'
+  if (!/\.[A-Za-z][A-Za-z0-9-]*[A-Za-z0-9]$/.test(p[1])) return "The end isn't finished. It should finish with something like .com or .co.nz."
+  if (/(^|\.)-|-(\.|$)/.test(p[1])) return 'It has a dash in the wrong place.'
+  return ''
+}
+const wrongAddress = (to: string, whose = 'That') => `${whose} email address looks wrong (${to || 'empty'}). ${emailProblem(to)}`
+// the email service's answer, in plain words
+function plainSendError(status: number, d: any): string {
+  const m = String(d?.message || ''), n = String(d?.name || '')
+  console.error('Resend refused:', status, n, m)
+  if (/invalid `?(to|cc)`?|needs to follow the/i.test(m)) return 'The email service says the email address looks wrong.'
+  if (/quota/i.test(n + m)) return "Today's email limit has been reached. Please try again tomorrow, or email them from Gmail."
+  if (status === 429) return 'Too many emails went at once. Wait a minute, then try again.'
+  if (status >= 500 || !m) return "The email service didn't answer. Wait a minute, then try again."
+  return `The email service said: ${m}`
 }
 
 const VALID_ROLES = ['gamemaster_own', 'gamemaster', 'manager', 'admin']
@@ -195,10 +240,12 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'send_enquiry_template_email') {
-      const { to, subject, htmlBody, plainBody, fromEmail, fromName, enquiryId, templateName, clientId, staffId } = body
+      const { subject, htmlBody, plainBody, fromEmail, fromName, enquiryId, templateName, clientId, staffId } = body
+      const to = cleanEmail(body.to) // v36
       const resendKey = Deno.env.get('RESEND_API_KEY')
       if (!resendKey) return json({ error: 'RESEND_API_KEY not configured yet' }, 500)
       if (!to || !subject || !htmlBody) return json({ error: 'Missing to/subject/body' }, 400)
+      if (emailProblem(to)) return json({ error: wrongAddress(to) }, 400)
       const from = safeFrom(fromEmail, 'enquiries@mail.btbescaperooms.co.nz')
 
       const sendRes = await fetch('https://api.resend.com/emails', {
@@ -209,8 +256,8 @@ Deno.serve(async (req) => {
           to: [to], subject, html: htmlBody,
         }),
       })
-      const sendData = await sendRes.json()
-      if (!sendRes.ok) return json({ error: sendData?.message || 'Resend error' }, 502)
+      const sendData = await sendRes.json().catch(() => ({}))
+      if (!sendRes.ok) return json({ error: plainSendError(sendRes.status, sendData) }, 502)
 
       if (enquiryId) {
         try {
@@ -247,10 +294,12 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'send_pos_receipt_email') {
-      const { to, subject, htmlBody, fromEmail, fromName } = body
+      const { subject, htmlBody, fromEmail, fromName } = body
+      const to = cleanEmail(body.to) // v36
       const resendKey = Deno.env.get('RESEND_API_KEY')
       if (!resendKey) return json({ error: 'RESEND_API_KEY not configured yet' }, 500)
       if (!to || !subject || !htmlBody) return json({ error: 'Missing to/subject/body' }, 400)
+      if (emailProblem(to)) return json({ error: wrongAddress(to) }, 400)
 
       const sendRes = await fetch('https://api.resend.com/emails', {
         method: 'POST',
@@ -260,8 +309,8 @@ Deno.serve(async (req) => {
           to: [to], subject, html: htmlBody,
         }),
       })
-      const sendData = await sendRes.json()
-      if (!sendRes.ok) return json({ error: sendData?.message || 'Resend error' }, 502)
+      const sendData = await sendRes.json().catch(() => ({}))
+      if (!sendRes.ok) return json({ error: plainSendError(sendRes.status, sendData) }, 502)
 
       await logEmail('receipt', String(to), null, { subject })
       return json({ ok: true, id: sendData?.id, sentBy: emailSender })
@@ -269,6 +318,7 @@ Deno.serve(async (req) => {
 
     if (action === 'send_voucher_email') {
       let { to, subject, htmlBody, fromEmail, fromName, voucherId, staffId, designPath, cc, clientId, plainBody } = body
+      to = cleanEmail(to); cc = cleanEmail(cc) || null // v36
       const resendKey = Deno.env.get('RESEND_API_KEY')
       if (!resendKey) return json({ error: 'RESEND_API_KEY not configured yet' }, 500)
       // v34: not an owner/admin/manager: the email is built here from the voucher, with the standard message.
@@ -285,6 +335,8 @@ Deno.serve(async (req) => {
         staffId = body.pinStaffId || null
       }
       if (!to || !subject || !htmlBody) return json({ error: 'Missing to/subject/body' }, 400)
+      if (emailProblem(to)) return json({ error: wrongAddress(to) }, 400)
+      if (cc && emailProblem(cc)) return json({ error: wrongAddress(cc, 'The CC') }, 400)
 
       // v29: optional designPath — a file in the private 'voucher-designs' storage bucket —
       // gets downloaded here (service role) and attached to the email as a file.
@@ -308,8 +360,8 @@ Deno.serve(async (req) => {
           ...(cc && typeof cc === 'string' ? { cc: [cc] } : {}),
         }),
       })
-      const sendData = await sendRes.json()
-      if (!sendRes.ok) return json({ error: sendData?.message || 'Resend error' }, 502)
+      const sendData = await sendRes.json().catch(() => ({}))
+      if (!sendRes.ok) return json({ error: plainSendError(sendRes.status, sendData) }, 502)
 
       if (voucherId) {
         try {
@@ -539,7 +591,8 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'create_staff_login') {
-      const { email, password, name, role, allowed_tabs } = body
+      const { password, name, role, allowed_tabs } = body
+      const email = cleanEmail(body.email) // v36
       if (!VALID_ROLES.includes(role)) return json({ error: `Invalid role: ${role}` }, 400)
       const { data: authData, error: authErr } = await admin.auth.admin.createUser({ email, password, email_confirm: true })
       if (authErr) return json({ error: authErr.message }, 400)
