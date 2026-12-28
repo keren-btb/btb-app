@@ -1,4 +1,4 @@
-// btb_checklist_file.js v1.0.1 (29 Dec 2026; 1.0.1: a switched-off step no longer makes the upload say a change didn't go in)
+// btb_checklist_file.js v1.1.0 (29 Dec 2026; 1.1.0: several answers can raise an issue, with commas between; 1.0.1: a switched-off step no longer makes the upload say a change didn't go in)
 // Task Hub > Checklists: every checklist in one Excel file, edited there and brought back in.
 //   build(ExcelJS, data)  -> workbook (one tab per room, then opening & closing, safety, maintenance, switched off)
 //   read(XLSX, workbook)  -> what the file holds
@@ -6,7 +6,7 @@
 //   save(plan, live, fn)  -> writes only that, all at once. Nothing is ever deleted: a step that goes is switched off, as in the checklist editor.
 // The hidden sheet 'App copy' keeps each step as it was at download, so a change made in the app since then isn't undone by an older file.
 (function (root) {
-  const VERSION = '1.0.1';
+  const VERSION = '1.1.0';
   const TYPES = { tick: 'Tick box', okno: 'OK / Not OK', dropdown: 'Dropdown', number: 'Number', text: 'Note', photo: 'Photo', heading: 'Heading' };
   const TYPE_WORDS = [[/^(tick|check)/, 'tick'], [/^(ok|pass)/, 'okno'], [/^(drop|choice|select|list)/, 'dropdown'], [/^(num|reading|battery)/, 'number'], [/^(note|text|comment)/, 'text'], [/^(photo|pic|image)/, 'photo'], [/^(head|title|section)/, 'heading']];
   const KINDS = { reset: 'Room reset', setup: 'Room set-up', shutdown: 'Room shut down', opening: 'Opening', closing: 'Closing', maintenance: 'Maintenance', owners: 'Owners only', safety: 'Health & safety', other: 'Other' };
@@ -70,6 +70,7 @@
      ['Move an item', ['Cut the whole row, then use Insert Cut Cells where you want it. It can go under a different teal bar or on another tab. Move its follow-ups with it.']],
      ['Take an item out', ['Choose No in Switched on. The item stops showing to staff, and its past answers are kept. If a row is missing from the file, you will be asked about it before anything happens.']],
      ['Follow-up questions', ['A follow-up only shows after a certain answer. It sits straight under its question, in a pale yellow row, and the Follow-up column says which answer brings it up. For a Dropdown use one of its choices, for OK / Not OK use Not OK, and for a Tick box use Ticked.']],
+     ['Raise an issue', ['For a Dropdown, put the answer that should raise an issue in that column. For more than one, put a comma between them, like: Reprint clue, Something else.']],
      ['Leave these alone', ['The teal bars, the headings in the top row and the ID column. The IDs match each row to its item in the app. Do not sort the rows. Names of lists, and when they are due, are changed in Task Hub, not here.']]
     ].forEach(([a, b]) => { say(a, { bold: true, head: true, h: 20 }); b.forEach(x => say(x)) });
     h.addRow([]);
@@ -160,7 +161,13 @@
         if (type === 'dropdown' && v.options.length < 2) bad(r, `"${label}" is a Dropdown, so it needs at least 2 choices with a comma between them.`);
         if (type === 'number' && r.low) { if (isNaN(Number(r.low))) bad(r, `Warn if below says "${r.low}". It needs to be a number.`); else v.low_below = Number(r.low) }
         const answer = (text, ty, opts) => { const x = text.toLowerCase().replace(/[’']/g, "'"); if (ty === 'okno') return /^not/.test(x) ? 'not_ok' : x === 'ok' ? 'ok' : null; if (ty === 'tick') return /^(ticked|yes|tick)$/.test(x) ? 'yes' : null; if (ty === 'dropdown') return opts.find(o => o.toLowerCase().replace(/[’']/g, "'") === x) || null; return null };
-        if (r.raise && ['okno', 'dropdown'].includes(type)) { v.raises_issue_when = answer(r.raise, type, v.options); if (!v.raises_issue_when || v.raises_issue_when === 'ok') bad(r, `Raise an issue says "${r.raise}", which isn't one of the answers to "${label}".`) }
+        if (r.raise && ['okno', 'dropdown'].includes(type)) { const one = answer(r.raise, type, v.options); // one answer, or several with commas between
+          if (one && one !== 'ok') v.raises_issue_when = one;
+          else {
+            const said = r.raise.split(/[,;]/).map(S).filter(Boolean), got = said.map(x => answer(x, type, v.options)), wrong = said.filter((x, k) => !got[k] || got[k] === 'ok');
+            if (wrong.length || !said.length) bad(r, `Raise an issue says "${wrong.join(', ') || r.raise}", which isn't one of the answers to "${label}"${type === 'dropdown' ? ` (${v.options.join(', ')})` : ''}.`);
+            else v.raises_issue_when = type === 'okno' ? 'not_ok' : v.options.filter(o => got.includes(o)).join(', ');
+          } }
         const node = { row: r, id: r.id || null, tid: l.id, v, kids: [], parent: null, active: null }, b0 = r.id ? base(r.id) : null;
         node.active = no(r.on) ? false : yes(r.on) || !b0 ? true : b0.active;
         if (isKid) {

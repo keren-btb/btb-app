@@ -6,6 +6,13 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## More than one answer can raise an issue (29 Dec 2026)
+task_hub 2.26.0, btb_checklist_file.js 1.1.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren's upload was refused because a step had two answers under Raise an issue ("Reprint clue, something else"). Now a dropdown can raise an issue on any number of its answers: commas between them in Excel, a tick for each in the checklist editor.
+- Lists saved with one answer work as before.
+- Skip questions & confirm done asks only the maintenance questions (where Yes raises an issue). Before, it asked every step that could raise an issue. An answer already given that raises an issue still shows there, and is still reported.
+- Nothing removed. No database change.
+
 ## Skip questions takes who did it from your login (29 Dec 2026)
 task_hub 2.25.0, btb_app 16.20.2
 - Skip questions & confirm done says 'Done by <your name>' from your login, with a box to write a name if someone else did it. The front desk's shared login has no one person behind it, so it must write a name.
