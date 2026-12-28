@@ -307,8 +307,9 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Add a shift from the Shift list: tap any day's header (it has a plus sign), even a closed day. Create shift opens with that date filled in, and anything you had already typed stays. "Back to Thursday 31 December" (next to Create shift) takes you back to that day in the list.
 - Change a shift from the Shift list: tap the shift (or its Edit button) to change who, the day, the times or the notes, then Save changes. They get a phone notification. Unassign, Add slot and the bin on the card work as before. An offered shift opens its offer instead.
 - A shift for several people ("2 of 2 filled"): tap the shift's time to change the day, times or notes for everyone, or tap one name to change only that person. If their times end up different, they show as separate cards.
-- A shift "Added from your game bookings": once you change it by hand it stays as you set it and no longer follows the booking. If the game moves or is cancelled, change the shift too. If the booking is changed later, the app may add a shift for any game time yours doesn't cover.
+- A shift "Added from your game bookings": once you change it by hand it stays as you set it and no longer follows the booking. If the game moves or is cancelled, change the shift too. If the booking is changed later, the app adds a shift only for a game yours doesn't cover. Finishing a little before the reset ends doesn't add one (29 Dec 2026).
 - Create shift: give it to someone, post it as open, or Ask them first (they get an email and phone alert with Yes / No / Question; tick "Send a copy to me"). "✕ Said no" notes stay on the roster.
+- Nobody can have two shifts that overlap. If the person already has one that day, the app says so; tap that shift and change it. If it's an owner's shift made from their bookings, yours takes its place (29 Dec 2026).
 - Tap an offered shift: Ask again with a note, Offer to someone else, Post as open, Delete.
 - Waiting for you: group requests to confirm.
 - Owners' own shifts are made from their game master bookings automatically (30 minutes either side).

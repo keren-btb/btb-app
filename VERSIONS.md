@@ -6,6 +6,20 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Roster: no more double shifts (29 Dec 2026)
+staff_portal 2.16.1, sql/2026-12-29_owner_shifts_fit.sql, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Create shift, and giving an open shift to someone, no longer put a second shift on top of one that person already has. The app says which shift to change instead.
+- An owner's shift made from their bookings is fitted around a shift typed for the same time, instead of both staying.
+- A game the typed shift covers no longer adds a small extra shift for the reset time (it used to add 8:00 to 8:15 PM after a 4 to 8 PM shift with a 6:30 Cube).
+- Nothing removed. Database change: yes, with an undo file.
+
+## The Cube's smallest charge is for 2 players (29 Dec 2026)
+btb-booking-confirmation 1.12.0, booking_widget 1.8.16, booking_widget_classic 1.7.84, sql/2026-12-29_cube_words_faqs.sql
+- Keren: the app's price for The Cube is right ($100 for two, $120 for three), so the words change.
+- Confirmation email for The Cube: "down to a minimum of 2 players for The Cube". Worked out from the game's own prices; every other game still says 3 players for one room.
+- Booking policy on the booking page, and two website answers, say the same.
+- Nothing removed. Prices are unchanged.
+
 ## New look reaches phones (29 Dec 2026)
 btb_app 16.20.1
 - btb_app.html now asks for btb_calendar_new.js and btb_calendar_new.css with ?v=1.1.5 (it still said 1.1.4), so phones that had the old new-look file load the new one, with Rooms today's 'Free after 12pm'. Nothing else changed.
