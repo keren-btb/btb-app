@@ -6,6 +6,15 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## The Cube's start times slide to fit (28 Dec 2026)
+btb_slide_times.js 1.0.0 (new), booking_widget 1.8.15, btb_app 16.19.0, btb_calendar_new.js 1.1.4, front_desk 1.14.5, deploy.sh, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "Can't reset in 15. Need to have flexible start times possibly", then "Option A".
+- The Cube keeps the usual start times. When another Cube booking is in the way, the time beside it moves just enough to leave the 30 minute reset: with a 6:30 PM game, 5:00 becomes 4:45 and 8:00 becomes 8:15. Never more than 45 minutes, and it goes back by itself if the booking is cancelled or moved.
+- A moved time still needs a free game master, and 8 PM or later on weekdays is still a request.
+- The same times show on the booking page, Check booking slots, New booking, Reschedule and Quick book. Staff can still type any time.
+- Settings > Games: each game has a "Start times slide to fit" tick. Only The Cube is ticked.
+- Other games' times are the same as before. No database change. Nothing removed.
+
 ## Website prices say "From" (28 Dec 2026)
 live-site/assets/index-UCO9uSpO.js, live-site/README.txt, site_rooms 1.0.9, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "website needs to say prices FROM 35 per person".

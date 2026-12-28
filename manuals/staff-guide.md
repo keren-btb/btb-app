@@ -92,6 +92,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 ### New booking (walk-in)
 - Asks what the online form asks: name, phone, email, game, time, players (big − / + buttons), occasion (birthday name and age, hen/stag name, company, school and age group), escape room experience and whether they've played before.
 - The heading shows the day it will be saved on, with "(today)" or a red "(past date!)" warning.
+- Times that fit (The Cube): pick The Cube and a box shows the start times that fit that day, with "moved from 5:00 PM" on any that slid. Tap one to fill in the time. You can still choose any other time in the Time box (28 Dec 2026).
 - Already a client? As you type a name, phone or email, matching clients from Clients show under the boxes. Tap "Use this client" and the booking goes on their record (a green box says so; "Not them" takes it off). Only staff see this list; the public booking page has nothing like it.
 - Links the booking to the customer's client record (finds them by email or phone, or adds them). A name with no phone or email still makes a name-only client, so pick them from the list if they're already in Clients.
 - Casual game masters (Own games): type the customer's name, phone and email, and the booking is added with a new customer. The app doesn't say if that person is already in Clients. An owner merges the two later (27 Dec 2026).
@@ -114,7 +115,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 ### The booking ⋯ menu
 - Call, Email, Customer details.
 - Email (from 26 Dec 2026): opens the same email box as the customer's page, over the calendar. It goes from Beyond the Box, not your own mail app, and is saved on the customer's page. Nothing is sent until you press Send email. If your login can't email customers, it says to ask Keren or Joolz.
-- Reschedule (date and time, with the clash warning).
+- Reschedule (date and time, with the clash warning). For The Cube it also shows the times that fit on the day you pick (28 Dec 2026).
 - Cancel booking (optionally emails the customer, noted on their client record).
 - Change game / split rooms: change to another game (price recalculated), or split into two linked rooms with their own game, players and start time.
 - Add to this group: when a group wants something extra (like VR Hour after their game), this opens New booking for the same client and day, starting when their game ends, with the same players, a $0 deposit and no confirmation email (all can be changed). Pick what they're adding and save. Both bookings are linked, so POS shows one bill.
@@ -342,6 +343,10 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Initial Setup: Games (add, rename, price, players, icon, Live switch, hireable), Shift Times, Booking Config (hours, slot times, call-to-book cutoff, casual shift overrun, deposit), Pricing Presets, Page Text, Personalised, Logins & Roles, Training Levels, Email templates.
 - Booking Config: Save is at the top and stays in view. If anything has changed it says "Not saved yet", and the booking page keeps the old settings until you press Save. To open a day on the Closed days list, press Remove, then Save.
 - Games > "On the booking page, customers can": choose Pick a time and book online, or Only ask about it (they send an enquiry instead). It shows for escape games that are Live. The Cube starts as Only ask about it.
+- Games > Start times slide to fit: ticked for The Cube only. The Cube needs 105 minutes (75 to play, 30 to reset) but the usual start times are 90 minutes apart. When a Cube game is booked, the usual Cube time beside it moves just enough to fit. With a 6:30 PM game, 5:00 becomes 4:45 and 8:00 becomes 8:15. A time never moves more than 45 minutes, and it goes back by itself if the booking is cancelled or moved. Other games' times don't change (28 Dec 2026).
+- What still can't be offered: if two Cube games are only 3 hours apart (like 3:30 and 6:30), another Cube game doesn't fit between them, so the time between shows Full.
+- A moved time needs a free game master for the whole game, like any other. On weekdays 8 PM and later is still a request, so 8:15 is too.
+- Check booking slots says "moved from" under a time that slid. Tap it to see why.
 - Games > Duration and Play time: Duration is how long the calendar holds. Play time (for example 60 to 75) is what customers see on the website, the booking page and their confirmation email. Leave Play time blank and customers see the Duration (28 Dec 2026).
 - Games that can be hired out: Hire price is only the starting price, and staff can type over it on each booking. Tick "Use this game's price for 4 players" and it follows the game's price list. "Note about the time" shows on the booking forms and in the customer's email when the game is hired out (28 Dec 2026).
 - Website > Room pages: tap a room to change its words and photos. When a room is linked to a game, the website takes Time, Players and Price from the game's settings, not from the Fact box. The price shown is the lowest price per person, with "From" in front ("From $35 per person"). The teal box shows what customers see and where to change it (28 Dec 2026).
