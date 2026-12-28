@@ -129,6 +129,9 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Time requests: Accept (checks the room is free, confirms and emails), Suggest a time (emails another time), Decline (cancels and emails). If no email was given, you're told to call or text them.
 - Booking requests: tick a game master to accept (confirms it, puts them on the roster and emails the customer).
 - Tags, game masters, notes, Done tick and No-show: each saves on its own, on top of the latest copy.
+- Sharing a game (29 Dec 2026): tick two or more game masters on an escape room and you can choose who does the Welcome, the Room and the Debrief, and who takes over the room and when. The booking then shows three boxes, with your own parts in blue. Press a name again to clear that part. Leave it alone and everyone ticked counts for the whole game, as before.
+- Someone ticked with no part shows as "Also on" (someone watching, for example), and still counts for the whole game.
+- Owners and managers see a note if someone isn't ticked for that part in Training. It's only a note, it doesn't stop you.
 
 ## Clients
 
@@ -298,7 +301,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Copy to next week (in My week): copies the free times of the week you're looking at into the week after. It shows which days will change first, and nothing is copied until you press Copy. You can press Undo afterwards. Shifts and games are not copied. If you're an owner, free times on a Sunday or Monday open the booking page on those days too.
 - Owners opening a closed day: when Keren or Joolz puts free time in My week on a day we're normally closed (Sunday or Monday), the booking page opens that day, but only for times inside that free time (a game must finish before the free time ends). The times are the usual ones from the nearest open day: Monday uses Tuesday's times, Sunday uses Saturday's. A casual's free time never opens a closed day. Days in Closed days (e.g. Christmas Day) stay closed.
 - My hours: clock in and out, your timesheets, paid time (worked out from your rostered shift), pay summary; if you stay past your shift you're asked why.
-- My profile: details, birthday (once), personal email, My PIN, My training (each game's running and reset level), Phone calendar links (My games; All bookings for owners; Add to iPhone; Make new links).
+- My profile: details, birthday (once), personal email, My PIN, My training (each game's running and reset level, and the parts you can do alone), Phone calendar links (My games; All bookings for owners; Add to iPhone; Make new links).
 - My documents: staff manual, contract and other documents; tap "I've read and understood this".
 
 ### Shop
@@ -310,14 +313,15 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Change a shift from the Shift list: tap the shift (or its Edit button) to change who, the day, the times or the notes, then Save changes. They get a phone notification. Unassign, Add slot and the bin on the card work as before. An offered shift opens its offer instead.
 - A shift for several people ("2 of 2 filled"): tap the shift's time to change the day, times or notes for everyone, or tap one name to change only that person. If their times end up different, they show as separate cards.
 - A shift "Added from your game bookings": once you change it by hand it stays as you set it and no longer follows the booking. If the game moves or is cancelled, change the shift too. If the booking is changed later, the app adds a shift only for a game yours doesn't cover. Finishing a little before the reset ends doesn't add one (29 Dec 2026).
+- A shared game shows each person only their own part and times, so someone taking over at 2pm isn't flagged from 1:30pm. The welcome counts as the first 15 minutes and the debrief as the last 15.
 - Create shift: give it to someone, post it as open, or Ask them first (they get an email and phone alert with Yes / No / Question; tick "Send a copy to me"). "✕ Said no" notes stay on the roster.
 - Nobody can have two shifts that overlap. If the person already has one that day, the app says so; tap that shift and change it. If it's an owner's shift made from their bookings, yours takes its place (29 Dec 2026).
 - Tap an offered shift: Ask again with a note, Offer to someone else, Post as open, Delete.
 - Waiting for you: group requests to confirm.
-- Owners' own shifts are made from their game master bookings automatically (30 minutes either side).
+- Owners' own shifts are made from their game master bookings automatically (30 minutes either side). In a shared game the shift covers only their own part, with the 30 minutes added only at the start or end of the game.
 - Unfinished (abandoned) bookings never ask for a shift.
 - Timesheets: On now (who's clocked in, due, late, no clock-in, done), This week grid (approve per person, Pay or Don't pay extra time, add hours), Invoice check (rostered vs clocked vs paid, GST for registered contractors, CSV and print). Void or delete a timesheet, override paid hours.
-- Staff: People (Owners, Contractors, Staff), Add staff member (also makes their login), staff details (pay rate, job type, GST registered, hire date, PIN reset), Training (by person, or everyone at a glance; Running the game and Resetting levels).
+- Staff: People (Owners, Contractors, Staff), Add staff member (also makes their login), staff details (pay rate, job type, GST registered, hire date, PIN reset), Training (by person, or everyone at a glance; Running the game and Resetting levels, and Can do alone: tick Welcome, Room or Debrief on each escape room. Trained and Can supervise cover all three).
 - Logins & access: one grid of every login and page; roles (Game master, Front desk, Manager, Admin and your own); ⋯ for New password, Archive, Bring back, Block, Delete.
 - Documents (owners): add, replace, archive, see who has read each one, ask to read again.
 
@@ -355,6 +359,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Games > "On the booking page, customers can": choose Pick a time and book online, or Only ask about it (they send an enquiry instead). It shows for escape games that are Live. The Cube starts as Only ask about it.
 - Games > Start times slide to fit: ticked for The Cube only. The Cube needs 105 minutes (75 to play, 30 to reset) but the usual start times are 90 minutes apart. When a Cube game is booked, the usual Cube time beside it moves just enough to fit. With a 6:30 PM game, 5:00 becomes 4:45 and 8:00 becomes 8:15. A time never moves more than 45 minutes, and it goes back by itself if the booking is cancelled or moved. Other games' times don't change (28 Dec 2026).
 - What still can't be offered: if two Cube games are only 3 hours apart (like 3:30 and 6:30), another Cube game doesn't fit between them, so the time between shows Full.
+- An escape room can also be booked online when nobody is free for the whole game, if someone rostered on is ticked to run that room (Staff Portal > Staff > Training > Can do alone) and an owner is there with one other room that's on, or starts within 30 minutes. The owner is put on the welcome and the other person on the room and the debrief (or the owner does the debrief too, if they aren't ticked for it). One group may wait a few minutes if both start together.
 - A moved time needs a free game master for the whole game, like any other. On weekdays 8 PM and later is still a request, so 8:15 is too.
 - Check booking slots says "moved from" under a time that slid. Tap it to see why.
 - Games > Duration and Play time: Duration is how long the calendar holds. Play time (for example 60 to 75) is what customers see on the website, the booking page and their confirmation email. Leave Play time blank and customers see the Duration (28 Dec 2026).
