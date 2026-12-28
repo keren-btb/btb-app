@@ -23,7 +23,7 @@
 // - My view, the chosen buttons and which new bookings you've seen are kept per login on the device.
 (function(){
 if(window.__btbNew)return;window.__btbNew=true;
-const VERSION='1.1.5',LOOK='btb_look';
+const VERSION='1.2.0',LOOK='btb_look';
 let root=null,host=null,live=false;
 const $=i=>root.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -160,7 +160,7 @@ function conv(b){
   const h=playedBefore[b.id],lock=!!(window.btbPast&&b.customer===btbPast.LABEL),L=EXL(),ex=L.map((l,i)=>String(b.experience||'').includes(l[1])||String(b.experience||'')===l[0]?i:-1).filter(i=>i>=0),notes=(b.notes||[]).map(String);
   const kind=b.isRequest?'request':b.isTimeReq?'timereq':b.isWaitlist?'waitlist':'booking';
   return{raw:b,id:b.id,kind,t:mins(b.time),len:bkLen(b),room:b.game_id,sn:sname(b.name),gname:b.name||'Game',cust:lock?'Past customer':(b.customer||'').trim()||'No name',lock,ph:b.customerPhone||'',em:b.customerEmail||'',
-    pl:b.players_booked||0,sids:b.gms||[],staff:(b.gms||[]).map(staffName),occ:occT(b),ex,exT:ex.length?'':b.experience||'',cnote:b.customerNote||'',notes,nref:notes.map((_,i)=>[b.id,i]),
+    pl:b.players_booked||0,sids:b.gms||[],staff:(b.gms||[]).map(staffName),pr:gmPartsOf(b),occ:occT(b),ex,exT:ex.length?'':b.experience||'',cnote:b.customerNote||'',notes,nref:notes.map((_,i)=>[b.id,i]),
     tids:b.tags||[],tags:(b.tags||[]).map(t=>tags.find(x=>x.id===t)?.label).filter(Boolean),...moneyOf([b]),done:b.status==='completed',noshow:!!b.no_show,isnew:isNew(b.id),
     hist:h?.games?.length?h.games.map(g=>[g.game||'A game',g.date?new Date(g.date+'T12:00').toLocaleDateString('en-NZ',{day:'numeric',month:'short',year:'numeric'}):'',g.time_taken,g.clues,g.notes||'']):null,times:h?.times||0,grp:h?.client_notes||''};
 }
@@ -169,7 +169,7 @@ const best=(gs,f)=>uniq(gs.map(f)).join(' / ');
 function pkgOf(g,ms){
   const gs=ms.map(conv),a=gs[0],shared=a.tids.filter(t=>gs.every(x=>x.tids.includes(t))),at={},h=gs.find(x=>x.hist||x.grp)||a;
   gs.forEach(x=>{x.pid='pkg-'+g;x.tags=x.tids.filter(t=>!shared.includes(t)).map(t=>tags.find(z=>z.id===t)?.label).filter(Boolean);at[x.t]=(at[x.t]||0)+x.pl});
-  return{...a,raw:ms[0],ms,id:'pkg-'+g,kind:'package',games:gs,pl:Math.max(...Object.values(at)),staff:uniq(gs.flatMap(x=>x.staff)),sids:uniq(gs.flatMap(x=>x.sids)),occ:best(gs,x=>x.occ),ex:uniq(gs.flatMap(x=>x.ex)).sort(),exT:best(gs,x=>x.exT),
+  return{...a,pr:null,raw:ms[0],ms,id:'pkg-'+g,kind:'package',games:gs,pl:Math.max(...Object.values(at)),staff:uniq(gs.flatMap(x=>x.staff)),sids:uniq(gs.flatMap(x=>x.sids)),occ:best(gs,x=>x.occ),ex:uniq(gs.flatMap(x=>x.ex)).sort(),exT:best(gs,x=>x.exT),
     cnote:best(gs,x=>x.cnote),notes:[],nref:[],tids:shared,tags:shared.map(t=>tags.find(z=>z.id===t)?.label).filter(Boolean),...moneyOf(ms),done:false,noshow:false,isnew:gs.some(x=>x.isnew),hist:h.hist,times:h.times,grp:h.grp};
 }
 function hireOf(g,ms){
@@ -440,8 +440,8 @@ const first=b=>['package','meet','greq'].includes(b.kind)||b.lock?b.cust:b.cust.
 const who=b=>{if(b.lock)return b.cust;const[f,...z]=b.cust.split(' '),l=z.join(' '),same=dayList(S.day).filter(x=>(x.kind==='booking'||x.kind==='request'||x.kind==='waitlist')&&x.id!==b.id&&x.cust.split(' ')[0]===f);return!same.length||!l?f:same.some(x=>(x.cust.split(' ')[1]||'')[0]===l[0])?f+' '+l:f+' '+l[0]};
 /* every game reads the same way everywhere: game - customer - number of players - game master */
 const gtop=b=>`<strong>${esc(b.kind==='package'?'Package deal':b.kind==='hire'?b.game:b.kind==='meet'||b.kind==='greq'?b.cust:b.sn)}</strong>`;
-const gsub=(b,inPkg)=>{const pk=b.kind==='package';if(b.kind==='meet')return[b.m.with_name&&'With '+esc(b.m.with_name),esc(b.where),esc(b.staff.join(', '))].filter(Boolean).join('&nbsp;- ');if(b.kind==='greq')return`${b.g.rooms} rooms&nbsp;- ${b.pl} players`;
-  return[inPkg?'':esc(pk||b.kind==='hire'?b.cust:who(b)),`${b.pl}<span class="sr"> players</span>`,pk?'':b.staff.length?esc(b.staff.join(', ')):b.selfrun?'they&nbsp;run&nbsp;it':'no&nbsp;GM'].filter(Boolean).join('&nbsp;- ')};
+const gsub=(b,inPkg,noGm)=>{const pk=b.kind==='package';if(b.kind==='meet')return[b.m.with_name&&'With '+esc(b.m.with_name),esc(b.where),esc(b.staff.join(', '))].filter(Boolean).join('&nbsp;- ');if(b.kind==='greq')return`${b.g.rooms} rooms&nbsp;- ${b.pl} players`;
+  return[inPkg?'':esc(pk||b.kind==='hire'?b.cust:who(b)),`${b.pl}<span class="sr"> players</span>`,pk||noGm?'':b.staff.length?esc(b.staff.join(', ')):b.selfrun?'they&nbsp;run&nbsp;it':'no&nbsp;GM'].filter(Boolean).join('&nbsp;- ')};
 const gline=(b,inPkg)=>gtop(b)+'&nbsp;- '+gsub(b,inPkg);
 const gtwo=(b,inPkg,x='',y='')=>`${gtop(b)}${x}<span class="gd">&nbsp;- </span><span class="gs">${gsub(b,inPkg)}${y}</span>`;
 /* who's coming: an icon for the occasion, and a padlock that fills up with escape room experience and springs open for experts */
@@ -455,7 +455,9 @@ const whoB=b=>!S.v.who||S.v.words?'':[occI(b)&&['oc',ic(occI(b),20),b.occ,'o'],h
 const ocW=b=>`<span class="chip oc">${ic(occI(b),17)}${esc(b.occ)}</span>`,xpW=b=>`<span class="chip xp">${xpI(b,19)}${esc(xpT(b))}</span>`;
 const whoW=b=>{const h=S.v.who&&S.v.words?(occI(b)?ocW(b):'')+(hasX(b)?xpW(b):''):'';return h?`<div class="chips">${h}</div>`:''};
 const whoS=b=>{const o=occI(b),x=hasX(b);return S.v.who&&(o||x)?` <span class="wi" title="${esc([o&&b.occ,x&&xpT(b)].filter(Boolean).join('. '))}">${o?ic(o,17):''}${x?xpI(b,18):''}</span>`:''}; // Schedule: small, beside the name
-const hd=(b,o={})=>{const i1=cicon(b)+(S.v.words?'':o.ic||''),i2=o.inPkg?'':whoB(b),i=i1+i2,cnt=(i.match(/<button/g)||[]).length+(newm(b)?1:0);return`<div class="tt two">${o.kind?`<div class="kind">${o.kind}</div>`:''}${i?`<div class="ics${newm(b)?' nw':''}${i1&&i2&&cnt>3?' many':''}"><span>${i1}</span><span>${i2}</span></div>`:''}<h3>${gtop(b)}${newm(b)}</h3><p class="who">${gsub(b,o.inPkg)}</p>${o.after||''}</div>${openW(b)}${o.inPkg?'':whoW(b)}${nTop(b)}`};
+/* a shared game: who does the welcome, the room and the debrief, in three boxes. Your own parts are blue */
+const partB=b=>b.pr?btbParts.boxes(b.pr,b.sids,b.t,uid(),(id,mid)=>id===uid()?mid?'you':'You':staffName(id),esc):'';
+const hd=(b,o={})=>{const i1=cicon(b)+(S.v.words?'':o.ic||''),i2=o.inPkg?'':whoB(b),i=i1+i2,cnt=(i.match(/<button/g)||[]).length+(newm(b)?1:0);return`<div class="tt two">${o.kind?`<div class="kind">${o.kind}</div>`:''}${i?`<div class="ics${newm(b)?' nw':''}${i1&&i2&&cnt>3?' many':''}"><span>${i1}</span><span>${i2}</span></div>`:''}<h3>${gtop(b)}${newm(b)}</h3><p class="who">${gsub(b,o.inPkg,!!b.pr)}</p>${partB(b)}${o.after||''}</div>${openW(b)}${o.inPkg?'':whoW(b)}${nTop(b)}`};
 const tm12=t=>hm(t)+ap(t).toLowerCase();
 /* a finished game: time, room, first name - game master. inPkg leaves the name to the package's own heading */
 const dirty=b=>b.kind==='booking'&&!!rc(b)&&!rc(b).ok;
@@ -538,7 +540,9 @@ const facts=a=>`<dl class="facts">${a.filter(x=>x&&x[1]).map(([k,v])=>`<div><dt>
 const contact=c=>c.lock?act('lock','Unlock past customers','unlock|'):(c.ph?act('phone','Call','call|'+c.raw.id)+act('msg','Text','text|'+c.raw.id):'')+(c.em?act('mail','Email','email|'+c.raw.id):'');
 const bills=b=>act('card','Go to POS','pos|'+b.raw.id)+act('bill','Invoice','inv|'+b.raw.id)+(b.ph?act('bill','Text invoice form','tinv|'+b.raw.id):'')+act('mail','Confirmation email','conf|'+b.raw.id);
 function noteBox(b,h='Staff comments'){return`<h3>${h}</h3>${b.notes.map((n,i)=>`<div class="nt"><span>${esc(n)}</span><button data-a="delnote" data-v="${b.nref[i].join('|')}" aria-label="Delete this comment">${ic('x',18)}</button></div>`).join('')}<div class="addn"><input id="noteIn-${b.raw.id}" class="noteIn" data-g="${b.raw.id}" aria-label="New staff comment" placeholder="Add a comment" autocomplete="off"><button class="tb pri" data-a="addnote" data-g="${b.raw.id}">Save</button></div>`}
-const staffBox=b=>`<h3 id="staffH-${b.id}">Game master</h3>${b.kind==='request'?'<p class="hint">Ticking a name accepts the request. It asks you first, then books it and emails the customer.</p>':''}<div class="tog">${staff.map(s=>`<button data-a="staff" data-v="${s.id}" data-g="${b.raw.id}" data-k="${b.kind}" aria-pressed="${b.sids.includes(s.id)}">${esc(staffName(s.id))}</button>`).join('')}</div>`;
+const staffBox=b=>`<h3 id="staffH-${b.id}">Game master</h3>${b.kind==='request'?'<p class="hint">Ticking a name accepts the request. It asks you first, then books it and emails the customer.</p>':''}<div class="tog">${staff.map(s=>`<button data-a="staff" data-v="${s.id}" data-g="${b.raw.id}" data-k="${b.kind}" aria-pressed="${b.sids.includes(s.id)}">${esc(staffName(s.id))}</button>`).join('')}</div>${partF(b)}`;
+const partF=b=>b.kind!=='hire'&&b.kind!=='request'&&canShare(b.raw)?btbParts.form(b.pr,b.sids,b.t,b.len,staffName,esc,{btn:(w,id,on,l)=>`<button data-a="part" data-k="${w}" data-v="${id}" data-g="${b.raw.id}" aria-pressed="${on}">${l}</button>`,
+  sel:(w,o,l)=>`<select id="gmt-${w}" data-part="${w}" data-g="${b.raw.id}" aria-label="${l}">${o.map(([v,t,c])=>`<option value="${v}"${c?' selected':''}>${esc(t)}</option>`).join('')}</select>`,note:(k,id)=>gmPartNote(b.raw,k,id)}):'';
 const tagBox=b=>`<h3>Tags</h3><div class="tog">${tags.map(t=>`<button data-a="tag" data-v="${esc(t.id)}" data-g="${b.raw.id}" aria-pressed="${(b.raw.tags||[]).includes(t.id)}">${esc(t.label)}</button>`).join('')}</div>`;
 const afterBox=b=>['request','timereq','waitlist'].includes(b.kind)?'':`<h3>After the game</h3><div class="tog"><button data-a="flag" data-v="done" data-g="${b.raw.id}" aria-pressed="${b.raw.status==='completed'}">${b.raw.status==='completed'?'Done':'Mark done'}</button><button data-a="flag" data-v="noshow" data-g="${b.raw.id}" aria-pressed="${!!b.raw.no_show}">${b.raw.no_show?'No show':'Mark as no-show'}</button></div><p class="fine">The Control Room normally marks a game done, and that's where the clues, time and notes go.</p>`;
 const group=b=>act('people','Add to this group','group|'+b.raw.id)+act('heart','Add to game wishlist','wish|'+b.raw.id);
@@ -674,7 +678,7 @@ const SH={
 };
 function open(name,...a){if(!sheet)back=root.activeElement?.dataset?.a?{a:root.activeElement.dataset.a,v:root.activeElement.dataset.v}:null;sheet=[name,a];S.menu=false;$('toast').innerHTML='';draw();drawSheet(0,{});$('over').querySelector('.sheet')?.classList.add('go');if(!['form','box'].includes(name))$('xBtn')?.focus()}
 const typed=()=>Object.fromEntries(qa('.noteIn,#anyT').filter(i=>i.value).map(i=>[i.id,i.value]));
-function drawSheet(top,keepT=typed()){flush();const y=top??$('sb')?.scrollTop??0,f=top==null&&root.activeElement?.id,h=sheet?SH[sheet[0]](sheet[1]):'';if(sheet&&!h)sheet=null;$('over').innerHTML=h;$('col').inert=!!sheet;$('toast').style.bottom=sheet?'14px':'';for(const i in keepT)if($(i))$(i).value=keepT[i];if($('sb'))$('sb').scrollTop=y;if(f&&$(f)&&$(f).tagName==='INPUT')$(f).focus()}
+function drawSheet(top,keepT=typed()){flush();const y=top??$('sb')?.scrollTop??0,fe=root.activeElement,f=top==null&&fe?.id,fd=top==null&&fe?.closest?.('#over')&&fe.dataset?.a?{...fe.dataset}:null,h=sheet?SH[sheet[0]](sheet[1]):'';if(sheet&&!h)sheet=null;$('over').innerHTML=h;$('col').inert=!!sheet;$('toast').style.bottom=sheet?'14px':'';for(const i in keepT)if($(i))$(i).value=keepT[i];if($('sb'))$('sb').scrollTop=y;if(f&&$(f)&&/^(INPUT|SELECT)$/.test($(f).tagName))$(f).focus();else if(fd)[...$('over').querySelectorAll('[data-a]')].find(x=>['a','v','g','k'].every(k=>x.dataset[k]===fd[k]))?.focus({preventScroll:true})}
 function close(){
   if(sheet?.[0]==='form'){const f=inForm();if(f==='walkinForm')toggleWalkin();else if(f==='pkgForm')togglePkg();else if(f)closeMeetForm()}
   if(sheet?.[0]==='box'){[rescheduleOpenIds,cancelOpenIds,changeGameOpenIds].forEach(s=>s.clear());if(sheet[1][0]==='hire'){hireEditId=null;hireDraft=null}boxEl().innerHTML=''}
@@ -775,7 +779,7 @@ const A={
  walk(v,e){const t=v==='any'?anyT():+v;if(t!=null)quickWalkin(e.dataset.r,hhmm(t))},
  send(v,e){const t=v==='any'?anyT():+v;if(t!=null)openEmailBookingLinkModal(e.dataset.r,hhmm(t))},
  pgame(v){S.pg=S.pg===v?'':v;drawSheet()},
- staff(v,e){e.dataset.k==='hire'?toggleHireGM(e.dataset.g,v):toggleGM(e.dataset.g,v)},tag(v,e){toggleTag(e.dataset.g,v)},flag(v,e){v==='done'?toggleDone(e.dataset.g):togglePost(e.dataset.g,'no_show')},
+ staff(v,e){e.dataset.k==='hire'?toggleHireGM(e.dataset.g,v):toggleGM(e.dataset.g,v)},part(v,e){setGmPart(e.dataset.g,e.dataset.k,v)},tag(v,e){toggleTag(e.dataset.g,v)},flag(v,e){v==='done'?toggleDone(e.dataset.g):togglePost(e.dataset.g,'no_show')},
  addnote(v,e){const id=e.dataset.g,n=$('noteIn-'+id),t=n.value.trim();if(!t){n.focus();return}n.value='';saveNote(id,{previousElementSibling:{value:t}})},
  delnote(v){const[id,i]=v.split('|');deleteNote(id,+i)}
 };
@@ -801,15 +805,16 @@ function wire(){
   const a=e.dataset.a,v=e.dataset.v;if(S.menu&&!['fmenu','filter','time','sf'].includes(a)){S.menu=false}
   A[a](v,e,ev);if(!live)return;
   if(!sheet&&!e.isConnected&&!root.activeElement?.dataset?.a){const n=['filter','time','notime','sf'].includes(a)?$('fBtn'):qa(`#app [data-a="${a}"]`).find(x=>x.dataset.v===v);n?.focus({preventScroll:true})}
-  if(sheet&&!e.isConnected){[...$('over').querySelectorAll(`[data-a="${a}"]`)].find(x=>x.dataset.v===v&&x.dataset.g===e.dataset.g)?.focus({preventScroll:true})}
+  if(sheet&&!e.isConnected){[...$('over').querySelectorAll(`[data-a="${a}"]`)].find(x=>x.dataset.v===v&&x.dataset.g===e.dataset.g&&x.dataset.k===e.dataset.k)?.focus({preventScroll:true})}
  });
+ $('over').addEventListener('change',ev=>{const d=ev.target.dataset;if(!d?.part)return;setGmPart(d.g,d.part,ev.target.value)}); // who takes over the room, and when
  $('over').addEventListener('input',ev=>{if(ev.target.id!=='findIn')return;q=ev.target.value;$('sb').innerHTML=results();$('sb').scrollTop=0;ask1()});
  root.addEventListener('keydown',ev=>{const id=ev.target.id;
   if(sheet?.[0]==='find'){const f=[...$('sb').querySelectorAll('button')],i=f.indexOf(root.activeElement);if(ev.key==='Enter'&&id==='findIn'){ev.preventDefault();if(q.trim())f[0]?.click()}if(ev.key==='ArrowDown'&&f[i+1]){ev.preventDefault();f[i+1].focus()}if(ev.key==='ArrowUp'&&i>=0){ev.preventDefault();(f[i-1]||$('findIn')).focus()}}
   if(ev.key==='Escape'){if(sheet){if(!['form','box'].includes(sheet[0]))close()}else if(S.menu){S.menu=false;draw();$('fBtn').focus()}}
   if(ev.key==='Enter'&&id==='undoWhy')A.undoGo(ev.target.dataset.g);else if(ev.key==='Enter'&&ev.target.classList?.contains('noteIn'))A.addnote('',ev.target);
   if(ev.key==='Enter'&&id==='fT')A.time('any');
-  if(ev.key==='Tab'&&sheet&&!['form','box'].includes(sheet[0])){const f=[...$('over').querySelectorAll('button,input')],i=f.indexOf(root.activeElement);if(ev.shiftKey&&i<=0){ev.preventDefault();f.at(-1).focus()}else if(!ev.shiftKey&&i===f.length-1){ev.preventDefault();f[0].focus()}}
+  if(ev.key==='Tab'&&sheet&&!['form','box'].includes(sheet[0])){const f=[...$('over').querySelectorAll('button,input,select')],i=f.indexOf(root.activeElement);if(ev.shiftKey&&i<=0){ev.preventDefault();f.at(-1).focus()}else if(!ev.shiftKey&&i===f.length-1){ev.preventDefault();f[0].focus()}}
  });
  new MutationObserver(()=>{if(live)forms()}).observe($f('walkinForm'),{attributes:true,attributeFilter:['style']});
  ['pkgForm','meetForm'].forEach(i=>new MutationObserver(()=>{if(live)forms()}).observe($f(i),{attributes:true,attributeFilter:['style']}));

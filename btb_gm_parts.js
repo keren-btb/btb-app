@@ -61,9 +61,18 @@
     else if (what === 'after' && o.takeover) o.takeover.after = +val;
     return clean(o, gms, len);
   }
+  // the boxes on a booking for choosing who does what. The page gives its own buttons and lists:
+  // o.btn(what, id, on, label), o.sel(what, [[value, label, chosen]], label for screen readers), o.note(part, id) = words to show, or ''
+  function form(p, gms, start, len, name, esc, o) {
+    p = p || {}; gms = list(gms); const t = p.takeover;
+    const row = k => `<section><h4>${LABEL[k]}</h4><div class="tog">${gms.map(id => o.btn(k, id, p[k] === id, esc(name(id)))).join('')}</div>`
+      + (k === 'room' && p.room ? `<div class="gmt">${o.sel('takeover', [['', 'Nobody', !t], ...gms.filter(id => id !== p.room).map(id => [id, name(id), !!t && t.id === id])], 'Who takes over the room')}<span>takes over${t ? ' at' : ''}</span>${t ? o.sel('after', times(start, len).map(([a, c]) => [a, c, a === t.after]), 'When they take over') : ''}</div>` : '')
+      + [[k, p[k]], k === 'room' && t ? [k, t.id] : null].filter(x => x && x[1]).map(x => o.note(x[0], x[1])).filter(Boolean).map(x => `<p class="gmn">${esc(x)}</p>`).join('') + '</section>';
+    return `<div class="gmf">${PARTS.map(row).join('')}</div>`;
+  }
   // the times someone can take over: every 5 minutes inside the game
   const times = (start, len) => { const st = typeof start === 'number' ? start : mins(start), l = []; for (let a = 5; a < len; a += 5) l.push([a, clock(st + a)]); return l; };
   // training: a level that counts as trained covers every part
   const canDo = (rec, statuses, part) => !!rec && (!!((statuses || []).find(s => s.id === rec.status) || {}).qualifies || (rec.can_parts || []).includes(part));
-  window.btbParts = { version: '1.0.0', PARTS, LABEL, clean, fits, of, span, extras, words, boxes, change, times, canDo, clock, list };
+  window.btbParts = { version: '1.0.0', PARTS, LABEL, clean, fits, of, span, extras, words, boxes, form, change, times, canDo, clock, list };
 })();
