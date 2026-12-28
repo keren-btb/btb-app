@@ -6,6 +6,12 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Upload from Excel: no more false "didn't go in" (29 Dec 2026)
+task_hub 2.24.1, btb_checklist_file.js 1.0.1
+- Keren's first upload said "Saved, but 1 change didn't go in", but everything had been saved. A step moved up past one that was switched off was counted as still to do.
+- Switched-off steps no longer count towards the order, so the message shows only if something really wasn't saved. Uploading the same file again now finds nothing left.
+- Nothing removed. No database change. No checklist is changed by this.
+
 ## Checklists in Excel (29 Dec 2026)
 task_hub 2.24.0, btb_checklist_file.js 1.0.0 (new), help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "can you give me a spreadsheet download of all checklists so I can edit in that format and reupload?", "Is this able to be part of the app as well?"

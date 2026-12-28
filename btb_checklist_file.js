@@ -1,4 +1,4 @@
-// btb_checklist_file.js v1.0.0 (29 Dec 2026)
+// btb_checklist_file.js v1.0.1 (29 Dec 2026; 1.0.1: a switched-off step no longer makes the upload say a change didn't go in)
 // Task Hub > Checklists: every checklist in one Excel file, edited there and brought back in.
 //   build(ExcelJS, data)  -> workbook (one tab per room, then opening & closing, safety, maintenance, switched off)
 //   read(XLSX, workbook)  -> what the file holds
@@ -6,7 +6,7 @@
 //   save(plan, live, fn)  -> writes only that, all at once. Nothing is ever deleted: a step that goes is switched off, as in the checklist editor.
 // The hidden sheet 'App copy' keeps each step as it was at download, so a change made in the app since then isn't undone by an older file.
 (function (root) {
-  const VERSION = '1.0.0';
+  const VERSION = '1.0.1';
   const TYPES = { tick: 'Tick box', okno: 'OK / Not OK', dropdown: 'Dropdown', number: 'Number', text: 'Note', photo: 'Photo', heading: 'Heading' };
   const TYPE_WORDS = [[/^(tick|check)/, 'tick'], [/^(ok|pass)/, 'okno'], [/^(drop|choice|select|list)/, 'dropdown'], [/^(num|reading|battery)/, 'number'], [/^(note|text|comment)/, 'text'], [/^(photo|pic|image)/, 'photo'], [/^(head|title|section)/, 'heading']];
   const KINDS = { reset: 'Room reset', setup: 'Room set-up', shutdown: 'Room shut down', opening: 'Opening', closing: 'Closing', maintenance: 'Maintenance', owners: 'Owners only', safety: 'Health & safety', other: 'Other' };
@@ -200,15 +200,14 @@
     P.order = [];
     groups.forEach((g, k) => {
       const ids = g.filter(x => x.id && !x.place && !x.there && !x.adopted).map(x => x.id), mv = movedIds(ids, id => base(id).ord);
-      const turned = x => x.patch && 'active' in x.patch; // a step turned on or off where it stands hasn't been moved
       if (!mv.size && !g.some(x => !x.id || x.place || x.there || x.adopted)) return;
       const tid = g[0].tid, pid = g[0].parent ? g[0].parent.id : null, inG = new Set(g.map(x => x.id).filter(Boolean));
       const seq = g.filter(x => x.id || x.active).map(x => ({ node: x }));
       if (!g[0].parent || pid) ordered(live.items, tid).filter(i => (i.parent_item_id || null) === pid).forEach((i, k2, A) => { if (inG.has(i.id) || (have.has(i.id) && have.get(i.id).place)) return; const before = A.slice(0, k2).reverse().find(a => seq.some(s => (s.node ? s.node.id : s.id) === a.id)); const at = before ? seq.findIndex(s => (s.node ? s.node.id : s.id) === before.id) + 1 : 0; seq.splice(at, 0, { id: i.id }) });
       seq.forEach((s, k2) => { const i = items[s.node ? s.node.id : s.id]; if (s.node) s.node.sort = k2 + 1; if (i && i.sort_order !== k2 + 1) P.order.push({ id: i.id, sort_order: k2 + 1 }) });
-      // named as moved only if the app doesn't already have them in this order
-      const now = seq.map(s => s.node ? s.node.id : s.id).filter(id => items[id] && items[id].template_id === tid).map(id => liveOrd[id]);
-      if (now.some((o, k2) => k2 && o < now[k2 - 1])) g.forEach(x => { if (mv.has(x.id) && !turned(x)) P.moved.push(x) });
+      // named as moved: only steps staff can see, and only if the app doesn't already have them in this order (a switched-off step sorts last in the app wherever its row is, so it can't count)
+      const seen = g.filter(x => x.active && x.id && items[x.id] && items[x.id].active && items[x.id].template_id === tid && !x.place), late = movedIds(seen.map(x => x.id), id => liveOrd[id]);
+      seen.forEach(x => { if (late.has(x.id)) P.moved.push(x) });
     });
     // in the app when this file was made, but not in the file now: asked about, never assumed
     const known = orig || Object.fromEntries(live.items.map(i => [i.id, 1])), gone = {};
