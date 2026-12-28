@@ -6,6 +6,15 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Website prices say "From" (28 Dec 2026)
+live-site/assets/index-UCO9uSpO.js, live-site/README.txt, site_rooms 1.0.9, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "website needs to say prices FROM 35 per person".
+- Room cards on the website say "From $35 per person" (was "$35 pp"), and The Cube "From $37 per person". The room's details start with "From" too, and keep the prices for smaller groups.
+- Still worked out from the game's settings, so it follows a price change.
+- Website rooms in the app shows the same words.
+- VR prices are the same as before. The same change is needed in the website source before the next rebuild.
+- Nothing removed.
+
 ## Spaces in email addresses (28 Dec 2026)
 btb_email_check.js 1.0.0 (new), booking_widget 1.8.14, booking_widget_classic 1.7.83, gift_voucher_request 1.1.16, game_wishlist_form 1.1.3, invoice_request 1.1.4, waiver 1.0.11, btb_app 16.18.2, btb_email_box.js 1.1.0, clients 1.5.44, clients_mobile 1.3.37, client_profile 1.1.12, pos 1.13.4, invoices 1.8.10, staff_portal 2.15.2, edge functions btb-admin v36 and btb-public v10, sql/2026-12-28_clean_email_addresses.sql (and _undo), deploy.sh, .cpanel.yml, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "it hasn't sent as she typed her address with a space in it ... give me a way to cope with this in the future".
