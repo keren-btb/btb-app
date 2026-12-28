@@ -400,6 +400,9 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>Finishing a checklist closes other open copies of it.</li>
 <li>Room checklists for each game: a set-up before the game (it can still be ticked once the game is on); a reset after every game, the last one of the day too, which can be done straight away or left until before the room's next game (the room shows Not reset until then); and, for rooms with a shut down checklist, a shut down after the game when the room's next game is more than 30 minutes away, and always after the last game of the day.</li>
 <li>Mark room as not reset (what's wrong, who should do it).</li>
+<li>When reset, set-up and shut down are done (Keren's rules, Task Hub 2.23.0): a reset is done any time after the game, up to the room's next game. A set-up is done just before each game. A shut down is done straight after the game (or once the players have left), except between back-to-back games in the same room (next game within 30 minutes), when only the reset and set-up are needed. It can't be left until later.</li>
+<li>Taken as done: if a reset or set-up isn't ticked by the time the room's next game starts (its timer is started, or its start time has passed), the app takes it as done, because the game couldn't start without it. It then shows under "Who did these?" at the top of Today in Task Hub. Tap it, choose who did it, answer the maintenance question and add a note if anything needs mentioning. A shut down is never taken as done: it stays on the list until someone ticks it, even the next day.</li>
+<li>Skip questions &amp; confirm done: every room checklist (set-up, reset, shut down) offers this next to Quick reset and Full checklist. It asks only who did it, the maintenance question and a note. Use it when the room is already done and you just need to record it. On the front desk's shared login, choose your own name.</li>
 <li>Stop here (in a room reset, set-up or shut down, Task Hub 2.17.0): if you can't finish, tap Stop here, say what's left and who should finish it (or anyone). Your ticks are kept. The room's circle then shows "Partly reset · Jorja" with a Carry on button (tap the room to see how many are done), and the next person carries on from where you stopped. A started reset with no ticks for 20 minutes also shows as Partly reset.</li>
 <li>History: every checklist done, who and when.</li>
 <li>Issues: maintenance problems, steps to fix, "✓ Fixed" (what was done and cost).</li>
@@ -662,6 +665,15 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <div class="sub"><h3>Price list order</h3>
 <ul>
 <li>A price list uses the first row that fits the group size, or the last row if none does. So the stored order matters. The Pricing Presets screen sorts only what it shows, and must never save the sorted order. `tiersPay()` works out the "What they pay" line with the same rule.</li>
+</ul>
+</div>
+<div class="sub"><h3>Reset, set-up and shut down: taken as done (29 Dec 2026, task_hub 2.23.0, btb_app 16.20.0, front_desk 1.15.0)</h3>
+<ul>
+<li>A game has started when its timer is on or was started (game_bookings.timer_running / timer_started_at) or its start time has passed; the done flag isn't used, because most games are never marked done.</li>
+<li>Task Hub's ensureRuns(): an open set-up for a game that has started, and every open reset in the room from before the latest started game (earlier games today, earlier days, and send-backs made before it started), are patched to status done with completed_by null and a note line starting '⏩ Taken as done'. Earlier-day set-ups whose game didn't run are still closed as skipped. Shut downs are never taken as done, and an earlier day's open shut down is no longer closed as skipped; the 30-minute back-to-back rule (needsShutdown) is unchanged.</li>
+<li>loadRuns() also loads whoNeeded: done runs from the last 7 days with no completed_by and that note line. They show at the top of Today as 'Who did these?'; openConfirm() opens the run in confirm mode with a Who did it? box, and saving sets completed_by and adds 'Done by …' to the note (the done time is kept).</li>
+<li>Confirm mode ('Skip questions &amp; confirm done'): visibleItems() shows only items with raises_issue_when (the maintenance questions) and their follow-ups. It isn't a saved mode (cl_runs.mode allows only full and quick): the run keeps its mode and a note line '✔ Confirmed done, questions skipped, by …' says so. completed_by is the person chosen in Who did it?.</li>
+<li>Calendar (gameStartedBk) and front desk (gameState live) don't show Not reset or Not set up on a game that has started, so they agree even before Task Hub has been opened.</li>
 </ul>
 </div>
 <div class="sub"><h3>The new calendar look (26 Dec 2026, btb_calendar_new.js and .css, btb_app 16.13.0)</h3>

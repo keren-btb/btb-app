@@ -6,6 +6,14 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Reset and set-up taken as done once the game starts, Skip questions & confirm done (29 Dec 2026)
+task_hub 2.23.0, btb_app 16.20.0, front_desk 1.15.0
+- Keren's rules (29 Dec): a reset or set-up not ticked when the room's next game starts (timer started, or start time passed) is taken as done, because the game couldn't start without it. Task Hub lists it under 'Who did these?' to record who did it and answer the maintenance question.
+- A shut down is never taken as done, and an earlier day's one now stays open until it's ticked (it used to be closed as skipped). No shut down between back-to-back games (next game within 30 minutes), as before.
+- Every room checklist (set-up, reset, shut down) has 'Skip questions & confirm done': who did it, the maintenance question and a note.
+- Calendar and front desk: a game that has started no longer shows Not reset or Not set up.
+- Quick reset, Full checklist, Stop here and Carry on are all kept. Nothing removed. No database change.
+
 ## Rooms today says when a room is free (29 Dec 2026)
 btb_calendar_new.js 1.1.5
 - New calendar look, Rooms today: a room that needs a reset with a game booked before there's time for another game now reads 'Free after 12pm' (that game's end plus its reset), with 'Reset by 10:30am' under it. Before, it said 'Free after reset' when there were hours to go before the game, because it counted from now even before opening. The day starts at the opening time, or at the day's first booked game if that's earlier.
