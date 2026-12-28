@@ -64,6 +64,7 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - btb_help.js: the ? button that opens this guide at the right section.
 - invoice_render.js + invoice_letterhead.png: tax invoice layout.
 - sw.js + manifest.json: installable app and phone notifications (VAPID keys are Supabase secrets).
+- btb_booking_details.js v1.0.0 (29 Dec 2026): everything about one booking in a box, on Reports. See Clearer reports.
 - Error logger (copied into each page): sends uncaught errors to error_logs, shown in Settings › Errors (max 20 per page load).
 
 ### My week: Copy to next week (26 Dec 2026, staff_portal 2.14.0)
@@ -185,6 +186,16 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - Control Room 34: text-gray-400/500 and faint purple made lighter on the dark background.
 - deploy.sh writes app.htaccess into public_html/book/.htaccess too (same first-line rule), so customer pages are compressed and cached like /app/.
 - Checked 21 Dec: all 29 pages load with no errors signed out, as an owner and as the front desk login (jsdom); front desk cash-up and POS Mark paid call the PIN functions; booking page Back passes 12 checks.
+
+### Clearer reports (29 Dec 2026, reports 1.1.0, btb_booking_details.js 1.0.0, btb_app 16.21.0)
+- One set of money words: moneyState(b) in reports.html gives {label, badge, total, paid, owing}; bookingState(b) is where the booking is up to; paidHow(b) is how the money really came in. Every report uses these, so change words there. calcCollected() and the totals are unchanged.
+- deposit_method 'stripe' is what booking_widget saves for "Card or eftpos in person". There is no Stripe connection anywhere. METHOD_LABELS in reports.html shows it as "Card in person". POS and the calendar still say Stripe.
+- Loading: loadData(from, to, fails) returns a parcel and useData() puts it in place. loadAndRender() numbers each load (loadSeq) and drops any that isn't the newest. Before this, a slow This month could finish after a quick Today and put the wrong figures under the lit button. refreshReports() is the quiet refresh (every minute while visible, and on focus): it redraws only if something changed, and a failed quiet refresh changes nothing.
+- Who to Chase: chaseList(), from upcomingRows (status confirmed, today on, whatever dates are picked) and allVouchers (requested or active, not paid, not a giveaway). CHASE_AFTER_DAYS = 2.
+- corporateOf(b) returns {why, name} or null: company on the client, "Company:" or "School:" in the booking note, invoice request, invoice bill_to, Corporate tag, or a company/team building occasion. realCompany() throws out phone numbers, n/a and the customer's own name.
+- Products: productKinds(). Extras (money off, money added) on a shop sale go with the kind when the sale has one kind, else "Extras and money off"; they never count as items sold. A booking counts once under its game's kind (gameKind()), less its paid extras, which go under their own kind through productId. The total always equals Revenue Overview's.
+- btb_booking_details.js: btbStory.open(id) opens the box on any row with data-bk. It reads game_bookings, activity_log, invoices, client_interactions, staff and waivers. changeLines() turns one activity_log row into plain words (timers and photos are left out). activity_log is owners only (RLS) and began 14 Dec 2026, so for older bookings it falls back to payments[].at, deposit_paid_at and addons[].at.
+- Why a booking was cancelled is a staff comment starting "Cancelled because: ", written by the calendar's Cancel booking box (btb_app) or Save reason in the details box. cancelInfo() also reads the older notes (cal.com, time requests, group requests, abandoned). With no log entry the cancel date is updated_at, shown as "About".
 
 ### Voucher code checks (21 Dec 2026, Keren's Option A, btb-public v9, sql/2026-12-21_voucher_check_attempts.sql)
 - btb-public validate_voucher allows 10 wrong codes an hour for each visitor. A visitor is the caller's internet address (cf-connecting-ip, else x-forwarded-for), scrambled with SHA-256 and the server's secret, so the address itself is never stored. Wrong codes are written to voucher_check_attempts (no policies; tidied after a day).

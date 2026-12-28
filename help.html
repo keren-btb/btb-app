@@ -203,7 +203,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>Call, Email, Customer details.</li>
 <li>Email (from 26 Dec 2026): opens the same email box as the customer's page, over the calendar. It goes from Beyond the Box, not your own mail app, and is saved on the customer's page. Nothing is sent until you press Send email. If your login can't email customers, it says to ask Keren or Joolz.</li>
 <li>Reschedule (date and time, with the clash warning). For The Cube it also shows the times that fit on the day you pick (28 Dec 2026).</li>
-<li>Cancel booking (optionally emails the customer, noted on their client record).</li>
+<li>Cancel booking (optionally emails the customer, noted on their client record). <b>Why?</b> is optional and only staff see it: it's kept in the staff comments and shows in Reports › No-Shows &amp; Cancelled.</li>
 <li>Change game / split rooms: change to another game (price recalculated), or split into two linked rooms with their own game, players and start time.</li>
 <li>Add to this group: when a group wants something extra (like VR Hour after their game), this opens New booking for the same client and day, starting when their game ends, with the same players, a $0 deposit and no confirmation email (all can be changed). Pick what they're adding and save. Both bookings are linked, so POS shows one bill.</li>
 <li>Edit details &amp; prices (hire cards): each game's price, game master fee, travel, venue, drop-off/pick-up, extra charges.</li>
@@ -457,9 +457,43 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <section class="sec" id="reports"><h2>Reports (owners and managers)</h2>
 <div class="sub">
 <ul>
-<li>Date buttons: Today, This week, This month, ranges.</li>
+<li>Date buttons: Today, This week, This month, Last month, This year, or your own dates. Under them it says which dates you're looking at and when the figures were read.</li>
+<li>Reports keep themselves up to date: once a minute while open, and when you come back to the page (say, after taking a payment in POS). Refresh now does it straight away.</li>
 <li>If part of a report doesn't load, a red banner says which part and that totals may be too low. Tap it to try again.</li>
-<li>Revenue Overview (bookings, shop sales and gift vouchers), Outstanding Balances, Payment Methods, Products Sold (with Sales with comments), Bookings List, By Day of Week, By Time Slot, Occasions, No-Shows, Customer List, Booking Sources, Bookings per GM, Voucher Summary.</li>
+<li>The reports: Revenue Overview (bookings, shop sales and gift vouchers), Outstanding Balances, Who to Chase, Payment Methods, Products Sold (with Sales with comments), Bookings List, By Day of Week, By Time Slot, Occasions, No-Shows &amp; Cancelled, Customer List, Booking Sources, Bookings per GM, Voucher Summary.</li>
+</ul>
+</div>
+<div class="sub"><h3>What the payment words mean</h3>
+<ul>
+<li><b>Paid in full</b>: nothing left to pay. <b>Paid by voucher</b>: a gift voucher covered it all.</li>
+<li><b>Deposit paid</b>: only the deposit is in. The Owing column shows the rest.</li>
+<li><b>Part paid</b>: more than the deposit, or some of the group have paid.</li>
+<li><b>Not paid yet</b>: nothing recorded, and the game is today or later. <b>No payment recorded</b> is the same for a game that's been.</li>
+<li><b>Invoice sent, not paid</b>: waiting on an invoice.</li>
+<li><b>Booked</b>, <b>Played</b> and <b>Past game</b> (its day has gone, but nobody marked it as played) are about the game, not the money. (Reports used to say "confirmed", which only meant the booking was definite.)</li>
+<li><b>Card in person</b>: the customer picked "Card or eftpos in person" when booking. It used to say Stripe. No card payments are taken online.</li>
+</ul>
+</div>
+<div class="sub"><h3>Who to Chase</h3>
+<ul>
+<li>Every upcoming game and gift voucher with nothing paid, whatever dates are picked, with when they booked, what to ask for, how they said they'd pay, and their phone and email.</li>
+<li><b>Chase now</b>: booked 2 or more days ago, or playing today or tomorrow. <b>Just booked</b>: give them time. Invoices already sent are listed on their own at the end.</li>
+</ul>
+</div>
+<div class="sub"><h3>Everything about one booking</h3>
+<ul>
+<li>Tap a booking in Revenue Overview, Outstanding Balances, Who to Chase, Payment Methods, Bookings List or No-Shows &amp; Cancelled.</li>
+<li>It shows the price, extras and money off, when and how the deposit and the rest were paid (with bank reference and who recorded it), the voucher, the invoice and when it was sent, comments, emails, their other bookings, and what happened in order: players added or taken off, price changes, moves, gamemaster changes and who did it.</li>
+<li>Who changed what has been kept since 14 December 2026, and only owners see it. Changes before then weren't kept.</li>
+<li><b>For Xero</b>: says 182 Sales - Corporate when something on the booking shows a company or group (company name, Corporate tag, team building, or who the invoice is to), and what that was.</li>
+</ul>
+</div>
+<div class="sub"><h3>Products, occasions, no-shows</h3>
+<ul>
+<li>Products Sold is grouped by kind, like POS: Escape rooms, VR Hour, VR casual, Board games, Food &amp; drink and so on. Tap a kind to see its items, or Show every item. The total is the same as Revenue Overview's.</li>
+<li>Occasions: the charts leave out bookings with no occasion. They're still in the table.</li>
+<li>No-Shows &amp; Cancelled: show both, only no-shows or only cancelled. It says when they booked, when they cancelled and how long before the game, why, and how many times this customer has cancelled or not turned up. "About" means the exact date wasn't kept. Tap one with no reason to add it.</li>
+<li>Bookings List: Corporate only shows just the corporate ones, and the CSV has the Xero account beside them.</li>
 </ul>
 </div>
 </section>
@@ -630,6 +664,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>btb_help.js: the ? button that opens this guide at the right section.</li>
 <li>invoice_render.js + invoice_letterhead.png: tax invoice layout.</li>
 <li>sw.js + manifest.json: installable app and phone notifications (VAPID keys are Supabase secrets).</li>
+<li>btb_booking_details.js v1.0.0 (29 Dec 2026): everything about one booking in a box, on Reports. See Clearer reports.</li>
 <li>Error logger (copied into each page): sends uncaught errors to error_logs, shown in Settings › Errors (max 20 per page load).</li>
 </ul>
 </div>
@@ -783,6 +818,18 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>Control Room 34: text-gray-400/500 and faint purple made lighter on the dark background.</li>
 <li>deploy.sh writes app.htaccess into public_html/book/.htaccess too (same first-line rule), so customer pages are compressed and cached like /app/.</li>
 <li>Checked 21 Dec: all 29 pages load with no errors signed out, as an owner and as the front desk login (jsdom); front desk cash-up and POS Mark paid call the PIN functions; booking page Back passes 12 checks.</li>
+</ul>
+</div>
+<div class="sub"><h3>Clearer reports (29 Dec 2026, reports 1.1.0, btb_booking_details.js 1.0.0, btb_app 16.21.0)</h3>
+<ul>
+<li>One set of money words: moneyState(b) in reports.html gives {label, badge, total, paid, owing}; bookingState(b) is where the booking is up to; paidHow(b) is how the money really came in. Every report uses these, so change words there. calcCollected() and the totals are unchanged.</li>
+<li>deposit_method 'stripe' is what booking_widget saves for "Card or eftpos in person". There is no Stripe connection anywhere. METHOD_LABELS in reports.html shows it as "Card in person". POS and the calendar still say Stripe.</li>
+<li>Loading: loadData(from, to, fails) returns a parcel and useData() puts it in place. loadAndRender() numbers each load (loadSeq) and drops any that isn't the newest. Before this, a slow This month could finish after a quick Today and put the wrong figures under the lit button. refreshReports() is the quiet refresh (every minute while visible, and on focus): it redraws only if something changed, and a failed quiet refresh changes nothing.</li>
+<li>Who to Chase: chaseList(), from upcomingRows (status confirmed, today on, whatever dates are picked) and allVouchers (requested or active, not paid, not a giveaway). CHASE_AFTER_DAYS = 2.</li>
+<li>corporateOf(b) returns {why, name} or null: company on the client, "Company:" or "School:" in the booking note, invoice request, invoice bill_to, Corporate tag, or a company/team building occasion. realCompany() throws out phone numbers, n/a and the customer's own name.</li>
+<li>Products: productKinds(). Extras (money off, money added) on a shop sale go with the kind when the sale has one kind, else "Extras and money off"; they never count as items sold. A booking counts once under its game's kind (gameKind()), less its paid extras, which go under their own kind through productId. The total always equals Revenue Overview's.</li>
+<li>btb_booking_details.js: btbStory.open(id) opens the box on any row with data-bk. It reads game_bookings, activity_log, invoices, client_interactions, staff and waivers. changeLines() turns one activity_log row into plain words (timers and photos are left out). activity_log is owners only (RLS) and began 14 Dec 2026, so for older bookings it falls back to payments[].at, deposit_paid_at and addons[].at.</li>
+<li>Why a booking was cancelled is a staff comment starting "Cancelled because: ", written by the calendar's Cancel booking box (btb_app) or Save reason in the details box. cancelInfo() also reads the older notes (cal.com, time requests, group requests, abandoned). With no log entry the cancel date is updated_at, shown as "About".</li>
 </ul>
 </div>
 <div class="sub"><h3>Voucher code checks (21 Dec 2026, Keren's Option A, btb-public v9, sql/2026-12-21_voucher_check_attempts.sql)</h3>

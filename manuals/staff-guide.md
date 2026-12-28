@@ -116,7 +116,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Call, Email, Customer details.
 - Email (from 26 Dec 2026): opens the same email box as the customer's page, over the calendar. It goes from Beyond the Box, not your own mail app, and is saved on the customer's page. Nothing is sent until you press Send email. If your login can't email customers, it says to ask Keren or Joolz.
 - Reschedule (date and time, with the clash warning). For The Cube it also shows the times that fit on the day you pick (28 Dec 2026).
-- Cancel booking (optionally emails the customer, noted on their client record).
+- Cancel booking (optionally emails the customer, noted on their client record). **Why?** is optional and only staff see it: it's kept in the staff comments and shows in Reports › No-Shows & Cancelled.
 - Change game / split rooms: change to another game (price recalculated), or split into two linked rooms with their own game, players and start time.
 - Add to this group: when a group wants something extra (like VR Hour after their game), this opens New booking for the same client and day, starting when their game ends, with the same players, a $0 deposit and no confirmation email (all can be changed). Pick what they're adding and save. Both bookings are linked, so POS shows one bill.
 - Edit details & prices (hire cards): each game's price, game master fee, travel, venue, drop-off/pick-up, extra charges.
@@ -322,9 +322,35 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Documents (owners): add, replace, archive, see who has read each one, ask to read again.
 
 ## Reports (owners and managers)
-- Date buttons: Today, This week, This month, ranges.
+- Date buttons: Today, This week, This month, Last month, This year, or your own dates. Under them it says which dates you're looking at and when the figures were read.
+- Reports keep themselves up to date: once a minute while open, and when you come back to the page (say, after taking a payment in POS). Refresh now does it straight away.
 - If part of a report doesn't load, a red banner says which part and that totals may be too low. Tap it to try again.
-- Revenue Overview (bookings, shop sales and gift vouchers), Outstanding Balances, Payment Methods, Products Sold (with Sales with comments), Bookings List, By Day of Week, By Time Slot, Occasions, No-Shows, Customer List, Booking Sources, Bookings per GM, Voucher Summary.
+- The reports: Revenue Overview (bookings, shop sales and gift vouchers), Outstanding Balances, Who to Chase, Payment Methods, Products Sold (with Sales with comments), Bookings List, By Day of Week, By Time Slot, Occasions, No-Shows & Cancelled, Customer List, Booking Sources, Bookings per GM, Voucher Summary.
+
+### What the payment words mean
+- **Paid in full**: nothing left to pay. **Paid by voucher**: a gift voucher covered it all.
+- **Deposit paid**: only the deposit is in. The Owing column shows the rest.
+- **Part paid**: more than the deposit, or some of the group have paid.
+- **Not paid yet**: nothing recorded, and the game is today or later. **No payment recorded** is the same for a game that's been.
+- **Invoice sent, not paid**: waiting on an invoice.
+- **Booked**, **Played** and **Past game** (its day has gone, but nobody marked it as played) are about the game, not the money. (Reports used to say "confirmed", which only meant the booking was definite.)
+- **Card in person**: the customer picked "Card or eftpos in person" when booking. It used to say Stripe. No card payments are taken online.
+
+### Who to Chase
+- Every upcoming game and gift voucher with nothing paid, whatever dates are picked, with when they booked, what to ask for, how they said they'd pay, and their phone and email.
+- **Chase now**: booked 2 or more days ago, or playing today or tomorrow. **Just booked**: give them time. Invoices already sent are listed on their own at the end.
+
+### Everything about one booking
+- Tap a booking in Revenue Overview, Outstanding Balances, Who to Chase, Payment Methods, Bookings List or No-Shows & Cancelled.
+- It shows the price, extras and money off, when and how the deposit and the rest were paid (with bank reference and who recorded it), the voucher, the invoice and when it was sent, comments, emails, their other bookings, and what happened in order: players added or taken off, price changes, moves, gamemaster changes and who did it.
+- Who changed what has been kept since 14 December 2026, and only owners see it. Changes before then weren't kept.
+- **For Xero**: says 182 Sales - Corporate when something on the booking shows a company or group (company name, Corporate tag, team building, or who the invoice is to), and what that was.
+
+### Products, occasions, no-shows
+- Products Sold is grouped by kind, like POS: Escape rooms, VR Hour, VR casual, Board games, Food & drink and so on. Tap a kind to see its items, or Show every item. The total is the same as Revenue Overview's.
+- Occasions: the charts leave out bookings with no occasion. They're still in the table.
+- No-Shows & Cancelled: show both, only no-shows or only cancelled. It says when they booked, when they cancelled and how long before the game, why, and how many times this customer has cancelled or not turned up. "About" means the exact date wasn't kept. Tap one with no reason to add it.
+- Bookings List: Corporate only shows just the corporate ones, and the CSV has the Xero account beside them.
 
 ## Invoices (admins and managers)
 - To do (customer invoice requests and drafts), Unpaid (with overdue), Paid, All.

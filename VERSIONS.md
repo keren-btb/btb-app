@@ -6,6 +6,18 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Clearer reports (29 Dec 2026)
+reports 1.1.0, btb_booking_details.js 1.0.0 (new), btb_app 16.21.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren's list: say deposit paid instead of confirmed, Paid when it's all paid, who hasn't paid and when they booked, no Stripe, less space between columns, products grouped like POS, corporate, tap a booking for everything about it, occasions without "no occasion", no-shows apart from cancelled, why it was cancelled.
+- Every report uses the same money words, with Price, Paid and Owing side by side. "Confirmed" only ever meant the booking was definite.
+- New Who to Chase: upcoming games and vouchers with nothing paid, split into Chase now, Just booked and Invoice sent.
+- "Stripe" shows as "Card in person", which is what customers picked on the booking page.
+- Date buttons: a slow load could finish after the next press and show the wrong dates. Only the newest press counts now, and the page says which dates it's showing.
+- Reports refresh by themselves, so a payment taken in POS shows without a reload.
+- Products Sold: grouped by kind, closed to start with, with bookings and vouchers in, so it adds up to Revenue Overview.
+- Calendar: Cancel booking has an optional Why? box.
+- Outstanding Balances' Deposit column is now a badge beside the amount collected, and Payment Methods' booking number column is now the game date (tap the row to open the booking). Nothing else removed. No database change.
+
 ## More than one answer can raise an issue (29 Dec 2026)
 task_hub 2.26.0, btb_checklist_file.js 1.1.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren's upload was refused because a step had two answers under Raise an issue ("Reprint clue, something else"). Now a dropdown can raise an issue on any number of its answers: commas between them in Excel, a tick for each in the checklist editor.
