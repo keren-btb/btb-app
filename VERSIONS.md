@@ -9,7 +9,7 @@ Newest entry per file goes at the top of that file's list.
 ## Website prices say "From" (28 Dec 2026)
 live-site/assets/index-UCO9uSpO.js, live-site/README.txt, site_rooms 1.0.9, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "website needs to say prices FROM 35 per person".
-- Room cards on the website say "From $35 per person" (was "$35 pp"), and The Cube "From $37 per person". The room's details start with "From" too, and keep the prices for smaller groups.
+- Room cards on the website say "From $35 per person" (was "$35 pp"), and The Cube "From $37 per person". The room's details start with "From" too, and keep the prices for smaller groups. A price for one person says "1 player" (was "1 players").
 - Still worked out from the game's settings, so it follows a price change.
 - Website rooms in the app shows the same words.
 - VR prices are the same as before. The same change is needed in the website source before the next rebuild.

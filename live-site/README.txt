@@ -12,5 +12,5 @@ new-site/ is the test copy at /test/new-site/ (built with the default settings).
 2026-12-14: the booking box now loads /book/booking_widget.html (the new-look page, which replaced booking_widget_demo.html).
 In the website source, change the booking page base to /book/ and booking_widget_demo.html to booking_widget.html before rebuilding.
 (booking_widget_demo.html still forwards to booking_widget.html, so an old build keeps working.)
-2026-12-28: per-person prices say 'From' (room cards 'From $35 per person', room details 'From $35 per person (...)').
+2026-12-28: per-person prices say 'From' (room cards 'From $35 per person', room details 'From $35 per person (...)'), and a price for one says '1 player'.
 Changed in the built file assets/index-UCO9uSpO.js; make the same change where the website source works out priceShort and price before rebuilding.
