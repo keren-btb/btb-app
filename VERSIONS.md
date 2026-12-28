@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Rooms today says when a room is free (29 Dec 2026)
+btb_calendar_new.js 1.1.5
+- New calendar look, Rooms today: a room that needs a reset with a game booked before there's time for another game now reads 'Free after 12pm' (that game's end plus its reset), with 'Reset by 10:30am' under it. Before, it said 'Free after reset' when there were hours to go before the game, because it counted from now even before opening. The day starts at the opening time, or at the day's first booked game if that's earlier.
+- Staff and technical guides and Help updated. Nothing removed. No database change.
+
 ## Roster: tap a shift to change it (28 Dec 2026)
 staff_portal 2.16.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "Can I click on the shift to edit it", "Add tap to edit".

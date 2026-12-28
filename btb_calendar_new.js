@@ -1,3 +1,6 @@
+// btb_calendar_new.js v1.1.5 (29 Dec 2026, Keren): Rooms today says when a room is really free for another game. A room that
+// needs a reset with a game coming up before there's room for another reads 'Free after 12' (that game's end plus its reset),
+// counted from opening time when it's before opening, not 'Free after reset'. Nothing removed.
 // btb_calendar_new.js v1.1.4 (28 Dec 2026): Quick book lists the moved times for a game whose start times slide to fit (The Cube; btb_slide_times.js).
 // btb_calendar_new.js v1.1.3 (27 Dec 2026): the note about customers who may be in twice (btb_duplicates.js) shows at the top of this look too.
 // btb_calendar_new.js v1.1.2 (27 Dec 2026): the calendar isn't shown until its styles are in. On a slow connection it showed for a moment as a page of plain boxes.
@@ -20,7 +23,7 @@
 // - My view, the chosen buttons and which new bookings you've seen are kept per login on the device.
 (function(){
 if(window.__btbNew)return;window.__btbNew=true;
-const VERSION='1.1.4',LOOK='btb_look';
+const VERSION='1.1.5',LOOK='btb_look';
 let root=null,host=null,live=false;
 const $=i=>root.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -337,6 +340,16 @@ function timeHtml(all){
    ${busy.length?`<div class="busy"><h3>Not free at ${tm(T)}</h3><ul>${busy.map(({o,b})=>`<li><b>${esc(o.r.sn)}${b.reset||b.kind==='waitlist'?'':' - '+(b.staff.join(', ')||'no GM yet')}</b><span>${whyNot(b,T)}</span></li>`).join('')}</ul></div>`:''}`};
 }
 const tile=(r,c,s,x,e='')=>{if(!S.v.line2&&c==='ready'&&x){s=x;x=''}const all=[e,x].filter(Boolean).join(', '),l=[S.v.line2?e:'',x].filter(Boolean).join(', '),ln=l&&l[0].toUpperCase()+l.slice(1);return`<div class="room ${c}"><button class="face" data-a="room" data-v="${r.id}" aria-label="${esc(r.name)}. ${s}. ${all}"><span class="n">${esc(r.sn)}</span><span class="s">${s}</span>${ln?`<span class="x">${ln}</span>`:''}</button>${own()?'':`<button class="qb" data-a="quick" data-v="${r.id}" aria-label="Quick book ${esc(r.name)}"><i>${ic('plus',16)}</i></button>`}</div>`};
+/* v1.1.5: the first time today another game could start in this room: from now (or opening time, if it's earlier), after a
+   reset if the room needs one, then after each booked game here plus its reset. 'start' is that time if nothing is in the way */
+function freeFrom(r,list){
+  // the day starts at opening time, or at the day's first game if one is booked earlier (e.g. holiday mornings); nobody plays before
+  const oh=(bookingConfig.openingHours||[]).find(o=>+o.day===dt(TODAY).getDay()),first=Math.min(...flat(TODAY).filter(b=>b.kind==='booking'||b.kind==='hire').map(b=>b.t));
+  const op=Math.min(oh&&oh.open?mins(oh.open):Infinity,first);
+  const start=Math.max(NOW,isFinite(op)?op:0)+(dirtyR(r.id)?r.buf:0);let t=start;
+  for(const b of list.slice().sort((a,b)=>a.t-b.t))if(b.t+b.len+r.buf>t&&b.t<t+r.len+r.buf)t=b.t+b.len+r.buf;
+  return{t,start};
+}
 function roomNow(r){
   const td=S.day===TODAY,list=flat(S.day).filter(b=>b.room===r.id&&b.kind!=='waitlist').sort((a,b)=>a.t-b.t),isQ=b=>b.kind==='request'||b.kind==='timereq';
   const on=td&&list.find(b=>b.t<=NOW&&NOW<b.t+b.len&&!b.done&&!isQ(b)),next=list.find(b=>td?b.t>NOW:true),need=list.filter(b=>isQ(b)&&b.t>NOW),RESET=r.buf,shut=isShut(S.day);
@@ -346,8 +359,9 @@ function roomNow(r){
   if(td&&out&&out.t<=NOW&&NOW<out.t+out.len){c='out';s='Hired out';e=`Back ${tm(out.t+out.len)}`;x=pre('then',up.filter(b=>b!==out));k=out.t+out.len}
   else if(!td){if(list.length){c=S.day<TODAY?'done':'ready';s=list.length+(list.length>1?' games':' game');x=ts(list);k=list[0].t}else s=shut?'Closed':S.day<TODAY?'No games':'Free all day'}
   else if(on){c='on';s='Game on now';e='Ends '+tm(on.t+on.len);x=pre('then',up);k=on.t}
-  else if(dirtyR(r.id)){const tight=next&&NOW+RESET+r.len+RESET>next.t; // no room for another game before the next one, so don't call it free
-    c='fix';s=tight?'Reset by '+tm(next.t):own()?'Needs a reset':'Free after reset';x=tight?[isQ(next)?ask(next):'',pre('also',up.slice(1))].filter(Boolean).join(', '):nx;k=next?next.t:list.length?NOW:1900}
+  else if(dirtyR(r.id)){const ff=freeFrom(r,list),tight=ff.t>ff.start; // no room for another game before the next one, so don't call it free
+    // v1.1.5 (Keren): say when it IS free, e.g. 'Free after 12' for a 10:30 game and its reset (was 'Free after reset' or 'Reset by 10:30')
+    c='fix';s=own()?'Needs a reset':tight?'Free after '+tm(ff.t):'Free after reset';x=tight&&next?['Reset by '+tm(next.t),isQ(next)?ask(next):'',pre('also',up.slice(1))].filter(Boolean).join(', '):nx;k=next?next.t:list.length?NOW:1900}
   else if(need.length){c='gm';s=`${ts(need)} need${need.length>1?'':'s'} ${need.every(b=>b.kind==='timereq')?'an answer':'a GM'}`;x=pre('also',up.filter(b=>!isQ(b)));k=need[0].t}
   else if(next){c='ready';s='Ready';x=nx;k=next.t}
   else if(list.length){s=own()?'All done':'Free now';k=1500}
