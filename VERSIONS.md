@@ -6,14 +6,144 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
-## Today's line at the top of the website (29 Dec 2026)
-btb_open_today.js 1.0.0 (new), btb_today_line.js 1.0.0 (new), btb_app 16.20.0, booking_widget 1.8.16, staff_portal 2.17.0, live-site/assets/routes-WawdxrL4.js, live-site/README.txt, sql/2026-12-29_store_hours_line.sql (+ undo), help.html, manuals/staff-guide.md, manuals/technical-guide.md
+## Today's line at the top of the website (29 Dec 2026) — on main on Keren's "Put it live"
+btb_open_today.js 1.0.0 (new), btb_today_line.js 1.0.0 (new), btb_app 16.24.0, booking_widget 1.8.19, staff_portal 2.19.0, live-site/assets/routes-WawdxrL4.js, live-site/README.txt, sql/2026-12-29_store_hours_line.sql (+ undo), help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "could we say at top that we are open today and the hours", "I love that it can update itself daily too", "Choice 1. Option B with a small date in bottom RH corner", "Tick box only".
 - A teal box under the "home of curious minds" line, with today's online booking times, the store hours and a small date. It works itself out each day.
 - Settings > Website wording > Today's line: on or off, the words, own words for one day, and store hours by hand for any of the next 7 days. It starts off.
 - Every shift has a tick, "Store open when no games are on", already ticked.
 - Saving Website wording now changes only the website words and Today's line, on top of the settings as they are at that moment.
-- Database: one new column (assigned_shifts.store_open) and one new function (public_store_hours). Run the SQL before these files go live. Nothing removed.
+- Database: one new column (assigned_shifts.store_open) and one new function (public_store_hours). Live in the database (29 Dec). In a shared game, each person is only away from the store for their own part. Nothing removed.
+
+## Two email addresses for one client (29 Dec 2026)
+btb_app 16.23.1, clients 1.5.45, clients_mobile 1.3.38, client_profile 1.1.13, invoices 1.8.11, reports 1.2.1, btb_calendar_new 1.2.1, btb_email_check.js 1.1.0, btb_email_box.js 1.2.0, btb_duplicates.js 1.1.0, edge function btb-inbound-email v14, sql/2026-12-29_second_email.sql (run before the pages go up), help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "I maybe need to have a couple of email addresses for people. Because there's a few clients like that." A customer booked with one address and wrote from another, and the app made an "Unknown" client.
+- Second email box on the client's Profile and in New client. Emails, website bookings and staff bookings from either address land on the same client. Search finds either.
+- The Email box asks which address to send to, and Reply goes back to the one they wrote from. Emails the app sends by itself go to the first one.
+- A merge keeps both addresses. Before, one went in the notes.
+- Someone new who writes in is added with the name on their email, not "Unknown", when there is one. Two clients with the same address no longer make a third.
+- Nothing removed. The old pages keep working with the new database.
+
+## Front desk shows bookings with no internet (29 Dec 2026) — on main on Keren's "Put it live"
+front_desk 1.18.0, btb_fd_offline.js 1.0.0 (new), front_desk_sw.js 1.0.0 (new), btb_nav.js 1.2.1, help.html, manuals/staff-guide.md, manuals/technical-guide.md. No database change.
+- Keren said yes to the front desk screen keeping its own copy of the next 7 days, to show staff when it can't connect.
+- The screen opens and shows today and the next 7 days with no internet, no website or no database, also after a restart. A yellow bar says when they were saved.
+- Buttons that need the internet say so and save nothing. Signing out with no connection asks first.
+- Only the front desk login keeps a copy. No surnames, phone numbers, emails or addresses are saved. Signing out clears it.
+- Fixed: the front desk signed itself out if the database answered with an outage page.
+- Nothing removed.
+
+## POS smaller on a phone, and no help button over Pay (29 Dec 2026)
+pos 1.14.0, btb_help.js 1.2.0, btb_nav.js 1.2.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "The help button probably doesn't need to be on POS and it is over pay button. I think things could also be a little smaller in general".
+- The ? button is off POS. Help on POS is More > Help, which opens at the POS part of the guide. Every other page keeps its ? button.
+- Phones only (600px wide or less): smaller words, boxes and buttons on POS home, the sell screen, This sale and the pay screens. "← Home", the search hint and the voucher Apply button are no longer cut off when the phone uses bigger text.
+- Every screen size: in a long list, a product with a long name gets a taller tile, so its price stays inside it.
+- Apart from that, computers, tablets and the front desk screen look the same. No database change.
+
+## Staff guide: closed days, backup booking form, where the PIN is asked (29 Dec 2026) — on main on Keren's yes
+manuals/staff-guide.md, manuals/technical-guide.md, help.html (no page or database changed)
+- Keren said yes (29 Dec, on a call) to adding the 3 missing points from the 23 Dec overnight check: how to add a closed day in Booking Config, what the booking page's backup request form does when the app is down and where it goes, and one full list of where the staff PIN is asked for.
+- Also (Keren, on the same call): "If the app won't load" in Getting started: try the backup copy at btb-app.pages.dev/test/ first, then paper with name and number and Keren calls back. Technical guide: the Cloudflare Pages backup copy.
+
+## To-do jobs easy to see, tick and add (29 Dec 2026)
+btb_app 16.23.0, front_desk 1.17.0, task_hub 2.28.0, staff_portal 2.18.0, btb_todo_jobs.js 1.0.0 (new), help.html, manuals/staff-guide.md, manuals/technical-guide.md. No database change.
+- Keren: "make sure that any todo jobs are easily accessable from the app and front desk for Dean, Sean and James", and "I need to be able to put a job easily, quickly onto Task Hub. And get the boys to see it and do it."
+- Staff logins: a Jobs to do box at the top of the calendar (both looks) to tick or claim, a red number on Tasks, and the jobs at the top of Task Hub on a phone. Owners' calendars are unchanged.
+- Front desk: To-do jobs list on the main screen with I'm doing it and Done. Jobs with no date show; before they were only counted as "not due yet". The POS buttons are a little shorter on low screens while there are jobs.
+- Task Hub: Add a job box with day buttons, who it's for, and Add for staff / Add for owners only in place of the Owners only tick box, which started ticked. Giving a job to someone who isn't an owner turns Owners only off, because they could never see it.
+- To-dos given to you count in Given to you. Ticking at the front desk checks the job is still open first.
+- Nothing removed.
+
+## Shared games, training by part, and booking online with a shared game master (29 Dec 2026)
+btb_app 16.22.0, btb_calendar_new 1.2.0, staff_portal 2.17.0, front_desk 1.16.0, control_room 36, booking_widget 1.8.18, btb_gm_parts.js 1.0.0 (new), sql/2026-12-29_shared_games.sql (run before the pages go up), help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: two game masters each doing part of a game. With two or more ticked, choose who does the welcome, the room and the debrief, and who takes over the room and when. Calendar (both looks) shows three boxes, her pick (option B); front desk, Control Room, Today's bookings and the roster say it in words.
+- The roster and owners' own shifts count each person only for their own part.
+- Training: Can do alone (Welcome, Room, Debrief) on every escape room, with who set it and when.
+- Online booking: a time opens when someone rostered on can run the room and an owner is there with another room and can do the welcome.
+- Nothing removed. A game with no parts chosen works as before.
+
+## Who Owes Money (29 Dec 2026)
+reports 1.2.0, btb_booking_details.js 1.0.1, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren chose Option A: Outstanding Balances and Who to Chase are one report, Who Owes Money, with everyone who owes in groups. Upcoming games with a deposit paid were on neither before.
+- Keren: "on the who to chase, can i have a tickbox to say no deposit expected, full amount on day". Ticked bookings move to their own group and the front desk stops counting them as a deposit owed. A staff comment says who ticked it. Untick to undo. Games with an invoice have it too.
+- Invoiced games show the invoice's amount and number (the deposit before, which was misleading).
+- A blank deposit shows the usual one, the same as the front desk (it said the full price before).
+- Moved, not removed: how many bookings are paid in full for the dates picked is on Revenue Overview, beside Collected.
+
+## Clearer reports (29 Dec 2026)
+reports 1.1.0, btb_booking_details.js 1.0.0 (new), btb_app 16.21.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren's list: say deposit paid instead of confirmed, Paid when it's all paid, who hasn't paid and when they booked, no Stripe, less space between columns, products grouped like POS, corporate, tap a booking for everything about it, occasions without "no occasion", no-shows apart from cancelled, why it was cancelled.
+- Every report uses the same money words, with Price, Paid and Owing side by side. "Confirmed" only ever meant the booking was definite.
+- New Who to Chase: upcoming games and vouchers with nothing paid, split into Chase now, Just booked and Invoice sent.
+- "Stripe" shows as "Card in person", which is what customers picked on the booking page.
+- Date buttons: a slow load could finish after the next press and show the wrong dates. Only the newest press counts now, and the page says which dates it's showing.
+- Reports refresh by themselves, so a payment taken in POS shows without a reload.
+- Products Sold: grouped by kind, closed to start with, with bookings and vouchers in, so it adds up to Revenue Overview.
+- Calendar: Cancel booking has an optional Why? box.
+- Outstanding Balances' Deposit column is now a badge beside the amount collected, and Payment Methods' booking number column is now the game date (tap the row to open the booking). Nothing else removed. No database change.
+
+## More than one answer can raise an issue (29 Dec 2026)
+task_hub 2.26.0, btb_checklist_file.js 1.1.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren's upload was refused because a step had two answers under Raise an issue ("Reprint clue, something else"). Now a dropdown can raise an issue on any number of its answers: commas between them in Excel, a tick for each in the checklist editor.
+- Lists saved with one answer work as before.
+- Skip questions & confirm done asks only the maintenance questions (where Yes raises an issue). Before, it asked every step that could raise an issue. An answer already given that raises an issue still shows there, and is still reported.
+- Nothing removed. No database change.
+
+## Skip questions takes who did it from your login (29 Dec 2026)
+task_hub 2.25.0, btb_app 16.20.2
+- Skip questions & confirm done says 'Done by <your name>' from your login, with a box to write a name if someone else did it. The front desk's shared login has no one person behind it, so it must write a name.
+- A written name shows wherever the app shows who finished a list: Task Hub's rooms, Done today, History, the record and the History download, and the calendar's ✓ tags.
+- 'Who did these?' (taken as done) still picks from the staff list. Nothing removed. No database change.
+
+## Upload from Excel: no more false "didn't go in" (29 Dec 2026)
+task_hub 2.24.1, btb_checklist_file.js 1.0.1
+- Keren's first upload said "Saved, but 1 change didn't go in", but everything had been saved. A step moved up past one that was switched off was counted as still to do.
+- Switched-off steps no longer count towards the order, so the message shows only if something really wasn't saved. Uploading the same file again now finds nothing left.
+- Nothing removed. No database change. No checklist is changed by this.
+
+## Checklists in Excel (29 Dec 2026)
+task_hub 2.24.0, btb_checklist_file.js 1.0.0 (new), help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "can you give me a spreadsheet download of all checklists so I can edit in that format and reupload?", "Is this able to be part of the app as well?"
+- Task Hub > Checklists: Download to Excel (every checklist in one file, a tab for each room) and Upload from Excel. The upload shows what will be added, changed, moved and switched off, and saves only after Save these changes.
+- An item missing from the file is asked about and stays as it is unless ticked. Items are switched off, never deleted. A change made in the app after the download is kept, or shown if the file changes the same thing.
+- Same people as the Checklists page (admins, managers, and logins ticked to edit checklists). Import from Excel inside one checklist is unchanged. Nothing removed. No database change.
+
+## The Cube: one person can play, for the price of two (29 Dec 2026)
+btb-booking-confirmation 1.12.1, booking_widget 1.8.17, booking_widget_classic 1.7.85, sql/2026-12-29_cube_one_person_faqs.sql
+- Keren: one person can play The Cube, for $100. The confirmation email, the booking policy and two website answers now say so.
+- Nothing removed. Prices are unchanged.
+
+## Roster: no more double shifts (29 Dec 2026)
+staff_portal 2.16.1, sql/2026-12-29_owner_shifts_fit.sql, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Create shift, and giving an open shift to someone, no longer put a second shift on top of one that person already has. The app says which shift to change instead.
+- An owner's shift made from their bookings is fitted around a shift typed for the same time, instead of both staying.
+- A game the typed shift covers no longer adds a small extra shift for the reset time (it used to add 8:00 to 8:15 PM after a 4 to 8 PM shift with a 6:30 Cube).
+- Nothing removed. Database change: yes, with an undo file.
+
+## The Cube's smallest charge is for 2 players (29 Dec 2026)
+btb-booking-confirmation 1.12.0, booking_widget 1.8.16, booking_widget_classic 1.7.84, sql/2026-12-29_cube_words_faqs.sql
+- Keren: the app's price for The Cube is right ($100 for two, $120 for three), so the words change.
+- Confirmation email for The Cube: "down to a minimum of 2 players for The Cube". Worked out from the game's own prices; every other game still says 3 players for one room.
+- Booking policy on the booking page, and two website answers, say the same.
+- Nothing removed. Prices are unchanged.
+
+## New look reaches phones (29 Dec 2026)
+btb_app 16.20.1
+- btb_app.html now asks for btb_calendar_new.js and btb_calendar_new.css with ?v=1.1.5 (it still said 1.1.4), so phones that had the old new-look file load the new one, with Rooms today's 'Free after 12pm'. Nothing else changed.
+
+## Reset and set-up taken as done once the game starts, Skip questions & confirm done (29 Dec 2026)
+task_hub 2.23.0, btb_app 16.20.0, front_desk 1.15.0
+- Keren's rules (29 Dec): a reset or set-up not ticked when the room's next game starts (timer started, or start time passed) is taken as done, because the game couldn't start without it. Task Hub lists it under 'Who did these?' to record who did it and answer the maintenance question.
+- A shut down is never taken as done, and an earlier day's one now stays open until it's ticked (it used to be closed as skipped). No shut down between back-to-back games (next game within 30 minutes), as before.
+- Every room checklist (set-up, reset, shut down) has 'Skip questions & confirm done': who did it, the maintenance question and a note.
+- Calendar and front desk: a game that has started no longer shows Not reset or Not set up.
+- Quick reset, Full checklist, Stop here and Carry on are all kept. Nothing removed. No database change.
+
+## Rooms today says when a room is free (29 Dec 2026)
+btb_calendar_new.js 1.1.5
+- New calendar look, Rooms today: a room that needs a reset with a game booked before there's time for another game now reads 'Free after 12pm' (that game's end plus its reset), with 'Reset by 10:30am' under it. Before, it said 'Free after reset' when there were hours to go before the game, because it counted from now even before opening. The day starts at the opening time, or at the day's first booked game if that's earlier.
+- Staff and technical guides and Help updated. Nothing removed. No database change.
 
 ## Roster: tap a shift to change it (28 Dec 2026)
 staff_portal 2.16.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
@@ -521,6 +651,7 @@ Keren's Options A and B, after a group added VR Hour and the quick fix made a se
 - help.html / manuals/staff-guide.md: New booking, Package, ⋯ menu and Front desk sections say how to use both.
 
 ## BtB Android app with home screen widgets (2026-12-15)
+- android/ v1.6.0 (29 Dec 2026): Keren's widget stuck at 10:22am all day, still saying "in 7 min". No countdown any more: the next game shows its start time and when it was checked, always with the day. An amber OUT OF DATE bar after an hour without an update or on a new day; tap it to update. The round arrow opens a small "Updating BtB…" box that says if it couldn't. Android's own half-hourly redraw is a second way to notice and catch up. Widget sign-in has a Phone check (last try, battery setting). Staff and technical guides updated.
 - android/ v1.3.0 (build 9): new 'BtB all in one' widget (next game bar, 4 Needs you tiles in a row, today's shifts and bookings, Quick open buttons) so Keren doesn't have to fit 4 widgets together. Bigger text in every widget (about a quarter bigger). The 4 separate widgets stay.
 - android/ v1.2.0 (build 8): its own app icon, Keren's pick Option C (white, navy BtB, teal and orange tiles), so it looks different from the teal BtB Staff web app icon. Name under the icon stays 'BtB'.
 - android/ v1.1.0 (build 7): looks closer to the mockup after Keren tried build 6. Quick open has drawn navy line icons (res/drawable) instead of emoji. Needs you and Next game headers show just the title (no time or ↻; Today at BtB keeps them). Needs you tiles size their text to the room they have, so 'due', 'requests', 'messages' and 'jobs' aren't cut off on small widgets.

@@ -1,4 +1,5 @@
-// btb_duplicates.js v1.0.0 (27 Dec 2026): customers who may be in Clients twice. Keren picked it on 27 Dec 2026.
+// btb_duplicates.js v1.1.0 (29 Dec 2026): a merge keeps both email addresses, the one picked first and the other second.
+// v1.0.0 (27 Dec 2026): customers who may be in Clients twice. Keren picked it on 27 Dec 2026.
 // Casual game masters add each booking as a new customer (the app doesn't tell them who is already in Clients). When an
 // owner opens the BtB App or Clients, a bar at the top says how many customers may be in twice. Check shows the two
 // records next to each other: Merge, Not the same person, or Skip. A merge can be undone for 30 days.
@@ -95,6 +96,11 @@
   const val = (c, f) => (f === 'name' ? nameOf(c) : String(c[f] || '').trim());
   const digits = (p) => String(p || '').replace(/^\s*(\+\s*64|0064)\s*\(?0?\)?/, '0').replace(/\D/g, '');
   const same = (f, a, b) => (f === 'phone' ? digits(a) === digits(b) : a.toLowerCase() === b.toLowerCase());
+  // the addresses the merged customer has, in order: the picked one, then the others (two are kept as addresses, any more go in the notes)
+  function mails(p) {
+    const out = []; [takes.email === 'two' && val(p.two, 'email') || val(p.one, 'email'), val(p.one, 'email'), val(p.two, 'email'), val(p.one, 'email2'), val(p.two, 'email2')]
+      .forEach((m) => { if (m && !out.some((x) => x.toLowerCase() === m.toLowerCase())) out.push(m); }); return out;
+  }
   function choice(p) { // which details differ (both filled in, so one has to be picked)
     return FIELDS.filter(([f]) => { const a = val(p.one, f), b = val(p.two, f); return a && b && !same(f, a, b); }).map(([f]) => f);
   }
@@ -102,9 +108,10 @@
     const side = which === 'one' ? 'one' : 'two';
     const rows = FIELDS.map(([f, label]) => {
       const v = val(c, f); if (!v) return f === 'company' ? '' : '<div class="bdu-same"><b>' + label + '</b>None</div>';
-      if (!diff.includes(f)) return '<div class="bdu-same"><b>' + label + '</b>' + esc(v) + '</div>';
+      const more = f === 'email' && c.email2 ? '<div class="bdu-same"><b>Second email</b>' + esc(c.email2) + '</div>' : '';
+      if (!diff.includes(f)) return '<div class="bdu-same"><b>' + label + '</b>' + esc(v) + '</div>' + more;
       const picked = (takes[f] || 'one') === side;
-      return '<label class="bdu-pick' + (picked ? ' on' : '') + '"><input type="radio" data-no-unsaved name="bdu_' + f + '" value="' + side + '"' + (picked ? ' checked' : '') + '><span><b>' + label + '</b>' + esc(v) + '</span></label>';
+      return '<label class="bdu-pick' + (picked ? ' on' : '') + '"><input type="radio" data-no-unsaved name="bdu_' + f + '" value="' + side + '"' + (picked ? ' checked' : '') + '><span><b>' + label + '</b>' + esc(v) + '</span></label>' + more;
     }).join('');
     const got = [c.games ? many(c.games, 'booking') : 'No bookings', c.messages ? many(c.messages, 'message or note', 'messages and notes') : '', c.vouchers ? many(c.vouchers, 'voucher') : '', c.invoices ? many(c.invoices, 'invoice') : '', c.wishlist ? many(c.wishlist, 'wishlist entry', 'wishlist entries') : ''].filter(Boolean).join(', ');
     const bk = (c.bookings || []).map((b) => '<div>' + esc(day(b.date)) + ': ' + esc(b.game || 'A game') + (b.status && !/^(confirmed|completed)$/.test(b.status) ? ' (' + esc(String(b.status).replace(/_/g, ' ')) + ')' : '') + '</div>').join('');
@@ -143,10 +150,10 @@
   // the last look before the two become one
   function sure(p, diff) {
     const get = (f) => { const a = val(p.one, f), b = val(p.two, f); return f === 'name' && !diff.includes(f) ? a : (takes[f] === 'two' && b) || a || b; };
-    const lost = diff.map((f) => [f, takes[f] === 'two' ? val(p.one, f) : val(p.two, f)]);
+    const em = mails(p), lost = diff.filter((f) => f !== 'email').map((f) => [f, takes[f] === 'two' ? val(p.one, f) : val(p.two, f)]).concat(em.slice(2).map((m) => ['email', m]));
     const sum = (k, one, more) => { const n = (p.one[k] || 0) + (p.two[k] || 0); return n ? many(n, one, more) : ''; };
     const got = [sum('games', 'booking'), sum('messages', 'message or note', 'messages and notes'), sum('vouchers', 'voucher'), sum('invoices', 'invoice'), sum('wishlist', 'wishlist entry', 'wishlist entries')].filter(Boolean).join(', ') || 'No bookings';
-    box('<h2>Merge these two into one customer?</h2><div class="bdu-sum"><b>' + esc(get('name')) + '</b><br>' + [get('phone'), get('email'), get('company')].filter(Boolean).map(esc).join('<br>') + '<br>' + got + '</div>'
+    box('<h2>Merge these two into one customer?</h2><div class="bdu-sum"><b>' + esc(get('name')) + '</b><br>' + [get('phone'), em[0], em[1] && em[1] + ' (second email)', get('company')].filter(Boolean).map(esc).join('<br>') + '<br>' + got + '</div>'
       + (lost.length ? '<p>Kept in the notes: ' + lost.map(([f, v]) => f + ' ' + esc(v)).join(', ') + '.</p>' : '') + '<p>The newer record goes away. You can undo this for 30 days.</p><div class="bdu-msg" role="alert"></div><div class="bdu-row">' + btn('back', 'Back', 1) + btn('yes', 'Yes, merge') + '</div>');
     on('back', () => draw(true));
     on('yes', () => act(async () => {

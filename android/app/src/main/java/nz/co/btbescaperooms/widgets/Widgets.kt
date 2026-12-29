@@ -1,8 +1,12 @@
 package nz.co.btbescaperooms.widgets
 
+import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -16,7 +20,6 @@ import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
@@ -40,10 +43,6 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
 
 // ---------------------------------------------------------------- shared pieces
 
@@ -52,12 +51,57 @@ private fun style(size: TextUnit, color: Color, weight: FontWeight = FontWeight.
 
 private fun num(n: Int) = if (n < 0) "–" else n.toString()
 
-private fun updatedText(s: Snapshot): String {
-    if (s.error != null) return s.error
-    if (s.updatedAt == 0L) return "Loading…"
-    val f = SimpleDateFormat("h:mma", Locale.ENGLISH)
-    f.timeZone = TimeZone.getTimeZone("Pacific/Auckland")
-    return f.format(Date(s.updatedAt)).lowercase()
+/** The saved data and the time of this drawing. Read again each time [Store.redraw] is called. */
+@Composable
+private fun savedNow(context: Context): Pair<Snapshot, Long> {
+    val change by Store.changes.collectAsState()
+    return remember(change) { Store.load(context) to System.currentTimeMillis() }
+}
+
+private fun updatedText(s: Snapshot, wide: Boolean): String = when {
+    s.updatedAt == 0L -> s.error ?: "Loading…"
+    wide -> "Updated ${s.asAt()}"
+    else -> s.asAt()
+}
+
+/** Whether the OUT OF DATE (or Couldn't update) bar is needed. */
+private fun needsBar(s: Snapshot, now: Long) = s.signedIn && s.updatedAt != 0L && (s.isOld(now) || s.error != null)
+
+/** Under a header: says the widget is out of date, how old it is, and updates it when tapped. */
+@Composable
+private fun OldBar(context: Context, snap: Snapshot, now: Long) {
+    if (!needsBar(snap, now)) return
+    val old = snap.isOld(now)
+    Column(
+        GlanceModifier.fillMaxWidth().background(if (old) Btb.AMBER_BG else Btb.CYAN_BG)
+            .padding(horizontal = 14.dp, vertical = 7.dp)
+            .clickable(actionStartActivity(Btb.refreshIntent(context)))
+    ) {
+        Text(
+            if (old) "OUT OF DATE" else "Couldn't update just now",
+            style = style(18.sp, Btb.INK, FontWeight.Bold), maxLines = 1
+        )
+        Text(
+            "This is from ${snap.asAt()}. Tap to update.",
+            style = style(15.sp, Btb.INK, FontWeight.Medium), maxLines = 2
+        )
+    }
+}
+
+/** For the small widgets, which have no room for the bar: the header itself turns amber. */
+@Composable
+private fun SmallHeader(context: Context, title: String, open: Intent, snap: Snapshot, now: Long) {
+    if (snap.signedIn && snap.updatedAt != 0L && snap.isOld(now)) {
+        Column(
+            GlanceModifier.fillMaxWidth().background(Btb.AMBER_BG).padding(horizontal = 14.dp, vertical = 2.dp)
+                .clickable(actionStartActivity(Btb.refreshIntent(context)))
+        ) {
+            Text("OUT OF DATE", style = style(15.sp, Btb.INK, FontWeight.Bold), maxLines = 1)
+            Text("${snap.asAt()}  ↻", style = style(13.sp, Btb.INK, FontWeight.Bold), maxLines = 1)
+        }
+    } else {
+        Header(context, title, open, snap, showUpdated = false)
+    }
 }
 
 @Composable
@@ -68,7 +112,7 @@ private fun Card(open: Intent, content: @Composable androidx.glance.layout.Colum
 }
 
 @Composable
-private fun Header(title: String, open: Intent, snap: Snapshot?, showUpdated: Boolean = true) {
+private fun Header(context: Context, title: String, open: Intent, snap: Snapshot?, showUpdated: Boolean = true) {
     Row(
         GlanceModifier.fillMaxWidth().background(Btb.TEAL).padding(horizontal = 14.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -78,9 +122,9 @@ private fun Header(title: String, open: Intent, snap: Snapshot?, showUpdated: Bo
             style = style(18.sp, Btb.NAVY, FontWeight.Bold), maxLines = 1
         )
         if (showUpdated && snap != null && snap.signedIn) {
-            Text(updatedText(snap), style = style(15.sp, Btb.NAVY, FontWeight.Medium), maxLines = 1)
+            Text(updatedText(snap, LocalSize.current.width >= 330.dp), style = style(15.sp, Btb.NAVY, FontWeight.Medium), maxLines = 1)
             Box(
-                GlanceModifier.padding(start = 8.dp).clickable(actionRunCallback<RefreshCallback>()),
+                GlanceModifier.padding(start = 8.dp).clickable(actionStartActivity(Btb.refreshIntent(context))),
                 contentAlignment = Alignment.Center
             ) {
                 Text("↻", style = style(24.sp, Btb.NAVY, FontWeight.Bold))
@@ -132,11 +176,11 @@ private sealed class TodayRow {
 }
 
 /** The rows of the Today list: shifts, then bookings. Used by Today at BtB and the all-in-one widget. */
-private fun todayRows(snap: Snapshot): List<TodayRow> {
+private fun todayRows(snap: Snapshot, now: Long): List<TodayRow> {
     val rows = ArrayList<TodayRow>()
     if (snap.updatedAt == 0L) {
         rows.add(TodayRow.Note(snap.error ?: "Loading…"))
-    } else if (!snap.isToday) {
+    } else if (!snap.isToday(now)) {
         rows.add(TodayRow.Note("Waiting for today's update…"))
     } else {
         rows.add(TodayRow.Label("SHIFTS"))
@@ -291,17 +335,20 @@ class TodayWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snap = Store.load(context)
-        provideContent { TodayContent(context, snap) }
+        provideContent {
+            val (snap, now) = savedNow(context)
+            TodayContent(context, snap, now)
+        }
     }
 
     @Composable
-    private fun TodayContent(context: Context, snap: Snapshot) {
+    private fun TodayContent(context: Context, snap: Snapshot, now: Long) {
         val home = Btb.pageIntent(Btb.PAGE_HOME)
         Card(home) {
-            Header("TODAY AT BtB", home, snap)
+            Header(context, "TODAY AT BtB", home, snap)
             if (!snap.signedIn) { SignInPrompt(context); return@Card }
-            val rows = todayRows(snap)
+            OldBar(context, snap, now)
+            val rows = todayRows(snap, now)
             LazyColumn(GlanceModifier.fillMaxSize().padding(horizontal = 14.dp)) {
                 items(rows) { row -> TodayRowView(row, home) }
             }
@@ -315,15 +362,17 @@ class NeedsYouWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snap = Store.load(context)
-        provideContent { NeedsContent(context, snap) }
+        provideContent {
+            val (snap, now) = savedNow(context)
+            NeedsContent(context, snap, now)
+        }
     }
 
     @Composable
-    private fun NeedsContent(context: Context, snap: Snapshot) {
+    private fun NeedsContent(context: Context, snap: Snapshot, now: Long) {
         val home = Btb.pageIntent(Btb.PAGE_HOME)
         Card(home) {
-            Header("NEEDS YOU", home, snap, showUpdated = false)
+            SmallHeader(context, "NEEDS YOU", home, snap, now)
             if (!snap.signedIn) { SignInPrompt(context); return@Card }
             // Room for each tile, so the number and both label lines fit (2x2 widgets are small on many phones).
             val tileHeight = (LocalSize.current.height - 42.dp - 18.dp) / 2
@@ -363,33 +412,45 @@ class NeedsYouWidget : GlanceAppWidget() {
 
 // ---------------------------------------------------------------- 3. Next game
 
+private fun noNextText(snap: Snapshot, now: Long): String = when {
+    snap.updatedAt == 0L -> "Loading…"
+    !snap.isToday(now) -> "Waiting for today's update…"
+    snap.isOld(now) -> "No more games in this list"
+    else -> "No more games today"
+}
+
 class NextGameWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snap = Store.load(context)
-        provideContent { NextContent(context, snap) }
+        provideContent {
+            val (snap, now) = savedNow(context)
+            NextContent(context, snap, now)
+        }
     }
 
     @Composable
-    private fun NextContent(context: Context, snap: Snapshot) {
+    private fun NextContent(context: Context, snap: Snapshot, now: Long) {
         val home = Btb.pageIntent(Btb.PAGE_HOME)
         Card(home) {
-            Header("NEXT GAME", home, snap, showUpdated = false)
+            SmallHeader(context, "NEXT GAME", home, snap, now)
             if (!snap.signedIn) { SignInPrompt(context); return@Card }
             val next = snap.nextGame()
             Column(
-                GlanceModifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 8.dp)
+                GlanceModifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 5.dp)
                     .clickable(actionStartActivity(home))
             ) {
+                // When it was checked, never a countdown: the phone can stop redrawing a widget, and "in 7 min"
+                // would then stay there. At the top, so a small widget never cuts it off.
+                val small = LocalSize.current.width < 210.dp
+                if (snap.updatedAt != 0L) {
+                    Text("as at ${snap.asAt()}", style = style(if (small) 14.sp else 16.sp, Btb.INK2, FontWeight.Medium), maxLines = 1)
+                }
                 if (next == null) {
-                    Text(
-                        if (snap.updatedAt == 0L) "Loading…" else "No more games today",
-                        style = style(19.sp, Btb.INK, FontWeight.Bold)
-                    )
+                    Text(noNextText(snap, now), style = style(19.sp, Btb.INK, FontWeight.Bold))
                     return@Column
                 }
-                Text(Btb.bookingTime(next.time), style = style(36.sp, Btb.INK, FontWeight.Bold), maxLines = 1)
+                Text(Btb.bookingTime(next.time), style = style(if (small) 27.sp else 36.sp, Btb.INK, FontWeight.Bold), maxLines = 1)
                 Text(next.game, style = style(19.sp, Btb.INK, FontWeight.Bold), maxLines = 1)
                 val line = listOfNotNull(
                     next.who.takeIf { it.isNotBlank() },
@@ -397,15 +458,6 @@ class NextGameWidget : GlanceAppWidget() {
                 ).joinToString(" · ")
                 if (line.isNotBlank()) Text(line, style = style(16.sp, Btb.INK2, FontWeight.Medium), maxLines = 1)
                 if (next.gms.isNotBlank()) Text("GM ${next.gms}", style = style(16.sp, Btb.INK2, FontWeight.Medium), maxLines = 1)
-                Spacer(GlanceModifier.defaultWeight())
-                if (next.time != null) {
-                    Box(
-                        GlanceModifier.fillMaxWidth().background(Btb.NAVY).cornerRadius(18.dp).padding(vertical = 6.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(Loader.untilText(next.time), style = style(16.sp, Btb.WHITE, FontWeight.Bold), maxLines = 1)
-                    }
-                }
             }
         }
     }
@@ -439,18 +491,21 @@ class AllInOneWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snap = Store.load(context)
-        provideContent { AllContent(context, snap) }
+        provideContent {
+            val (snap, now) = savedNow(context)
+            AllContent(context, snap, now)
+        }
     }
 
     @Composable
-    private fun AllContent(context: Context, snap: Snapshot) {
+    private fun AllContent(context: Context, snap: Snapshot, now: Long) {
         val home = Btb.pageIntent(Btb.PAGE_HOME)
         Card(home) {
-            Header("BtB TODAY", home, snap)
+            Header(context, "BtB TODAY", home, snap)
             if (!snap.signedIn) { SignInPrompt(context); return@Card }
+            OldBar(context, snap, now)
             Column(GlanceModifier.fillMaxWidth().defaultWeight().padding(horizontal = 10.dp, vertical = 8.dp)) {
-                NextBar(snap, home)
+                NextBar(snap, home, now)
                 Spacer(GlanceModifier.height(8.dp))
                 Row(GlanceModifier.fillMaxWidth().height(72.dp)) {
                     MiniTile(num(snap.depositsDue), "Deposits", Btb.AMBER_BG, Btb.AMBER_TX, Btb.PAGE_FRONT_DESK)
@@ -462,7 +517,7 @@ class AllInOneWidget : GlanceAppWidget() {
                     MiniTile(num(snap.jobs), "Jobs", Btb.PURPLE_BG, Btb.PURPLE_TX, Btb.PAGE_TASK_HUB)
                 }
                 LazyColumn(GlanceModifier.fillMaxWidth().defaultWeight().padding(horizontal = 4.dp)) {
-                    items(todayRows(snap)) { row -> TodayRowView(row, home) }
+                    items(todayRows(snap, now)) { row -> TodayRowView(row, home) }
                 }
                 Box(GlanceModifier.fillMaxWidth().height(1.dp).background(Btb.LINE)) {}
                 Row(GlanceModifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -473,28 +528,29 @@ class AllInOneWidget : GlanceAppWidget() {
     }
 
     @Composable
-    private fun NextBar(snap: Snapshot, home: Intent) {
-        val next = if (snap.updatedAt != 0L && snap.isToday) snap.nextGame() else null
+    private fun NextBar(snap: Snapshot, home: Intent, now: Long) {
+        val next = if (snap.updatedAt != 0L && snap.isToday(now)) snap.nextGame() else null
         Row(
             GlanceModifier.fillMaxWidth().background(Btb.NAVY).cornerRadius(14.dp)
                 .padding(horizontal = 12.dp, vertical = 8.dp).clickable(actionStartActivity(home)),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (next == null) {
-                Text(
-                    if (snap.updatedAt == 0L) "Loading…" else "No more games today",
-                    style = style(18.sp, Btb.WHITE, FontWeight.Bold), maxLines = 1
-                )
-            } else {
                 Column(GlanceModifier.defaultWeight()) {
-                    Text("NEXT GAME", style = style(13.sp, Btb.CYAN_BG, FontWeight.Bold), maxLines = 1)
+                    Text(noNextText(snap, now), style = style(18.sp, Btb.WHITE, FontWeight.Bold), maxLines = 1)
+                    if (snap.updatedAt != 0L) {
+                        Text("as at ${snap.asAt()}", style = style(14.sp, Btb.CYAN_BG, FontWeight.Bold), maxLines = 1)
+                    }
+                }
+            } else {
+                // The start time and when it was checked, never a countdown: the phone can stop redrawing a
+                // widget for hours, and "in 7 min" would then stay there.
+                Column(GlanceModifier.defaultWeight()) {
+                    Text("NEXT GAME, as at ${snap.asAt()}", style = style(14.sp, Btb.CYAN_BG, FontWeight.Bold), maxLines = 1)
                     Text(
                         "${Btb.bookingTime(next.time)}  ${next.game}",
                         style = style(19.sp, Btb.WHITE, FontWeight.Bold), maxLines = 1
                     )
-                }
-                if (next.time != null) {
-                    Text(Loader.untilText(next.time), style = style(16.sp, Btb.WHITE, FontWeight.Bold), maxLines = 1)
                 }
             }
         }
@@ -522,6 +578,18 @@ abstract class BtbReceiver : GlanceAppWidgetReceiver() {
         super.onEnabled(context)
         Sync.schedule(context)
         Sync.refreshNow(context)
+    }
+
+    /**
+     * Android itself asks for this every 30 minutes (updatePeriodMillis), separately from the 15-minute updates.
+     * So if those stop, the widget is still redrawn and can say OUT OF DATE, and another update is asked for.
+     */
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        Store.redraw()
+        super.onUpdate(context, appWidgetManager, appWidgetIds)
+        if (!Api.isSignedIn(context)) return
+        Sync.schedule(context)
+        if (System.currentTimeMillis() - Store.load(context).updatedAt > 20 * 60 * 1000L) Sync.catchUp(context)
     }
 }
 

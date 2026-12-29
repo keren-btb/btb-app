@@ -1,5 +1,8 @@
 // btb-booking-confirmation
-// BUILD VERSION: v1.11.0 — 2026-12-28
+// BUILD VERSION: v1.12.1 — 2026-12-29
+// v1.12.1 changes: for The Cube the same answer adds that one person can play it for the price of two.
+// v1.12.0 changes: 'Can I bring fewer people than I booked for?' says 2 players, not 3, for a game that costs less for two
+//   than for three (The Cube). It is worked out from the game's own prices. Every other email is unchanged.
 // v1.11.0 changes: HIRED-OUT GAMES (Keren: 'Fix the hire email'). A hired-out game no longer tells the customer to come to
 //   BtB, arrive 5 minutes early, or about room player limits. It shows the venue, how it gets there and back (with times),
 //   whether a game master is coming, and the play time note. A detail the booking doesn't have is left out. Time not agreed
@@ -52,7 +55,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
-const BUILD_VERSION = 'v1.11.0'
+const BUILD_VERSION = 'v1.12.1'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -266,7 +269,7 @@ const SIGN_OFF = `
 function buildEmailHtml(opts: {
   firstName: string; gameName: string; dateDisplay: string; timeDisplay: string; players: number;
   total: string; depositAmount: number; depositMethod: string | null; invoiceUrl?: string; inv?: InvInfo | null;
-  depositPaid?: boolean; playTime?: string; hireTime?: string; hire?: Record<string, any> | null;
+  depositPaid?: boolean; playTime?: string; hireTime?: string; hire?: Record<string, any> | null; twoPayLess?: boolean; oneCanPlay?: boolean;
 }): string {
   const greeting = opts.firstName ? `Hi ${esc(opts.firstName)},` : 'Hi there,'
   const deposit = formatMoney(opts.depositAmount)
@@ -331,7 +334,7 @@ ${opts.hire && opts.hire.venue_address ? `      <tr><td style="padding:4px 0;col
     <p style="font-size:14px;color:#374151;margin:0 0 12px">Yes, up to the room maximum — extra guests can pay individually.</p>
 
     <p style="font-size:14px;margin:0 0 4px"><strong>Can I bring fewer people than I booked for?</strong></p>
-    <p style="font-size:14px;color:#374151;margin:0 0 12px">Yes — we charge for the people who come on the day, down to a minimum of 3 players for one room.</p>`}
+    <p style="font-size:14px;color:#374151;margin:0 0 12px">Yes — we charge for the people who come on the day, down to a minimum of ${opts.twoPayLess ? `2 players for ${esc(opts.gameName)}${opts.oneCanPlay ? ' (one person can play it for the price of two)' : ''}` : '3 players for one room'}.</p>`}
     ${SIGN_OFF}
   </div>`
 }
@@ -502,7 +505,7 @@ Deno.serve(async (req) => {
     }
 
     const gameIds = [...new Set(members.map(m => m.game_id))]
-    const { data: gameRows } = await admin.from('games').select('id, duration, play_time_min, play_time_max').in('id', gameIds)
+    const { data: gameRows } = await admin.from('games').select('id, duration, play_time_min, play_time_max, pricing_preset_id').in('id', gameIds)
     const durations: Record<string, number> = {}
     for (const g of gameRows || []) durations[g.id] = g.duration || 60
     // v1.10.0: play time ranges, and the owners' note about the time for hired-out games
@@ -520,6 +523,20 @@ Deno.serve(async (req) => {
           if (note) hireTimes[id] = `${mins ? `Play time is about ${mins} minutes. ` : ''}${note}`
         }
       } catch (e) { console.error('Hire notes not read:', (e as Error).message) } // the email still goes without them
+    }
+
+    // v1.12.0: two players pay less than three for this game (The Cube), so its smallest charge is for 2, not 3
+    let twoPayLess = false, oneCanPlay = false // v1.12.1: one person can play, for what two pay
+    if (!isPackage && booking.play_location !== 'hire') {
+      try {
+        const { data: cfg } = await admin.from('settings').select('value').eq('key', 'btb_booking_config').maybeSingle()
+        const c = JSON.parse(cfg?.value || '{}')
+        const preset = (gameRows || []).find((x: Row) => x.id === booking.game_id)?.pricing_preset_id
+        const tiers = c.gamePriceTiers?.[booking.game_id] || (c.pricingPresets || []).find((x: Row) => x.id === preset)?.tiers
+        const price = (n: number) => { const t = (Array.isArray(tiers) ? tiers : []).find((x: Row) => n >= Number(x.min) && n <= Number(x.max)); return t ? n * Number(t.pp) : NaN }
+        twoPayLess = price(2) > 0 && price(2) < price(3)
+        oneCanPlay = twoPayLess && price(1) === price(2)
+      } catch (e) { console.error('Prices not read:', (e as Error).message) } // the email still goes, with the usual words
     }
 
     const dateDisplay = formatDate(booking.booking_date)
@@ -562,6 +579,8 @@ Deno.serve(async (req) => {
         playTime: playTimes[booking.game_id],
         hireTime: booking.play_location === 'hire' ? hireTimes[booking.game_id] : undefined,
         hire: booking.play_location === 'hire' ? booking : null,
+        twoPayLess,
+        oneCanPlay,
       })
       subject = '🔑 Your Beyond the Box booking is confirmed!'
       if (booking.play_location !== 'hire') invites.push(buildIcs({ uid: booking.id, gameName: booking.game_name, dateStr: booking.booking_date, startTime: booking.slot_time, durationMins: durations[booking.game_id] || 60, address: VENUE_ADDRESS }))

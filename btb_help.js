@@ -1,4 +1,7 @@
-// btb_help.js v1.1.0 — 2026-12-20: Help for owners only, for now (Keren: "At the moment can you make
+// btb_help.js v1.2.0 — 2026-12-29: no "?" button on POS, where it sat over Pay (Keren: "The help button probably doesn't
+// need to be on POS and it is over pay button"). On POS, help is More › Help, which opens at the POS part of the guide.
+// To leave the button off another page: add it to NO_BUTTON. To put it back on POS: take it out.
+// v1.1.0 — 2026-12-20: Help for owners only, for now (Keren: "At the moment can you make
 // the help pages only available to owners").
 //  - The small "?" button (bottom right of each staff page) only shows for owners.
 //  - On help.html this file locks the page: only a signed-in owner sees it; anyone else sees a
@@ -6,7 +9,7 @@
 //  - To open Help to all staff again: set OWNERS_ONLY = false below. That one line changes all three.
 // v1.0.0 — 2026-12-14: the small "?" button in the bottom-right corner of each staff page.
 // Tapping it opens the Help page (help.html) at the part of the guide about the page you're on.
-// To add it to a page: <script src="btb_help.js?v=1.1.0"></script> just before </body>.
+// To add it to a page: <script src="btb_help.js?v=1.2.0"></script> just before </body>.
 // To point a page at another part of the guide, change its line in SECTIONS (the names are the section ids in help.html).
 (function(){
   if (window.__btbHelp) return; window.__btbHelp = true;
@@ -25,9 +28,12 @@
   };
   // pages with a bar along the bottom: sit the button above it
   var RAISED = { 'staff_portal.html':1, 'task_hub.html':1 };
+  // pages with no "?" button: help is under More › Help instead (btb_nav.js), opening at this page's part of the guide
+  var NO_BUTTON = { 'pos.html':1 };
   var page = (location.pathname.split('/').pop() || '').toLowerCase();
   var sec = SECTIONS[page] || '';
   var isHelpPage = page === 'help.html';
+  if (NO_BUTTON[page]) window.BTB_HELP_HREF = 'help.html' + (sec ? '#' + sec : '');
 
   function session(){ try { return JSON.parse(localStorage.getItem('btb_staff_session') || 'null'); } catch (e) { return null; } }
   // Is the signed-in login an owner? true / false, or null when it can't be told (signed out, offline).
@@ -62,7 +68,7 @@
 
   // ---- the "?" button on staff pages ----
   function add(){
-    if (document.getElementById('btbHelpBtn')) return;
+    if (NO_BUTTON[page] || document.getElementById('btbHelpBtn')) return;
     var st = document.createElement('style');
     st.textContent = '#btbHelpBtn{position:fixed;right:12px;bottom:' + (RAISED[page] ? 78 : 12) + 'px;z-index:800;width:34px;height:34px;border-radius:50%;' +
       'background:#1a1035;color:#fff;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);font:800 18px/30px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;' +

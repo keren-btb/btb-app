@@ -1,4 +1,6 @@
-// btb_nav.js v1.1.0 — 27 Dec 2026 (v1.1.0: signing out also ends the login on the server; Keren: 2A)
+// btb_nav.js v1.2.1 — 29 Dec 2026 (signing out on any page also clears the front desk's saved bookings, see btb_fd_offline.js)
+// v1.2.0 — 29 Dec 2026 (on a page with no "?" button, POS for now, More › Help opens at that page's part of the guide)
+// v1.1.0 — 27 Dec 2026 (v1.1.0: signing out also ends the login on the server; Keren: 2A)
 // v1.0.1 — 20 Dec 2026 (More › Help only for owners while btb_help.js has OWNERS_ONLY = true)
 // v1.0.0 — 20 Dec 2026
 // Keren's Option C from the app review: the same tab bar along the bottom of every staff page.
@@ -45,6 +47,7 @@
   }
   Storage.prototype.removeItem = function (k) {
     try { if (this === store && k === KEY) endOnServer(store.getItem(KEY)); } catch (e) {}
+    try { if (this === store && k === KEY) orig.call(store, 'btb_fd_bookings'); } catch (e) {} // 29 Dec 2026: signing out on any page also clears the front desk's saved bookings (btb_fd_offline.js)
     return orig.apply(this, arguments);
   };
 })();
@@ -202,7 +205,7 @@ html.btbnav-on.bn-receipt_capture .savebar{bottom:var(--bn)!important;padding-bo
     }
     const items = MORE.filter(m => !m[3] || can(m[3]));
     sheet.innerHTML = `<div class="bm" role="dialog" aria-modal="true" aria-label="More pages"><div class="bm-t">More</div><div class="bm-g">`
-      + items.map(([href, ic, label, , pages]) => `<a href="${href}" class="${pages.includes(page) ? 'on' : ''}"><span class="bn-ic" aria-hidden="true">${ic}</span>${label}</a>`).join('')
+      + items.map(([href, ic, label, , pages]) => `<a href="${href === 'help.html' && window.BTB_HELP_HREF || href}" class="${pages.includes(page) ? 'on' : ''}"><span class="bn-ic" aria-hidden="true">${ic}</span>${label}</a>`).join('')
       + `</div><button type="button" class="bm-x">Close</button></div>`;
     sheet.classList.add('open');
   }

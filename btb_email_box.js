@@ -1,4 +1,5 @@
-/* btb_email_box.js v1.1.0 (28 Dec 2026): an address that looks wrong can be corrected in the box (btb_email_check.js), and a failed send
+/* btb_email_box.js v1.2.0 (29 Dec 2026): a client with two addresses has a To list to pick which one to send to.
+   v1.1.0 (28 Dec 2026): an address that looks wrong can be corrected in the box (btb_email_check.js), and a failed send
    says why and keeps the message. v1.0.0 (26 Dec 2026): the client page's email box, opened over the page you are on.
    Keren: "3dot menu and email on customer booking tries to open outlook but it needs to use the email in the profile via resend."
    btbEmail.open({clientId, email, name, bookingKey}) draws the box. Opening it never sends anything: only Send email does.
@@ -35,9 +36,17 @@
   const from = () => { const t = (templates || []).find(x => x.id === st.templateId); $('ebFrom').textContent = 'From: ' + (t ? `${t.from_name} <${t.from_email}>` : FROM); };
   const say = (t, c) => { const m = $('ebMsg'); if (m) { m.textContent = t; m.style.color = c || '#374151'; } };
   // correct the address here: saved on the customer's record, and the message stays as typed
-  const fixed = v => { if (!who) return; who.email = v; $('ebTo').textContent = 'To: ' + v; top(); if (who.onFixed) who.onFixed(who.clientId, v); };
-  const top = () => btbEmailCheck.fix($('ebToFix'), { email: who.email, clientId: who.clientId, then: fixed });
-  const again = (force, start) => btbEmailCheck.fix($('ebFix'), { email: who.email, clientId: who.clientId, force, start, title: force ? 'Check this email address' : '', reason: 'If it is wrong, correct it here.',
+  const fixed = v => { if (!who) return; const second = who.field === 'email2'; who.email = who[second ? 'second' : 'main'] = v; toLine(); top(); if (who.onFixed && !second) who.onFixed(who.clientId, v); };
+  const top = () => btbEmailCheck.fix($('ebToFix'), { email: who.email, field: who.field, clientId: who.clientId, then: fixed });
+  // the To line: a list when the client has two addresses
+  function toLine() {
+    const t = $('ebTo');
+    if (!who.second) { t.textContent = 'To: ' + who.email; return; }
+    t.innerHTML = `<label for="ebToPick">To:</label> <select class="form-select" id="ebToPick" style="margin-top:4px"><option value="email">${h(who.main)}</option><option value="email2">${h(who.second)}</option></select>`;
+    $('ebToPick').value = who.field;
+    $('ebToPick').onchange = e => { who.field = e.target.value; who.email = who.field === 'email2' ? who.second : who.main; $('ebFix').innerHTML = ''; $('ebFix')._ec = null; top(); };
+  }
+  const again = (force, start) => btbEmailCheck.fix($('ebFix'), { email: who.email, field: who.field, clientId: who.clientId, force, start, title: force ? 'Check this email address' : '', reason: 'If it is wrong, correct it here.',
     button: who.clientId ? 'Save address and send' : 'Send to this address', then: v => { fixed(v); if (box) send(); } });
   const first = () => (who && who.first) || 'there';
   const blank = () => { const body = `Hi ${first()},\n\n`; return { templateId: '', subject: SUBJECT, body, genBody: body, bookingKey: st.bookingKey, voucherKey: st.voucherKey }; };
@@ -67,6 +76,7 @@
     if (box) return;
     const mine = ++turn; back = document.activeElement; sending = false;
     who = { clientId: o.clientId || null, email: btbEmailCheck.clean(o.email), onFixed: o.onFixed, name: (o.name || '').trim(), first: (o.name || '').trim().split(/\s+/)[0] };
+    who.field = 'email'; who.main = who.email; who.second = '';
     st = { bookingKey: o.bookingKey }; st = blank();
     if (!$('ebCss')) { const c = document.createElement('style'); c.id = 'ebCss'; c.textContent = CSS; document.head.appendChild(c); }
     box = document.createElement('div'); box.id = 'btbEmailBox'; box.className = 'veil';
@@ -85,12 +95,13 @@
     document.addEventListener('keydown', key, true); $('ebTitle').focus({ preventScroll: true });
     attach(); if (who.clientId) BTBMail.refresh();
     // the profile's own name and email, in case the booking on the screen is out of date
-    if (who.clientId) fetch(`${SB_URL}/rest/v1/clients?id=eq.${encodeURIComponent(who.clientId)}&select=id,first_name,last_name,email`, { headers: H() }).then(r => r.ok ? r.json() : []).then(rows => {
+    if (who.clientId) fetch(`${SB_URL}/rest/v1/clients?id=eq.${encodeURIComponent(who.clientId)}&select=id,first_name,last_name,email,email2`, { headers: H() }).then(r => r.ok ? r.json() : []).then(rows => {
       const c = rows && rows[0]; if (!c || mine !== turn || !box || sending) return;
       const untouched = st.body === `Hi ${first()},\n\n`;
-      if (c.email) who.email = btbEmailCheck.clean(c.email);
+      if (c.email) who.email = who.main = btbEmailCheck.clean(c.email);
+      who.field = 'email'; who.second = c.email && c.email2 ? btbEmailCheck.clean(c.email2) : '';
       if (c.first_name) who.first = String(c.first_name).trim();
-      $('ebTo').textContent = 'To: ' + who.email; top();
+      toLine(); top();
       if (untouched && !st.templateId) { st.body = st.genBody = `Hi ${first()},\n\n`; $('ebBody').value = st.body; }
     }).catch(() => {});
     if (!templates) try { templates = await callEdgeFunction('list_enquiry_templates', {}, currentUser.token); } catch (e) { templates = null; if (mine === turn && box) say('The templates could not load. You can still write your own.', '#b45309'); }

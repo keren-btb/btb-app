@@ -1,11 +1,14 @@
 package nz.co.btbescaperooms.widgets
 
 import android.content.Context
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import org.json.JSONArray
 import org.json.JSONObject
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.ZonedDateTime
 
 data class Shift(val start: LocalTime?, val end: LocalTime?, val name: String, val standby: Boolean)
 
@@ -34,7 +37,16 @@ data class Snapshot(
     val jobs: Int,
     val error: String?,
 ) {
-    val isToday: Boolean get() = date == LocalDate.now(Btb.NZ).toString()
+    val isToday: Boolean get() = isToday(System.currentTimeMillis())
+
+    fun isToday(now: Long): Boolean = date == Instant.ofEpochMilli(now).atZone(Btb.NZ).toLocalDate().toString()
+
+    /** More than an hour since the last good update, or from another day: the widgets say OUT OF DATE. */
+    fun isOld(now: Long): Boolean =
+        updatedAt != 0L && (now - updatedAt >= OLD_AFTER_MS || updatedAt - now > OLD_AFTER_MS || !isToday(now))
+
+    /** "Tue 10:22am": always with the day, so it stays true even if the phone stops redrawing the widget. */
+    fun asAt(): String = Btb.dayTime(updatedAt)
 
     /** The next game today that hasn't started (or finished) yet. */
     fun nextGame(now: LocalTime = LocalTime.now(Btb.NZ)): Booking? =
@@ -62,6 +74,8 @@ data class Snapshot(
         .toString()
 
     companion object {
+        const val OLD_AFTER_MS = 60 * 60 * 1000L
+
         fun empty(signedIn: Boolean, error: String? = null) = Snapshot(
             signedIn, 0, "", false, emptyList(), emptyList(), -1, -1, -1, -1, error
         )
@@ -99,6 +113,12 @@ data class Snapshot(
 object Store {
     private const val PREFS = "btb_widgets"
 
+    /** Goes up by one whenever the widgets should read the saved data again. */
+    private val _changes = MutableStateFlow(0)
+    val changes: StateFlow<Int> = _changes
+
+    fun redraw() = _changes.update { it + 1 }
+
     fun load(context: Context): Snapshot {
         if (!Api.isSignedIn(context)) return Snapshot.empty(false)
         val s = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("snapshot", null)
@@ -112,10 +132,20 @@ object Store {
     }
 
     /** Keep the last good data, but note that this update failed. */
-    fun saveError(context: Context, message: String) {
+    fun saveError(context: Context, message: String, started: Long) {
         val old = load(context)
+        if (old.updatedAt >= started) return // another update got through while this one was failing
         save(context, old.copy(error = message))
     }
+
+    /** The last try, whether it worked or not: shown on the Widget sign-in screen. */
+    fun noteTry(context: Context, at: Long, how: String, result: String) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString("last_try", "${Btb.dayTime(at)}, $how: $result").apply()
+    }
+
+    fun lastTry(context: Context): String? =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("last_try", null)
 
     fun clear(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
@@ -314,16 +344,5 @@ object Loader {
     fun jobShowsToday(due: String?, remindDays: Long, today: LocalDate): Boolean {
         if (due.isNullOrBlank() || due == "null") return true
         return try { !LocalDate.parse(due).minusDays(remindDays).isAfter(today) } catch (_: Exception) { true }
-    }
-
-    /** "in 1 hr 25 min" until a time today. */
-    fun untilText(t: LocalTime, now: LocalTime = ZonedDateTime.now(Btb.NZ).toLocalTime()): String {
-        val mins = java.time.Duration.between(now, t).toMinutes()
-        return when {
-            mins <= 0 -> "starting now"
-            mins < 60 -> "in $mins min"
-            mins % 60 == 0L -> "in ${mins / 60} hr"
-            else -> "in ${mins / 60} hr ${mins % 60} min"
-        }
     }
 }
