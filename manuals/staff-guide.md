@@ -30,7 +30,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Every staff page has the same bar along the bottom: Calendar, Front desk, POS, Tasks and More. The page you're on is highlighted.
 - Staff see a red number on Tasks (on the calendar, Staff Portal and Task Hub) when there are to-do jobs for them or for anyone (29 Dec 2026). Owners' and admins' logins don't show it.
 - Calendar takes you back to the calendar on the day you were last looking at (or today, if that was more than 12 hours ago). It opens in the same window, so you don't end up with lots of calendar tabs.
-- More opens the other pages: Clients, Staff Portal, Control Room, Reports, and for managers Invoices, Receipts, Plugs & cameras and the Website pages; owners also see the Activity log. Help is there for owners (Help is owners-only at the moment).
+- More opens the other pages: Clients, Staff Portal, Control Room, Reports, and for managers Invoices, Receipts, Plugs & cameras and the Website pages; owners also see the Activity log. Help is there for owners (Help is owners-only at the moment). Most pages also have a small round ? button for owners. POS doesn't, so it can't cover Pay: on POS, tap More, then Help, and it opens at the POS part of this guide.
 - You only see the tabs your login can use. The front desk login doesn't get the bar; it stays on the front desk screen.
 - Each page's own menus and "BtB App" links still work as before.
 
@@ -198,6 +198,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 
 ### Selling (the sell screen)
 - Big category buttons, product tiles with price and stock, the sale on the right with − / + and a big total. On a phone, a teal bar at the bottom opens the sale.
+- On a phone, POS is a little smaller than it used to be, so more fits (from 29 Dec 2026). Computers and the front desk screen are the same size as before. If your phone is set to bigger text, POS follows that too.
 - Variable-price items ask for a price. Sold-out items are greyed (Hide sold out tick).
 - Under the total: Use voucher, Money off, Add money.
 - Money off asks "Who is giving this?": tap your name and type your 4-number PIN. It's recorded on the sale.

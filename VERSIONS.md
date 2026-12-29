@@ -6,6 +6,14 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## POS smaller on a phone, and no help button over Pay (29 Dec 2026)
+pos 1.14.0, btb_help.js 1.2.0, btb_nav.js 1.2.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "The help button probably doesn't need to be on POS and it is over pay button. I think things could also be a little smaller in general".
+- The ? button is off POS. Help on POS is More > Help, which opens at the POS part of the guide. Every other page keeps its ? button.
+- Phones only (600px wide or less): smaller words, boxes and buttons on POS home, the sell screen, This sale and the pay screens. "← Home", the search hint and the voucher Apply button are no longer cut off when the phone uses bigger text.
+- Every screen size: in a long list, a product with a long name gets a taller tile, so its price stays inside it.
+- Apart from that, computers, tablets and the front desk screen look the same. No database change.
+
 ## Staff guide: closed days, backup booking form, where the PIN is asked (29 Dec 2026) — on main on Keren's yes
 manuals/staff-guide.md, manuals/technical-guide.md, help.html (no page or database changed)
 - Keren said yes (29 Dec, on a call) to adding the 3 missing points from the 23 Dec overnight check: how to add a closed day in Booking Config, what the booking page's backup request form does when the app is down and where it goes, and one full list of where the staff PIN is asked for.
