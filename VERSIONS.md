@@ -6,7 +6,7 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
-## Front desk shows bookings with no internet (29 Dec 2026)
+## Front desk shows bookings with no internet (29 Dec 2026) — on main on Keren's "Put it live"
 front_desk 1.18.0, btb_fd_offline.js 1.0.0 (new), front_desk_sw.js 1.0.0 (new), btb_nav.js 1.2.1, help.html, manuals/staff-guide.md, manuals/technical-guide.md. No database change.
 - Keren said yes to the front desk screen keeping its own copy of the next 7 days, to show staff when it can't connect.
 - The screen opens and shows today and the next 7 days with no internet, no website or no database, also after a restart. A yellow bar says when they were saved.
