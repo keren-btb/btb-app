@@ -1,3 +1,4 @@
+// btb_calendar_new.js v1.2.1 (29 Dec 2026): search finds a client by their second email address too.
 // btb_calendar_new.js v1.1.5 (29 Dec 2026, Keren): Rooms today says when a room is really free for another game. A room that
 // needs a reset with a game coming up before there's room for another reads 'Free after 12' (that game's end plus its reset),
 // counted from opening time when it's before opening, not 'Free after reset'. Nothing removed.
@@ -23,7 +24,7 @@
 // - My view, the chosen buttons and which new bookings you've seen are kept per login on the device.
 (function(){
 if(window.__btbNew)return;window.__btbNew=true;
-const VERSION='1.2.0',LOOK='btb_look';
+const VERSION='1.2.1',LOOK='btb_look';
 let root=null,host=null,live=false;
 const $=i=>root.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -636,7 +637,7 @@ const sRow=(a,v,i,t,d,x='')=>`<button class="fr" data-a="${a}" data-v="${esc(v)}
 const words=()=>low(q).trim().split(/[\s-]+/).filter(Boolean).map(x=>x.length>3?x.replace(/s$/,''):x);
 /* customers and their bookings on any date come from the database, a moment after you stop typing */
 function ask1(){clearTimeout(qt);const at=q;if(low(q).trim().length<2)return;qt=setTimeout(async()=>{
-  try{const w=words(),num=csPhone(q),l=await csLoad(),hit=l.filter(c=>num.length>4&&csPhone(c.phone).includes(num)||w.length&&w.every(x=>low([c.first_name,c.last_name,c.company,c.email].filter(Boolean).join(' ')).split(/[^a-z0-9@.]+/).some(y=>y.startsWith(x)))).slice(0,5);let bk=[];
+  try{const w=words(),num=csPhone(q),l=await csLoad(),hit=l.filter(c=>num.length>4&&csPhone(c.phone).includes(num)||w.length&&w.every(x=>low([c.first_name,c.last_name,c.company,c.email,c.email2].filter(Boolean).join(' ')).split(/[^a-z0-9@.]+/).some(y=>y.startsWith(x)))).slice(0,5);let bk=[];
     if(hit.length){const r=await fetch(`${SB_URL}/rest/v1/game_bookings?client_id=in.(${hit.map(c=>c.id).join(',')})&status=not.in.(cancelled,abandoned,group_request,enquiry)&select=id,client_id,booking_date,slot_time,game_name&order=booking_date.desc&limit=12`,{headers:H()});if(r.ok)bk=await r.json()}
     if(at!==q||sheet?.[0]!=='find')return;DB={q,cl:hit,bk:bk.map(b=>[b.booking_date,b.id,sname(b.game_name),csFullName(hit.find(c=>c.id===b.client_id)||{}).split(' ')[0],mins(b.slot_time)])};const y=$('sb').scrollTop;$('sb').innerHTML=results();$('sb').scrollTop=y}catch(e){console.warn('Search:',e.message)}},250)}
 function results(){

@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="btb_icons.css?v=1.0.0">
 <script src="btb_icons.js?v=1.0.0"></script>
 <script src="btb_gm_parts.js?v=1.0.0"></script>
+<script src="btb_fd_offline.js?v=1.0.0"></script>
 <style>
 /* ── Front desk screen — made for a 14" touch screen, landscape. Dark BtB purple with the teal accent. ── */
 :root{
@@ -318,6 +319,19 @@ button.fdb{cursor:pointer}button.fdb:active{transform:scale(.96)}
 #toast button{background:rgba(255,255,255,.2);padding:10px 14px;border-radius:10px;font-weight:800}
 .offline{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#92400e;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;z-index:95}
 
+/* v1.18.0: no connection */
+#netBanner{margin:12px 22px 0;padding:12px 18px;border-radius:16px;background:#fbbf24;color:#1f1300;display:flex;align-items:center;gap:16px}
+#netBanner .ic{font-size:32px;line-height:1}
+#netBanner .h{font-size:21px;font-weight:900;line-height:1.25}
+#netBanner .s{font-size:15.5px;font-weight:600;line-height:1.35;margin-top:2px}
+#netBanner button{margin-left:auto;flex:none;background:#1f1300;color:#fff;font-weight:900;font-size:16px;border-radius:12px;min-height:52px;padding:0 20px}
+.nonet .tbtn.book,.nonet .tbtn.clk,.nonet .tbtn.look{background:#3a3357;color:#fff;box-shadow:none;position:relative;padding-bottom:16px}
+.nonet .tbtn.book::after,.nonet .tbtn.clk::after,.nonet .tbtn.look::after{content:'needs internet';position:absolute;left:0;right:0;bottom:7px;font-size:12px;font-weight:700;text-align:center;color:#fde68a}
+.nonet .pbtn{background:#2b2547;border-color:#5b5480;position:relative;padding:4px 10px 24px;font-size:18px;line-height:1.1;min-height:84px!important}
+.nonet .pbtn::after{content:'needs internet';position:absolute;left:0;right:0;bottom:8px;font-size:12.5px;font-weight:700;color:#fde68a}
+#copyLine{color:#ddd6fe;white-space:nowrap}.nonet #copyLine{display:none}
+@media (max-width:1100px){#netBanner{flex-wrap:wrap}#netBanner button{margin-left:0}.nonet .tbtn::after{display:none}}
+
 /* v1.17.0: to-do jobs on the main screen */
 .todobox{flex:1 1 0;min-height:158px;display:flex;flex-direction:column;background:rgba(35,22,71,.72);border:2px solid rgba(34,197,94,.75);border-radius:18px;overflow:hidden}
 @media (min-width:1101px){.side.has-todos{overflow-y:auto;margin:-10px -9px 0 0;padding:10px 9px 0 0;scrollbar-width:none}}
@@ -365,7 +379,7 @@ button.fdb{cursor:pointer}button.fdb:active{transform:scale(.96)}
       <button class="tbtn look" onclick="openLookup()"><i class="ti ti-search"></i><span>Game lookup</span></button>
       <button class="tbtn priv" onclick="showPrivacy()" title="Hide everything"><i class="ti ti-eye-off"></i><span>Privacy</span></button>
       <button class="tbtn icon" onclick="loadAll(true)" title="Refresh"><i class="ti ti-refresh" id="refreshIcon"></i></button>
-      <div class="whoami"><div id="authName"></div><div><a href="btb_app.html" id="appLink" style="color:var(--muted);font-size:12px">BtB App · </a><button onclick="doLogout()">Sign out</button></div><div id="buildVersionTag" style="opacity:.6"></div></div>
+      <div class="whoami"><div id="authName"></div><div><a href="btb_app.html" id="appLink" style="color:var(--muted);font-size:12px">BtB App · </a><button onclick="signOutTap()">Sign out</button></div><div id="buildVersionTag" style="opacity:.6"></div><div id="copyLine"></div></div>
     </div>
   </header>
 
@@ -373,6 +387,12 @@ button.fdb{cursor:pointer}button.fdb:active{transform:scale(.96)}
     <i class="ti ti-urgent" style="font-size:34px"></i>
     <div><div id="helpText">Help needed</div><div class="sub" id="helpSub"></div></div>
     <button onclick="dismissHelp()">Got it</button>
+  </div>
+
+  <div id="netBanner" class="hidden" role="status">
+    <div class="ic" aria-hidden="true">📡</div>
+    <div style="min-width:0"><div class="h" id="netHead"></div><div class="s" id="netSub"></div></div>
+    <button onclick="loadAll(true)">Try again now</button>
   </div>
 
   <div id="ownerBanner" class="hidden">
@@ -477,7 +497,7 @@ button.fdb{cursor:pointer}button.fdb:active{transform:scale(.96)}
 // (phone, email, notes, money, message text) only shows in the pop-up after a tap,
 // and the pop-up closes itself after 30 seconds without a touch.
 // ==========================================
-const BUILD_VERSION = '1.17.0'; // v1.17.0 (29 Dec 2026, Keren): to-do jobs show on the main screen, under the count tiles, with I'm doing it and Done. Jobs with no date show too ('any time'); before, they were only counted as 'not due yet'. Staff jobs still has everything it had. | v1.16.0 (29 Dec 2026, Keren): when game masters share a game, it says who does the welcome, the room and the debrief, and who takes over when (btb_gm_parts.js). Needs SQL 2026-12-29_shared_games.sql. Nothing removed. | v1.15.0 (29 Dec 2026, Keren's rules): a game that's on no longer shows 'Not set up' or 'Not reset': they're taken as done once it starts, and Task Hub asks who did them. Shut-down tags unchanged. Nothing removed. | v1.14.5 (28 Dec 2026): Quick book lists the moved times for a game whose start times slide to fit (The Cube, once it is on Quick book; btb_slide_times.js). Nothing removed. | v1.14.3 (26 Dec 2026): code lock on past customers (btb_past_lock.js). A booking's details show 'Played before' with the past games and the notes about the group. Nothing removed. | v1.14.2 (25 Dec 2026): 'See password' under the password box when making the front desk login too (btb_password.js v1.1.0). Nothing removed. | v1.14.1 (21 Dec 2026, overnight tidy-up): on iPhones, boxes no longer make the page zoom in when tapped; times show as '2:30 PM' like the other pages; saving says '✓ Saved' the same way as other pages; a bar offers Reload when a newer copy of this page is live. Nothing removed. | v1.14.0: Cash-up is saved through the database's PIN check (Keren's Option B for money records, 21 Dec 2026): the database checks the staff PIN again and saves the cash-up under that person, so nobody can save one under someone else's name. Looks and works the same. | v1.13.0: v1.13.0: The new time picker (btb_timepicker.js, Keren's Picker 1 from the 20 Dec app review): Quick book > Other time shows the time as a button (e.g. 2:30 PM); tapping it opens big hour and minute boxes, AM / PM, a clock dial for the hour and 00 / 15 / 30 / 45 for the minutes (other minutes can be typed). Optional boxes have Clear. Times are saved exactly as before. Nothing removed. | v1.12.0: Cash-up only for owners and logins ticked for it (no longer every admin login). Cash-up asks who is doing it with their own staff PIN (tap your name, type your PIN; checked by the database), so the saved cash-up is under the right person (Keren, 20 Dec 2026). Before: tap a name only. | v1.11.0: Room tags follow Keren's checklist rules (same as Task Hub v2.13.0): a finished game shows 'Not shut down' and 'Not reset' if both are still open; the room's next game shows 'Not reset' until the room is reset (open shut downs no longer show there). | v1.10.0: v1.10.0: Room tags open the checklist for that game's own booking. The room's next game shows 'Not reset' or 'Not shut down' for the room's game before it today (before: the oldest reset still open in the room, whichever game it was for); if that game's list is done it falls back to anything still open from an earlier day, as before. A finished game shows its own open reset or shut down. | v1.9.4: Invoiced bookings — a game on an invoice that has been sent shows a blue '🧾 Invoiced · due Tue 22 Dec' chip in place of 'Not paid' / 'Deposit paid' (amber '🧾 Invoice overdue' once past its due date, green '✓ Paid on invoice' once paid), and its pop-up says 'On invoice INV-… · due …, paid by invoice, so payment isn't due at the door'. Invoiced games no longer count in 'Deposits not paid'. Needs SQL 2026-12-19_booking_invoices.sql for the front desk login (owners and managers see it straight away). | v1.9.3: opens faster: who is signed in, the screen's information and the next working days' games are asked for at the same time (nothing else changed). | v1.9.0: A game's pop-up has 'Add to this group': opens the New booking form for the same client and day, starting when their game ends, so extras like VR Hour go on the same client and the same POS bill (staff pick what they're adding), then comes back here. | v1.8.1: Cash-up's 'POS says today' now also counts deposits taken that day and gift vouchers sold that day (cash/eftpos), with a line for each; a booking with no price saved shows 'Price not set – check in POS' instead of looking like $0 owing. | v1.8.0: Cash-up is on the front desk (tile): pick who's doing it, count the till by notes and coins (+/−), float, eftpos total, live 'matches / over / short', notes; saves to the same cash-ups list as Task Hub. Stays open 10 minutes while counting | v1.7.0: Less on screen: games + one big POS box (VR, Board game sale, Voucher, General sale); bigger top buttons; tiles show counts (no ticks) with a red 'new' badge when something comes in; Staff jobs is a tile that opens a 30-second list where staff tap 'I'm doing it'; games can look ahead 3 working days; stray logo removed | v1.6.0: Clock in screen shows a big circle for everyone working today, like Staff Portal › Timesheets: green ON NOW (tap to clock out), teal DUE (tap to clock in), orange LATE (wiggles), red dashed NO CLOCK-IN once the shift is over (tell an owner), amber STILL IN from an earlier day, grey DONE ✓ with in and out times. Same Yes step before saving. | v1.5.0: Green 'Clock in' button at the top: shows who is on now (Clock out), who is due in today from the roster (Clock in, flagged late or shift over) and, folded away, everyone else; a Yes step before saving; after clocking out past the shift end it asks why (quick choices or typed) for the owners. Uses SQL 2026-12-14_front_desk_clock.sql; until that is run it says the database update is still needed. | v1.4.0: Staff jobs show each checklist once. Open copies of the same checklist (e.g. four 'Shut down Christmas') are one row that opens the copy furthest along, with 'N copies open' so owners can see there are extras. | v1.3.1: v1.3.1: Deposits not paid counts today's games only. Shifts list moved under Today's games. Count tiles in one slim row and smaller Sell buttons, so Staff jobs has room for several checklists. | v1.3.0: v1.3.0: 'SHIFTS TODAY' list above Staff jobs, from the Staff Portal roster: time and first name, back-to-back shifts joined up, a green dot for who's on now, finished shifts faded. Open shifts aren't listed. | v1.2.1: v1.2.1: The front desk login has no 'Open in calendar' button (Quick book shows only the booking form). | v1.2.0: v1.2.0: Privacy code — an owner sets a tap code (owner banner › Privacy code): the screen is 2 rows (A top, B bottom) by 3 columns (1–3), and staff leave the privacy screen by tapping those parts in order. No code set = tap anywhere. The privacy screen stays up after a reload. | v1.1.0: v1.1.0: Game masters now show (staff names read the same way as the BtB App's first load). A game is Done once its time is over (no more 'Finishing' for games that never used Control Room). Paid badge on each game: ✓ Paid / Deposit paid / Not paid. The booking's calendar tags (Birthday, Corporate…) and occasion show on the card and in the pop-up. Take payment only shows when money is owing and opens POS on just that booking, then comes back here. Sell shortcuts (VR casual, Voucher, Board game, General sale, Open full POS) that come back here after the sale; Game lookup has a Sell button. Buttons for pages this login can't use are hidden; the front desk login has no BtB App link. | v1.0.0: New page. Game lookup: search the shop's games and show price, RRP, in stock, players, age, description and condition (no cost prices), with a link to the game's reviews online. Its own login: when an owner is signed in, a banner offers 'Set up front desk login' (a Gamemaster login with no staff record, so no owners' jobs, Settings, Reports or Cash-up). Today's games board (on now with timer, next, done), room reset / set-up tags, help alerts, counts for customer messages, booking requests, deposits not paid and open issues, staff jobs (today's checklists and due to-dos, tick a to-do with who did it), Quick book (open times for today or tomorrow, opens the New booking form in the BtB App and comes back here), and a Privacy screen.
+const BUILD_VERSION = '1.18.0'; // v1.18.0 (29 Dec 2026, Keren): no internet. The front desk login keeps a copy of today's and the next 7 days' bookings on this computer (btb_fd_offline.js) and of this page (front_desk_sw.js), so they still show with no connection, also after a restart. A banner says when they were saved; buttons that need the internet say so. A database fault that answers with an error page no longer signs the screen out. Nothing removed. | v1.17.0 (29 Dec 2026, Keren): to-do jobs show on the main screen, under the count tiles, with I'm doing it and Done. Jobs with no date show too ('any time'); before, they were only counted as 'not due yet'. Staff jobs still has everything it had. | v1.16.0 (29 Dec 2026, Keren): when game masters share a game, it says who does the welcome, the room and the debrief, and who takes over when (btb_gm_parts.js). Needs SQL 2026-12-29_shared_games.sql. Nothing removed. | v1.15.0 (29 Dec 2026, Keren's rules): a game that's on no longer shows 'Not set up' or 'Not reset': they're taken as done once it starts, and Task Hub asks who did them. Shut-down tags unchanged. Nothing removed. | v1.14.5 (28 Dec 2026): Quick book lists the moved times for a game whose start times slide to fit (The Cube, once it is on Quick book; btb_slide_times.js). Nothing removed. | v1.14.3 (26 Dec 2026): code lock on past customers (btb_past_lock.js). A booking's details show 'Played before' with the past games and the notes about the group. Nothing removed. | v1.14.2 (25 Dec 2026): 'See password' under the password box when making the front desk login too (btb_password.js v1.1.0). Nothing removed. | v1.14.1 (21 Dec 2026, overnight tidy-up): on iPhones, boxes no longer make the page zoom in when tapped; times show as '2:30 PM' like the other pages; saving says '✓ Saved' the same way as other pages; a bar offers Reload when a newer copy of this page is live. Nothing removed. | v1.14.0: Cash-up is saved through the database's PIN check (Keren's Option B for money records, 21 Dec 2026): the database checks the staff PIN again and saves the cash-up under that person, so nobody can save one under someone else's name. Looks and works the same. | v1.13.0: v1.13.0: The new time picker (btb_timepicker.js, Keren's Picker 1 from the 20 Dec app review): Quick book > Other time shows the time as a button (e.g. 2:30 PM); tapping it opens big hour and minute boxes, AM / PM, a clock dial for the hour and 00 / 15 / 30 / 45 for the minutes (other minutes can be typed). Optional boxes have Clear. Times are saved exactly as before. Nothing removed. | v1.12.0: Cash-up only for owners and logins ticked for it (no longer every admin login). Cash-up asks who is doing it with their own staff PIN (tap your name, type your PIN; checked by the database), so the saved cash-up is under the right person (Keren, 20 Dec 2026). Before: tap a name only. | v1.11.0: Room tags follow Keren's checklist rules (same as Task Hub v2.13.0): a finished game shows 'Not shut down' and 'Not reset' if both are still open; the room's next game shows 'Not reset' until the room is reset (open shut downs no longer show there). | v1.10.0: v1.10.0: Room tags open the checklist for that game's own booking. The room's next game shows 'Not reset' or 'Not shut down' for the room's game before it today (before: the oldest reset still open in the room, whichever game it was for); if that game's list is done it falls back to anything still open from an earlier day, as before. A finished game shows its own open reset or shut down. | v1.9.4: Invoiced bookings — a game on an invoice that has been sent shows a blue '🧾 Invoiced · due Tue 22 Dec' chip in place of 'Not paid' / 'Deposit paid' (amber '🧾 Invoice overdue' once past its due date, green '✓ Paid on invoice' once paid), and its pop-up says 'On invoice INV-… · due …, paid by invoice, so payment isn't due at the door'. Invoiced games no longer count in 'Deposits not paid'. Needs SQL 2026-12-19_booking_invoices.sql for the front desk login (owners and managers see it straight away). | v1.9.3: opens faster: who is signed in, the screen's information and the next working days' games are asked for at the same time (nothing else changed). | v1.9.0: A game's pop-up has 'Add to this group': opens the New booking form for the same client and day, starting when their game ends, so extras like VR Hour go on the same client and the same POS bill (staff pick what they're adding), then comes back here. | v1.8.1: Cash-up's 'POS says today' now also counts deposits taken that day and gift vouchers sold that day (cash/eftpos), with a line for each; a booking with no price saved shows 'Price not set – check in POS' instead of looking like $0 owing. | v1.8.0: Cash-up is on the front desk (tile): pick who's doing it, count the till by notes and coins (+/−), float, eftpos total, live 'matches / over / short', notes; saves to the same cash-ups list as Task Hub. Stays open 10 minutes while counting | v1.7.0: Less on screen: games + one big POS box (VR, Board game sale, Voucher, General sale); bigger top buttons; tiles show counts (no ticks) with a red 'new' badge when something comes in; Staff jobs is a tile that opens a 30-second list where staff tap 'I'm doing it'; games can look ahead 3 working days; stray logo removed | v1.6.0: Clock in screen shows a big circle for everyone working today, like Staff Portal › Timesheets: green ON NOW (tap to clock out), teal DUE (tap to clock in), orange LATE (wiggles), red dashed NO CLOCK-IN once the shift is over (tell an owner), amber STILL IN from an earlier day, grey DONE ✓ with in and out times. Same Yes step before saving. | v1.5.0: Green 'Clock in' button at the top: shows who is on now (Clock out), who is due in today from the roster (Clock in, flagged late or shift over) and, folded away, everyone else; a Yes step before saving; after clocking out past the shift end it asks why (quick choices or typed) for the owners. Uses SQL 2026-12-14_front_desk_clock.sql; until that is run it says the database update is still needed. | v1.4.0: Staff jobs show each checklist once. Open copies of the same checklist (e.g. four 'Shut down Christmas') are one row that opens the copy furthest along, with 'N copies open' so owners can see there are extras. | v1.3.1: v1.3.1: Deposits not paid counts today's games only. Shifts list moved under Today's games. Count tiles in one slim row and smaller Sell buttons, so Staff jobs has room for several checklists. | v1.3.0: v1.3.0: 'SHIFTS TODAY' list above Staff jobs, from the Staff Portal roster: time and first name, back-to-back shifts joined up, a green dot for who's on now, finished shifts faded. Open shifts aren't listed. | v1.2.1: v1.2.1: The front desk login has no 'Open in calendar' button (Quick book shows only the booking form). | v1.2.0: v1.2.0: Privacy code — an owner sets a tap code (owner banner › Privacy code): the screen is 2 rows (A top, B bottom) by 3 columns (1–3), and staff leave the privacy screen by tapping those parts in order. No code set = tap anywhere. The privacy screen stays up after a reload. | v1.1.0: v1.1.0: Game masters now show (staff names read the same way as the BtB App's first load). A game is Done once its time is over (no more 'Finishing' for games that never used Control Room). Paid badge on each game: ✓ Paid / Deposit paid / Not paid. The booking's calendar tags (Birthday, Corporate…) and occasion show on the card and in the pop-up. Take payment only shows when money is owing and opens POS on just that booking, then comes back here. Sell shortcuts (VR casual, Voucher, Board game, General sale, Open full POS) that come back here after the sale; Game lookup has a Sell button. Buttons for pages this login can't use are hidden; the front desk login has no BtB App link. | v1.0.0: New page. Game lookup: search the shop's games and show price, RRP, in stock, players, age, description and condition (no cost prices), with a link to the game's reviews online. Its own login: when an owner is signed in, a banner offers 'Set up front desk login' (a Gamemaster login with no staff record, so no owners' jobs, Settings, Reports or Cash-up). Today's games board (on now with timer, next, done), room reset / set-up tags, help alerts, counts for customer messages, booking requests, deposits not paid and open issues, staff jobs (today's checklists and due to-dos, tick a to-do with who did it), Quick book (open times for today or tomorrow, opens the New booking form in the BtB App and comes back here), and a Privacy screen.
 console.log(`%cFront Desk — build v${BUILD_VERSION}`,'color:#07b4c5;font-weight:bold;font-size:13px');
 
 const SB_URL='https://dcksohetvlonijtcbjwe.supabase.co';
@@ -518,20 +538,28 @@ async function callEdgeFunction(action,params={},token=null){
   return r.json();
 }
 
+// ── no connection: helpers (v1.18.0) ──
+function stopAfter(ms){try{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal}catch(e){return undefined}}
+function isAbort(e){return!!e&&e.name==='AbortError'}
+// A request that never answers counts as no connection after ms
+function orGiveUp(p,ms){return Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new TypeError('No answer after '+ms/1000+' seconds')),ms))])}
+// Can't reach the database (no internet, no answer, database down, or some other page answering for it), not just a refused request
+function isOutage(e){return e instanceof TypeError||e instanceof SyntaxError||isAbort(e)||!!(e&&e.status>=500)}
+
 // ── login (same shared login as the other pages: btb_staff_session) ──
 let tokenRefreshTimer=null;
 function scheduleTokenRefresh(){clearTimeout(tokenRefreshTimer);if(!currentUser||!currentUser.expiresAt)return;tokenRefreshTimer=setTimeout(refreshAuthToken,Math.max(5000,currentUser.expiresAt-Date.now()-120000))}
 async function refreshAuthToken(){
   if(!currentUser||!currentUser.refreshToken)return false;
   try{
-    const r=await fetch(`${SB_AUTH}/token?grant_type=refresh_token`,{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_ANON},body:JSON.stringify({refresh_token:currentUser.refreshToken})});
-    const data=await r.json();
+    const r=await fetch(`${SB_AUTH}/token?grant_type=refresh_token`,{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_ANON},body:JSON.stringify({refresh_token:currentUser.refreshToken}),signal:stopAfter(20000)});
+    const data=await r.json().catch(()=>({})); // v1.18.0: an outage can answer with a web page; that isn't a bad login
     if(!r.ok||!data.access_token){const err=new Error(data.error_description||'Refresh failed');err.status=r.status;throw err}
     currentUser.token=data.access_token;currentUser.refreshToken=data.refresh_token||currentUser.refreshToken;currentUser.expiresAt=Date.now()+((data.expires_in||3600)*1000);
     localStorage.setItem('btb_staff_session',JSON.stringify(currentUser));scheduleTokenRefresh();return true;
   }catch(e){
     // No internet or Supabase down: stay signed in, try again in a minute. Only a bad refresh token (400/401) signs out.
-    if(e instanceof TypeError||(e.status&&e.status!==400&&e.status!==401)){clearTimeout(tokenRefreshTimer);tokenRefreshTimer=setTimeout(refreshAuthToken,60000);return false}
+    if(e instanceof TypeError||isAbort(e)||(e.status&&e.status!==400&&e.status!==401)){clearTimeout(tokenRefreshTimer);tokenRefreshTimer=setTimeout(refreshAuthToken,60000);return false}
     console.error('Token refresh failed — signing out:',e);doLogout();return false;
   }
 }
@@ -582,6 +610,7 @@ async function doLogin(){
 // so the database hides owners-only checklists and to-dos, and Settings, Reports and Cash-up stay locked.
 const FD_TABS='["calendar","leads","pos","task_hub","front_desk"]';
 async function openFrontDeskLogin(){
+  if(needNet('Setting up the login','Try again once the connection is back.'))return;
   let existing=null;
   try{const roles=await callEdgeFunction('list_roles',{},currentUser.token);existing=(roles||[]).find(r=>/^frontdesk@/i.test(r.email||''))||null}catch(e){}
   if(existing){
@@ -617,6 +646,7 @@ function switchToFrontDesk(user){
 }
 function doLogout(){
   clearTimeout(tokenRefreshTimer);currentUser=null;localStorage.removeItem('btb_staff_session');
+  btbFdCopy.clear();forgetBookings(); // v1.18.0: no bookings stay behind on this computer
   document.getElementById('app').classList.add('hidden');document.getElementById('loginScreen').classList.remove('hidden');
   document.getElementById('loginPass').value='';
 }
@@ -648,6 +678,8 @@ document.addEventListener('DOMContentLoaded',async()=>{
   try{
     currentUser=JSON.parse(saved);
     if(!currentUser.refreshToken){doLogout();return}
+    // v1.18.0: no answer yet after 5 seconds (or the computer says it's offline): show the saved copy, and carry on trying
+    if(navigator.onLine===false)goOffline('off');else setTimeout(()=>{if(currentUser&&!net.liveAt&&!net.kind&&btbFdCopy.read(currentUser.id,todayStr()))goOffline('off')},5000);
     if((currentUser.expiresAt||0)-Date.now()<5*60000){await refreshAuthToken();if(!currentUser)return}
     scheduleTokenRefresh();
     await startApp();
@@ -679,7 +711,9 @@ async function loadAll(manual,ready){
   // v1.9.3: the next working days' games are fetched in the same round. Once Booking settings have loaded, we already know
   // which days those are; on the very first load we fetch the next 21 days and keep only the working days (same list as before).
   const guessDays=fdConfigLoaded?nextWorkingDays(today,3):null;
-  const aheadQ=guessDays?`booking_date=in.(${guessDays.join(',')})`:`booking_date=gte.${addDays(today,1)}&booking_date=lte.${addDays(today,21)}`;
+  // v1.18.0: always the whole next 7 days as well (for the saved copy), in the same request
+  const keepTo=addDays(today,7),lastDay=guessDays&&guessDays.length&&guessDays[guessDays.length-1]>keepTo?guessDays[guessDays.length-1]:keepTo;
+  const aheadQ=guessDays?`booking_date=gte.${addDays(today,1)}&booking_date=lte.${lastDay}`:`booking_date=gte.${addDays(today,1)}&booking_date=lte.${addDays(today,21)}`;
   const results=await Promise.allSettled([
     api('games?select=id,name,icon,category,duration,show_on_quick_book,active,bookable&order=sort_order'),
     api('settings?key=in.(btb_booking_config,btb_tags,front_desk_privacy_code)&select=key,value'),
@@ -696,10 +730,17 @@ async function loadAll(manual,ready){
     api(`assigned_shifts?shift_date=eq.${today}&status=neq.open&staff_id=not.is.null&order=custom_start_time&select=staff_id,custom_start_time,custom_end_time,is_standby`),
     api(`game_bookings?${aheadQ}&status=not.in.(cancelled,abandoned,group_request,enquiry,waitlist,requested,time_request)&order=booking_date,slot_time&select=${BOOKING_FIELDS}`),
     fetch(`${SB_URL}/rest/v1/rpc/booking_invoices`,{method:'POST',headers:H(),body:JSON.stringify({p_from:today,p_to:addDays(today,21)})}).then(r=>r.ok?r.json():null), // v1.9.4
-  ]);
+  ].map(p=>orGiveUp(p,15000)));
+  if(!currentUser){loading=false;if(icon)icon.style.animation='';return} // signed out while it was loading
   const val=(i,def)=>results[i].status==='fulfilled'?results[i].value:(console.warn('Front desk load',i,results[i].reason&&results[i].reason.message),def);
-  const anyFail=results.slice(0,13).some(r=>r.status==='rejected'&&(r.reason instanceof TypeError||(r.reason&&r.reason.status>=500)));
-  document.getElementById('offline').classList.toggle('hidden',!anyFail);
+  const anyFail=results.slice(0,13).some(r=>r.status==='rejected'&&(isOutage(r.reason)));
+  // v1.18.0: if the bookings themselves didn't load, the big banner says so and when they were saved; the small note is for the rest
+  const noBookings=[results[4],results[13]].filter(r=>r.status==='rejected');
+  document.getElementById('offline').classList.toggle('hidden',!anyFail||!!noBookings.length);
+  if(noBookings.length){
+    loading=false;if(icon)icon.style.animation='';
+    goOffline(noBookings.some(r=>isOutage(r.reason))?'off':'stale');return;
+  }
   if(results[0].status==='fulfilled')games=val(0,[]);
   const cfg=val(1,null);if(Array.isArray(cfg)){const c=cfg.find(x=>x.key==='btb_booking_config');if(c)bookingConfig=parseJSON(c.value,{})||{};const t=cfg.find(x=>x.key==='btb_tags');if(t)tagDefs=parseJSON(t.value,[])||[];
     const pc=cfg.find(x=>x.key==='front_desk_privacy_code');setPrivacyCode(pc?parseJSON(pc.value,[]):[]);fdConfigLoaded=true}
@@ -721,12 +762,101 @@ async function loadAll(manual,ready){
   }else if(results[13].status==='fulfilled')ahead=(results[13].value||[]).filter(b=>aheadDays.includes(b.booking_date));
   else console.warn('Front desk look-ahead',results[13].reason&&results[13].reason.message);
   if(gameDay&&!aheadDays.includes(gameDay))gameDay=null;
-  await loadInvoices(results[14]);
-  if(ready)await ready.catch(()=>{}); // v1.9.3: first load waits for who you are before drawing
+  await orGiveUp(loadInvoices(results[14]),15000).catch(()=>{});
+  if(ready)await orGiveUp(ready,15000).catch(()=>{}); // v1.9.3: first load waits for who you are before drawing
   loading=false;if(icon)icon.style.animation='';
+  if(!currentUser)return;
+  backOnline(today);
+  keepCopy(today,[...todays,...(results[13].value||[])]);
   renderAll();
 }
 setInterval(()=>{if(currentUser&&!document.hidden)loadAll()},REFRESH_SECONDS*1000);
+
+// ── no connection (v1.18.0, Keren, 29 Dec 2026) ─────────────────────────────
+// net.kind: null = up to date; 'off' = can't reach the internet or the database; 'stale' = connected, but the bookings didn't load.
+// net.liveAt / liveDay: when, and for which day, this page last loaded the bookings itself. net.copy: the copy saved on this computer.
+const net={kind:null,liveAt:0,liveDay:null,copy:null,timer:null};
+function savedAt(){return net.liveAt||(net.copy&&net.copy.at)||0}
+function atWords(ms){const d=new Date(ms),day=nzParts(d),ds=`${day.year}-${day.month}-${day.day}`;return(ds===todayStr()?'':fmtDate(ds)+', ')+fmt12(day.hour+':'+day.minute)}
+function keepCopy(today,rows){
+  if(!isFrontDeskLogin()){btbFdCopy.clear();return} // only the front desk login keeps a copy
+  const dep=b=>b.deposit_amount!=null?parseFloat(b.deposit_amount)||0:Math.min(bookingConfig.depositAmount??35,parseFloat(b.total_amount)||0);
+  const ok=btbFdCopy.save({uid:currentUser.id,today,rows,games,staff,tags:tagDefs,invoices:fdInvoices},
+    {who:shortName,note:customerNote,paid:paidSoFar,deposit:dep,notes:b=>{const n=parseJSON(b.staff_notes,[]);return(Array.isArray(n)?n:[]).map(x=>x&&typeof x==='object'?x.text:x)}});
+  btbFdCopy.keepPage();
+  const line=()=>{const el=document.getElementById('copyLine'),on=ok&&btbFdCopy.pageKept();el.textContent=on?'✓ Copy':'';
+    el.title=on?'Today and the next 7 days are saved on this computer, last at '+atWords(Date.now())+', so they show with no internet':''};
+  btbFdCopy.onPageKept=line;line();
+}
+function goOffline(kind){
+  if(!currentUser)return;
+  const fresh=net.kind!==kind||net.day!==todayStr();net.kind=kind;net.day=todayStr();
+  clearTimeout(net.timer);net.timer=setTimeout(()=>{if(currentUser&&!document.hidden)loadAll()},8000); // try again sooner than usual
+  if(!fresh)return;
+  net.copy=btbFdCopy.read(currentUser.id,todayStr());
+  if(!net.liveAt&&net.copy){games=net.copy.games;staff=net.copy.staff;tagDefs=net.copy.tags;fdInvoices=net.copy.invoices||{}}
+  document.body.classList.toggle('nonet',kind==='off');
+  document.getElementById('offline').classList.add('hidden');
+  showAppFrame();drawNet();renderAll();
+}
+function drawNet(){
+  const at=savedAt(),off=net.kind==='off';
+  document.getElementById('netBanner').classList.toggle('hidden',!net.kind);
+  if(!net.kind)return;
+  document.getElementById('netHead').textContent=(off?'No connection. ':"The bookings didn't load. ")+(at?`These bookings were saved at ${atWords(at)}.`:'There are no saved bookings to show.');
+  document.getElementById('netSub').textContent=!at
+    ?(isFrontDeskLogin()?'Nothing has been saved on this computer yet. ':'Only the front desk login keeps a copy. ')+'It keeps trying by itself.'
+    :"Anything booked or changed since then isn't here."+(off?' Write new bookings and payments on paper and put them in later. Calls for help from the rooms won\'t show either.':'')+' It keeps trying by itself.';
+}
+function backOnline(today){
+  const was=net.kind;net.kind=null;net.liveAt=Date.now();net.liveDay=today;net.copy=null;clearTimeout(net.timer);
+  if(!was)return;
+  document.body.classList.remove('nonet');drawNet();
+  if(gameDay&&!aheadDays.includes(gameDay))gameDay=null;
+  showToast('✓ Connected again. The bookings are up to date.');checkHelp();
+}
+function forgetBookings(){
+  todays=[];ahead=[];requests=[];depositsOwed=[];messages=[];fdInvoices={};gameDay=null;
+  clearTimeout(net.timer);Object.assign(net,{kind:null,liveAt:0,liveDay:null,copy:null,day:null});
+  document.body.classList.remove('nonet');document.getElementById('netBanner').classList.add('hidden');document.getElementById('offline').classList.add('hidden');
+  document.getElementById('gamesList').innerHTML='<div class="empty">Loading…</div>';document.getElementById('copyLine').textContent='';closeSheet();
+}
+// The bookings for a day. Connected: today's, or one of the look-ahead days, as always. Not connected: what this page
+// already had for that day, otherwise the saved copy.
+function dayRows(d){
+  if(!net.kind)return d===todayStr()?todays:ahead.filter(b=>b.booking_date===d);
+  if(net.liveDay===d)return todays;
+  if(net.liveDay&&aheadDays.includes(d))return ahead.filter(b=>b.booking_date===d);
+  return net.copy?net.copy.rows.filter(b=>b.booking_date===d):[];
+}
+function dayKnown(d){return net.liveDay===d||!!(net.liveDay&&aheadDays.includes(d))||!!(net.copy&&d>=net.copy.from&&d<=net.copy.to)}
+// The days along the top
+function boardDays(){
+  if(!net.kind)return aheadDays;
+  const out=[];for(let i=1;i<=7;i++){const d=addDays(todayStr(),i);if(dayKnown(d))out.push(d)}
+  return out;
+}
+// For anything that has to save or fetch: true (and says so) when there's no connection
+function needNet(what,later){
+  if(net.kind!=='off')return false;
+  openSheet('📡 Needs the internet',`<div style="font-size:19px;line-height:1.5"><b>${esc(what)}</b> can't be used until the connection is back. Nothing has been saved.</div>
+    <div style="font-size:17px;line-height:1.5;margin-top:10px;color:#ddd6fe">${esc(later||"Write it on paper and put it in once this screen says it's connected again.")}</div>
+    <div class="actions"><button class="abtn primary" onclick="closeSheet();loadAll(true)"><i class="ti ti-refresh"></i>Try the connection again</button><button class="abtn" onclick="closeSheet()">OK</button></div>`);
+  return true;
+}
+// Links to other pages (POS, Task Hub, clients…) would only open an error page, so they say so instead
+document.addEventListener('click',e=>{
+  if(net.kind!=='off')return;const a=e.target.closest&&e.target.closest('a[href]');
+  if(!a||/^(tel|mailto):|^#/i.test(a.getAttribute('href'))||a.closest('#btbNav,#btbNavMore'))return;
+  e.preventDefault();e.stopPropagation();needNet(/pos\.html/.test(a.href)?'POS':(a.textContent||'').trim()||'That page');
+},true);
+function signOutTap(){
+  if(net.kind!=='off'){doLogout();return}
+  openSheet('Sign out with no connection?',`<div style="font-size:19px;line-height:1.5">You can't sign back in until the connection is back, and signing out clears the saved bookings from this computer.</div>
+    <div class="actions"><button class="abtn primary" onclick="closeSheet()">Stay signed in</button><button class="abtn" onclick="doLogout()">Sign out anyway</button></div>`);
+}
+window.addEventListener('offline',()=>{if(currentUser)goOffline('off')});
+window.addEventListener('online',()=>{if(currentUser)loadAll()});
 
 // Money owing — the same sum the calendar's '$… owing' badge uses (payments, not counting pending invoices, plus a paid deposit).
 function paidSoFar(b){
@@ -873,6 +1003,7 @@ function renderShifts(){
 // none, one still open from an earlier day or a 'not reset' send-back, as before).
 function roomTags(b,isNextForRoom,dayList){
   const out=[];if(b.play_location==='hire')return out;
+  if(net.kind)return out; // v1.18.0: no connection, so we can't tell whether the room has been done since
   const afterChip=r=>`<span class="chip red" onclick="event.stopPropagation();openRun('${r.id}')">${r.kind==='shutdown'?'Not shut down':'Not reset'}</span>`;
   const isAfter=r=>r.kind==='reset'||r.kind==='shutdown';
   // v1.15.0 (Keren, 29 Dec 2026): once a game is on, its set-up and the reset before it are taken as done (Task Hub asks who did them)
@@ -896,23 +1027,26 @@ function roomTags(b,isNextForRoom,dayList){
 }
 function renderDays(){
   const box=document.getElementById('gameDays');if(!box)return;
-  const cnt=d=>ahead.filter(b=>b.booking_date===d).length;
+  const cnt=d=>dayRows(d).length;
   const lbl=n=>n?`${n} game${n!==1?'s':''}`:'no games';
-  box.innerHTML=`<button class="${!gameDay?'on':''}" onclick="pickGameDay(null)">Today<small>${lbl(todays.length)}</small></button>`
-    +aheadDays.map((d,i)=>`<button class="${gameDay===d?'on':''} ${cnt(d)?'has':''}" onclick="pickGameDay('${d}')">${i===0&&d===addDays(todayStr(),1)?'Tomorrow':esc(fmtDate(d))}<small>${lbl(cnt(d))}</small></button>`).join('');
+  box.innerHTML=`<button class="${!gameDay?'on':''}" onclick="pickGameDay(null)">Today<small>${net.kind&&!dayKnown(todayStr())?'not saved':lbl(cnt(todayStr()))}</small></button>`
+    +boardDays().map((d,i)=>`<button class="${gameDay===d?'on':''} ${cnt(d)?'has':''}" onclick="pickGameDay('${d}')">${i===0&&d===addDays(todayStr(),1)?'Tomorrow':esc(fmtDate(d))}<small>${lbl(cnt(d))}</small></button>`).join('');
 }
 function renderGames(){
   const el=document.getElementById('gamesList');
+  if(gameDay&&net.kind&&!boardDays().includes(gameDay))gameDay=null;
   renderDays();
   const future=!!gameDay;
   document.getElementById('gamesTitle').textContent=future?`Games on ${fmtDate(gameDay)}`:"Today's games";
-  const list=[...(future?ahead.filter(b=>b.booking_date===gameDay):todays)].sort((a,b)=>hm(a.slot_time)-hm(b.slot_time));
+  const list=[...dayRows(future?gameDay:todayStr())].sort((a,b)=>hm(a.slot_time)-hm(b.slot_time));
   const states=list.map(b=>future?'soon':gameState(b));
   const nextIdx=states.findIndex(s=>s==='soon');
   const seenRoom=new Set();
   const nextForRoom=list.map((b,i)=>{if(states[i]==='done'||b.play_location==='hire')return false;if(seenRoom.has(b.game_id))return false;seenRoom.add(b.game_id);return true});
   const live=states.filter(s=>s==='live'||s==='out').length,left=states.filter(s=>s==='soon').length;
   document.getElementById('gamesSub').textContent=future?(list.length?`${list.length} game${list.length!==1?'s':''}`:''):list.length?`${list.length} game${list.length!==1?'s':''} · ${live?live+' on now · ':''}${left} still to come`:'';
+  if(!list.length&&net.kind){ // v1.18.0: never say 'no games' when we can't be sure
+    el.innerHTML=`<div class="empty" style="color:#fff"><div class="big">📡</div>${dayKnown(gameDay||todayStr())?`No games were booked for ${gameDay?esc(fmtDate(gameDay)):'today'} when this was saved (${esc(atWords(savedAt()))}).`:'The bookings can\'t be shown without a connection.<br><span style="font-size:15px">Keren and Joolz can check the bookings email sent to the BtB Gmail at about 7 AM and 1 PM.</span>'}</div>`;return}
   if(!list.length&&future){el.innerHTML=`<div class="empty"><div class="big">🗝️</div>No games booked on ${esc(fmtDate(gameDay))}.</div>`;return}
   if(!list.length){
     const nextD=aheadDays.find(d=>ahead.some(b=>b.booking_date===d));
@@ -959,7 +1093,7 @@ function renderGames(){
   };
   const active=[],done=[];list.forEach((b,i)=>(states[i]==='done'?done:active).push([b,i]));
   let html=active.map(([b,i])=>card(b,i)).join('');
-  if(!active.length&&!future)html+=`<div class="empty" style="padding:24px"><div class="big">🎉</div>That's all the games for today.${tomorrowCount?`<br><span style="font-size:15px">Tomorrow: ${tomorrowCount} game${tomorrowCount!==1?'s':''}</span>`:''}</div>`;
+  if(!active.length&&!future)html+=`<div class="empty" style="padding:24px"><div class="big">🎉</div>That's all the games for today.${tomorrowCount&&!net.kind?`<br><span style="font-size:15px">Tomorrow: ${tomorrowCount} game${tomorrowCount!==1?'s':''}</span>`:''}</div>`;
   if(done.length)html+=`<div class="group-label">Finished</div>`+done.map(([b,i])=>card(b,i)).join('');
   el.innerHTML=html;
   updateTimers();
@@ -1010,9 +1144,10 @@ function renderTiles(){
     {k:'jobs',n:jobsCount(),l:'Staff jobs',ic:'ti-list-check',bg:'rgba(34,197,94,.18)',c:'#86efac'},
     {k:'cashup',n:null,l:'Cash-up',ic:'ti-cash',bg:'rgba(20,184,166,.2)',c:'#5eead4'},
   ];
-  document.getElementById('tiles').innerHTML=tiles.map(t=>{const nw=newCount(t.k);return`<button class="tile ${t.n?'hot':'zero'}" onclick="openList('${t.k}')">
+  if(net.kind&&!net.liveAt)tiles.forEach(t=>{if(t.n!==null){t.n=0;t.unknown=true}}); // opened with no connection: these aren't kept on this computer
+  document.getElementById('tiles').innerHTML=tiles.map(t=>{const nw=t.unknown?0:newCount(t.k);return`<button class="tile ${t.n?'hot':'zero'}" onclick="openList('${t.k}')">
     <div class="ic" style="background:${t.bg};color:${t.c}"><i class="ti ${t.ic}"></i></div>
-    <div>${t.n===null?`<div class="n" style="font-size:18px">${t.l}</div><div class="l">End of day</div>`:`<div class="n">${t.n}</div><div class="l">${t.l}</div>`}</div>${nw?`<span class="nb" title="${nw} new">${nw} new</span>`:''}</button>`}).join('');
+    <div>${t.n===null?`<div class="n" style="font-size:18px">${t.l}</div><div class="l">End of day</div>`:`<div class="n">${t.unknown?'?':t.n}</div><div class="l">${t.l}</div>`}</div>${nw?`<span class="nb" title="${nw} new">${nw} new</span>`:''}</button>`}).join('');
 }
 
 const KIND_ICON={reset:'🔄',setup:'🛠️',shutdown:'🌙',opening:'☀️',closing:'🔒',safety:'🦺',maintenance:'🔧',owners:'👑'};
@@ -1092,12 +1227,14 @@ function jobsHtml(){
 }
 function openJobs(note){openSheet('🧹 Staff jobs',(note?`<div class="fdc-done">${note}</div>`:'')+jobsHtml())}
 function askWhoClaims(kind,id,board){
+  if(needNet("I'm doing it"))return;
   const item=kind==='run'?runs.find(x=>x.id===id):todos.find(x=>x.id===id);if(!item)return;
   openSheet("Who's doing it?",`<div style="font-size:17px;margin-bottom:6px">${esc(kind==='run'?item.template_name||'Checklist':item.title)}</div>
     <div class="people">${staff.filter(p=>p.name!=='Front desk').map(p=>`<button class="person" onclick="claimJob('${kind}','${id}','${p.id}',${!!board})">${esc(p.name)}</button>`).join('')}</div>
     <div class="actions"><button class="abtn" onclick="${board?'closeSheet':'openJobs'}()">Back</button></div>`);
 }
 async function claimJob(kind,id,pid,board){
+  if(needNet("I'm doing it"))return;
   if(board)closeSheet();const item0=todos.find(x=>x.id===id);
   const nowIso=new Date().toISOString();
   try{
@@ -1113,7 +1250,7 @@ async function claimJob(kind,id,pid,board){
     openJobs(`<i class="ti ti-circle-check"></i> ${esc(staffName(pid)||'Done')}${kind==='run'?' is doing it':' has it'}.`);
   }catch(e){await loadAll();if(board){alert('Not saved: '+e.message);return}openJobs(`<span style="color:#fecaca">Not saved: ${esc(e.message)}</span>`)}
 }
-function openRun(id){location.href='task_hub.html?run='+encodeURIComponent(id)}
+function openRun(id){if(needNet('The checklist',"Do the room as usual and tick it off once this screen says it's connected again."))return;location.href='task_hub.html?run='+encodeURIComponent(id)}
 
 // ── private pop-up (closes itself) ─────────────────────────────
 let sheetTimer=null,sheetSecs=SHEET_SECONDS;
@@ -1143,6 +1280,7 @@ async function fdRpc(fn,body){
   return j;
 }
 async function openClock(){
+  if(needNet('Clock in and out',"Write your name and the time on paper, or clock in on your own phone if it's on mobile data (Staff Portal, My hours)."))return;
   openSheet('<i class="ti ti-clock-play"></i> Clock in / out','<div class="fdc-empty">Loading…</div>');
   try{fdClock=await fdRpc('fd_clock_board');renderClock()}
   catch(e){
@@ -1198,6 +1336,7 @@ function fdAsk(id,action){
     <div class="fdc-msg" id="fdcMsg"></div></div>`;
 }
 async function fdDo(id,action){
+  if(net.kind==='off'){const m=document.getElementById('fdcMsg');if(m)m.textContent='Not saved: no connection. Write your name and the time on paper.';return}
   const btn=document.getElementById('fdcYes');if(btn){btn.disabled=true;btn.style.opacity=.6}
   try{
     const r=await fdRpc('fd_clock',{p_staff:id,p_action:action});
@@ -1307,6 +1446,7 @@ function cuCalc(){
 }
 async function cuSave(){
   const msg=document.getElementById('cuMsg'),btn=document.getElementById('cuSave');
+  if(net.kind==='off'){msg.textContent='Not saved: no connection. Your count is still here. Write the totals down, and try again when the connection is back.';return}
   const ef=cuNum(document.getElementById('cuEftpos').value),fl=cuNum(document.getElementById('cuFloat').value);
   if(!cuAnyCount()&&ef===null){msg.textContent='Count the cash and/or type the eftpos total first.';return}
   const breakdown=CU_DENOMS.map(([v,l],i)=>cu.counts[i]?`${cu.counts[i]}×${l}`:'').filter(Boolean).join(', ');
@@ -1345,7 +1485,7 @@ function invoiceNote(b,ow){
   return`<br><b style="color:${st.overdue?'#fcd34d':'#e0e7ff'}">🧾 On invoice ${n}${inv.due_date?(st.overdue?' · overdue, was due ':' · due ')+esc(fmtDate(inv.due_date)):''}${st.paid>0?' · '+money(st.left)+' still to pay on it':''}</b><br><span style="font-size:14px;color:var(--muted)">Paid by invoice, so payment isn't due at the door.</span>`;
 }
 function openBooking(id){
-  const b=todays.find(x=>x.id===id)||ahead.find(x=>x.id===id)||depositsOwed.find(x=>x.id===id);if(!b)return;
+  const b=(net.kind&&[todayStr(),...boardDays()].flatMap(dayRows).find(x=>x.id===id))||todays.find(x=>x.id===id)||ahead.find(x=>x.id===id)||depositsOwed.find(x=>x.id===id);if(!b)return;
   const g=gameOf(b),c=b.clients||{};
   const total=parseFloat(b.total_amount)||0,paid=paidSoFar(b),ow=owing(b);
   const notes=parseJSON(b.staff_notes,[]);const cn=customerNote(b);
@@ -1355,7 +1495,7 @@ function openBooking(id){
     ${c.phone?`<div class="k">Phone</div><div><a href="tel:${esc(c.phone)}">${esc(c.phone)}</a></div>`:''}
     ${c.email?`<div class="k">Email</div><div>${esc(c.email)}</div>`:''}
     <div class="k">When</div><div>${b.booking_date&&b.booking_date!==todayStr()?esc(fmtDate(b.booking_date))+' · ':''}${b.time_tbc?'Time to be confirmed':fmt12(b.slot_time)} · ${esc(g.name||b.game_name)}</div>
-    ${b.play_location==='hire'?`<div class="k">Hired out to</div><div>${esc(b.venue_address||'')}</div>`:`<div class="k">Players</div><div>${b.players_booked||'?'} booked${b.players_actual&&b.players_actual!==b.players_booked?` · ${b.players_actual} played`:''}</div>`}
+    ${b.play_location==='hire'?`<div class="k">Hired out to</div><div>${b.kept?'Address not kept on this computer':esc(b.venue_address||'')}</div>`:`<div class="k">Players</div><div>${b.players_booked||'?'} booked${b.players_actual&&b.players_actual!==b.players_booked?` · ${b.players_actual} played`:''}</div>`}
     <div class="k">Game master</div><div>${esc(gmNames(b)||'Not assigned yet')}</div>
     ${tagChips(b).length?`<div class="k">Tags</div><div class="chips" style="margin-top:0">${tagChips(b).join('')}</div>`:''}
     ${b.occasion?`<div class="k">Occasion</div><div>${esc(b.occasion)}${b.name_of_special_person?' · '+esc(b.name_of_special_person):''}${b.age_of_special_person?' (turning '+esc(b.age_of_special_person)+')':''}</div>`:''}
@@ -1364,12 +1504,14 @@ function openBooking(id){
   </div>`;
   if(cn)html+=`<div class="note"><b>📝 Customer says:</b> ${esc(cn)}</div>`;
   if(Array.isArray(notes)&&notes.length)html+=notes.map(n=>`<div class="note staff">🗒️ ${esc(n&&typeof n==='object'?n.text:n)}</div>`).join('');
-  html+='<div id="fdPast"></div>'+linkBtns(b);
+  if(net.kind)html+=`<div class="note staff">📡 As it was at ${esc(atWords(savedAt()))}.${b.kept?" Surname, phone and email aren't kept on this computer. Keren and Joolz can find them in the bookings email in the BtB Gmail.":''}${net.kind==='off'?' Taking payment and making changes need the internet.':''}</div>`;
+  html+='<div id="fdPast"></div>'+(net.kind==='off'?'':linkBtns(b));
   // v1.14.3: 'Played before' and the notes about the group
   if(window.btbPast&&b.client_id)btbPast.history([b.id]).then(h=>{const el=document.getElementById('fdPast'),t=btbPast.historyHtml(h[b.id]);if(el&&t)el.innerHTML='<div class="note">'+t+'</div>'});
   openSheet(`${gameIconHtml(g.icon,'🚪')} ${esc(g.name||b.game_name)} · ${b.time_tbc?'TBC':fmt12(b.slot_time)}`,html);
 }
 function openList(kind){
+  if((!net.liveAt||kind==='cashup')&&needNet(({messages:'Customer messages',requests:'Booking requests',deposits:'The list of deposits',issues:'Things to fix',jobs:'Staff jobs',cashup:'Cash-up'})[kind]||'That list',kind==='cashup'?'Do the cash-up once the connection is back.':"The list isn't kept on this computer. It comes back by itself with the connection."))return;
   markSeen(kind);renderTiles();
   if(kind==='jobs'){openJobs();return}
   if(kind==='cashup'){openCashup();return}
@@ -1410,12 +1552,14 @@ function openTodo(id){
 
 // ── tick a to-do: pick who did it (the screen may be signed in as someone else) ──
 function askWhoDid(id){
+  if(needNet('Ticking a job'))return;
   const t=todos.find(x=>x.id===id);if(!t)return;
   openSheet('Who did it?',`<div style="font-size:17px;margin-bottom:6px">✅ ${esc(t.title)}</div>
     <div class="people">${staff.filter(p=>p.name!=='Front desk').map(p=>`<button class="person" onclick="tickTodo('${t.id}','${p.id}')">${esc(p.name)}</button>`).join('')}</div>`);
 }
 let undoInfo=null;
 async function tickTodo(id,byId){
+  if(needNet('Ticking a job'))return;
   const t=todos.find(x=>x.id===id);if(!t)return;closeSheet();
   const nowIso=new Date().toISOString();
   try{
@@ -1434,6 +1578,7 @@ async function tickTodo(id,byId){
   }catch(e){alert('Not saved: '+e.message)}
 }
 async function undoTick(){
+  if(needNet('Undo','Undo it in Task Hub once the connection is back.'))return;
   const u=undoInfo;undoInfo=null;hideToast();if(!u)return;
   try{
     if(u.newId)await patch('cl_todos',`id=eq.${u.newId}`,{status:'cancelled',done_note:'Undone',updated_at:new Date().toISOString()});
@@ -1460,6 +1605,7 @@ function slotsFor(gameId,ds){
 // v1.14.5: games whose start times slide to fit (The Cube; btb_slide_times.js, ticked in the BtB App's Settings > Games)
 const slides=g=>!!(window.btbSlide&&btbSlide.on(bookingConfig,g));
 async function openQuickBook(day){
+  if(needNet('Quick book',"Write the name, phone number, game and time on paper, tell them we'll call back to confirm, and give it to Keren."))return;
   if(day!==undefined)qbDay=day;
   const ds=addDays(todayStr(),qbDay);
   let dayBookings=todays;
@@ -1487,6 +1633,7 @@ async function openQuickBook(day){
 function quickBookOther(gameId){const v=document.getElementById('qbt_'+gameId)?.value;if(!v){alert('Pick a time first.');return}quickBook(gameId,v)}
 // Opens the BtB App's New booking form with the game, day and time filled in; after saving it comes back here.
 function quickBook(gameId,time){
+  if(needNet('Quick book',"Write the name, phone number, game and time on paper, tell them we'll call back to confirm, and give it to Keren."))return;
   const ds=addDays(todayStr(),qbDay);
   location.href=`btb_app.html?date=${ds}&quick=${encodeURIComponent(gameId)}&time=${encodeURIComponent(time)}&from=front_desk`;
 }
@@ -1494,6 +1641,7 @@ function quickBook(gameId,time){
 // ── game lookup (the shop's stock — only what a customer would see: no cost prices) ──
 let lookupTimer=null,lookupSeq=0;
 function openLookup(){
+  if(needNet('Game lookup','It comes back by itself with the connection.'))return;
   openSheet('🔎 Game lookup',`<div class="lk-search"><input id="lkInput" placeholder="Type a game name…" autocomplete="off" oninput="lookupSoon()"></div>
     <div id="lkResults"><div class="empty" style="padding:24px">Search the games we have in the shop.</div></div>`);
   setTimeout(()=>{const i=document.getElementById('lkInput');if(i)i.focus()},60);
@@ -1547,6 +1695,7 @@ async function checkHelp(){
 }
 setInterval(()=>{if(!document.hidden)checkHelp()},HELP_CHECK_SECONDS*1000);
 async function dismissHelp(){
+  if(needNet('Clearing a help alert','Check on the room, then clear it once the connection is back.'))return;
   const ids=helpRows.map(r=>r.id);if(!ids.length)return;
   try{await patch('help_alerts',`id=in.(${ids.join(',')})`,{dismissed:true});await checkHelp()}catch(e){alert('Could not clear the help alert: '+e.message)}
 }
@@ -1579,6 +1728,7 @@ if(localStorage.getItem('btb_fd_privacy_on')==='1')document.getElementById('priv
 // Owner: set or change the code
 let newCode=[];
 function openPrivacyCode(){
+  if(needNet('Changing the privacy code','The code you have now still works. Try again once the connection is back.'))return;
   newCode=[];
   openSheet('🔢 Privacy screen code',`<div style="font-size:16px;line-height:1.5;color:#ddd6fe">The screen is split into 2 rows and 3 columns, laid out like the buttons below. Tap 3 to 6 squares in the order staff should tap them to leave the privacy screen.</div>
     <div class="pcgrid">${['A1','A2','A3','B1','B2','B3'].map(z=>`<button onclick="addCodeZone('${z}')">${z}</button>`).join('')}</div>
@@ -1621,7 +1771,11 @@ window.BTB_UNSAVED = {
 };
 </script>
 <script src="btb_unsaved.js?v=1.0.0"></script>
-<script src="btb_nav.js?v=1.1.0"></script>
+<script>
+// v1.18.0: the front desk login doesn't get the tab bar. Say so from the saved login, so it doesn't appear when the page opens with no connection.
+try{const s=JSON.parse(localStorage.getItem('btb_staff_session')||'null');if(s&&s.token&&s.role&&s.role!=='admin'&&(s.allowedTabs||[]).includes('front_desk')&&!sessionStorage.getItem('btbnav_role'))sessionStorage.setItem('btbnav_role',JSON.stringify({token:s.token,role:{role:s.role,tabs:s.allowedTabs}}))}catch(e){}
+</script>
+<script src="btb_nav.js?v=1.2.1"></script>
 <script src="btb_update_check.js?v=1.0.1"></script>
 </body>
 </html>
