@@ -8,12 +8,12 @@ adb root >/dev/null; sleep 3; adb wait-for-device
 adb shell settings put global auto_time 0; adb shell settings put global auto_time_zone 0
 adb shell setprop persist.sys.timezone Pacific/Auckland; adb shell cmd alarm set-timezone Pacific/Auckland
 adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0; adb shell settings put global animator_duration_scale 0
-adb shell svc power stayon true; adb shell input keyevent 82
+adb shell settings put global hide_error_dialogs 1; adb shell am crash com.google.android.apps.nexuslauncher >/dev/null 2>&1; adb shell svc power stayon true; adb shell input keyevent 82
 clock(){ adb shell "TZ=Pacific/Auckland date $1" >/dev/null 2>&1; adb shell am broadcast -a android.intent.action.TIME_SET >/dev/null 2>&1; say "phone clock: $(adb shell date)"; }
 texts(){ adb shell rm -f /sdcard/u.xml; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml 2>/dev/null | python3 -c "
 import sys,re,html
 print(' | '.join(html.unescape(t) for t in re.findall(r' text=\"([^\"]+)\"',sys.stdin.read())))"; }
-shot(){ adb exec-out screencap -p > $OUT/$1.png; say "$1: $(texts)"; }
+shot(){ if texts | grep -q "Wait"; then tapon "Wait"; sleep 2; fi; adb exec-out screencap -p > $OUT/$1.png; say "$1: $(texts)"; }
 tapon(){ adb shell rm -f /sdcard/u.xml; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; XY=$(adb shell cat /sdcard/u.xml | python3 -c "
 import sys,re
 s=sys.stdin.read()
