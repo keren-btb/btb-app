@@ -47,7 +47,8 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Allow notifications when asked. You get alerts for help, shifts offered to you, new documents to read, Task Hub jobs handed to you and (owners) customer messages and requests.
 
 ### The BtB widget on an Android phone (29 Dec 2026)
-- The small BtB app (white icon) puts BtB on your phone's home screen: the next game, what needs you, today's shifts and bookings, and buttons to open the app's pages.
+- The small BtB app (white icon) puts BtB on your phone's home screen: the next game, what needs you, today's and tomorrow's shifts and bookings, and buttons to open the app's pages.
+- Scroll down past today to see tomorrow. Once today's shifts and games are over, tomorrow moves to the top, and the dark bar shows tomorrow's first game.
 - It updates about every 15 minutes, though the phone can make it wait to save battery. The top always shows the day and time it last updated, like "Updated Tue 10:22am".
 - If it's more than an hour old, or from another day, an amber OUT OF DATE bar shows. Tap the bar, or the round arrow, to update it. A small "Updating BtB…" box shows, and it tells you if it couldn't.
 - The next game shows its start time. There is no countdown, because a phone can stop redrawing the widget and leave an old one showing.

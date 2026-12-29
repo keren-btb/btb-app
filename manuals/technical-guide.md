@@ -20,9 +20,10 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - Customer pages (in /book/): booking_widget.html, booking_widget_classic.html, booking_widget_demo.html (forwards), waiver.html, invoice_view.html, invoice_request.html, game_wishlist_form.html, gift_voucher_request.html (source book/gift_voucher_request.html).
 - Edge functions and SQL are applied in Supabase separately; a file in GitHub does not change Supabase by itself.
 
-### The Android widget app (android/, v1.6.0, 29 Dec 2026)
+### The Android widget app (android/, v1.7.0, 29 Dec 2026)
 - Kotlin with Jetpack Glance. .github/workflows/android.yml builds it when android/ changes on main and puts the .apk on the Releases page. Without the BTB_SIGNING_SEED secret it is a test build: uninstall the old one before installing the next.
 - Updates: Sync.schedule (WorkManager, every 15 minutes, needs internet). Separately, Android calls onUpdate every 30 minutes (updatePeriodMillis), which redraws the widget from saved data and asks for a catch-up. So OUT OF DATE can show even while the phone keeps the app offline.
+- Tomorrow (v1.7.0): each update reads two days. Snapshot.day(date) gives the saved list for a date, so after midnight last night's "tomorrow" shows as today (marked OUT OF DATE) until the next update. Day.isOver decides when tomorrow goes on top. The Needs you numbers are still for today.
 - Snapshot.isOld: over 60 minutes since the last good update, or another day. "as at Tue 10:22am" is always written with the day, so it stays true if the phone stops redrawing the widget altogether. No text on a widget may depend on being redrawn on time (no countdowns).
 - The arrow and the OUT OF DATE bar open RefreshActivity, a small box that fetches while it is on screen. Before 1.6.0 the arrow asked for background work, which Android keeps offline for apps it rates as rarely used.
 - Glance keeps a widget "live" for under a minute after drawing it and does not run provideGlance again in that time, so the content reads Store.changes; call Store.redraw() before updating.

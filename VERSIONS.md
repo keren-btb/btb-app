@@ -664,6 +664,7 @@ Keren's Options A and B, after a group added VR Hour and the quick fix made a se
 - help.html / manuals/staff-guide.md: New booking, Package, ⋯ menu and Front desk sections say how to use both.
 
 ## BtB Android app with home screen widgets (2026-12-15)
+- android/ v1.7.0 (29 Dec 2026): Keren: "Could we get the widget looking at next day too?" Tomorrow's shifts and games are under today's, each day headed with its date. Once today is over, tomorrow goes on top and the dark bar shows its first game. Nothing removed.
 - android/ v1.6.0 (29 Dec 2026): Keren's widget stuck at 10:22am all day, still saying "in 7 min". No countdown any more: the next game shows its start time and when it was checked, always with the day. An amber OUT OF DATE bar after an hour without an update or on a new day; tap it to update. The round arrow opens a small "Updating BtB…" box that says if it couldn't. Android's own half-hourly redraw is a second way to notice and catch up. Widget sign-in has a Phone check (last try, battery setting). Staff and technical guides updated.
 - android/ v1.3.0 (build 9): new 'BtB all in one' widget (next game bar, 4 Needs you tiles in a row, today's shifts and bookings, Quick open buttons) so Keren doesn't have to fit 4 widgets together. Bigger text in every widget (about a quarter bigger). The 4 separate widgets stay.
 - android/ v1.2.0 (build 8): its own app icon, Keren's pick Option C (white, navy BtB, teal and orange tiles), so it looks different from the teal BtB Staff web app icon. Name under the icon stays 'BtB'.
