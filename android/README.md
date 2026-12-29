@@ -8,6 +8,8 @@ A small Android app for BtB staff phones:
 - Staff sign in once the same way as the BtB web app: first name (or login email) and password. Only the login session is kept on the
   phone, never the password. The widgets only show what that login is allowed to see.
 - Widgets update about every 15 minutes (Android's shortest), or straight away with the ↻ button.
+- They say when they were last updated, and show an OUT OF DATE bar after an hour without an update. They never show a
+  countdown, because a phone can stop redrawing a widget and leave an old one on the screen.
 
 ## How it's built
 
