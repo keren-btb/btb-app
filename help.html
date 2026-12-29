@@ -122,7 +122,8 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 </div>
 <div class="sub"><h3>The BtB widget on an Android phone (29 Dec 2026)</h3>
 <ul>
-<li>The small BtB app (white icon) puts BtB on your phone's home screen: the next game, what needs you, today's shifts and bookings, and buttons to open the app's pages.</li>
+<li>The small BtB app (white icon) puts BtB on your phone's home screen: the next game, what needs you, today's and tomorrow's shifts and bookings, and buttons to open the app's pages.</li>
+<li>Scroll down past today to see tomorrow. Once today's shifts and games are over, tomorrow moves to the top, and the dark bar shows tomorrow's first game.</li>
 <li>It updates about every 15 minutes, though the phone can make it wait to save battery. The top always shows the day and time it last updated, like "Updated Tue 10:22am".</li>
 <li>If it's more than an hour old, or from another day, an amber OUT OF DATE bar shows. Tap the bar, or the round arrow, to update it. A small "Updating BtB…" box shows, and it tells you if it couldn't.</li>
 <li>The next game shows its start time. There is no countdown, because a phone can stop redrawing the widget and leave an old one showing.</li>
@@ -693,10 +694,11 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>Edge functions and SQL are applied in Supabase separately; a file in GitHub does not change Supabase by itself.</li>
 </ul>
 </div>
-<div class="sub"><h3>The Android widget app (android/, v1.6.0, 29 Dec 2026)</h3>
+<div class="sub"><h3>The Android widget app (android/, v1.7.0, 29 Dec 2026)</h3>
 <ul>
 <li>Kotlin with Jetpack Glance. .github/workflows/android.yml builds it when android/ changes on main and puts the .apk on the Releases page. Without the BTB_SIGNING_SEED secret it is a test build: uninstall the old one before installing the next.</li>
 <li>Updates: Sync.schedule (WorkManager, every 15 minutes, needs internet). Separately, Android calls onUpdate every 30 minutes (updatePeriodMillis), which redraws the widget from saved data and asks for a catch-up. So OUT OF DATE can show even while the phone keeps the app offline.</li>
+<li>Tomorrow (v1.7.0): each update reads two days. Snapshot.day(date) gives the saved list for a date, so after midnight last night's "tomorrow" shows as today (marked OUT OF DATE) until the next update. Day.isOver decides when tomorrow goes on top. The Needs you numbers are still for today.</li>
 <li>Snapshot.isOld: over 60 minutes since the last good update, or another day. "as at Tue 10:22am" is always written with the day, so it stays true if the phone stops redrawing the widget altogether. No text on a widget may depend on being redrawn on time (no countdowns).</li>
 <li>The arrow and the OUT OF DATE bar open RefreshActivity, a small box that fetches while it is on screen. Before 1.6.0 the arrow asked for background work, which Android keeps offline for apps it rates as rarely used.</li>
 <li>Glance keeps a widget "live" for under a minute after drawing it and does not run provideGlance again in that time, so the content reads Store.changes; call Store.redraw() before updating.</li>
