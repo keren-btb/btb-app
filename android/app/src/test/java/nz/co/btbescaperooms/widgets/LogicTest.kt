@@ -57,6 +57,34 @@ class LogicTest {
         assertTrue(snap.isOld(nz(8, 0)))
     }
 
+    @Test fun tomorrowOnTheWidget() {
+        val shift = Shift(LocalTime.of(10, 0), LocalTime.of(14, 0), "You at BtB", false)
+        val wed = Day("2026-12-30", listOf(shift), listOf(booking(10, 30), booking(12, 0)))
+        val snap = Snapshot.empty(true).copy(
+            updatedAt = nz(10, 22), date = "2026-12-29", shifts = listOf(shift),
+            bookings = listOf(booking(10, 30), booking(18, 30)), tomorrow = wed,
+        )
+        assertEquals(snap, Snapshot.fromJson(snap.toJson()))
+        // The next game is today's while there is one, then tomorrow's first.
+        assertEquals(LocalDate.of(2026, 12, 29) to LocalTime.of(18, 30), snap.upNext(nz(11, 0))?.let { it.first to it.second.time })
+        assertEquals(LocalDate.of(2026, 12, 30) to LocalTime.of(10, 30), snap.upNext(nz(20, 0))?.let { it.first to it.second.time })
+        assertNull(snap.copy(tomorrow = null).upNext(nz(20, 0)))
+        // Tomorrow's first game counts even at the same time of day as now.
+        assertEquals(LocalTime.of(10, 30), snap.upNext(nz(23, 0))?.second?.time)
+        // Today is over once shifts have ended and the last game started an hour and a half ago.
+        val today = snap.day(LocalDate.of(2026, 12, 29))!!
+        assertFalse(today.isOver(LocalTime.of(13, 0)))
+        assertFalse(today.isOver(LocalTime.of(19, 59)))
+        assertTrue(today.isOver(LocalTime.of(20, 0)))
+        assertTrue(Day("2026-12-29", emptyList(), emptyList()).isOver(LocalTime.of(8, 0)))
+        assertFalse(Day("2026-12-29", emptyList(), listOf(booking(10, 0).copy(time = null))).isOver(LocalTime.of(23, 0)))
+        // After midnight, the saved tomorrow is today's list, and it's marked out of date.
+        assertEquals(wed, snap.day(LocalDate.of(2026, 12, 30)))
+        assertTrue(snap.isOld(nz(0, 5, day = 30)))
+        assertNull(snap.day(LocalDate.of(2026, 12, 31)))
+        assertEquals("Wed 30 Dec", Btb.dayDate(LocalDate.of(2026, 12, 30)))
+    }
+
     @Test fun phoneLimitNames() {
         assertEquals("no limits", PhoneLimits.levelName(5))
         assertEquals("no limits", PhoneLimits.levelName(10))
@@ -153,16 +181,16 @@ class LogicTest {
     }
 
     @Test fun nextGameSkipsFinishedAndPastGames() {
-        val today = LocalDate.now(Btb.NZ).toString()
         val snap = Snapshot.empty(true).copy(
-            date = today,
+            date = "2026-12-29",
             bookings = listOf(booking(10, 0, done = true), booking(11, 0), booking(14, 30)),
         )
-        assertEquals(LocalTime.of(11, 0), snap.nextGame(LocalTime.of(10, 50))?.time)
-        assertEquals(LocalTime.of(11, 0), snap.nextGame(LocalTime.of(11, 4))?.time)
-        assertEquals(LocalTime.of(14, 30), snap.nextGame(LocalTime.of(11, 6))?.time)
-        assertNull(snap.nextGame(LocalTime.of(15, 0)))
-        assertNull(snap.copy(date = "2000-01-01").nextGame(LocalTime.of(9, 0)))
+        fun next(h: Int, m: Int) = snap.upNext(nz(h, m))?.second?.time
+        assertEquals(LocalTime.of(11, 0), next(10, 50))
+        assertEquals(LocalTime.of(11, 0), next(11, 4))
+        assertEquals(LocalTime.of(14, 30), next(11, 6))
+        assertNull(next(15, 0))
+        assertNull(snap.copy(date = "2000-01-01").upNext(nz(9, 0)))
     }
 
     private fun b(vararg pairs: Pair<String, Any?>) = JSONObject().apply {

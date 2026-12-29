@@ -14,3 +14,5 @@ In the website source, change the booking page base to /book/ and booking_widget
 (booking_widget_demo.html still forwards to booking_widget.html, so an old build keeps working.)
 2026-12-28: per-person prices say 'From' (room cards 'From $35 per person', room details 'From $35 per person (...)'), and a price for one says '1 player'.
 Changed in the built file assets/index-UCO9uSpO.js; make the same change where the website source works out priceShort and price before rebuilding.
+2026-12-29: "today's line", the teal box under the "home of curious minds" line (component TodayLine, with a copy of btb_open_today.js),
+was added in the built file assets/routes-WawdxrL4.js. Add it to the website source before rebuilding. See the Technical guide.

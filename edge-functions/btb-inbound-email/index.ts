@@ -1,3 +1,5 @@
+// 29 Dec 2026 (v14): an email from a client's second address lands on the same client (find_client_by_email), two clients
+// sharing an address no longer make a third, and a new client gets the sender's name instead of "Unknown".
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 function json(data: unknown, status = 200) {
@@ -40,6 +42,20 @@ async function verifySignature(req: Request, rawBody: string, secret: string): P
   // svix-signature header looks like: "v1,base64sig v1,base64sig2"
   const candidates = svixSignature.split(' ').map((s) => s.split(',')[1]).filter(Boolean)
   return candidates.includes(expected)
+}
+
+// The webhook gives only the address. The sender's name is in the email's own From line: "Sam Lee" <sam@x.com>
+function nameFromHeaders(headers: any, address: string): string | null {
+  let from: any = headers?.from ?? headers?.From
+  if (Array.isArray(headers)) from = headers.find((x: any) => String(x?.name || '').toLowerCase() === 'from')?.value
+  if (Array.isArray(from)) from = from[0]
+  const m = String(from || '').match(/^\s*(.*?)\s*<([^<>]+)>\s*$/s)
+  if (!m || m[2].trim().toLowerCase() !== address) return null
+  const name = m[1].replace(/^["']+|["']+$/g, '').replace(/\\(["\\])/g, '$1').replace(/\s+/g, ' ').trim()
+  // no name, an address again, or one still in mail code: not a name to show
+  if (!name || name.includes('@') || name.includes('=?')) return null
+  const last = name.match(/^([^,\s]+), ([^,\s]+)$/) // "Lee, Sam"
+  return (last ? `${last[2]} ${last[1]}` : name).slice(0, 120)
 }
 
 Deno.serve(async (req) => {
@@ -103,24 +119,27 @@ Deno.serve(async (req) => {
       if (emailRes.ok) {
         const emailData = await emailRes.json()
         bodyText = emailData.text || emailData.html || ''
+        fromName = fromName || nameFromHeaders(emailData.headers, fromEmail)
       } else {
         fetchDebug = `Receiving API ${emailRes.status}: ${await emailRes.text()}`
         console.log(fetchDebug)
       }
     }
 
-    // Match sender to an existing client by email (case-insensitive)
+    // Match sender to an existing client by either of their addresses (any capitals)
     let clientId: string | null = null
     let clientDisplayName: string | null = fromName
     if (fromEmail) {
-      const { data: existingClient } = await admin
-        .from('clients')
-        .select('id, first_name, last_name')
-        .ilike('email', fromEmail)
-        .maybeSingle()
-      if (existingClient) {
-        clientId = existingClient.id
-        const full = [existingClient.first_name, existingClient.last_name].filter(Boolean).join(' ')
+      const { data: foundId, error: findErr } = await admin.rpc('find_client_by_email', { p_email: fromEmail })
+      clientId = foundId || null
+      if (findErr) { // the look-up isn't in the database: the first address only, as before
+        console.log('find_client_by_email:', findErr.message)
+        const { data: rows } = await admin.from('clients').select('id').ilike('email', fromEmail.replace(/[\\%_]/g, '\\$&')).limit(1)
+        clientId = rows?.[0]?.id || null
+      }
+      if (clientId) {
+        const { data: c } = await admin.from('clients').select('first_name, last_name').eq('id', clientId).maybeSingle()
+        const full = [c?.first_name, c?.last_name].filter(Boolean).join(' ')
         if (full) clientDisplayName = full
       }
     }

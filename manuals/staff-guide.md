@@ -12,6 +12,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 ### If the app won't load
 - First try the backup copy of the app: btb-app.pages.dev/test/btb_app.html (the front desk screen is btb-app.pages.dev/test/front_desk.html). It's the same app with the same bookings, and it updates by itself whenever the app changes, so anything you do there is saved as normal. You need to sign in again there, with the same username and password.
 - The backup copy helps when only our website's server is down. It won't help if the shop's internet is out, or if the app's database is down, because both addresses use the same database.
+- The front desk screen keeps its own copy of today and the next 7 days, so it still opens and shows the bookings when the shop's internet, the website or the database is out, even after a restart. A yellow bar says "No connection" and when the bookings were saved. See "When there's no internet" under Front desk screen (29 Dec 2026).
 - If neither address loads and a customer rings or walks in wanting to book: write their name, phone number, what they want to book and when on paper, tell them we'll call back to confirm, and pass it to Keren to call them back. Add the booking in the app once it's working again (29 Dec 2026).
 
 ### Signing in
@@ -30,7 +31,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Every staff page has the same bar along the bottom: Calendar, Front desk, POS, Tasks and More. The page you're on is highlighted.
 - Staff see a red number on Tasks (on the calendar, Staff Portal and Task Hub) when there are to-do jobs for them or for anyone (29 Dec 2026). Owners' and admins' logins don't show it.
 - Calendar takes you back to the calendar on the day you were last looking at (or today, if that was more than 12 hours ago). It opens in the same window, so you don't end up with lots of calendar tabs.
-- More opens the other pages: Clients, Staff Portal, Control Room, Reports, and for managers Invoices, Receipts, Plugs & cameras and the Website pages; owners also see the Activity log. Help is there for owners (Help is owners-only at the moment).
+- More opens the other pages: Clients, Staff Portal, Control Room, Reports, and for managers Invoices, Receipts, Plugs & cameras and the Website pages; owners also see the Activity log. Help is there for owners (Help is owners-only at the moment). Most pages also have a small round ? button for owners. POS and Receipts don't, so it can't cover Pay or Save receipt: there, tap More, then Help, and it opens at that page's part of this guide.
 - You only see the tabs your login can use. The front desk login doesn't get the bar; it stays on the front desk screen.
 - Each page's own menus and "BtB App" links still work as before.
 
@@ -108,7 +109,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - The heading shows the day it will be saved on, with "(today)" or a red "(past date!)" warning.
 - Times that fit (The Cube): pick The Cube and a box shows the start times that fit that day, with "moved from 5:00 PM" on any that slid. Tap one to fill in the time. You can still choose any other time in the Time box (28 Dec 2026).
 - Already a client? As you type a name, phone or email, matching clients from Clients show under the boxes. Tap "Use this client" and the booking goes on their record (a green box says so; "Not them" takes it off). Only staff see this list; the public booking page has nothing like it.
-- Links the booking to the customer's client record (finds them by email or phone, or adds them). A name with no phone or email still makes a name-only client, so pick them from the list if they're already in Clients.
+- Links the booking to the customer's client record (finds them by either email address or phone, or adds them). A name with no phone or email still makes a name-only client, so pick them from the list if they're already in Clients.
 - Casual game masters (Own games): type the customer's name, phone and email, and the booking is added with a new customer. The app doesn't say if that person is already in Clients. An owner merges the two later (27 Dec 2026).
 - Price is worked out for you and saved with the booking.
 - "Deposit to ask for": blank = the standard $35 per game, 0 = no deposit. A deposit only counts as paid once you pick how it was paid.
@@ -154,7 +155,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - The app puts Booked, Awaiting payment, Deposit paid and Fully paid on clients by itself from their bookings, and takes them off after the booking day once paid. "from bookings" shows beside these. Statuses you tick by hand stay.
 - Gift voucher statuses change by themselves when a voucher is paid, whoever marks it paid (POS, front desk with a PIN, or Claude recording a bank payment): "Voucher sent - awaiting payment" becomes "Voucher paid for & sent". "Awaiting payment" becomes "Fully paid" if the voucher hasn't been emailed yet, then "Voucher paid for & sent" once it is. Nothing changes while the client still has another voucher waiting for payment. Mark unpaid puts the awaiting payment status back (22 Dec 2026).
 - Clients with the same company are grouped.
-- Customers who may be in twice (owners, 27 Dec 2026): a note at the top of the BtB App and Clients says how many. Press Check to see the two records next to each other. Same person: tap the details to keep, press "Same person: merge", check the summary, then "Yes, merge". Everything from both goes on one customer, and a different phone, email or name is kept in the notes. "Not the same person" stops the app asking about those two. Later hides the note for today.
+- Customers who may be in twice (owners, 27 Dec 2026): a note at the top of the BtB App and Clients says how many. Press Check to see the two records next to each other. Same person: tap the details to keep, press "Same person: merge", check the summary, then "Yes, merge". Everything from both goes on one customer, and a different phone or name is kept in the notes. Both email addresses are kept: the one you tap goes first and the other goes in Second email (29 Dec 2026). "Not the same person" stops the app asking about those two. Later hides the note for today.
 - A merge can be undone for 30 days: press Check (or Recent merges) at the top of Clients, then Undo.
 - New client form.
 
@@ -165,6 +166,14 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Quick-add a note.
 - Bookings card (every booking and total booked; tap to open that day). Invoices card for admins and managers (status, overdue, owing).
 - Customer emails that come in show here and alert the owners.
+
+### Two email addresses for one client (29 Dec 2026)
+- Some people use more than one email address. Open the client, press Profile, type the other one in **Second email** and press Save changes. The New client form has the box too.
+- Emails from either address land on the same client, so a second "Unknown" client isn't made. Bookings and forms on the website find them by either one too.
+- Booking confirmations and other emails the app sends by itself go to the first address. If they book with their second address, that one becomes the first, so the confirmation goes where they asked, and the other is kept as the second.
+- When you email a client with two addresses, a To list lets you pick. Reply on one of their emails picks the address they wrote from.
+- To swap them round, type the second address in the first box and press Save changes. The old first one moves to Second email. If you empty the first box, the second address moves up.
+- Someone who writes in for the first time is now added with the name on their email, not "Unknown", when their email has one.
 
 ### Past customers and the code lock (from 26 Dec 2026)
 - A past customer is someone with no booking in the last 30 days or coming up, who wasn't added and sent no message in that time, and has no open to-do. Nothing about them is deleted.
@@ -205,6 +214,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 
 ### Selling (the sell screen)
 - Big category buttons, product tiles with price and stock, the sale on the right with − / + and a big total. On a phone, a teal bar at the bottom opens the sale.
+- On a phone, POS is a little smaller than it used to be, so more fits (from 29 Dec 2026). Computers and the front desk screen are the same size as before. If your phone is set to bigger text, POS follows that too.
 - Variable-price items ask for a price. Sold-out items are greyed (Hide sold out tick).
 - Under the total: Use voucher, Money off, Add money.
 - Money off asks "Who is giving this?": tap your name and type your 4-number PIN. It's recorded on the sale.
@@ -273,6 +283,15 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Privacy button shows just the logo and clock. Leave it by tapping the privacy code an owner set (or tap anywhere if none).
 - Refreshes every 30 seconds. Has its own front desk login (owners can set it up from the banner).
 
+### When there's no internet (29 Dec 2026)
+- The front desk screen saves a copy of the bookings on that computer every 30 seconds while it's open: today and the next 7 days. "✓ Copy" at the top right means the copy is there (hold the mouse on it to see when it was last saved).
+- If it can't connect, a yellow bar says "No connection. These bookings were saved at" and the time. Anything booked or changed since then isn't there. It keeps trying by itself, and says "Connected again" when it's back.
+- You can still see each game's time, first name and initial, players, game master, tags, what's left to pay, the customer's note and staff notes. Tap a day along the top for the next 7 days.
+- Quick book, Clock in, Game lookup, POS, cash-up and ticking jobs need the internet. They say so and save nothing. Write new bookings, payments and hours on paper and put them in later.
+- Calls for help from the rooms don't show without the internet, so check on the rooms yourself. Room tags (Not reset, Not set up, Room ready) are hidden, because they can't be checked.
+- Surname, phone, email, hire address, messages and booking requests aren't saved on the computer. If a customer is late and you need their number, ask Keren or Joolz: it's in the bookings email in the BtB Gmail.
+- Only the front desk login keeps a copy. Signing out clears it, so don't sign out while the internet is down: you can't sign back in until it's back.
+
 ## Control Room (running a game)
 - Opens on your own game that's on now or next; "← Change Session" picks another.
 - Timer: Start, +/− a minute, Reset, End Game. ⏱️ All Timers shows every room at once.
@@ -284,11 +303,12 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 
 ## Task Hub
 - On a phone (Task Hub 2.14, 20 Dec 2026) it opens on big tiles with counts: Rooms, Today's jobs, To-dos, Issues, Health & safety, Given to you, History, Checklists and Settings (if you can edit checklists) and Cash-up (owners and logins ticked for it). Tap a tile to open it; Back at the top (or the phone's own Back button) returns to the tiles. On the tiles screen the top left goes back to the BtB App. Tap your initial (top right) for BtB App, Help and Sign out.
-- Rooms (on a phone, and on a computer's Today page from Task Hub 2.19.0): round circles on a navy panel, like the clock-in screen, with the room's name, when its next game is and a button; the colour shows what it needs. Most urgent first: rooms that need a reset or set-up before a game (soonest game at the top), then resets with no game today, then ready rooms. Red ring = reset now, a game is within the hour. Orange = needs a reset before its next game. Yellow = needs a reset, no game coming today. Blue = set-up needed. Green = ready. Grey dashed = no reset checklist yet. When the room has a game coming up, the inside of its circle turns redder as the game gets closer (from when the last game in that room ended); the ring stays a plain border in the room's colour. When someone has started a reset or set-up, the circle shows who, for example "Jorja is resetting · since 2:01pm", so two people don't do the same room. The button under each circle does the main job: Reset (asks Quick reset or Full checklist; a reset already started carries on), Set up, or See checklist. Tap the circle for all its buttons (Quick reset, Full checklist, Give to someone; Set up; See checklist, Mark as not reset). On a computer, click the circle and its buttons open in a pop-up in the middle of the screen; click outside it to close it.
+- Rooms (on a phone, and on a computer's Today page from Task Hub 2.19.0): round circles on a navy panel, like the clock-in screen, with the room's name, when its next game is and a button; the colour shows what it needs. Most urgent first: rooms that need a reset or set-up before a game (soonest game at the top), then resets with no game today, then ready rooms. Red ring = reset now, a game is within the hour. Orange = needs a reset before its next game. Yellow = needs a reset, no game coming today. Blue = set-up needed. Green = ready. Grey dashed = no reset checklist yet. When the room has a game coming up, the inside of its circle turns redder as the game gets closer (from when the last game in that room ended); the ring stays a plain border in the room's colour. When someone has started a reset or set-up, the circle shows who, for example "Jorja is resetting · since 2:01pm", so two people don't do the same room. The button under each circle does the main job: Reset (asks Quick reset or Full checklist; a reset already started carries on), Set up, or See checklist. Tap the circle for all its buttons (Quick reset, Full checklist, Give to someone; Set up; See checklist, Mark as not reset). On a computer, click the circle and its buttons open in a pop-up in the middle of the screen; click outside it to close it. From Task Hub 2.29.0 (29 Dec 2026) the circles are smaller, three to a row on a phone, so the rooms fit without scrolling and there's space for more games.
+- Opening and Close of Day (Task Hub 2.29.0) sit at the top of the rooms panel, as they need doing once a day. Tap one to do it. Opening goes from there once it's done; Close of Day stays and shows who did it and when (tap it to see the checklist). On a computer they show there instead of in Today's jobs; on a phone they're in both. Finished ones are under Done today and in History.
 - The big + (phone, bottom right; not shown on Rooms, History or Settings; on Health & safety it opens Report incident) opens New task: a new to-do with every option (what, notes, photo, due, repeats, days before, room, who, owners only), or switch the row at the top to Report a problem, Report incident or Start a checklist.
 - On a computer Task Hub keeps the menu on the left and tabs at the top, and the rooms show as the same circles as on a phone (Task Hub 2.19.0).
 - Today: today's checklists and jobs, with the rooms as circles (each room's reset/set-up state, most urgent first).
-- Start a checklist: today's games first (Set-up / Reset), then other games, Opening & closing, Health & safety, Maintenance, Other, Owners' jobs (owners only). Starting carries on with an open copy instead of making another.
+- Start a checklist: the groups start closed (Task Hub 2.29.0); tap one to open it, or type in the search box and whatever matches opens. Today's games are first (Set-up / Reset / Shut down), then other games, Opening & closing, Health & safety, Maintenance, Other, Owners' jobs (owners only). Starting carries on with an open copy instead of making another.
 - Checklist items can be a tick, OK / Not OK, a choice, a number (big − / +), text or a photo. Some questions only show after a certain answer. A "Not OK", a low battery, or any of the choices you pick can raise an issue.
 - Finishing a checklist closes other open copies of it.
 - Room checklists for each game: a set-up before the game (it can still be ticked once the game is on); a reset after every game, the last one of the day too, which can be done straight away or left until before the room's next game (the room shows Not reset until then); and, for rooms with a shut down checklist, a shut down after the game when the room's next game is more than 30 minutes away, and always after the last game of the day.
@@ -328,6 +348,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Roster: week view on a computer, one day on a phone. Free times (green), shifts (blue), bookings and open shifts per day. "Needs cover" lists bookings with no game master and who is free and trained. Groups: Owners, Contractors, Staff, Not rostered (tap a title to hide or show).
 - Add a shift from the Shift list: tap any day's header (it has a plus sign), even a closed day. Create shift opens with that date filled in, and anything you had already typed stays. "Back to Thursday 31 December" (next to Create shift) takes you back to that day in the list.
 - Change a shift from the Shift list: tap the shift (or its Edit button) to change who, the day, the times or the notes, then Save changes. They get a phone notification. Unassign, Add slot and the bin on the card work as before. An offered shift opens its offer instead.
+- Every shift has a tick, "Store open when no games are on", already ticked. It is used for the store hours at the top of the website. Untick it, when you add the shift or later, if the store stays shut for that shift. The shift then shows "Store stays shut". Changing only this tick doesn't send staff a message.
 - A shift for several people ("2 of 2 filled"): tap the shift's time to change the day, times or notes for everyone, or tap one name to change only that person. If their times end up different, they show as separate cards.
 - A shift "Added from your game bookings": once you change it by hand it stays as you set it and no longer follows the booking. If the game moves or is cancelled, change the shift too. If the booking is changed later, the app adds a shift only for a game yours doesn't cover. Finishing a little before the reset ends doesn't add one (29 Dec 2026).
 - A shared game shows each person only their own part and times, so someone taking over at 2pm isn't flagged from 1:30pm. The welcome counts as the first 15 minutes and the debrief as the last 15.
@@ -421,6 +442,10 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Pricing Presets: each price list shows its rows from the smallest group to the biggest. "What they pay" under it shows the price for each group size. Press Save when you've finished.
 - Public pages & inbox: links to the booking page, gift voucher, game wishlist, Client Inbox, Front Desk, Escape Room Portable.
 - Website: Reviews, Room pages, FAQs, Business details, Website photos, Website wording, Check booking slots.
+- Today's line (Settings > Website wording, at the top) is the teal box near the top of the website: "Book escape rooms online 10:30am–5pm today" and "Store and walk-ins open 10am–2pm", with the date in the corner. It works itself out and changes by itself every day.
+  - Online times: the day's first game time, to the last time people can still book online. Late in the day, when nothing can be booked online any more, that part goes.
+  - Store hours: from the roster and the bookings. The store counts as open while someone on shift isn't running a game. It closes 15 minutes before a game and opens 15 minutes after. A stretch under an hour isn't shown, and neither is a day with nobody on. On-call shifts don't count, and neither does free time in My week: only shifts on the roster open the store.
+  - To change it: turn it on or off, change the words, write your own words for today or say nothing today, or tap the pencil beside a day to set its store hours yourself. Then press Save. Your own words last for that day only.
 - Finance: Reports, Invoices, Receipts.
 - Errors and Activity log: two cards at the bottom, just above About (Errors for admins and managers, Activity log for owners).
 - Errors: app problems from the last 14 days; Mark resolved.

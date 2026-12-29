@@ -6,6 +6,54 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## No help button over Save receipt (29 Dec 2026)
+receipt_capture 1.3.4, btb_help.js 1.2.1, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "Yes probably don't need the help button there either". The ? button is off Receipts, like POS. Help there is More > Help, which opens at the Receipts part of the guide.
+- Nothing else on Receipts changed. No database change.
+
+## Smaller room circles, with Opening and Close of Day (29 Dec 2026)
+task_hub 2.29.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: the circles were too big for a small phone, Opening and Close of Day should be with the rooms as they need doing once a day, and more games are coming.
+- Room circles are smaller, three to a row on a phone, so eight rooms fit on a small phone's screen.
+- Opening and Close of Day sit at the top of the rooms panel (phone Rooms page, computer Today page). Opening goes once it's done. Close of Day stays, with who did it and when. On a computer they no longer show a second time in Today's jobs; on a phone they are in both.
+- Start a checklist opens with its groups closed; searching opens whatever matches. Set-up looks the same as Reset and Shut down (it was filled in, and looked already chosen).
+- Nothing removed. No database change.
+
+## Today's line at the top of the website (29 Dec 2026) — on main on Keren's "Put it live"
+btb_open_today.js 1.0.0 (new), btb_today_line.js 1.0.0 (new), btb_app 16.24.0, booking_widget 1.8.19, staff_portal 2.19.0, live-site/assets/routes-WawdxrL4.js, live-site/README.txt, sql/2026-12-29_store_hours_line.sql (+ undo), help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "could we say at top that we are open today and the hours", "I love that it can update itself daily too", "Choice 1. Option B with a small date in bottom RH corner", "Tick box only".
+- A teal box under the "home of curious minds" line, with today's online booking times, the store hours and a small date. It works itself out each day.
+- Settings > Website wording > Today's line: on or off, the words, own words for one day, and store hours by hand for any of the next 7 days. It starts off.
+- Every shift has a tick, "Store open when no games are on", already ticked.
+- Saving Website wording now changes only the website words and Today's line, on top of the settings as they are at that moment.
+- Database: one new column (assigned_shifts.store_open) and one new function (public_store_hours). Live in the database (29 Dec). In a shared game, each person is only away from the store for their own part. Nothing removed.
+
+## Two email addresses for one client (29 Dec 2026)
+btb_app 16.23.1, clients 1.5.45, clients_mobile 1.3.38, client_profile 1.1.13, invoices 1.8.11, reports 1.2.1, btb_calendar_new 1.2.1, btb_email_check.js 1.1.0, btb_email_box.js 1.2.0, btb_duplicates.js 1.1.0, edge function btb-inbound-email v14, sql/2026-12-29_second_email.sql (run before the pages go up), help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "I maybe need to have a couple of email addresses for people. Because there's a few clients like that." A customer booked with one address and wrote from another, and the app made an "Unknown" client.
+- Second email box on the client's Profile and in New client. Emails, website bookings and staff bookings from either address land on the same client. Search finds either.
+- The Email box asks which address to send to, and Reply goes back to the one they wrote from. Emails the app sends by itself go to the first one.
+- A merge keeps both addresses. Before, one went in the notes.
+- Someone new who writes in is added with the name on their email, not "Unknown", when there is one. Two clients with the same address no longer make a third.
+- Nothing removed. The old pages keep working with the new database.
+
+## Front desk shows bookings with no internet (29 Dec 2026) — on main on Keren's "Put it live"
+front_desk 1.18.0, btb_fd_offline.js 1.0.0 (new), front_desk_sw.js 1.0.0 (new), btb_nav.js 1.2.1, help.html, manuals/staff-guide.md, manuals/technical-guide.md. No database change.
+- Keren said yes to the front desk screen keeping its own copy of the next 7 days, to show staff when it can't connect.
+- The screen opens and shows today and the next 7 days with no internet, no website or no database, also after a restart. A yellow bar says when they were saved.
+- Buttons that need the internet say so and save nothing. Signing out with no connection asks first.
+- Only the front desk login keeps a copy. No surnames, phone numbers, emails or addresses are saved. Signing out clears it.
+- Fixed: the front desk signed itself out if the database answered with an outage page.
+- Nothing removed.
+
+## POS smaller on a phone, and no help button over Pay (29 Dec 2026)
+pos 1.14.0, btb_help.js 1.2.0, btb_nav.js 1.2.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "The help button probably doesn't need to be on POS and it is over pay button. I think things could also be a little smaller in general".
+- The ? button is off POS. Help on POS is More > Help, which opens at the POS part of the guide. Every other page keeps its ? button.
+- Phones only (600px wide or less): smaller words, boxes and buttons on POS home, the sell screen, This sale and the pay screens. "← Home", the search hint and the voucher Apply button are no longer cut off when the phone uses bigger text.
+- Every screen size: in a long list, a product with a long name gets a taller tile, so its price stays inside it.
+- Apart from that, computers, tablets and the front desk screen look the same. No database change.
+
 ## Staff guide: closed days, backup booking form, where the PIN is asked (29 Dec 2026) — on main on Keren's yes
 manuals/staff-guide.md, manuals/technical-guide.md, help.html (no page or database changed)
 - Keren said yes (29 Dec, on a call) to adding the 3 missing points from the 23 Dec overnight check: how to add a closed day in Booking Config, what the booking page's backup request form does when the app is down and where it goes, and one full list of where the staff PIN is asked for.
