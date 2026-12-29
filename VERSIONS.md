@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Shifts today: one line per shift (29 Dec 2026)
+front_desk 1.18.1, help.html, manuals/staff-guide.md
+- Keren: "front desk has shifts like this. Waste of space. Have all people on same shift on one line". Same start and finish share a line, names after the time, standby last and still marked. Finished shifts are less faded, so they can be read. Nothing removed.
+
 ## Two email addresses for one client (29 Dec 2026)
 btb_app 16.23.1, clients 1.5.45, clients_mobile 1.3.38, client_profile 1.1.13, invoices 1.8.11, reports 1.2.1, btb_calendar_new 1.2.1, btb_email_check.js 1.1.0, btb_email_box.js 1.2.0, btb_duplicates.js 1.1.0, edge function btb-inbound-email v14, sql/2026-12-29_second_email.sql (run before the pages go up), help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "I maybe need to have a couple of email addresses for people. Because there's a few clients like that." A customer booked with one address and wrote from another, and the app made an "Unknown" client.

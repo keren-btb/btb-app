@@ -264,7 +264,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Big clock and today's games: on now (with timer), next up, later and done. Each shows time, game, first name and initial, players, game master and tags (Not reset, Not set up, Balance to pay, Birthday, Note). Paid badge on each.
 - Tap a game for details. Private details (phone, email, money, notes) only show in pop-ups that close after 30 seconds.
 - Count tiles: customer messages, booking requests, deposits not paid today, things to fix.
-- Shifts today: who's working, with a green dot for who's on now.
+- Shifts today: who's working, with a green dot for who's on now. People on the same shift share one line (29 Dec 2026).
 - To-do jobs (29 Dec 2026): a list on the main screen, under the count tiles, whenever there are staff to-dos to do. It shows jobs that are due and jobs with no date ("any time"). Tap "I'm doing it" and your name so nobody else starts it, or Done and your name (Undo shows for a few seconds). Tap the job's name for its note. Jobs for a later day are counted as "coming up". Owners-only jobs never show here.
 - Staff jobs: today's checklists (opens Task Hub) and the same to-dos (tick with who did it; Undo).
 - Quick book: open times for today or tomorrow; opens the New booking form and comes back.
