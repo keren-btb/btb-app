@@ -49,7 +49,7 @@ elif [ ${PART#*_} = b ]; then   # both versions: the phone's "restricted" batter
   adb shell am start -n $P/.LauncherActivity >/dev/null; sleep 6; adb shell am start -n $H/.HostActivity >/dev/null; sleep 12; say "after opening the BtB icon: $(( $(reqs)-N )) requests"; shot ${V}_24_icon_opened
   tapon "↻"; sleep 10; say "then a tap: $(( $(reqs)-N )) requests"; shot ${V}_25_tap_after_icon
 elif [ ${PART#*_} = t ]; then   # tomorrow on the widget
-  fresh; host $allone; sleep 25; shot t1_morning; adb shell input swipe 540 1450 540 900 600; sleep 2; shot t2_morning_scrolled
+  fresh; host $allone; for n in 1 2 3 4; do adb logcat -d -s BTBHOST | grep -q "ok=true" && break; sleep 5; adb shell appwidget grantbind --package $H --user 0; host $allone; done; adb logcat -d -s BTBHOST | grep -q "ok=true" || { say "TEST FAILED: the widget was never attached"; mv $L $OUT/${PART}_log.txt; exit 1; }; sleep 25; shot t1_morning; adb shell input swipe 540 1450 540 900 600; sleep 2; shot t2_morning_scrolled
   clock 122922392026.00; sleep 8; tapon "↻"; sleep 10; shot t3_evening; adb shell input swipe 540 1450 540 900 600; sleep 2; shot t4_evening_scrolled
   net off; clock 123007302026.00; halfhour AllInOneWidgetReceiver; shot t5_next_morning_no_internet; net on
   clock 122922392026.00
