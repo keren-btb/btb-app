@@ -6,6 +6,15 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Two email addresses for one client (29 Dec 2026)
+btb_app 16.23.1, clients 1.5.45, clients_mobile 1.3.38, client_profile 1.1.13, invoices 1.8.11, reports 1.2.1, btb_calendar_new 1.2.1, btb_email_check.js 1.1.0, btb_email_box.js 1.2.0, btb_duplicates.js 1.1.0, edge function btb-inbound-email v14, sql/2026-12-29_second_email.sql (run before the pages go up), help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "I maybe need to have a couple of email addresses for people. Because there's a few clients like that." A customer booked with one address and wrote from another, and the app made an "Unknown" client.
+- Second email box on the client's Profile and in New client. Emails, website bookings and staff bookings from either address land on the same client. Search finds either.
+- The Email box asks which address to send to, and Reply goes back to the one they wrote from. Emails the app sends by itself go to the first one.
+- A merge keeps both addresses. Before, one went in the notes.
+- Someone new who writes in is added with the name on their email, not "Unknown", when there is one. Two clients with the same address no longer make a third.
+- Nothing removed. The old pages keep working with the new database.
+
 ## Front desk shows bookings with no internet (29 Dec 2026) — on main on Keren's "Put it live"
 front_desk 1.18.0, btb_fd_offline.js 1.0.0 (new), front_desk_sw.js 1.0.0 (new), btb_nav.js 1.2.1, help.html, manuals/staff-guide.md, manuals/technical-guide.md. No database change.
 - Keren said yes to the front desk screen keeping its own copy of the next 7 days, to show staff when it can't connect.

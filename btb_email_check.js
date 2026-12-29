@@ -1,4 +1,5 @@
-/* btb_email_check.js v1.0.0 (28 Dec 2026): spaces in email addresses, on every page that takes one.
+/* btb_email_check.js v1.1.0 (29 Dec 2026): fix() can correct a client's second address too (field: 'email2').
+   v1.0.0 (28 Dec 2026): spaces in email addresses, on every page that takes one.
    Keren: "it hasn't sent as she typed her email address with a space in it ... give me a way to cope with this in the future".
    clean(v)    takes out hidden characters, and any space that can't change whose address it is ("sam@ gmail.com" -> "sam@gmail.com").
                It never guesses: a space in the middle of the part before the @ stays, because it may be a name typed in front
@@ -68,14 +69,14 @@
     return m;
   }
   const h = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  /* The "looks wrong" box, drawn inside host. o: email, clientId (saved on their record when given), button, title, then(newEmail),
+  /* The "looks wrong" box, drawn inside host. o: email, clientId (saved on their record when given), field ('email2' for a second address), button, title, then(newEmail),
      start (what is already typed in another box),
      force (show it even when the address looks right, e.g. a send was refused). Draws nothing when the address is fine. */
   function fix(host, o) {
     if (!host) return false;
     const p = problem(o.email);
     if (!o.email || (!p && !o.force)) { host.innerHTML = ''; host._ec = null; return false; }
-    const key = (o.clientId || '') + '|' + o.email + '|' + (o.button || '') + '|' + (o.title || '');
+    const key = (o.clientId || '') + '|' + (o.field || 'email') + '|' + o.email + '|' + (o.button || '') + '|' + (o.title || '');
     if (host._ec === key && host.firstChild) return true; // already showing: keep what is being typed
     host._ec = key;
     const start = clean(o.start || o.email), label = o.button || (o.clientId ? 'Save address' : 'Use this address');
@@ -94,7 +95,7 @@
       go.disabled = true; msg.textContent = '';
       try {
         if (o.clientId) {
-          const r = await fetch(`${SB_URL}/rest/v1/clients?id=eq.${encodeURIComponent(o.clientId)}`, { method: 'PATCH', headers: { ...H(), 'Prefer': 'return=representation' }, body: JSON.stringify({ email: v }) });
+          const r = await fetch(`${SB_URL}/rest/v1/clients?id=eq.${encodeURIComponent(o.clientId)}`, { method: 'PATCH', headers: { ...H(), 'Prefer': 'return=representation' }, body: JSON.stringify({ [o.field || 'email']: v }) });
           const rows = r.ok ? await r.json().catch(() => null) : null;
           if (!r.ok) throw new Error('Please try again.');
           if (!Array.isArray(rows) || !rows.length) throw new Error('Your login may not be able to change this customer. Please ask Keren or Joolz.');
@@ -118,5 +119,5 @@
   document.addEventListener('change', tidy, true);
   document.addEventListener('blur', tidy, true);
 
-  window.btbEmailCheck = { VERSION: '1.0.0', clean, problem, ask, contact, okToSave, why, fix };
+  window.btbEmailCheck = { VERSION: '1.1.0', clean, problem, ask, contact, okToSave, why, fix };
 })();

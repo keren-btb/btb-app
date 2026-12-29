@@ -191,7 +191,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>The heading shows the day it will be saved on, with "(today)" or a red "(past date!)" warning.</li>
 <li>Times that fit (The Cube): pick The Cube and a box shows the start times that fit that day, with "moved from 5:00 PM" on any that slid. Tap one to fill in the time. You can still choose any other time in the Time box (28 Dec 2026).</li>
 <li>Already a client? As you type a name, phone or email, matching clients from Clients show under the boxes. Tap "Use this client" and the booking goes on their record (a green box says so; "Not them" takes it off). Only staff see this list; the public booking page has nothing like it.</li>
-<li>Links the booking to the customer's client record (finds them by email or phone, or adds them). A name with no phone or email still makes a name-only client, so pick them from the list if they're already in Clients.</li>
+<li>Links the booking to the customer's client record (finds them by either email address or phone, or adds them). A name with no phone or email still makes a name-only client, so pick them from the list if they're already in Clients.</li>
 <li>Casual game masters (Own games): type the customer's name, phone and email, and the booking is added with a new customer. The app doesn't say if that person is already in Clients. An owner merges the two later (27 Dec 2026).</li>
 <li>Price is worked out for you and saved with the booking.</li>
 <li>"Deposit to ask for": blank = the standard $35 per game, 0 = no deposit. A deposit only counts as paid once you pick how it was paid.</li>
@@ -243,7 +243,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>The app puts Booked, Awaiting payment, Deposit paid and Fully paid on clients by itself from their bookings, and takes them off after the booking day once paid. "from bookings" shows beside these. Statuses you tick by hand stay.</li>
 <li>Gift voucher statuses change by themselves when a voucher is paid, whoever marks it paid (POS, front desk with a PIN, or Claude recording a bank payment): "Voucher sent - awaiting payment" becomes "Voucher paid for &amp; sent". "Awaiting payment" becomes "Fully paid" if the voucher hasn't been emailed yet, then "Voucher paid for &amp; sent" once it is. Nothing changes while the client still has another voucher waiting for payment. Mark unpaid puts the awaiting payment status back (22 Dec 2026).</li>
 <li>Clients with the same company are grouped.</li>
-<li>Customers who may be in twice (owners, 27 Dec 2026): a note at the top of the BtB App and Clients says how many. Press Check to see the two records next to each other. Same person: tap the details to keep, press "Same person: merge", check the summary, then "Yes, merge". Everything from both goes on one customer, and a different phone, email or name is kept in the notes. "Not the same person" stops the app asking about those two. Later hides the note for today.</li>
+<li>Customers who may be in twice (owners, 27 Dec 2026): a note at the top of the BtB App and Clients says how many. Press Check to see the two records next to each other. Same person: tap the details to keep, press "Same person: merge", check the summary, then "Yes, merge". Everything from both goes on one customer, and a different phone or name is kept in the notes. Both email addresses are kept: the one you tap goes first and the other goes in Second email (29 Dec 2026). "Not the same person" stops the app asking about those two. Later hides the note for today.</li>
 <li>A merge can be undone for 30 days: press Check (or Recent merges) at the top of Clients, then Undo.</li>
 <li>New client form.</li>
 </ul>
@@ -256,6 +256,16 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>Quick-add a note.</li>
 <li>Bookings card (every booking and total booked; tap to open that day). Invoices card for admins and managers (status, overdue, owing).</li>
 <li>Customer emails that come in show here and alert the owners.</li>
+</ul>
+</div>
+<div class="sub"><h3>Two email addresses for one client (29 Dec 2026)</h3>
+<ul>
+<li>Some people use more than one email address. Open the client, press Profile, type the other one in <b>Second email</b> and press Save changes. The New client form has the box too.</li>
+<li>Emails from either address land on the same client, so a second "Unknown" client isn't made. Bookings and forms on the website find them by either one too.</li>
+<li>Booking confirmations and other emails the app sends by itself go to the first address. If they book with their second address, that one becomes the first, so the confirmation goes where they asked, and the other is kept as the second.</li>
+<li>When you email a client with two addresses, a To list lets you pick. Reply on one of their emails picks the address they wrote from.</li>
+<li>To swap them round, type the second address in the first box and press Save changes. The old first one moves to Second email. If you empty the first box, the second address moves up.</li>
+<li>Someone who writes in for the first time is now added with the name on their email, not "Unknown", when their email has one.</li>
 </ul>
 </div>
 <div class="sub"><h3>Past customers and the code lock (from 26 Dec 2026)</h3>
@@ -859,6 +869,19 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>New customer pages that take an email: load btb_email_check.js and add it to deploy.sh's /book/ list (already there). Undo for the database part: the _undo file.</li>
 </ul>
 </div>
+<div class="sub"><h3>Two email addresses for one client (29 Dec 2026, sql/2026-12-29_second_email.sql, btb-inbound-email v14)</h3>
+<ul>
+<li>clients.email2 is the second address. clients.email stays the main one: btb-booking-confirmation, booking-request, today-request, customer-alert, invoices, POS and anything else that sends by itself still read only email.</li>
+<li>Triggers on clients: a_clean_email now cleans both columns, then b_two_emails (clients_two_emails()) keeps them tidy. Empty email: email2 moves up. Same address in both: email2 is emptied, but when an update has just made the old second address the first one, the old first address goes into email2 (unless it was never a proper address).</li>
+<li>Looking someone up by either address, the first addresses winning: find_client_by_email(text) for incoming email (service role only; then whoever was last in touch), public_find_client_id, public_get_client_id and staff_find_client_id.</li>
+<li>public_get_client_id (website forms) makes a typed second address the first one, so the confirmation goes there. For staff bookings and packages csUseTypedEmail() in btb_app does the same.</li>
+<li>_client_pairs() pairs two records when any of their addresses match. merge_clients keeps the picked address first and the next one second; a third or fourth goes in the notes. undo_client_merge puts both columns back.</li>
+<li>btb-inbound-email: Resend's webhook gives only the address, so the sender's name is read from the From header of the full email (nameFromHeaders), and only if that header has the same address. Two clients sharing an address used to make a third one; now the last one in touch gets it. If the database look-up is missing it falls back to the first address.</li>
+<li>Sending: clients.html recipients have a key (client id, or id|2 for the second address). clients_mobile keeps replyState.toField. btb_email_box.js shows a To list. client_interactions doesn't record which address an email went to, so on a client with two addresses the message says only who it was sent to.</li>
+<li>fix() in btb_email_check.js takes field: 'email2' to correct a second address.</li>
+<li>Undo: the _undo file. It keeps the email2 column and what is in it, so the pages carry on working.</li>
+</ul>
+</div>
 <div class="sub"><h3>Signing out and browser safety settings (27 Dec 2026)</h3>
 <ul>
 <li>btb_nav.js 1.1.0 (loaded by all 19 staff pages) wraps localStorage.removeItem: when a page removes 'btb_staff_session' (every Log out, Sign out and the no-access screen's Log out), it first sends POST /auth/v1/logout?scope=local with that login's token (keepalive, errors ignored), so Supabase ends that login's refresh token; other devices stay signed in. A login that had already run out is renewed once first (token?grant_type=refresh_token), because Supabase only ends a login with a working token. The access token already handed out still works until it expires (up to an hour). It runs even if the tab bar is turned off.</li>
@@ -871,7 +894,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <ul>
 <li>sql/2026-12-27_casual_bookings_and_merge.sql (undo beside it). For logins without sees_all_bookings(), staff_find_client_id only gives back a customer that login can already see, so the booking form adds a new clients row. Trigger before_own_client_guard on game_bookings (insert, or a changed client_id) lets those logins use only a customer they can see, or one already on a booking of theirs that day.</li>
 <li>Owners only (is_owner() checked inside): client_duplicate_count() for the note at the top (null for anyone else), client_duplicates() for the list, client_not_same_person(), merge_clients(keep, gone, take[]) and undo_client_merge(id). Two records are a pair when they share an email, a phone (past_phone, 7 numbers or more) or a full first and last name.</li>
-<li>merge_clients finds every table with a foreign key to clients by itself, so a new table is covered, as long as it has an id column. It fills blanks, puts details not kept in the notes, moves everything, then removes the second record. client_merges keeps both records as they were and what moved, for the undo. client_not_same keeps the "not the same person" answers. Neither table can be read directly. A locked past customer can't be merged until unlocked.</li>
+<li>merge_clients finds every table with a foreign key to clients by itself, so a new table is covered, as long as it has an id column. It fills blanks, keeps two email addresses (29 Dec 2026), puts other details not kept in the notes, moves everything, then removes the second record. client_merges keeps both records as they were and what moved, for the undo. client_not_same keeps the "not the same person" answers. Neither table can be read directly. A locked past customer can't be merged until unlocked.</li>
 <li>btb_duplicates.js 1.0.0: the note and the box, on btb_app, clients and clients_mobile. Loads 2.5 seconds after the page, asks again after half an hour. The older record is always the one kept. Does nothing if the functions aren't in the database.</li>
 </ul>
 </div>

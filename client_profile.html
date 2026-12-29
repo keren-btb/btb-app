@@ -10,7 +10,7 @@
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(e){console.error('SW registration failed:',e);});}</script>
 <link rel="stylesheet" href="btb_icons.css?v=1.0.0">
 <script src="btb_icons.js?v=1.0.0"></script>
-<script src="btb_email_check.js?v=1.0.0"></script>
+<script src="btb_email_check.js?v=1.1.0"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{--navy:#1a1035;--teal:#07b4c5;--teal2:#059aaa;--green:#1d9e75;--border:#e5e7eb;--text:#111827;--muted:#4b5563}
@@ -153,7 +153,7 @@ header.topbar{background:var(--navy);padding:14px 16px;display:flex;align-items:
 })();
 </script>
 <script>
-const BUILD_VERSION = '1.1.12'; // v1.1.12 (28 Dec 2026, Keren): says under the Email box when an address looks wrong, and spaces come out by themselves (btb_email_check.js). Nothing removed. Previous build 1.1.11: v1.1.10 (26 Dec 2026): code lock on past customers (btb_past_lock.js). The bar at the top unlocks past customers; a locked one says so instead of 'Client not found'. Nothing removed. | v1.1.9 (21 Dec 2026, overnight tidy-up): teal buttons and chips have dark navy text instead of white (easier to read); on iPhones, boxes no longer make the page zoom in when tapped; saving says '✓ Saved' the same way as other pages. Nothing removed. | v1.1.6: Bookings list labels unfinished online bookings, enquiries, requests, group requests, waitlist and time requests by name instead of "upcoming" (only confirmed bookings still to come are upcoming). Saving says "Not saved" if you're not allowed to change this client, instead of an error. Others at this company ignores capitals and spacing, the same as the Clients page. | v1.1.5: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.1.4: new Voucher button in the top bar — opens Vouchers in POS with this client filled in as the purchaser. | v1.1.3: back arrow works when the profile was opened in a new tab from Clients (closes this tab and refreshes the client there), and otherwise goes back or opens this client on the Clients page.
+const BUILD_VERSION = '1.1.13'; // v1.1.13 (29 Dec 2026, Keren): a Second email box. Whichever address someone writes or books from, it lands on this client. Emails the app sends by itself go to the first one (clients.email2). Nothing removed. Previous build 1.1.12: v1.1.12 (28 Dec 2026, Keren): says under the Email box when an address looks wrong, and spaces come out by themselves (btb_email_check.js). Nothing removed. Previous build 1.1.11: v1.1.10 (26 Dec 2026): code lock on past customers (btb_past_lock.js). The bar at the top unlocks past customers; a locked one says so instead of 'Client not found'. Nothing removed. | v1.1.9 (21 Dec 2026, overnight tidy-up): teal buttons and chips have dark navy text instead of white (easier to read); on iPhones, boxes no longer make the page zoom in when tapped; saving says '✓ Saved' the same way as other pages. Nothing removed. | v1.1.6: Bookings list labels unfinished online bookings, enquiries, requests, group requests, waitlist and time requests by name instead of "upcoming" (only confirmed bookings still to come are upcoming). Saving says "Not saved" if you're not allowed to change this client, instead of an error. Others at this company ignores capitals and spacing, the same as the Clients page. | v1.1.5: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.1.4: new Voucher button in the top bar — opens Vouchers in POS with this client filled in as the purchaser. | v1.1.3: back arrow works when the profile was opened in a new tab from Clients (closes this tab and refreshes the client there), and otherwise goes back or opens this client on the Clients page.
 // Previous build: 1.1.2 — // v1.1.2: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.1.1: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.1.0: Invoices card (admin / manager) — this customer's invoices with status, overdue and amount owing; tap one to open it.
 
 // Previous build: 1.0.9 — // v1.0.9: Bookings card — every booking for this client with totals, games played and amount booked; tap one to open that day in BtB App.
@@ -260,8 +260,12 @@ function renderProfile(){
         <div class="form-row"><div class="form-label">First name *</div><input class="form-input" id="pFirst" value="${escapeHtml(c.first_name||'')}"></div>
         <div class="form-row"><div class="form-label">Last name</div><input class="form-input" id="pLast" value="${escapeHtml(c.last_name||'')}"></div>
       </div>
-      <div class="field-2col">
+      <div class="field-2col" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))">
         <div class="form-row"><div class="form-label">Email</div><input class="form-input" type="email" id="pEmail" value="${escapeHtml(c.email||'')}" oninput="pEmailNote()"><div id="pEmailNote" role="status" style="font-size:13px;font-weight:600;color:#b91c1c;margin-top:4px"></div></div>
+        <div class="form-row"><div class="form-label">Second email</div><input class="form-input" type="email" id="pEmail2" placeholder="If they use another one" value="${escapeHtml(c.email2||'')}" oninput="pEmailNote()"><div id="pEmail2Note" role="status" style="font-size:13px;font-weight:600;color:#b91c1c;margin-top:4px"></div></div>
+      </div>
+      <div style="font-size:13px;color:#374151;margin:-2px 0 12px">Emails from either address land here. Booking confirmations go to the first one.</div>
+      <div class="field-2col">
         <div class="form-row"><div class="form-label">Phone</div><input class="form-input" id="pPhone" value="${escapeHtml(c.phone||'')}"></div>
       </div>
       <div class="form-row"><div class="form-label">Company / group</div><input class="form-input" id="pCompany" placeholder="e.g. Beyond the Box Ltd, Smith Family" value="${escapeHtml(c.company||'')}"></div>
@@ -385,8 +389,10 @@ async function loadCompanyMatches(){
 
 // v1.1.12: says straight away when the email address can't work
 function pEmailNote(){
-  const v=btbEmailCheck.clean(document.getElementById('pEmail').value),p=v?btbEmailCheck.problem(v):'';
-  document.getElementById('pEmailNote').textContent=p?'⚠️ This email address looks wrong. '+p:'';
+  for(const id of ['pEmail','pEmail2']){ // v1.1.13: both boxes
+    const v=btbEmailCheck.clean(document.getElementById(id).value),p=v?btbEmailCheck.problem(v):'';
+    document.getElementById(id+'Note').textContent=p?'⚠️ This email address looks wrong. '+p:'';
+  }
 }
 async function saveClient(){
   const msgEl=document.getElementById('saveMsg');
@@ -396,11 +402,13 @@ async function saveClient(){
     first_name:first,
     last_name:document.getElementById('pLast').value.trim()||null,
     email:btbEmailCheck.clean(document.getElementById('pEmail').value).toLowerCase()||null,
+    email2:btbEmailCheck.clean(document.getElementById('pEmail2').value).toLowerCase()||null, // v1.1.13
     phone:document.getElementById('pPhone').value.trim()||null,
     company:document.getElementById('pCompany').value.trim()||null,
     notes:document.getElementById('pNotes').value.trim()||null,
   };
   if(!btbEmailCheck.okToSave(payload.email,(clientData.email||'').toLowerCase())){document.getElementById('pEmail').focus();return}
+  if(!btbEmailCheck.okToSave(payload.email2,(clientData.email2||'').toLowerCase())){document.getElementById('pEmail2').focus();return}
   msgEl.textContent='Saving…';msgEl.style.color='#4b5563';
   try{
     const r=await fetch(`${SB_URL}/rest/v1/clients?id=eq.${clientId}`,{
@@ -411,6 +419,8 @@ async function saveClient(){
     // v1.1.6: no row back means the change wasn't allowed (nothing was saved)
     if(!Array.isArray(rows)||!rows[0]){msgEl.textContent='Not saved — you may not have permission to change this client.';msgEl.style.color='#dc2626';return}
     clientData=rows[0];
+    // v1.1.13: what was saved (an empty first box is filled by the second, and the same address twice is kept once)
+    document.getElementById('pEmail').value=clientData.email||'';document.getElementById('pEmail2').value=clientData.email2||'';pEmailNote();
     msgEl.textContent='✓ Saved';msgEl.style.color='#059669';
     document.getElementById('topbarSub').textContent=[clientData.first_name,clientData.last_name].filter(Boolean).join(' ');
     loadCompanyMatches();
