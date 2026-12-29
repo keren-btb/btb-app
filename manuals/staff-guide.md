@@ -31,7 +31,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Every staff page has the same bar along the bottom: Calendar, Front desk, POS, Tasks and More. The page you're on is highlighted.
 - Staff see a red number on Tasks (on the calendar, Staff Portal and Task Hub) when there are to-do jobs for them or for anyone (29 Dec 2026). Owners' and admins' logins don't show it.
 - Calendar takes you back to the calendar on the day you were last looking at (or today, if that was more than 12 hours ago). It opens in the same window, so you don't end up with lots of calendar tabs.
-- More opens the other pages: Clients, Staff Portal, Control Room, Reports, and for managers Invoices, Receipts, Plugs & cameras and the Website pages; owners also see the Activity log. Help is there for owners (Help is owners-only at the moment). Most pages also have a small round ? button for owners. POS and Receipts don't, so it can't cover Pay or Save receipt: there, tap More, then Help, and it opens at that page's part of this guide.
+- More opens the other pages: Clients, Staff Portal, Control Room, Reports, and for managers Invoices, Receipts, Plugs & cameras and the Website pages; owners also see the Activity log. Help is there for owners (Help is owners-only at the moment). Most pages also have a small round ? button for owners. POS and Receipts don't, so it can't cover Pay or Save receipt: there, tap More, then Help, and it opens at that page's part of this guide. Settings > Statuses doesn't show it either, so it can't cover Add: tap More, then Help.
 - You only see the tabs your login can use. The front desk login doesn't get the bar; it stays on the front desk screen.
 - Each page's own menus and "BtB App" links still work as before.
 
@@ -440,7 +440,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 ## Settings (BtB App)
 - Top cards: Staff Portal, Control Room.
 - POS settings: Products (add, export/import CSV, search, edit, stock, track stock, variable price, trade show), POS Categories, Surcharge.
-- Booking & Enquiry: Tags, Statuses.
+- Booking & Enquiry: Tags, Statuses. To add a status, open Statuses, scroll to the bottom, type its name and an emoji, then tap Add.
 - Initial Setup: Games (add, rename, price, players, icon, Live switch, hireable), Shift Times, Booking Config (hours, slot times, call-to-book cutoff, casual shift overrun, deposit), Pricing Presets, Page Text, Personalised, Logins & Roles, Training Levels, Email templates.
 - Booking Config: Save is at the top and stays in view. If anything has changed it says "Not saved yet", and the booking page keeps the old settings until you press Save. To open a day on the Closed days list, press Remove, then Save.
 - Closing a day (a holiday or a one-off day): in Booking Config, under Closed days (holidays and one-off days), pick the date, type a name if you like (for example Christmas Day), tap Add day, then press Save at the top. The booking page then shows that day as Closed and nobody can book it online. Bookings you add yourself in the app aren't stopped (29 Dec 2026).

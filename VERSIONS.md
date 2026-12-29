@@ -6,6 +6,12 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## No help button over Add on Settings > Statuses (30 Dec 2026)
+btb_app 16.25.1, btb_help.js 1.2.2, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "Remove help from add status screen as it is right in top of button". The ? button is hidden while Settings > Statuses is open, and comes back when it's closed. Help there is More > Help.
+- On a phone with large text, Add ran off the right edge of that screen. It now fits.
+- The ? button is unchanged on every other screen. No database change.
+
 ## A cancelled booking's deposit can go to their next game (30 Dec 2026) — on main on Keren's "Put deposits live"
 btb_deposits.js 1.0.0 (new), btb_app 16.25.0, btb_calendar_new 1.2.2, booking_widget 1.8.20, clients 1.5.46, clients_mobile 1.3.39, client_profile 1.1.14, reports 1.3.0, btb_booking_details.js 1.1.0, activity_log 1.0.7, sql/2026-12-29_kept_deposits.sql (+ undo; run before the pages go up), help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "if I mark a booking as canceled, I can choose to get deposit automatically transferred to a new game as long as it is booked by a certain date".

@@ -1,4 +1,7 @@
-// btb_help.js v1.2.1 — 2026-12-29: no "?" button on Receipts either, where it sat over Save receipt (Keren: "Yes probably don't
+// btb_help.js v1.2.2 — 2026-12-30: no "?" button while Settings > Statuses is open in the BtB App, where it sat over Add
+// (Keren: "Remove help from add status screen as it is right in top of button"). It's back as soon as that screen is closed.
+// To do the same for another screen inside a page: add it to HIDE_WHILE. Help there is More › Help.
+// v1.2.1 — 2026-12-29: no "?" button on Receipts either, where it sat over Save receipt (Keren: "Yes probably don't
 // need the help button there either"). Help there is More › Help, which opens at the Receipts part.
 // v1.2.0 — 2026-12-29: no "?" button on POS, where it sat over Pay (Keren: "The help button probably doesn't
 // need to be on POS and it is over pay button"). On POS, help is More › Help, which opens at the POS part of the guide.
@@ -11,7 +14,7 @@
 //  - To open Help to all staff again: set OWNERS_ONLY = false below. That one line changes all three.
 // v1.0.0 — 2026-12-14: the small "?" button in the bottom-right corner of each staff page.
 // Tapping it opens the Help page (help.html) at the part of the guide about the page you're on.
-// To add it to a page: <script src="btb_help.js?v=1.2.1"></script> just before </body>.
+// To add it to a page: <script src="btb_help.js?v=1.2.2"></script> just before </body>.
 // To point a page at another part of the guide, change its line in SECTIONS (the names are the section ids in help.html).
 (function(){
   if (window.__btbHelp) return; window.__btbHelp = true;
@@ -32,6 +35,8 @@
   var RAISED = { 'staff_portal.html':1, 'task_hub.html':1 };
   // pages with no "?" button: help is under More › Help instead (btb_nav.js), opening at this page's part of the guide
   var NO_BUTTON = { 'pos.html':1, 'receipt_capture.html':1 };
+  // screens inside a page where the "?" button is hidden while they're open (the button stays on the rest of the page)
+  var HIDE_WHILE = ['#pStatuses.open'];
   var page = (location.pathname.split('/').pop() || '').toLowerCase();
   var sec = SECTIONS[page] || '';
   var isHelpPage = page === 'help.html';
@@ -74,7 +79,8 @@
     var st = document.createElement('style');
     st.textContent = '#btbHelpBtn{position:fixed;right:12px;bottom:' + (RAISED[page] ? 78 : 12) + 'px;z-index:800;width:34px;height:34px;border-radius:50%;' +
       'background:#1a1035;color:#fff;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);font:800 18px/30px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;' +
-      'text-align:center;text-decoration:none;opacity:.9}#btbHelpBtn:hover{opacity:1;background:#07b4c5;color:#1a1035}@media print{#btbHelpBtn{display:none}}';
+      'text-align:center;text-decoration:none;opacity:.9}#btbHelpBtn:hover{opacity:1;background:#07b4c5;color:#1a1035}@media print{#btbHelpBtn{display:none}}' +
+      HIDE_WHILE.map(function(q){ return 'body:has(' + q + ') #btbHelpBtn{display:none!important}'; }).join('');
     document.head.appendChild(st);
     var a = document.createElement('a');
     a.id = 'btbHelpBtn'; a.href = 'help.html' + (sec ? '#' + sec : ''); a.textContent = '?';
