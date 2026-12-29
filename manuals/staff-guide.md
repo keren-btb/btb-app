@@ -45,6 +45,13 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 ### Phone notifications
 - Allow notifications when asked. You get alerts for help, shifts offered to you, new documents to read, Task Hub jobs handed to you and (owners) customer messages and requests.
 
+### The BtB widget on an Android phone (29 Dec 2026)
+- The small BtB app (white icon) puts BtB on your phone's home screen: the next game, what needs you, today's shifts and bookings, and buttons to open the app's pages.
+- It updates about every 15 minutes, though the phone can make it wait to save battery. The top always shows the day and time it last updated, like "Updated Tue 10:22am".
+- If it's more than an hour old, or from another day, an amber OUT OF DATE bar shows. Tap the bar, or the round arrow, to update it. A small "Updating BtB…" box shows, and it tells you if it couldn't.
+- The next game shows its start time. There is no countdown, because a phone can stop redrawing the widget and leave an old one showing.
+- If it keeps falling behind: press and hold the BtB icon, tap Widget sign-in, and look at Phone check. Tap Battery setting, then Battery, and choose Unrestricted. If the arrow does nothing at all, open the BtB icon once, then try the arrow again.
+
 ### Picking a time
 - Every box that asks for a time shows it as a button with a clock, e.g. "🕑 2:30 PM". Tap it to open the time picker.
 - Tap the hour on the round clock, choose AM or PM, then tap 00, 15, 30 or 45 for the minutes. For any other minute, tap the minutes box and type it.

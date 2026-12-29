@@ -415,6 +415,7 @@ class NeedsYouWidget : GlanceAppWidget() {
 private fun noNextText(snap: Snapshot, now: Long): String = when {
     snap.updatedAt == 0L -> "Loading…"
     !snap.isToday(now) -> "Waiting for today's update…"
+    snap.isOld(now) -> "No more games in this list"
     else -> "No more games today"
 }
 
@@ -439,16 +440,17 @@ class NextGameWidget : GlanceAppWidget() {
                 GlanceModifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 8.dp)
                     .clickable(actionStartActivity(home))
             ) {
+                // When it was checked, never a countdown: the phone can stop redrawing a widget, and "in 7 min"
+                // would then stay there. At the top, so a small widget never cuts it off.
+                if (snap.updatedAt != 0L) {
+                    Text("as at ${snap.asAt()}", style = style(15.sp, Btb.INK2, FontWeight.Medium), maxLines = 1)
+                }
                 if (next == null) {
-                    Text(
-                        noNextText(snap, now), style = style(19.sp, Btb.INK, FontWeight.Bold)
-                    )
-                    if (snap.updatedAt != 0L) {
-                        Text("as at ${snap.asAt()}", style = style(16.sp, Btb.INK2, FontWeight.Medium), maxLines = 1)
-                    }
+                    Text(noNextText(snap, now), style = style(19.sp, Btb.INK, FontWeight.Bold))
                     return@Column
                 }
-                Text(Btb.bookingTime(next.time), style = style(36.sp, Btb.INK, FontWeight.Bold), maxLines = 1)
+                val timeSize = if (LocalSize.current.width < 210.dp) 29.sp else 36.sp
+                Text(Btb.bookingTime(next.time), style = style(timeSize, Btb.INK, FontWeight.Bold), maxLines = 1)
                 Text(next.game, style = style(19.sp, Btb.INK, FontWeight.Bold), maxLines = 1)
                 val line = listOfNotNull(
                     next.who.takeIf { it.isNotBlank() },
@@ -456,9 +458,6 @@ class NextGameWidget : GlanceAppWidget() {
                 ).joinToString(" · ")
                 if (line.isNotBlank()) Text(line, style = style(16.sp, Btb.INK2, FontWeight.Medium), maxLines = 1)
                 if (next.gms.isNotBlank()) Text("GM ${next.gms}", style = style(16.sp, Btb.INK2, FontWeight.Medium), maxLines = 1)
-                Spacer(GlanceModifier.defaultWeight())
-                // No countdown: the phone can stop redrawing a widget, and "in 7 min" would then stay there.
-                Text("as at ${snap.asAt()}", style = style(16.sp, Btb.INK2, FontWeight.Medium), maxLines = 1)
             }
         }
     }
