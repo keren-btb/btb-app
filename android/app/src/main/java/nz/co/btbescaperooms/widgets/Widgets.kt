@@ -43,6 +43,8 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
+import java.time.Instant
+import java.time.LocalDate
 
 // ---------------------------------------------------------------- shared pieces
 
@@ -167,6 +169,7 @@ private fun PayChip(pay: String) {
 // ---------------------------------------------------------------- 1. Today at BtB
 
 private sealed class TodayRow {
+    data class DayHead(val text: String) : TodayRow()
     data class Label(val text: String) : TodayRow()
     data class ShiftRow(val s: Shift) : TodayRow()
     data class BookingRow(val b: Booking) : TodayRow()
@@ -175,30 +178,40 @@ private sealed class TodayRow {
     object Line : TodayRow()
 }
 
-/** The rows of the Today list: shifts, then bookings. Used by Today at BtB and the all-in-one widget. */
-private fun todayRows(snap: Snapshot, now: Long): List<TodayRow> {
+/**
+ * The rows of the list, used by Today at BtB and the all-in-one widget: today's shifts and bookings, then
+ * tomorrow's. Once today is over, tomorrow goes on top. Each day has its date, so an old list can't pass for a
+ * newer one.
+ */
+private fun listRows(snap: Snapshot, now: Long): List<TodayRow> {
+    if (snap.updatedAt == 0L) return listOf(TodayRow.Note(snap.error ?: "Loading…"))
+    val t = Instant.ofEpochMilli(now).atZone(Btb.NZ)
+    val today = snap.day(t.toLocalDate())
+    val tomorrow = snap.day(t.toLocalDate().plusDays(1))
+    if (today == null) return listOf(TodayRow.Note("Waiting for today's update…"))
+    val first = dayRows("TODAY", today)
+    if (tomorrow == null) return first
+    val second = dayRows("TOMORROW", tomorrow)
+    return if (today.isOver(t.toLocalTime())) second + first else first + second
+}
+
+private fun dayRows(title: String, day: Day): List<TodayRow> {
     val rows = ArrayList<TodayRow>()
-    if (snap.updatedAt == 0L) {
-        rows.add(TodayRow.Note(snap.error ?: "Loading…"))
-    } else if (!snap.isToday(now)) {
-        rows.add(TodayRow.Note("Waiting for today's update…"))
-    } else {
-        rows.add(TodayRow.Label("SHIFTS"))
-        if (snap.shifts.isEmpty()) rows.add(TodayRow.Note("No shifts today"))
-        snap.shifts.forEach { rows.add(TodayRow.ShiftRow(it)) }
-        rows.add(TodayRow.Line)
-        val n = snap.bookings.size
-        rows.add(TodayRow.Label(if (n == 1) "BOOKINGS  ·  1 today" else "BOOKINGS  ·  $n today"))
-        if (n == 0) rows.add(TodayRow.Note("No games booked today"))
-        // A package (games booked together) is one entry: time, customer and badge once, then each game.
-        val seen = HashSet<String>()
-        snap.bookings.forEach { b ->
-            val games = if (b.group.isBlank()) emptyList() else snap.bookings.filter { it.group == b.group }
-            when {
-                games.size < 2 -> rows.add(TodayRow.BookingRow(b))
-                seen.add(b.group) -> rows.add(TodayRow.PackageRow(games))
-                else -> {}
-            }
+    rows.add(TodayRow.DayHead("$title, " + Btb.dayDate(day.localDate).uppercase()))
+    rows.add(TodayRow.Label("SHIFTS"))
+    if (day.shifts.isEmpty()) rows.add(TodayRow.Note("No shifts"))
+    day.shifts.forEach { rows.add(TodayRow.ShiftRow(it)) }
+    rows.add(TodayRow.Line)
+    rows.add(TodayRow.Label("BOOKINGS  ·  ${day.bookings.size}"))
+    if (day.bookings.isEmpty()) rows.add(TodayRow.Note("No games booked"))
+    // A package (games booked together) is one entry: time, customer and badge once, then each game.
+    val seen = HashSet<String>()
+    day.bookings.forEach { b ->
+        val games = if (b.group.isBlank()) emptyList() else day.bookings.filter { it.group == b.group }
+        when {
+            games.size < 2 -> rows.add(TodayRow.BookingRow(b))
+            seen.add(b.group) -> rows.add(TodayRow.PackageRow(games))
+            else -> {}
         }
     }
     return rows
@@ -207,6 +220,11 @@ private fun todayRows(snap: Snapshot, now: Long): List<TodayRow> {
 @Composable
 private fun TodayRowView(row: TodayRow, home: Intent) {
     when (row) {
+        is TodayRow.DayHead -> Box(GlanceModifier.fillMaxWidth().padding(top = 8.dp)) {
+            Box(GlanceModifier.fillMaxWidth().background(Btb.CYAN_BG).cornerRadius(10.dp).padding(horizontal = 10.dp, vertical = 5.dp)) {
+                Text(row.text, style = style(16.sp, Btb.NAVY, FontWeight.Bold), maxLines = 1)
+            }
+        }
         is TodayRow.Label -> Text(
             row.text, GlanceModifier.padding(top = 8.dp, bottom = 2.dp),
             style = style(14.sp, Btb.SEC, FontWeight.Bold)
@@ -348,7 +366,7 @@ class TodayWidget : GlanceAppWidget() {
             Header(context, "TODAY AT BtB", home, snap)
             if (!snap.signedIn) { SignInPrompt(context); return@Card }
             OldBar(context, snap, now)
-            val rows = todayRows(snap, now)
+            val rows = listRows(snap, now)
             LazyColumn(GlanceModifier.fillMaxSize().padding(horizontal = 14.dp)) {
                 items(rows) { row -> TodayRowView(row, home) }
             }
@@ -412,9 +430,11 @@ class NeedsYouWidget : GlanceAppWidget() {
 
 // ---------------------------------------------------------------- 3. Next game
 
+private fun dayOf(ms: Long): LocalDate = Instant.ofEpochMilli(ms).atZone(Btb.NZ).toLocalDate()
+
 private fun noNextText(snap: Snapshot, now: Long): String = when {
     snap.updatedAt == 0L -> "Loading…"
-    !snap.isToday(now) -> "Waiting for today's update…"
+    snap.day(dayOf(now)) == null -> "Waiting for today's update…"
     snap.isOld(now) -> "No more games in this list"
     else -> "No more games today"
 }
@@ -435,7 +455,8 @@ class NextGameWidget : GlanceAppWidget() {
         Card(home) {
             SmallHeader(context, "NEXT GAME", home, snap, now)
             if (!snap.signedIn) { SignInPrompt(context); return@Card }
-            val next = snap.nextGame()
+            val up = snap.upNext(now)
+            val next = up?.second
             Column(
                 GlanceModifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 5.dp)
                     .clickable(actionStartActivity(home))
@@ -444,7 +465,11 @@ class NextGameWidget : GlanceAppWidget() {
                 // would then stay there. At the top, so a small widget never cuts it off.
                 val small = LocalSize.current.width < 210.dp
                 if (snap.updatedAt != 0L) {
-                    Text("as at ${snap.asAt()}", style = style(if (small) 14.sp else 16.sp, Btb.INK2, FontWeight.Medium), maxLines = 1)
+                    val other = up != null && up.first != dayOf(now)
+                    Text(
+                        if (other) "First on ${Btb.dayDate(up!!.first)}" else "as at ${snap.asAt()}",
+                        style = style(if (small) 14.sp else 16.sp, Btb.INK2, FontWeight.Medium), maxLines = 1
+                    )
                 }
                 if (next == null) {
                     Text(noNextText(snap, now), style = style(19.sp, Btb.INK, FontWeight.Bold))
@@ -517,7 +542,7 @@ class AllInOneWidget : GlanceAppWidget() {
                     MiniTile(num(snap.jobs), "Jobs", Btb.PURPLE_BG, Btb.PURPLE_TX, Btb.PAGE_TASK_HUB)
                 }
                 LazyColumn(GlanceModifier.fillMaxWidth().defaultWeight().padding(horizontal = 4.dp)) {
-                    items(todayRows(snap, now)) { row -> TodayRowView(row, home) }
+                    items(listRows(snap, now)) { row -> TodayRowView(row, home) }
                 }
                 Box(GlanceModifier.fillMaxWidth().height(1.dp).background(Btb.LINE)) {}
                 Row(GlanceModifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -529,7 +554,8 @@ class AllInOneWidget : GlanceAppWidget() {
 
     @Composable
     private fun NextBar(snap: Snapshot, home: Intent, now: Long) {
-        val next = if (snap.updatedAt != 0L && snap.isToday(now)) snap.nextGame() else null
+        val up = if (snap.updatedAt != 0L) snap.upNext(now) else null
+        val next = up?.second
         Row(
             GlanceModifier.fillMaxWidth().background(Btb.NAVY).cornerRadius(14.dp)
                 .padding(horizontal = 12.dp, vertical = 8.dp).clickable(actionStartActivity(home)),
@@ -546,7 +572,10 @@ class AllInOneWidget : GlanceAppWidget() {
                 // The start time and when it was checked, never a countdown: the phone can stop redrawing a
                 // widget for hours, and "in 7 min" would then stay there.
                 Column(GlanceModifier.defaultWeight()) {
-                    Text("NEXT GAME, as at ${snap.asAt()}", style = style(14.sp, Btb.CYAN_BG, FontWeight.Bold), maxLines = 1)
+                    // Tomorrow's first game goes by its date, which stays true after midnight.
+                    val label = if (up!!.first == dayOf(now)) "NEXT GAME, as at ${snap.asAt()}"
+                        else "FIRST GAME, " + Btb.dayDate(up.first).uppercase()
+                    Text(label, style = style(14.sp, Btb.CYAN_BG, FontWeight.Bold), maxLines = 1)
                     Text(
                         "${Btb.bookingTime(next.time)}  ${next.game}",
                         style = style(19.sp, Btb.WHITE, FontWeight.Bold), maxLines = 1

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.ui.graphics.Color
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -59,6 +60,11 @@ object Btb {
         Intent(context, RefreshActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     private val DAY = DateTimeFormatter.ofPattern("EEE", Locale.ENGLISH)
+
+    private val DATE = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH)
+
+    /** "Wed 30 Dec" */
+    fun dayDate(d: LocalDate): String = DATE.format(d)
 
     /** "Tue 10:22am" */
     fun dayTime(ms: Long): String {
