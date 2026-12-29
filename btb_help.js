@@ -1,4 +1,6 @@
-// btb_help.js v1.2.0 — 2026-12-29: no "?" button on POS, where it sat over Pay (Keren: "The help button probably doesn't
+// btb_help.js v1.2.1 — 2026-12-29: no "?" button on Receipts either, where it sat over Save receipt (Keren: "Yes probably don't
+// need the help button there either"). Help there is More › Help, which opens at the Receipts part.
+// v1.2.0 — 2026-12-29: no "?" button on POS, where it sat over Pay (Keren: "The help button probably doesn't
 // need to be on POS and it is over pay button"). On POS, help is More › Help, which opens at the POS part of the guide.
 // To leave the button off another page: add it to NO_BUTTON. To put it back on POS: take it out.
 // v1.1.0 — 2026-12-20: Help for owners only, for now (Keren: "At the moment can you make
@@ -9,7 +11,7 @@
 //  - To open Help to all staff again: set OWNERS_ONLY = false below. That one line changes all three.
 // v1.0.0 — 2026-12-14: the small "?" button in the bottom-right corner of each staff page.
 // Tapping it opens the Help page (help.html) at the part of the guide about the page you're on.
-// To add it to a page: <script src="btb_help.js?v=1.2.0"></script> just before </body>.
+// To add it to a page: <script src="btb_help.js?v=1.2.1"></script> just before </body>.
 // To point a page at another part of the guide, change its line in SECTIONS (the names are the section ids in help.html).
 (function(){
   if (window.__btbHelp) return; window.__btbHelp = true;
@@ -29,7 +31,7 @@
   // pages with a bar along the bottom: sit the button above it
   var RAISED = { 'staff_portal.html':1, 'task_hub.html':1 };
   // pages with no "?" button: help is under More › Help instead (btb_nav.js), opening at this page's part of the guide
-  var NO_BUTTON = { 'pos.html':1 };
+  var NO_BUTTON = { 'pos.html':1, 'receipt_capture.html':1 };
   var page = (location.pathname.split('/').pop() || '').toLowerCase();
   var sec = SECTIONS[page] || '';
   var isHelpPage = page === 'help.html';

@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## No help button over Save receipt (29 Dec 2026)
+receipt_capture 1.3.4, btb_help.js 1.2.1, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "Yes probably don't need the help button there either". The ? button is off Receipts, like POS. Help there is More > Help, which opens at the Receipts part of the guide.
+- Nothing else on Receipts changed. No database change.
+
 ## Smaller room circles, with Opening and Close of Day (29 Dec 2026)
 task_hub 2.29.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: the circles were too big for a small phone, Opening and Close of Day should be with the rooms as they need doing once a day, and more games are coming.
