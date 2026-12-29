@@ -12,6 +12,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 ### If the app won't load
 - First try the backup copy of the app: btb-app.pages.dev/test/btb_app.html (the front desk screen is btb-app.pages.dev/test/front_desk.html). It's the same app with the same bookings, and it updates by itself whenever the app changes, so anything you do there is saved as normal. You need to sign in again there, with the same username and password.
 - The backup copy helps when only our website's server is down. It won't help if the shop's internet is out, or if the app's database is down, because both addresses use the same database.
+- The front desk screen keeps its own copy of today and the next 7 days, so it still opens and shows the bookings when the shop's internet, the website or the database is out, even after a restart. A yellow bar says "No connection" and when the bookings were saved. See "When there's no internet" under Front desk screen (29 Dec 2026).
 - If neither address loads and a customer rings or walks in wanting to book: write their name, phone number, what they want to book and when on paper, tell them we'll call back to confirm, and pass it to Keren to call them back. Add the booking in the app once it's working again (29 Dec 2026).
 
 ### Signing in
@@ -266,6 +267,15 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Clock in / clock out.
 - Privacy button shows just the logo and clock. Leave it by tapping the privacy code an owner set (or tap anywhere if none).
 - Refreshes every 30 seconds. Has its own front desk login (owners can set it up from the banner).
+
+### When there's no internet (29 Dec 2026)
+- The front desk screen saves a copy of the bookings on that computer every 30 seconds while it's open: today and the next 7 days. "✓ Copy" at the top right means the copy is there (hold the mouse on it to see when it was last saved).
+- If it can't connect, a yellow bar says "No connection. These bookings were saved at" and the time. Anything booked or changed since then isn't there. It keeps trying by itself, and says "Connected again" when it's back.
+- You can still see each game's time, first name and initial, players, game master, tags, what's left to pay, the customer's note and staff notes. Tap a day along the top for the next 7 days.
+- Quick book, Clock in, Game lookup, POS, cash-up and ticking jobs need the internet. They say so and save nothing. Write new bookings, payments and hours on paper and put them in later.
+- Calls for help from the rooms don't show without the internet, so check on the rooms yourself. Room tags (Not reset, Not set up, Room ready) are hidden, because they can't be checked.
+- Surname, phone, email, hire address, messages and booking requests aren't saved on the computer. If a customer is late and you need their number, ask Keren or Joolz: it's in the bookings email in the BtB Gmail.
+- Only the front desk login keeps a copy. Signing out clears it, so don't sign out while the internet is down: you can't sign back in until it's back.
 
 ## Control Room (running a game)
 - Opens on your own game that's on now or next; "← Change Session" picks another.

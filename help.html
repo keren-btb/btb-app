@@ -73,6 +73,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <ul>
 <li>First try the backup copy of the app: btb-app.pages.dev/test/btb_app.html (the front desk screen is btb-app.pages.dev/test/front_desk.html). It's the same app with the same bookings, and it updates by itself whenever the app changes, so anything you do there is saved as normal. You need to sign in again there, with the same username and password.</li>
 <li>The backup copy helps when only our website's server is down. It won't help if the shop's internet is out, or if the app's database is down, because both addresses use the same database.</li>
+<li>The front desk screen keeps its own copy of today and the next 7 days, so it still opens and shows the bookings when the shop's internet, the website or the database is out, even after a restart. A yellow bar says "No connection" and when the bookings were saved. See "When there's no internet" under Front desk screen (29 Dec 2026).</li>
 <li>If neither address loads and a customer rings or walks in wanting to book: write their name, phone number, what they want to book and when on paper, tell them we'll call back to confirm, and pass it to Keren to call them back. Add the booking in the app once it's working again (29 Dec 2026).</li>
 </ul>
 </div>
@@ -389,6 +390,17 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>Clock in / clock out.</li>
 <li>Privacy button shows just the logo and clock. Leave it by tapping the privacy code an owner set (or tap anywhere if none).</li>
 <li>Refreshes every 30 seconds. Has its own front desk login (owners can set it up from the banner).</li>
+</ul>
+</div>
+<div class="sub"><h3>When there's no internet (29 Dec 2026)</h3>
+<ul>
+<li>The front desk screen saves a copy of the bookings on that computer every 30 seconds while it's open: today and the next 7 days. "✓ Copy" at the top right means the copy is there (hold the mouse on it to see when it was last saved).</li>
+<li>If it can't connect, a yellow bar says "No connection. These bookings were saved at" and the time. Anything booked or changed since then isn't there. It keeps trying by itself, and says "Connected again" when it's back.</li>
+<li>You can still see each game's time, first name and initial, players, game master, tags, what's left to pay, the customer's note and staff notes. Tap a day along the top for the next 7 days.</li>
+<li>Quick book, Clock in, Game lookup, POS, cash-up and ticking jobs need the internet. They say so and save nothing. Write new bookings, payments and hours on paper and put them in later.</li>
+<li>Calls for help from the rooms don't show without the internet, so check on the rooms yourself. Room tags (Not reset, Not set up, Room ready) are hidden, because they can't be checked.</li>
+<li>Surname, phone, email, hire address, messages and booking requests aren't saved on the computer. If a customer is late and you need their number, ask Keren or Joolz: it's in the bookings email in the BtB Gmail.</li>
+<li>Only the front desk login keeps a copy. Signing out clears it, so don't sign out while the internet is down: you can't sign back in until it's back.</li>
 </ul>
 </div>
 </section>
@@ -708,6 +720,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>btb_help.js: the ? button that opens this guide at the right section. From v1.2.0 (29 Dec 2026) pages listed in NO_BUTTON (pos.html) have no ? button, because it sat over Pay; it sets window.BTB_HELP_HREF there and btb_nav.js v1.2.0 uses it, so More › Help on POS opens help.html#pos. Take pos.html out of NO_BUTTON to put the button back.</li>
 <li>invoice_render.js + invoice_letterhead.png: tax invoice layout.</li>
 <li>sw.js + manifest.json: installable app and phone notifications (VAPID keys are Supabase secrets).</li>
+<li>btb_fd_offline.js v1.0.0 and front_desk_sw.js v1.0.0 (29 Dec 2026): the front desk screen with no internet. See Front desk with no internet.</li>
 <li>btb_booking_details.js v1.0.1 (29 Dec 2026): everything about one booking in a box, on Reports. See Clearer reports.</li>
 <li>Error logger (copied into each page): sends uncaught errors to error_logs, shown in Settings › Errors (max 20 per page load).</li>
 </ul>
@@ -756,6 +769,19 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>loadRuns() also loads whoNeeded: done runs from the last 7 days with no completed_by and that note line. They show at the top of Today as 'Who did these?'; openConfirm() opens the run in confirm mode with a Who did it? box, and saving sets completed_by and adds 'Done by …' to the note (the done time is kept).</li>
 <li>Confirm mode ('Skip questions &amp; confirm done'): visibleItems() shows only maintenance questions (isMaintQ(): raises_issue_when is Yes) and their follow-ups, plus any item whose saved answer already raises an issue (flaggedItem()), so switching to it can't lose a problem (task_hub 2.26.0). It isn't a saved mode (cl_runs.mode allows only full and quick): the run keeps its mode and a note line '✔ Confirmed done, questions skipped, by …' says so. completed_by is the login's staff (null on a login with no staff record, such as the front desk's). A name written in 'Someone else did it?' (required with no staff record) is kept as a note line '👤 Done by NAME (written in by …)' (task_hub 2.25.0); doneBy() in Task Hub and ckWho() in btb_app.html (16.20.2) show it in place of the login's name wherever who finished a list is shown. 'Who did these?' still sets completed_by from the staff list.</li>
 <li>Calendar (gameStartedBk) and front desk (gameState live) don't show Not reset or Not set up on a game that has started, so they agree even before Task Hub has been opened.</li>
+</ul>
+</div>
+<div class="sub"><h3>Front desk with no internet (29 Dec 2026, front_desk 1.18.0, btb_fd_offline.js 1.0.0, front_desk_sw.js 1.0.0, btb_nav.js 1.2.1)</h3>
+<ul>
+<li>Two copies, both only for the front desk login (isFrontDeskLogin()). The bookings: localStorage `btb_fd_bookings`, one copy written over after every good load (30 seconds), today to today + 7, same statuses as the board. The page: front_desk_sw.js, a service worker with the scope ./front_desk, so no other page goes through it; sw.js (notifications) is unchanged.</li>
+<li>What is saved per booking is the list in slim(). First name and initial (shortName()), never surname, phone, email, address, the birthday person's name and age, or payment methods. tidy() takes emails and phone numbers out of notes; it goes by how they look, so an unusual one could get through. It isn't encrypted: anyone who can use that Windows login could read it, as they could the signed-in screen.</li>
+<li>Cleared by doLogout(), by btb_nav.js when any page removes btb_staff_session, by opening the front desk signed out or with another login, and when its last day has passed.</li>
+<li>New versions: the page is asked for from the website every time; the kept page is only used after a failure, an error answer or 8 seconds (files 5 seconds). A new page replaces the kept one only once it is whole (title, BUILD_VERSION, closing html tag) and every file it names is kept. btb_update_check.js's request is never answered from the copy.</li>
+<li>To switch it off, replace the contents of front_desk_sw.js with the three lines in its header and take out btbFdCopy.keepPage(). Don't delete the file: a computer that has it would keep it.</li>
+<li>goOffline('off') when the bookings can't be reached (network, no answer in 15 seconds, 5xx, not JSON) and 'stale' when the request was refused; backOnline() on the next good load. While offline it tries every 8 seconds. dayRows() picks what this page already loaded, otherwise the copy. needNet() stops anything that saves or leaves the page.</li>
+<li>refreshAuthToken() used to sign the front desk out if Supabase answered with a web page (an outage page); now only a 400 or 401 does.</li>
+<li>Not covered: Chrome set to clear data on closing, or someone clearing its browsing data, removes both copies. Another address (btb-app.pages.dev) keeps its own copy.</li>
+<li>Tested 29 Dec 2026 in Chromium on made-up servers that were really stopped: internet, website and database cut separately, hanging, slow, restart, past midnight, 6 and 21 days later.</li>
 </ul>
 </div>
 <div class="sub"><h3>The new calendar look (26 Dec 2026, btb_calendar_new.js and .css, btb_app 16.13.0)</h3>

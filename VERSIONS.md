@@ -6,6 +6,15 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Front desk shows bookings with no internet (29 Dec 2026)
+front_desk 1.18.0, btb_fd_offline.js 1.0.0 (new), front_desk_sw.js 1.0.0 (new), btb_nav.js 1.2.1, help.html, manuals/staff-guide.md, manuals/technical-guide.md. No database change.
+- Keren said yes to the front desk screen keeping its own copy of the next 7 days, to show staff when it can't connect.
+- The screen opens and shows today and the next 7 days with no internet, no website or no database, also after a restart. A yellow bar says when they were saved.
+- Buttons that need the internet say so and save nothing. Signing out with no connection asks first.
+- Only the front desk login keeps a copy. No surnames, phone numbers, emails or addresses are saved. Signing out clears it.
+- Fixed: the front desk signed itself out if the database answered with an outage page.
+- Nothing removed.
+
 ## POS smaller on a phone, and no help button over Pay (29 Dec 2026)
 pos 1.14.0, btb_help.js 1.2.0, btb_nav.js 1.2.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "The help button probably doesn't need to be on POS and it is over pay button. I think things could also be a little smaller in general".
