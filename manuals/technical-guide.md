@@ -27,7 +27,7 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - The arrow and the OUT OF DATE bar open RefreshActivity, a small box that fetches while it is on screen. Before 1.6.0 the arrow asked for background work, which Android keeps offline for apps it rates as rarely used.
 - Glance keeps a widget "live" for under a minute after drawing it and does not run provideGlance again in that time, so the content reads Store.changes; call Store.redraw() before updating.
 - Widget sign-in › Phone check shows the last try and why it failed, the battery setting, and Android's background level for the app.
-- Why Keren's widget stopped on 29 Dec 2026: its requests stopped reaching the database after 10:22am while the login and database were fine, so the phone was not letting the app run or go online. Which phone setting did it is not proven.
+- Why Keren's widget stopped on 29 Dec 2026: its requests stopped reaching the database after 10:22am while the login and database were fine, so the phone was not letting the app run or go online. Which phone setting did it is not proven. Two things gave the same result on an Android 15 emulator, and 1.6.0 recovers from both with one tap: the app's background internet blocked, and the app stopped by the phone then opened again (the old arrow stays dead).
 
 ### Version numbers
 - Every page has a BUILD_VERSION constant whose comment holds its change history.
