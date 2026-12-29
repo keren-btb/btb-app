@@ -93,11 +93,11 @@ private fun OldBar(context: Context, snap: Snapshot, now: Long) {
 private fun SmallHeader(context: Context, title: String, open: Intent, snap: Snapshot, now: Long) {
     if (snap.signedIn && snap.updatedAt != 0L && snap.isOld(now)) {
         Column(
-            GlanceModifier.fillMaxWidth().background(Btb.AMBER_BG).padding(horizontal = 14.dp, vertical = 5.dp)
+            GlanceModifier.fillMaxWidth().background(Btb.AMBER_BG).padding(horizontal = 14.dp, vertical = 2.dp)
                 .clickable(actionStartActivity(Btb.refreshIntent(context)))
         ) {
-            Text("OUT OF DATE", style = style(16.sp, Btb.INK, FontWeight.Bold), maxLines = 1)
-            Text("${snap.asAt()}  ↻", style = style(14.sp, Btb.INK, FontWeight.Bold), maxLines = 1)
+            Text("OUT OF DATE", style = style(15.sp, Btb.INK, FontWeight.Bold), maxLines = 1)
+            Text("${snap.asAt()}  ↻", style = style(13.sp, Btb.INK, FontWeight.Bold), maxLines = 1)
         }
     } else {
         Header(context, title, open, snap, showUpdated = false)
@@ -437,20 +437,20 @@ class NextGameWidget : GlanceAppWidget() {
             if (!snap.signedIn) { SignInPrompt(context); return@Card }
             val next = snap.nextGame()
             Column(
-                GlanceModifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 8.dp)
+                GlanceModifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 5.dp)
                     .clickable(actionStartActivity(home))
             ) {
                 // When it was checked, never a countdown: the phone can stop redrawing a widget, and "in 7 min"
                 // would then stay there. At the top, so a small widget never cuts it off.
+                val small = LocalSize.current.width < 210.dp
                 if (snap.updatedAt != 0L) {
-                    Text("as at ${snap.asAt()}", style = style(15.sp, Btb.INK2, FontWeight.Medium), maxLines = 1)
+                    Text("as at ${snap.asAt()}", style = style(if (small) 14.sp else 16.sp, Btb.INK2, FontWeight.Medium), maxLines = 1)
                 }
                 if (next == null) {
                     Text(noNextText(snap, now), style = style(19.sp, Btb.INK, FontWeight.Bold))
                     return@Column
                 }
-                val timeSize = if (LocalSize.current.width < 210.dp) 29.sp else 36.sp
-                Text(Btb.bookingTime(next.time), style = style(timeSize, Btb.INK, FontWeight.Bold), maxLines = 1)
+                Text(Btb.bookingTime(next.time), style = style(if (small) 27.sp else 36.sp, Btb.INK, FontWeight.Bold), maxLines = 1)
                 Text(next.game, style = style(19.sp, Btb.INK, FontWeight.Bold), maxLines = 1)
                 val line = listOfNotNull(
                     next.who.takeIf { it.isNotBlank() },
