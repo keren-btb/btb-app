@@ -6,9 +6,9 @@ on:
 permissions:
   contents: write
 jobs:
-  try:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -30,25 +30,42 @@ jobs:
           done
           cp android/gradlew android-widget-test/host/ && cp -r android/gradle android-widget-test/host/ && cp android/gradle.properties android-widget-test/host/
           (cd android-widget-test/host && ./gradlew --no-daemon assembleDebug && cp build/outputs/apk/debug/host-debug.apk ../host.apk)
+      - uses: actions/upload-artifact@v4
+        with: { name: apks, path: android-widget-test/*.apk }
+  try:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: { part: [old_a, old_b, new_a, new_b, new_c] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apks, path: android-widget-test }
       - name: Emulator access
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - name: Try it
-        uses: reactivecircus/android-emulator-runner@v2
+      - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: cd android-widget-test && (python3 mock_server.py & echo $! > /tmp/mock.pid) && bash run.sh
-      - name: Keep the results
+          script: cd android-widget-test && timeout 780 bash run.sh ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
         if: always()
-        run: |
-          cp /tmp/lint.txt /tmp/mock.log android-widget-test/results/ || true
-          cd android-widget-test/results
-          git init -q && git checkout -q -b claude/widget-out-of-date-results
-          git -c user.name=Claude -c user.email=noreply@anthropic.com add -A
+        with: { name: "res-${{ matrix.part }}", path: android-widget-test/results }
+  keep:
+    needs: try
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "res-*", path: r, merge-multiple: true }
+      - run: |
+          cd r && git init -q && git checkout -q -b claude/widget-out-of-date-results && git add -A
           git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Widget test pictures (made-up bookings), run ${{ github.run_number }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" claude/widget-out-of-date-results
