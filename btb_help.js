@@ -1,4 +1,5 @@
-// btb_help.js v1.2.3 — 2026-12-30: the same for Business details, Website wording, Booking Config (it sat over Save) and
+// btb_help.js v1.2.4 — 2026-12-30: and Page Text, where it sat over Save page text. Keren: "Take it off there too".
+// v1.2.3 — 2026-12-30: the same for Business details, Website wording, Booking Config (it sat over Save) and
 // Logins & Roles (over Create login). Keren: "Take it off those too".
 // v1.2.2 — 2026-12-30: no "?" button while Settings > Statuses is open in the BtB App, where it sat over Add
 // (Keren: "Remove help from add status screen as it is right in top of button"). It's back as soon as that screen is closed.
@@ -16,7 +17,7 @@
 //  - To open Help to all staff again: set OWNERS_ONLY = false below. That one line changes all three.
 // v1.0.0 — 2026-12-14: the small "?" button in the bottom-right corner of each staff page.
 // Tapping it opens the Help page (help.html) at the part of the guide about the page you're on.
-// To add it to a page: <script src="btb_help.js?v=1.2.3"></script> just before </body>.
+// To add it to a page: <script src="btb_help.js?v=1.2.4"></script> just before </body>.
 // To point a page at another part of the guide, change its line in SECTIONS (the names are the section ids in help.html).
 (function(){
   if (window.__btbHelp) return; window.__btbHelp = true;
@@ -38,7 +39,7 @@
   // pages with no "?" button: help is under More › Help instead (btb_nav.js), opening at this page's part of the guide
   var NO_BUTTON = { 'pos.html':1, 'receipt_capture.html':1 };
   // screens inside a page where the "?" button is hidden while they're open (the button stays on the rest of the page)
-  var HIDE_WHILE = ['#pStatuses.open', '#pBusiness.open', '#pSiteText.open', '#pConfig.open', '#pRoles.open']; // BtB App › Settings
+  var HIDE_WHILE = ['#pStatuses.open', '#pBusiness.open', '#pSiteText.open', '#pConfig.open', '#pRoles.open', '#pPageText.open']; // BtB App › Settings
   var page = (location.pathname.split('/').pop() || '').toLowerCase();
   var sec = SECTIONS[page] || '';
   var isHelpPage = page === 'help.html';

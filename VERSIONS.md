@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## No help button over Save page text in Settings (30 Dec 2026)
+btb_app 16.25.3, btb_help.js 1.2.4, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "Take it off there too". The ? button is also hidden while Settings > Page Text is open. Help there is More > Help.
+- The ? button is unchanged on every other screen. No database change.
+
 ## No help button over Save or Create login in Settings (30 Dec 2026)
 btb_app 16.25.2, btb_help.js 1.2.3, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "Take it off those too". The ? button is also hidden while Business details, Website wording, Booking Config or Logins & Roles is open. Help there is More > Help.
