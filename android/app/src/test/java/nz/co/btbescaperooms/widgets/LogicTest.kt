@@ -35,12 +35,33 @@ class LogicTest {
         assertEquals("Time TBC", Btb.bookingTime(null))
     }
 
-    @Test fun timeUntilGame() {
-        val now = LocalTime.of(13, 5)
-        assertEquals("in 25 min", Loader.untilText(LocalTime.of(13, 30), now))
-        assertEquals("in 1 hr", Loader.untilText(LocalTime.of(14, 5), now))
-        assertEquals("in 1 hr 25 min", Loader.untilText(LocalTime.of(14, 30), now))
-        assertEquals("starting now", Loader.untilText(LocalTime.of(13, 0), now))
+    /** Tue 29 Dec 2026, New Zealand time. */
+    private fun nz(h: Int, m: Int, day: Int = 29) =
+        java.time.ZonedDateTime.of(2026, 12, day, h, m, 0, 0, Btb.NZ).toInstant().toEpochMilli()
+
+    @Test fun saysWhenItIsOutOfDate() {
+        val snap = Snapshot.empty(true).copy(updatedAt = nz(10, 22), date = "2026-12-29")
+        assertEquals("Tue 10:22am", snap.asAt())
+        assertFalse(snap.isOld(nz(10, 22)))
+        assertFalse(snap.isOld(nz(11, 21)))
+        assertTrue(snap.isOld(nz(11, 22)))
+        assertTrue(snap.isOld(nz(20, 58)))
+        // Just after midnight it's yesterday's list, however recent.
+        val late = snap.copy(updatedAt = nz(23, 50))
+        assertFalse(late.isOld(nz(23, 59)))
+        assertTrue(late.isOld(nz(0, 5, day = 30)))
+        assertFalse(late.isToday(nz(0, 5, day = 30)))
+        // Nothing fetched yet is "Loading…", not out of date.
+        assertFalse(Snapshot.empty(true).isOld(nz(12, 0)))
+        // The phone's clock put back by a lot.
+        assertTrue(snap.isOld(nz(8, 0)))
+    }
+
+    @Test fun phoneLimitNames() {
+        assertEquals("no limits", PhoneLimits.levelName(5))
+        assertEquals("no limits", PhoneLimits.levelName(10))
+        assertEquals("strong limits (rarely used app)", PhoneLimits.levelName(40))
+        assertEquals("strongest limits", PhoneLimits.levelName(45))
     }
 
     @Test fun customerNamesWithoutDash() {

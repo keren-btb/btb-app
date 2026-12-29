@@ -4,8 +4,11 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.ui.graphics.Color
+import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /** Fixed settings for the BtB app. */
 object Btb {
@@ -50,6 +53,18 @@ object Btb {
 
     fun settingsIntent(context: Context): Intent =
         Intent(context, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    /** Opens the small "Updating…" box, which fetches fresh data for the widgets. */
+    fun refreshIntent(context: Context): Intent =
+        Intent(context, RefreshActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    private val DAY = DateTimeFormatter.ofPattern("EEE", Locale.ENGLISH)
+
+    /** "Tue 10:22am" */
+    fun dayTime(ms: Long): String {
+        val t = Instant.ofEpochMilli(ms).atZone(NZ)
+        return DAY.format(t) + " " + bookingTime(t.toLocalTime())
+    }
 
     /** "14:30:00" -> 14:30, or null. */
     fun parseTime(t: String?): LocalTime? {

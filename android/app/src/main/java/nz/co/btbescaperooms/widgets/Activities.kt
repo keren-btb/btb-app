@@ -2,8 +2,11 @@ package nz.co.btbescaperooms.widgets
 
 import android.app.Activity
 import android.graphics.Typeface
+import android.content.Intent
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
@@ -52,6 +55,12 @@ class SettingsActivity : Activity() {
         }
         setContentView(ScrollView(this).apply { addView(root) })
         render()
+    }
+
+    /** Fresh each time it's shown, so the phone check is right after changing the battery setting. */
+    override fun onStart() {
+        super.onStart()
+        if (Api.isSignedIn(this)) render()
     }
 
     override fun onDestroy() {
@@ -143,6 +152,25 @@ class SettingsActivity : Activity() {
         root.addView(go)
     }
 
+    /** When the widgets last updated, and whether the phone is holding BtB back to save battery. */
+    private fun renderPhoneCheck() {
+        val snap = Store.load(this)
+        root.addView(text("Phone check", 19f, ink, true).apply { setPadding(0, dp(22), 0, dp(4)) })
+        root.addView(text("Last updated: " + (if (snap.updatedAt == 0L) "not yet" else snap.asAt()), 16f, ink))
+        Store.lastTry(this)?.let { root.addView(text("Last try: $it", 16f, ink)) }
+        val limit = PhoneLimits.read(this)
+        root.addView(text("Battery setting: ${limit.setting}", 16f, ink))
+        limit.level?.let { root.addView(text("Phone's background level: $it", 16f, ink)) }
+        if (!limit.unrestricted) {
+            root.addView(text(
+                "If the widgets fall behind, tap Battery setting, then Battery, and choose Unrestricted.", 16f, ink
+            ))
+        }
+        root.addView(button("Battery setting", false) {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+        })
+    }
+
     private fun renderSignedIn() {
         val name = Api.signedInName(this)?.takeIf { it.isNotBlank() } ?: "your BtB login"
         root.addView(text("Signed in as $name.", 17f, ink, true))
@@ -152,7 +180,8 @@ class SettingsActivity : Activity() {
         ))
         root.addView(text("Widgets update about every 15 minutes, or tap ↻ on a widget.", 15f, sec))
         root.addView(button("Open the BtB app", true) { startActivity(Btb.pageIntent(Btb.PAGE_HOME)) })
-        root.addView(button("Update widgets now", false) { Sync.refreshNow(this) })
+        root.addView(button("Update widgets now", false) { startActivity(Btb.refreshIntent(this)) })
+        renderPhoneCheck()
         root.addView(button("Sign out", false) {
             scope.launch {
                 withContext(Dispatchers.IO) { Api.signOut(this@SettingsActivity) }
