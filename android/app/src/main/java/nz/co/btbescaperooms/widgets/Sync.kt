@@ -81,7 +81,7 @@ object Sync {
                 outcome = Outcome.UPDATED
                 break
             } catch (e: ApiException) {
-                if (e.status == 401) {
+                if (!Api.isSignedIn(ctx)) { // the login was ended (signed out elsewhere, or a new password)
                     problem = "needs signing in again"
                     outcome = Outcome.SIGNED_OUT
                     break
