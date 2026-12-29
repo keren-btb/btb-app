@@ -6,6 +6,14 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## POS smaller on a phone, and no help button over Pay (29 Dec 2026)
+pos 1.14.0, btb_help.js 1.2.0, btb_nav.js 1.2.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "The help button probably doesn't need to be on POS and it is over pay button. I think things could also be a little smaller in general".
+- The ? button is off POS. Help on POS is More > Help, which opens at the POS part of the guide. Every other page keeps its ? button.
+- Phones only (600px wide or less): smaller words, boxes and buttons on POS home, the sell screen, This sale and the pay screens. "← Home", the search hint and the voucher Apply button are no longer cut off when the phone uses bigger text.
+- Every screen size: in a long list, a product with a long name gets a taller tile, so its price stays inside it.
+- Apart from that, computers, tablets and the front desk screen look the same. No database change.
+
 ## Shared games, training by part, and booking online with a shared game master (29 Dec 2026)
 btb_app 16.22.0, btb_calendar_new 1.2.0, staff_portal 2.17.0, front_desk 1.16.0, control_room 36, booking_widget 1.8.18, btb_gm_parts.js 1.0.0 (new), sql/2026-12-29_shared_games.sql (run before the pages go up), help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: two game masters each doing part of a game. With two or more ticked, choose who does the welcome, the room and the debrief, and who takes over the room and when. Calendar (both looks) shows three boxes, her pick (option B); front desk, Control Room, Today's bookings and the roster say it in words.
