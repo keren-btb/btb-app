@@ -1,4 +1,6 @@
-// btb_booking_details.js v1.0.1 (29 Dec 2026, Keren): says when no deposit is expected (the tickbox in Who Owes Money).
+// btb_booking_details.js v1.1.0 (29 Dec 2026, Keren): a cancelled booking's deposit can be moved to their next game here, and it says where a
+// moved one went (btb_deposits.js).
+// v1.0.1 (29 Dec 2026, Keren): says when no deposit is expected (the tickbox in Who Owes Money).
 // v1.0.0 (29 Dec 2026, Keren): everything about one booking in one box, opened from Reports
 // (tap a booking in any table). Keren: "basically every bit of information about this booking so that I can go back
 // and check if someone queries something".
@@ -54,7 +56,7 @@
       if (c.deposit_paid[1]) {
         const d = x.after || {};
         out.push('Deposit marked as paid' + (d.deposit_amount != null ? ': ' + fmtMoney(d.deposit_amount) : '') + (d.deposit_method ? ', ' + how(d.deposit_method) : '') + (d.deposit_paid_at ? ', received ' + nzDay(utc(d.deposit_paid_at)) : '') + (d.deposit_ref ? ', ref ' + d.deposit_ref : ''));
-      } else out.push('Deposit no longer marked as paid');
+      } else if (!(has('staff_notes') && /deposit moved to /.test(String(c.staff_notes[1])) && !/deposit moved to /.test(String(c.staff_notes[0])))) out.push('Deposit no longer marked as paid'); // moved: its staff comment says where
     } else {
       if (has('deposit_ref')) out.push('Deposit reference changed to ' + (c.deposit_ref[1] || 'nothing'));
       if (has('deposit_amount') && c.deposit_amount[1] != null && !(parseFloat(c.deposit_amount[1]) > 0)) out.push('No deposit expected, paying in full on the day');
@@ -155,6 +157,7 @@
     const gms = list(b.assigned_staff_ids).map((id) => (x.staff || {})[id] || 'Someone no longer on the staff list').map(esc).join(', ');
     let dep = '';
     if (b.deposit_paid) dep = esc(fmtMoney(depositPaidAmount(b)) + ' paid, ' + how(b.deposit_method)) + (b.deposit_paid_at ? '<br>Received ' + esc(nzDay(utc(b.deposit_paid_at))) : '<br>Date not recorded') + (b.deposit_ref ? '<br>Reference: ' + esc(b.deposit_ref) : '') + (b.deposit_recorded_by ? '<br>Recorded by ' + esc(b.deposit_recorded_by) : '');
+    else if (cancelled && list(b.staff_notes).some((t) => /deposit moved to /.test(t))) dep = 'Moved to another booking';
     else if (parseFloat(b.deposit_amount) > 0) dep = esc(fmtMoney(b.deposit_amount)) + ' asked for, <b>not paid as a deposit</b>' + (b.deposit_method ? '<br>Said they\'d pay by: ' + esc(how(b.deposit_method)) : '');
     else if (b.status === 'confirmed' && !(m.paid > 0) && m.owing > 0) dep = b.deposit_amount != null && b.deposit_amount !== '' ? 'None expected, paying in full on the day' : 'The usual deposit, <b>not paid yet</b>';
     else dep = 'No deposit recorded';
@@ -167,7 +170,7 @@
       ${!cancelled && m.owing > 0 ? `<div class="bst-owe">${esc(fmtMoney(m.owing))} still to pay</div>` : ''}
       ${row('Price', b.total_amount == null ? 'No price saved' : esc(fmtMoney(b.total_amount)))}
       ${adds.length ? row('Extras and money off', adds.map((a) => esc(addText(a)) + (a.by ? ' (' + esc(a.by) + ')' : '')).join('<br>')) : ''}
-      ${row('Deposit', dep)}
+      ${row('Deposit', dep)}<div id="bstDep" style="margin:8px 0"></div>
       ${row('Payments', pays.length ? pays.map((p) => esc(payText(p)) + (p.at ? '<br><small>' + esc(when(p.at)) + '</small>' : '')).join('<br>') : b.deposit_paid ? 'Nothing after the deposit yet' : 'None recorded')}
       ${(x.vouchers || []).length ? row('Voucher', x.vouchers.map((v) => `<b>${esc(v.code)}</b>, worth ${esc(fmtMoney(v.value))}` + (v.purchased_by ? ', bought by ' + esc(v.purchased_by) : '') + (v.paid_amount ? ', ' + esc(fmtMoney(v.paid_amount) + ' paid, ' + how(v.how_paid)) + (v.paid_at ? ' on ' + esc(nzDay(utc(v.paid_at))) : '') : '')).join('<br>')) : ''}
       ${row('Invoice', inv || 'None made')}
@@ -231,6 +234,8 @@
     const codes = list(b.addons).map((a) => (String(a.voucher || a.label || '').match(/BTB-[A-Z0-9]{6}/) || [])[0]).filter(Boolean);
     const x = { log, invoices: inv, messages: msgs, others, staff: Object.fromEntries(staff.map((s) => [s.id, s.name])), tags: tagNames, waivers: waivers.length, failed, vouchers: allVouchers.filter((v) => v.used_on_booking === id || codes.includes(v.code)) };
     cur = b; ov.firstChild.innerHTML = html(b, x); ov.scrollTop = 0; ov.querySelector('.bst-x').focus({ preventScroll: true });
+    // v1.1.0: a deposit from a cancelled booking: waiting, moved, or the buttons to move it
+    if (window.btbDeposits && b.client_id && !b.pastLocked) btbDeposits.panel(document.getElementById('bstDep'), b.client_id, { booking: id, changed: () => { open(id); if (window.refreshReports) refreshReports(); } });
   }
   async function saveWhy() {
     const inp = document.getElementById('bstWhy'), msg = document.getElementById('bstWhyMsg'), why = inp.value.trim(); if (!why) { msg.textContent = 'Type the reason first.'; return; }

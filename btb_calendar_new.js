@@ -1,4 +1,5 @@
-// btb_calendar_new.js v1.2.1 (29 Dec 2026): search finds a client by their second email address too.
+// btb_calendar_new.js v1.2.2 (29 Dec 2026): Cancel booking starts its deposit choice afresh each time (btb_deposits.js).
+// v1.2.1 (29 Dec 2026): search finds a client by their second email address too.
 // btb_calendar_new.js v1.1.5 (29 Dec 2026, Keren): Rooms today says when a room is really free for another game. A room that
 // needs a reset with a game coming up before there's room for another reads 'Free after 12' (that game's end plus its reset),
 // counted from opening time when it's before opening, not 'Free after reset'. Nothing removed.
@@ -24,7 +25,7 @@
 // - My view, the chosen buttons and which new bookings you've seen are kept per login on the device.
 (function(){
 if(window.__btbNew)return;window.__btbNew=true;
-const VERSION='1.2.1',LOOK='btb_look';
+const VERSION='1.2.2',LOOK='btb_look';
 let root=null,host=null,live=false;
 const $=i=>root.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -690,7 +691,7 @@ let tt;const toast=m=>{$('toast').innerHTML=`<div>${esc(m)}</div>`;clearTimeout(
 /* ---- the old page's own forms, shown inside this look ---- */
 const boxEl=()=>document.getElementById('ncBox');
 const BX={res:()=>rescheduleOpenIds,can:()=>cancelOpenIds,chg:()=>changeGameOpenIds};
-function box(k,id){const b=bookings.find(x=>x.id===id);if(!b)return;Object.values(BX).forEach(f=>f().clear());BX[k]().add(id);
+function box(k,id){const b=bookings.find(x=>x.id===id);if(!b)return;Object.values(BX).forEach(f=>f().clear());BX[k]().add(id);if(k==='can'&&window.btbDeposits)btbDeposits.forget(id);
   const el=buildCard(b).querySelector('#'+CSS.escape({res:'rescheduleBox-',can:'cancelBox-',chg:'changeGameBox-'}[k]+id));if(!el)return;boxEl().innerHTML='';boxEl().appendChild(el);open('box',k,id)}
 function hireBox(){const f=bookings.find(x=>x.id===hireEditId);if(!f)return;boxEl().innerHTML='';boxEl().appendChild(buildHireEditor(hireMembersOf(f)));if(sheet?.[0]!=='box')open('box','hire',f.id)}
 function forms(){const f=inForm();if(!live)return;if(f){if(sheet?.[0]!=='form'||sheet[1][0]!==f)open('form',f)}else if(sheet?.[0]==='form'){sheet=null;drawSheet()}}

@@ -133,6 +133,14 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Email (from 26 Dec 2026): opens the same email box as the customer's page, over the calendar. It goes from Beyond the Box, not your own mail app, and is saved on the customer's page. Nothing is sent until you press Send email. If your login can't email customers, it says to ask Keren or Joolz.
 - Reschedule (date and time, with the clash warning). For The Cube it also shows the times that fit on the day you pick (28 Dec 2026).
 - Cancel booking (optionally emails the customer, noted on their client record). **Why?** is optional and only staff see it: it's kept in the staff comments and shows in Reports › No-Shows & Cancelled.
+- **What happens to their deposit?** shows in the Cancel box when a deposit has been paid (owners, admins and managers, 29 Dec 2026):
+  - **Decide later**: nothing changes yet. This is already picked. Reports says "Not decided yet" until someone chooses.
+  - **Move it to their next game**: pick the date they need to book by (it starts a month on). The deposit goes on their next confirmed booking by itself, whether they book online or you make it.
+  - **Move it now**: to a game they've already booked.
+  - **BtB keeps it**: they've lost their deposit. It's marked with who and when, and never goes on another game. If you're emailing them, there's a tick to tell them so. It starts unticked.
+  - If you tick to email the customer, the box shows the extra line their email will say about the deposit.
+  - Cancelling a hire asks the same thing in its own box.
+  - Other staff see that there is a deposit, and that Keren or Joolz can choose what happens to it.
 - Change game / split rooms: change to another game (price recalculated), or split into two linked rooms with their own game, players and start time.
 - Add to this group: when a group wants something extra (like VR Hour after their game), this opens New booking for the same client and day, starting when their game ends, with the same players, a $0 deposit and no confirmation email (all can be changed). Pick what they're adding and save. Both bookings are linked, so POS shows one bill.
 - Edit details & prices (hire cards): each game's price, game master fee, travel, venue, drop-off/pick-up, extra charges.
@@ -158,6 +166,10 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Clients with the same company are grouped.
 - Customers who may be in twice (owners, 27 Dec 2026): a note at the top of the BtB App and Clients says how many. Press Check to see the two records next to each other. Same person: tap the details to keep, press "Same person: merge", check the summary, then "Yes, merge". Everything from both goes on one customer, and a different phone or name is kept in the notes. Both email addresses are kept: the one you tap goes first and the other goes in Second email (29 Dec 2026). "Not the same person" stops the app asking about those two. Later hides the note for today.
 - A merge can be undone for 30 days: press Check (or Recent merges) at the top of Clients, then Undo.
+- **Deposit from a cancelled game** (computer, phone and full profile page, 29 Dec 2026): shows when a client has a deposit on a cancelled booking, one waiting for their next game, one BtB has kept, or one that has moved. Owners, admins and managers can change the date, put it on a booking now, or press **BtB keeps it** when they've lost it. This works for bookings already cancelled, and can be changed later (**Not decided yet** puts it back). If they don't book in time it says "not used", the money stays with BtB, and Give them longer sets a new date.
+- When you make a booking for a client with a deposit waiting, the form says so. Leave "Deposit paid?" as Not paid yet, and the deposit goes on when you save.
+- It doesn't move by itself onto a booking that already has a deposit paid, costs less than the deposit, is still a request, or is for a day that has gone. It waits for the next one, or you can put it on a booking yourself.
+- The deposit keeps the day it was really paid, how, and the bank reference. A staff comment on both bookings says where it went. It's only ever counted once.
 - New client form.
 
 ### A client's page
@@ -402,6 +414,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Products Sold is grouped by kind, like POS: Escape rooms, VR Hour, VR casual, Board games, Food & drink and so on. Tap a kind to see its items, or Show every item. The total is the same as Revenue Overview's.
 - Occasions: the charts leave out bookings with no occasion. They're still in the table.
 - No-Shows & Cancelled: show both, only no-shows or only cancelled. It says when they booked, when they cancelled and how long before the game, why, and how many times this customer has cancelled or not turned up. "About" means the exact date wasn't kept. Tap one with no reason to add it.
+- At the top of No-Shows & Cancelled, **Deposits waiting for a new game** lists who, how much and the date to book by. **Deposits BtB kept** and **Deposits not decided yet** give the totals for the dates picked. The Deposit column says if a deposit is waiting, was kept by BtB (who by and when), has moved (and to which game), wasn't used in time, or isn't decided yet. Tap the booking to change it (29 Dec 2026).
 - Bookings List: Corporate only shows just the corporate ones, and the CSV has the Xero account beside them.
 
 ## Invoices (admins and managers)
@@ -460,6 +473,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - If the booking page can't reach the app at all (for example the database is down), customers see "We're having trouble loading" with our phone number and a short form: name, phone or email, what they'd like to book, preferred date and time, players and anything else. The form doesn't go into the app. It is emailed to Keren, Joolz and the BtB Gmail, and the customer gets no email; their screen says we'll call or email to confirm and that the booking isn't confirmed until we do. So reply to the customer and add the booking in the app yourself once it's back. If the form can't send either, it asks them to email info@ or call us (29 Dec 2026).
 - On the booking page, the phone's Back button goes back one screen (for example from Your details to the times) and keeps what was typed. After a booking is finished, Back starts a new booking.
 - The deposit choice says "💳 Card or eftpos in person": no card payment is taken on the page.
+- If a customer has a deposit waiting from a cancelled game and books in time with either of their email addresses, the last screen says the deposit is on the new booking, so there's no deposit to pay (29 Dec 2026).
 - Voucher codes on the booking page: after 10 wrong codes in an hour, the page asks the customer to call us. If a customer calls about this, check their code in POS › Vouchers (21 Dec 2026).
 - Messages from the booking page (enquiries, waitlist, asking for a time today) end with "🌐 Sent from the website form" in the customer's history, so you can tell they came from the website and weren't checked (21 Dec 2026).
 - Spaces in a customer's email address come out by themselves on every form. If the address still looks wrong, the form asks them to check it before it sends (28 Dec 2026).

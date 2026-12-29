@@ -6,6 +6,16 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## A cancelled booking's deposit can go to their next game (30 Dec 2026) — on main on Keren's "Put deposits live"
+btb_deposits.js 1.0.0 (new), btb_app 16.25.0, btb_calendar_new 1.2.2, booking_widget 1.8.20, clients 1.5.46, clients_mobile 1.3.39, client_profile 1.1.14, reports 1.3.0, btb_booking_details.js 1.1.0, activity_log 1.0.7, sql/2026-12-29_kept_deposits.sql (+ undo; run before the pages go up), help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "if I mark a booking as canceled, I can choose to get deposit automatically transferred to a new game as long as it is booked by a certain date".
+- Keren: "How do I mark that I am keeping deposit and they have lost it".
+- The Cancel box asks what happens to a paid deposit: decide later (already picked), move it to their next game if they book by a date, move it now to a game they already have, or BtB keeps it (they've lost it).
+- BtB keeps it is marked on the booking and the client with who and when, and can be changed later or set on bookings already cancelled. The customer's email only says so if that's ticked.
+- It goes on by itself when they book, online or by staff. It keeps the day it was paid and the bank reference, and is only ever counted once.
+- Clients, the client's profile and the booking box in Reports show it, with buttons to change the date, put it on a booking or mark it kept by BtB. Reports › No-Shows & Cancelled lists the ones waiting, kept and not decided yet.
+- Database: one new table (kept_deposits), one trigger on bookings, 8 functions; invoice_collected and past_open_client_ids updated. Live in the database (30 Dec). Nothing removed.
+
 ## No help button over Save receipt (29 Dec 2026)
 receipt_capture 1.3.4, btb_help.js 1.2.1, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "Yes probably don't need the help button there either". The ? button is off Receipts, like POS. Help there is More > Help, which opens at the Receipts part of the guide.

@@ -78,7 +78,8 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - invoice_render.js + invoice_letterhead.png: tax invoice layout.
 - sw.js + manifest.json: installable app and phone notifications (VAPID keys are Supabase secrets).
 - btb_fd_offline.js v1.0.0 and front_desk_sw.js v1.0.0 (29 Dec 2026): the front desk screen with no internet. See Front desk with no internet.
-- btb_booking_details.js v1.0.1 (29 Dec 2026): everything about one booking in a box, on Reports. See Clearer reports.
+- btb_booking_details.js v1.1.0 (29 Dec 2026): everything about one booking in a box, on Reports. See Clearer reports.
+- btb_deposits.js v1.0.0 (29 Dec 2026): what happens to a cancelled booking's deposit. On btb_app, clients, clients_mobile, client_profile and reports. See Deposits moved to a new game.
 - Error logger (copied into each page): sends uncaught errors to error_logs, shown in Settings › Errors (max 20 per page load).
 
 ### My week: Copy to next week (26 Dec 2026, staff_portal 2.14.0)
@@ -207,6 +208,18 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - fix() in btb_email_check.js takes field: 'email2' to correct a second address.
 - Undo: the _undo file. It keeps the email2 column and what is in it, so the pages carry on working.
 
+### Deposits moved to a new game (29 Dec 2026, sql/2026-12-29_kept_deposits.sql, btb_deposits.js 1.0.0)
+- The money is always on exactly one booking. Table kept_deposits only records what should happen: from_booking, amount, book_by, status (waiting, used, lost, stopped) and used_on. "Not used" isn't stored: it is waiting with book_by before today. Lost means BtB keeps it: no book_by, and kept_by and kept_at say who and when. A paid deposit on a cancelled booking with no waiting or lost row is "not decided yet". One waiting or lost row per booking.
+- Trigger zz_take_kept_deposit on game_bookings (before insert, or when status changes) moves a waiting deposit onto the client's next confirmed booking when it's made on or before book_by. It carries deposit_amount, deposit_method, deposit_paid_at (the day it was really paid), deposit_ref and deposit_recorded_by, takes the deposit off the cancelled booking and writes a staff comment on both. If anything goes wrong it only logs a warning, so a booking always saves.
+- It passes over a booking that already has a paid deposit, a total below the deposit, a $0 total, a date that has gone, a request, or a package game whose linked game has the deposit.
+- keep_deposit(booking, date), deposit_lost(booking), stop_keeping_deposit(id) (back to not decided), move_deposit(booking, to): can_manage_money logins only. move_deposit onto a booking with a deposit already paid adds it as a payment instead. A direct edit of the table isn't allowed; staff read it only for clients they can see.
+- public_deposit_moved(booking, token): the booking page asks it after saving. It needs that booking's private token and gives back only the amount.
+- Marking a deposit lost moves no money. Revenue Overview and Payment Methods leave out cancelled bookings, their deposits included, as they did before.
+- invoice_collected counts a moved deposit for the invoice it was first paid on. past_open_client_ids keeps a client with a waiting deposit unlocked.
+- Pages: Cancel box in both calendar looks (slot, ready, apply), hires (ask), clients, clients_mobile, client_profile and the Reports booking box (panel), booking forms (notice, moved). canChoose() in btb_deposits.js only hides buttons; the database does the real check.
+- btb-booking-confirmation needed no change: a booking with deposit_paid already says the deposit has been received.
+- Undo: the _undo file. It keeps the table as kept_deposits_old, and deposits already moved stay where they are.
+
 ### Signing out and browser safety settings (27 Dec 2026)
 - btb_nav.js 1.1.0 (loaded by all 19 staff pages) wraps localStorage.removeItem: when a page removes 'btb_staff_session' (every Log out, Sign out and the no-access screen's Log out), it first sends POST /auth/v1/logout?scope=local with that login's token (keepalive, errors ignored), so Supabase ends that login's refresh token; other devices stay signed in. A login that had already run out is renewed once first (token?grant_type=refresh_token), because Supabase only ends a login with a working token. The access token already handed out still works until it expires (up to an hour). It runs even if the tab bar is turned off.
 - Browser safety settings in app.htaccess (/app/): Strict-Transport-Security max-age 30 days (no includeSubDomains), X-Content-Type-Options nosniff, Referrer-Policy strict-origin-when-cross-origin, Content-Security-Policy frame-ancestors 'self' and both btbescaperooms.co.nz hosts. /book/ gets book.htaccess (deploy.sh, falls back to app.htaccess): the same minus frame-ancestors, so the website can still show the booking page. No Permissions-Policy, so the receipt camera is unaffected.
@@ -297,6 +310,7 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 ### Bookings and customers
 - game_bookings: every booking, request, waitlist, enquiry, hire and package row (group_booking_id links a package). Holds price (total_amount), deposit fields, payments (JSON), tags, game masters, hire fields, public_token, created_by_staff, time_tbc.
 - clients, client_interactions (emails, calls, notes, to-dos), game_wishlist, waivers, vouchers.
+- kept_deposits: deposits from cancelled bookings, waiting for or moved to a new one (see Deposits moved to a new game).
 - booking_private: old booking notes of past customers (see Past customer code lock). past_lock_settings, past_lock_devices, past_lock_unlocks, past_lock_tries, past_lock_lookups: the lock itself, no direct access.
 - booking_request_offers: who was asked to run a requested booking.
 - cal_events: meetings and appointments on the calendar.
