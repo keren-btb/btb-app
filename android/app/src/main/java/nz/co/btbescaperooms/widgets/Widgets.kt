@@ -178,6 +178,27 @@ private sealed class TodayRow {
     object Line : TodayRow()
 }
 
+private fun tomorrowFirst(snap: Snapshot, now: Long): Boolean {
+    val t = Instant.ofEpochMilli(now).atZone(Btb.NZ)
+    return snap.day(t.toLocalDate())?.isOver(t.toLocalTime()) == true && snap.day(t.toLocalDate().plusDays(1)) != null
+}
+
+/**
+ * The scrolling list. When tomorrow moves to the top (and back at midnight) the list sits in a different place in
+ * the layout, so the phone starts it from the top again instead of keeping the old scroll position.
+ */
+@Composable
+private fun DayList(snap: Snapshot, now: Long, home: Intent, modifier: GlanceModifier) {
+    val rows = listRows(snap, now)
+    if (tomorrowFirst(snap, now)) {
+        Box(modifier) {
+            LazyColumn(GlanceModifier.fillMaxSize()) { items(rows) { row -> TodayRowView(row, home) } }
+        }
+    } else {
+        LazyColumn(modifier) { items(rows) { row -> TodayRowView(row, home) } }
+    }
+}
+
 /**
  * The rows of the list, used by Today at BtB and the all-in-one widget: today's shifts and bookings, then
  * tomorrow's. Once today is over, tomorrow goes on top. Each day has its date, so an old list can't pass for a
@@ -192,7 +213,7 @@ private fun listRows(snap: Snapshot, now: Long): List<TodayRow> {
     val first = dayRows("TODAY", today)
     if (tomorrow == null) return first
     val second = dayRows("TOMORROW", tomorrow)
-    return if (today.isOver(t.toLocalTime())) second + first else first + second
+    return if (tomorrowFirst(snap, now)) second + first else first + second
 }
 
 private fun dayRows(title: String, day: Day): List<TodayRow> {
@@ -366,10 +387,7 @@ class TodayWidget : GlanceAppWidget() {
             Header(context, "TODAY AT BtB", home, snap)
             if (!snap.signedIn) { SignInPrompt(context); return@Card }
             OldBar(context, snap, now)
-            val rows = listRows(snap, now)
-            LazyColumn(GlanceModifier.fillMaxSize().padding(horizontal = 14.dp)) {
-                items(rows) { row -> TodayRowView(row, home) }
-            }
+            DayList(snap, now, home, GlanceModifier.fillMaxSize().padding(horizontal = 14.dp))
         }
     }
 }
@@ -541,9 +559,7 @@ class AllInOneWidget : GlanceAppWidget() {
                     Spacer(GlanceModifier.width(6.dp))
                     MiniTile(num(snap.jobs), "Jobs", Btb.PURPLE_BG, Btb.PURPLE_TX, Btb.PAGE_TASK_HUB)
                 }
-                LazyColumn(GlanceModifier.fillMaxWidth().defaultWeight().padding(horizontal = 4.dp)) {
-                    items(listRows(snap, now)) { row -> TodayRowView(row, home) }
-                }
+                DayList(snap, now, home, GlanceModifier.fillMaxWidth().defaultWeight().padding(horizontal = 4.dp))
                 Box(GlanceModifier.fillMaxWidth().height(1.dp).background(Btb.LINE)) {}
                 Row(GlanceModifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     quickItems.forEach { (icon, label, page) -> QuickButton(icon, label, page, 40.dp) }
