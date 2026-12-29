@@ -48,6 +48,13 @@ elif [ ${PART#*_} = b ]; then   # both versions: the phone's "restricted" batter
   adb shell am force-stop $P; sleep 3; N=$(reqs); shot ${V}_23_force_stopped
   adb shell am start -n $P/.LauncherActivity >/dev/null; sleep 6; adb shell am start -n $H/.HostActivity >/dev/null; sleep 12; say "after opening the BtB icon: $(( $(reqs)-N )) requests"; shot ${V}_24_icon_opened
   tapon "↻"; sleep 10; say "then a tap: $(( $(reqs)-N )) requests"; shot ${V}_25_tap_after_icon
+elif [ ${PART#*_} = t ]; then   # tomorrow on the widget
+  fresh; host $allone; sleep 25; shot t1_morning; adb shell input swipe 540 1450 540 900 600; sleep 2; shot t2_morning_scrolled
+  clock 122922392026.00; sleep 8; tapon "↻"; sleep 10; shot t3_evening; adb shell input swipe 540 1450 540 900 600; sleep 2; shot t4_evening_scrolled
+  net off; clock 123007302026.00; halfhour AllInOneWidgetReceiver; shot t5_next_morning_no_internet; net on
+  clock 122922392026.00
+  host "NeedsYouWidgetReceiver:14,60,184,190;NextGameWidgetReceiver:212,60,184,190;TodayWidgetReceiver:14,264,384,420"; sleep 20; shot t6_small_evening
+  adb shell settings put system font_scale 1.3; host $allone; sleep 15; shot t7_big_text
 else
   fresh; host $allone; sleep 25; shot new_10_fresh
   net off; clock 122920582026.00; halfhour AllInOneWidgetReceiver; shot new_11_out_of_date

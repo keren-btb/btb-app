@@ -20,8 +20,7 @@ jobs:
           set -e
           cd android && chmod +x gradlew && ./gradlew --no-daemon testDebugUnitTest lintDebug && cd ..
           grep -E "error|warning" android/app/build/reports/lint-results-debug.txt > /tmp/lint.txt || true
-          git worktree add /tmp/old origin/main
-          for v in old new; do
+          for v in new; do
             [ $v = old ] && D=/tmp/old/android || D=$PWD/android
             sed -i 's#https://dcksohetvlonijtcbjwe.supabase.co#http://10.0.2.2:8099#' $D/app/src/main/java/nz/co/btbescaperooms/widgets/Btb.kt
             sed -i 's#<application#<application android:usesCleartextTraffic="true"#' $D/app/src/main/AndroidManifest.xml
@@ -38,7 +37,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      matrix: { part: [old_b, new_b, new_c] }
+      matrix: { part: [new_t] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

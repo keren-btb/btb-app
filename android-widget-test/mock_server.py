@@ -17,16 +17,18 @@ def answer(path, q, count):
     if path.endswith('/staff_names') or path.endswith('/staff'):
         return [dict(id=ME, name='Kim'), dict(id=J, name='Jordan'), dict(id=D, name='Sam')]
     if path.endswith('/assigned_shifts'):
-        mine = [('14:00', '20:00')] if b else [('13:00', '15:00'), ('16:00', '20:00')]
-        rows = [dict(staff_id=J, custom_start_time='10:00', custom_end_time='14:00', is_standby=False)]
-        return rows + [dict(staff_id=ME, custom_start_time=s, custom_end_time=e, is_standby=False) for s, e in mine]
+        sh = lambda d, i, a, e: dict(shift_date=d, staff_id=i, custom_start_time=a, custom_end_time=e, is_standby=False)
+        T, W = '2026-12-29', '2026-12-30'
+        return [sh(T, J, '10:00', '14:00'), sh(T, ME, '14:00', '20:00'), sh(W, ME, '10:00', '18:30'), sh(W, J, '10:00', '14:00'), sh(W, D, '10:00', '14:00')]
     if path.endswith('/settings'): return [dict(value='{"depositAmount":35}')]
     if path.endswith('/game_bookings'):
         if count: return [dict(id=1)] * 2
+        W = dict(booking_date='2026-12-30')
         r = [bk('10:30', 'Sherlock', 'Example', 4, [J], 'all'), bk('13:30', 'Gregg in the Box', 'Sample', 3, [J], 'dep'),
-             bk('18:30', 'Sherlock', 'Testing', 5, [ME], 'none')]
-        if b: r.insert(2, bk('15:45', 'Saving Christmas', 'Walk-in', 4, [ME], 'all', source='walkin'))
-        if b: r.append(bk('21:15', 'Gregg in the Box', 'Late', 2, [ME], 'dep'))
+             bk('18:30', 'Sherlock', 'Testing', 5, [ME], 'none'),
+             bk('10:30', 'Saving Christmas', 'Family', 5, [ME], 'none', **W), bk('12:00', 'The Cube', 'Friends', 4, [ME], 'dep', **W),
+             bk('15:30', 'Sherlock', 'Cousins', 3, [ME], 'dep', group_booking_id='g', **W),
+             bk('15:30', 'Gregg in the Box', 'Cousins', 3, [J], 'dep', group_booking_id='g', **W)]
         return r
     if path.endswith('/client_interactions'): return [dict(id=1)] * 3
     if path.endswith('/cl_todos'): return [dict(due_date=None, remind_days=0)] * 6
