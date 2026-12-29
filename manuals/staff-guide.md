@@ -9,6 +9,11 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Customer pages: btbescaperooms.co.nz/book/ (booking page, gift vouchers, waiver, invoices, game wishlist).
 - Add it to your phone's home screen to use it like an app. All the staff pages install together as "Beyond the Box Staff".
 
+### If the app won't load
+- First try the backup copy of the app: btb-app.pages.dev/test/btb_app.html (the front desk screen is btb-app.pages.dev/test/front_desk.html). It's the same app with the same bookings, and it updates by itself whenever the app changes, so anything you do there is saved as normal. You need to sign in again there, with the same username and password.
+- The backup copy helps when only our website's server is down. It won't help if the shop's internet is out, or if the app's database is down, because both addresses use the same database.
+- If neither address loads and a customer rings or walks in wanting to book: write their name, phone number, what they want to book and when on paper, tell them we'll call back to confirm, and pass it to Keren to call them back. Add the booking in the app once it's working again (29 Dec 2026).
+
 ### Signing in
 - Sign in once with your username and password; every staff page shares the same sign-in.
 - Tap "See password" under the password box to check what you typed, and "Hide password" to cover it again. It starts hidden, and hides again when you sign in (25 Dec 2026).

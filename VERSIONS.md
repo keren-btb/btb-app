@@ -7,8 +7,9 @@ Newest entry per file goes at the top of that file's list.
 ---
 
 ## Staff guide: closed days, backup booking form, where the PIN is asked (29 Dec 2026) — on main on Keren's yes
-manuals/staff-guide.md, help.html (no page or database changed)
+manuals/staff-guide.md, manuals/technical-guide.md, help.html (no page or database changed)
 - Keren said yes (29 Dec, on a call) to adding the 3 missing points from the 23 Dec overnight check: how to add a closed day in Booking Config, what the booking page's backup request form does when the app is down and where it goes, and one full list of where the staff PIN is asked for.
+- Also (Keren, on the same call): "If the app won't load" in Getting started: try the backup copy at btb-app.pages.dev/test/ first, then paper with name and number and Keren calls back. Technical guide: the Cloudflare Pages backup copy.
 
 ## To-do jobs easy to see, tick and add (29 Dec 2026)
 btb_app 16.23.0, front_desk 1.17.0, task_hub 2.28.0, staff_portal 2.18.0, btb_todo_jobs.js 1.0.0 (new), help.html, manuals/staff-guide.md, manuals/technical-guide.md. No database change.
