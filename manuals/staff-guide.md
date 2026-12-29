@@ -23,6 +23,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 
 ### The tab bar along the bottom
 - Every staff page has the same bar along the bottom: Calendar, Front desk, POS, Tasks and More. The page you're on is highlighted.
+- Staff see a red number on Tasks (on the calendar, Staff Portal and Task Hub) when there are to-do jobs for them or for anyone (29 Dec 2026). Owners' and admins' logins don't show it.
 - Calendar takes you back to the calendar on the day you were last looking at (or today, if that was more than 12 hours ago). It opens in the same window, so you don't end up with lots of calendar tabs.
 - More opens the other pages: Clients, Staff Portal, Control Room, Reports, and for managers Invoices, Receipts, Plugs & cameras and the Website pages; owners also see the Activity log. Help is there for owners (Help is owners-only at the moment).
 - You only see the tabs your login can use. The front desk login doesn't get the bar; it stays on the front desk screen.
@@ -53,6 +54,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - On iPhones, tapping a box no longer makes the page zoom in.
 
 ## Calendar and bookings (BtB App)
+- Staff logins have a Jobs to do box at the top of the calendar when there are to-do jobs for them or for anyone (29 Dec 2026). Tap the circle to tick a job done (Undo shows for a few seconds), "I'll do it" to put it in your name so nobody else starts it, or the job's name to open it. Owners' and admins' calendars don't have it.
 
 ### Calendar
 - Pick a day to see its bookings. Bookings at the same time are grouped under one time label.
@@ -248,7 +250,8 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Tap a game for details. Private details (phone, email, money, notes) only show in pop-ups that close after 30 seconds.
 - Count tiles: customer messages, booking requests, deposits not paid today, things to fix.
 - Shifts today: who's working, with a green dot for who's on now.
-- Staff jobs: today's checklists (opens Task Hub) and to-dos due (tick with who did it; Undo).
+- To-do jobs (29 Dec 2026): a list on the main screen, under the count tiles, whenever there are staff to-dos to do. It shows jobs that are due and jobs with no date ("any time"). Tap "I'm doing it" and your name so nobody else starts it, or Done and your name (Undo shows for a few seconds). Tap the job's name for its note. Jobs for a later day are counted as "coming up". Owners-only jobs never show here.
+- Staff jobs: today's checklists (opens Task Hub) and the same to-dos (tick with who did it; Undo).
 - Quick book: open times for today or tomorrow; opens the New booking form and comes back.
 - Add to this group (in a game's pop-up): book an extra like VR Hour for the same group, on the same client and the same POS bill; comes back to the front desk.
 - Take payment (only when money is owing) and Sell shortcuts (VR casual, Voucher, Board game, General sale, Open full POS); they come back to the front desk.
@@ -285,6 +288,8 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - History: every checklist done, who and when.
 - Issues: maintenance problems, steps to fix, "✓ Fixed" (what was done and cost).
 - Health & safety: incident register, hazard register, safety checks.
+- Add a job (Task Hub 2.28.0, 29 Dec 2026): on To-dos, and for owners at the top of Task Hub on a phone. Type the job, tap Any time, Today, Tomorrow or Pick a day, and choose who it's for (Anyone, or one person, who gets a phone alert if theirs are on). Owners then press Add for staff, or Add for owners only. A job for a later day shows to staff on that day; a job with no date shows straight away. More options opens the full form with notes, photo, repeats and room.
+- Staff see their to-do jobs at the top of Task Hub on a phone, and jobs with no date are on Today too. A to-do given to you is under Given to you.
 - To-dos: one-off and repeating jobs, for a person, for everyone or owners only; tick with who did it; repeat makes the next one. A to-do can have a photo (Take or add a photo); a 📷 "photo" shows on its row and the photo shows when you open it. App & computer to-dos fold into their own section.
 - Checklists: make and edit checklists (managers, admins and staff ticked "can edit task templates").
 - Checklists in Excel (Task Hub 2.24.0, same people): Download to Excel gives you every checklist in one file, with a tab for each room and its set-up, reset and shut down together. Type over an item to change it, type in an empty row to add one, move whole rows to change the order, and choose No in Switched on to take one out. Leave the ID column alone. Upload from Excel then shows everything that will be added, changed, moved and switched off, and saves only when you press Save these changes. If a row is missing from the file, it asks you about it; nothing is deleted. If someone changed the same item in the app after you downloaded, it tells you. Download a fresh copy each time you start editing. The file shows padlock and login codes, so be careful who you send it to. Names of lists and when they are due are still changed in Task Hub.

@@ -318,7 +318,23 @@ button.fdb{cursor:pointer}button.fdb:active{transform:scale(.96)}
 #toast button{background:rgba(255,255,255,.2);padding:10px 14px;border-radius:10px;font-weight:800}
 .offline{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#92400e;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;z-index:95}
 
-@media (max-width:1100px){.main{grid-template-columns:1fr}.side{min-height:auto}body{overflow:auto}#app{height:auto;min-height:100vh}.panel{max-height:none}.clock .time{font-size:30px}.tbtn span{display:none}}
+/* v1.17.0: to-do jobs on the main screen */
+.todobox{flex:1 1 0;min-height:158px;display:flex;flex-direction:column;background:rgba(35,22,71,.72);border:2px solid rgba(34,197,94,.75);border-radius:18px;overflow:hidden}
+@media (min-width:1101px){.side.has-todos{overflow-y:auto;margin:-10px -9px 0 0;padding:10px 9px 0 0;scrollbar-width:none}}
+.todobox-h{display:flex;align-items:center;gap:8px;padding:9px 14px 7px;font-size:18px;font-weight:900}
+.todobox-h i{color:#86efac;font-size:21px}
+.todobox-h a{margin-left:auto;color:var(--teal2);font-size:14px;font-weight:800;text-decoration:none;padding:4px}
+.todobox-l{overflow-y:auto;min-height:0;padding:0 8px 8px}
+.tdr{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:12px;padding:5px 6px 5px 12px;margin-top:5px;min-height:52px;box-shadow:inset 4px 0 0 var(--amber)}
+.tdr.late{box-shadow:inset 4px 0 0 var(--red)}.tdr.any{box-shadow:inset 4px 0 0 #8b82b3}
+.tdr .tx{flex:1;min-width:0;cursor:pointer}
+.tdr .tt{font-weight:800;font-size:15.5px;line-height:1.2;overflow-wrap:anywhere}
+.tdr .ts{font-size:13px;color:#ddd6fe;margin-top:1px}
+.tdr .own{flex:none;background:#22c55e;color:#052e16;font-weight:900;font-size:13px;border-radius:999px;padding:4px 10px}
+.tdr .abtn{flex:none;padding:0 11px;min-height:44px;font-size:14px;gap:6px}.tdr .abtn i{font-size:18px}
+@media (min-width:1101px) and (max-height:820px){.side.has-todos .pbtn{min-height:80px}}
+@media (min-width:1101px) and (max-height:720px){.side.has-todos .pbtn{min-height:58px}.side.has-todos .posbox{padding:8px 14px 12px}.side.has-todos .posbox-h{margin-bottom:6px}.side.has-todos{gap:10px}}
+@media (max-width:1100px){.todobox{flex:none}.main{grid-template-columns:1fr}.side{min-height:auto}body{overflow:auto}#app{height:auto;min-height:100vh}.panel{max-height:none}.clock .time{font-size:30px}.tbtn span{display:none}}
 </style>
 <style id="btbIosZoom">/* 21 Dec 2026: iPhones zoom the page in when a box under 16px is tapped; on iPhones only, boxes are 16px. Android and computers unchanged. */@supports (-webkit-touch-callout:none){@media (max-width:820px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{font-size:16px!important}}}</style>
 </head>
@@ -387,6 +403,7 @@ button.fdb{cursor:pointer}button.fdb:active{transform:scale(.96)}
         </div>
       </div>
       <div class="tiles" id="tiles"></div>
+      <div class="todobox hidden" id="todoBox"></div>
     </aside>
   </div>
 </div>
@@ -460,7 +477,7 @@ button.fdb{cursor:pointer}button.fdb:active{transform:scale(.96)}
 // (phone, email, notes, money, message text) only shows in the pop-up after a tap,
 // and the pop-up closes itself after 30 seconds without a touch.
 // ==========================================
-const BUILD_VERSION = '1.16.0'; // v1.16.0 (29 Dec 2026, Keren): when game masters share a game, it says who does the welcome, the room and the debrief, and who takes over when (btb_gm_parts.js). Needs SQL 2026-12-29_shared_games.sql. Nothing removed. | v1.15.0 (29 Dec 2026, Keren's rules): a game that's on no longer shows 'Not set up' or 'Not reset': they're taken as done once it starts, and Task Hub asks who did them. Shut-down tags unchanged. Nothing removed. | v1.14.5 (28 Dec 2026): Quick book lists the moved times for a game whose start times slide to fit (The Cube, once it is on Quick book; btb_slide_times.js). Nothing removed. | v1.14.3 (26 Dec 2026): code lock on past customers (btb_past_lock.js). A booking's details show 'Played before' with the past games and the notes about the group. Nothing removed. | v1.14.2 (25 Dec 2026): 'See password' under the password box when making the front desk login too (btb_password.js v1.1.0). Nothing removed. | v1.14.1 (21 Dec 2026, overnight tidy-up): on iPhones, boxes no longer make the page zoom in when tapped; times show as '2:30 PM' like the other pages; saving says '✓ Saved' the same way as other pages; a bar offers Reload when a newer copy of this page is live. Nothing removed. | v1.14.0: Cash-up is saved through the database's PIN check (Keren's Option B for money records, 21 Dec 2026): the database checks the staff PIN again and saves the cash-up under that person, so nobody can save one under someone else's name. Looks and works the same. | v1.13.0: v1.13.0: The new time picker (btb_timepicker.js, Keren's Picker 1 from the 20 Dec app review): Quick book > Other time shows the time as a button (e.g. 2:30 PM); tapping it opens big hour and minute boxes, AM / PM, a clock dial for the hour and 00 / 15 / 30 / 45 for the minutes (other minutes can be typed). Optional boxes have Clear. Times are saved exactly as before. Nothing removed. | v1.12.0: Cash-up only for owners and logins ticked for it (no longer every admin login). Cash-up asks who is doing it with their own staff PIN (tap your name, type your PIN; checked by the database), so the saved cash-up is under the right person (Keren, 20 Dec 2026). Before: tap a name only. | v1.11.0: Room tags follow Keren's checklist rules (same as Task Hub v2.13.0): a finished game shows 'Not shut down' and 'Not reset' if both are still open; the room's next game shows 'Not reset' until the room is reset (open shut downs no longer show there). | v1.10.0: v1.10.0: Room tags open the checklist for that game's own booking. The room's next game shows 'Not reset' or 'Not shut down' for the room's game before it today (before: the oldest reset still open in the room, whichever game it was for); if that game's list is done it falls back to anything still open from an earlier day, as before. A finished game shows its own open reset or shut down. | v1.9.4: Invoiced bookings — a game on an invoice that has been sent shows a blue '🧾 Invoiced · due Tue 22 Dec' chip in place of 'Not paid' / 'Deposit paid' (amber '🧾 Invoice overdue' once past its due date, green '✓ Paid on invoice' once paid), and its pop-up says 'On invoice INV-… · due …, paid by invoice, so payment isn't due at the door'. Invoiced games no longer count in 'Deposits not paid'. Needs SQL 2026-12-19_booking_invoices.sql for the front desk login (owners and managers see it straight away). | v1.9.3: opens faster: who is signed in, the screen's information and the next working days' games are asked for at the same time (nothing else changed). | v1.9.0: A game's pop-up has 'Add to this group': opens the New booking form for the same client and day, starting when their game ends, so extras like VR Hour go on the same client and the same POS bill (staff pick what they're adding), then comes back here. | v1.8.1: Cash-up's 'POS says today' now also counts deposits taken that day and gift vouchers sold that day (cash/eftpos), with a line for each; a booking with no price saved shows 'Price not set – check in POS' instead of looking like $0 owing. | v1.8.0: Cash-up is on the front desk (tile): pick who's doing it, count the till by notes and coins (+/−), float, eftpos total, live 'matches / over / short', notes; saves to the same cash-ups list as Task Hub. Stays open 10 minutes while counting | v1.7.0: Less on screen: games + one big POS box (VR, Board game sale, Voucher, General sale); bigger top buttons; tiles show counts (no ticks) with a red 'new' badge when something comes in; Staff jobs is a tile that opens a 30-second list where staff tap 'I'm doing it'; games can look ahead 3 working days; stray logo removed | v1.6.0: Clock in screen shows a big circle for everyone working today, like Staff Portal › Timesheets: green ON NOW (tap to clock out), teal DUE (tap to clock in), orange LATE (wiggles), red dashed NO CLOCK-IN once the shift is over (tell an owner), amber STILL IN from an earlier day, grey DONE ✓ with in and out times. Same Yes step before saving. | v1.5.0: Green 'Clock in' button at the top: shows who is on now (Clock out), who is due in today from the roster (Clock in, flagged late or shift over) and, folded away, everyone else; a Yes step before saving; after clocking out past the shift end it asks why (quick choices or typed) for the owners. Uses SQL 2026-12-14_front_desk_clock.sql; until that is run it says the database update is still needed. | v1.4.0: Staff jobs show each checklist once. Open copies of the same checklist (e.g. four 'Shut down Christmas') are one row that opens the copy furthest along, with 'N copies open' so owners can see there are extras. | v1.3.1: v1.3.1: Deposits not paid counts today's games only. Shifts list moved under Today's games. Count tiles in one slim row and smaller Sell buttons, so Staff jobs has room for several checklists. | v1.3.0: v1.3.0: 'SHIFTS TODAY' list above Staff jobs, from the Staff Portal roster: time and first name, back-to-back shifts joined up, a green dot for who's on now, finished shifts faded. Open shifts aren't listed. | v1.2.1: v1.2.1: The front desk login has no 'Open in calendar' button (Quick book shows only the booking form). | v1.2.0: v1.2.0: Privacy code — an owner sets a tap code (owner banner › Privacy code): the screen is 2 rows (A top, B bottom) by 3 columns (1–3), and staff leave the privacy screen by tapping those parts in order. No code set = tap anywhere. The privacy screen stays up after a reload. | v1.1.0: v1.1.0: Game masters now show (staff names read the same way as the BtB App's first load). A game is Done once its time is over (no more 'Finishing' for games that never used Control Room). Paid badge on each game: ✓ Paid / Deposit paid / Not paid. The booking's calendar tags (Birthday, Corporate…) and occasion show on the card and in the pop-up. Take payment only shows when money is owing and opens POS on just that booking, then comes back here. Sell shortcuts (VR casual, Voucher, Board game, General sale, Open full POS) that come back here after the sale; Game lookup has a Sell button. Buttons for pages this login can't use are hidden; the front desk login has no BtB App link. | v1.0.0: New page. Game lookup: search the shop's games and show price, RRP, in stock, players, age, description and condition (no cost prices), with a link to the game's reviews online. Its own login: when an owner is signed in, a banner offers 'Set up front desk login' (a Gamemaster login with no staff record, so no owners' jobs, Settings, Reports or Cash-up). Today's games board (on now with timer, next, done), room reset / set-up tags, help alerts, counts for customer messages, booking requests, deposits not paid and open issues, staff jobs (today's checklists and due to-dos, tick a to-do with who did it), Quick book (open times for today or tomorrow, opens the New booking form in the BtB App and comes back here), and a Privacy screen.
+const BUILD_VERSION = '1.17.0'; // v1.17.0 (29 Dec 2026, Keren): to-do jobs show on the main screen, under the count tiles, with I'm doing it and Done. Jobs with no date show too ('any time'); before, they were only counted as 'not due yet'. Staff jobs still has everything it had. | v1.16.0 (29 Dec 2026, Keren): when game masters share a game, it says who does the welcome, the room and the debrief, and who takes over when (btb_gm_parts.js). Needs SQL 2026-12-29_shared_games.sql. Nothing removed. | v1.15.0 (29 Dec 2026, Keren's rules): a game that's on no longer shows 'Not set up' or 'Not reset': they're taken as done once it starts, and Task Hub asks who did them. Shut-down tags unchanged. Nothing removed. | v1.14.5 (28 Dec 2026): Quick book lists the moved times for a game whose start times slide to fit (The Cube, once it is on Quick book; btb_slide_times.js). Nothing removed. | v1.14.3 (26 Dec 2026): code lock on past customers (btb_past_lock.js). A booking's details show 'Played before' with the past games and the notes about the group. Nothing removed. | v1.14.2 (25 Dec 2026): 'See password' under the password box when making the front desk login too (btb_password.js v1.1.0). Nothing removed. | v1.14.1 (21 Dec 2026, overnight tidy-up): on iPhones, boxes no longer make the page zoom in when tapped; times show as '2:30 PM' like the other pages; saving says '✓ Saved' the same way as other pages; a bar offers Reload when a newer copy of this page is live. Nothing removed. | v1.14.0: Cash-up is saved through the database's PIN check (Keren's Option B for money records, 21 Dec 2026): the database checks the staff PIN again and saves the cash-up under that person, so nobody can save one under someone else's name. Looks and works the same. | v1.13.0: v1.13.0: The new time picker (btb_timepicker.js, Keren's Picker 1 from the 20 Dec app review): Quick book > Other time shows the time as a button (e.g. 2:30 PM); tapping it opens big hour and minute boxes, AM / PM, a clock dial for the hour and 00 / 15 / 30 / 45 for the minutes (other minutes can be typed). Optional boxes have Clear. Times are saved exactly as before. Nothing removed. | v1.12.0: Cash-up only for owners and logins ticked for it (no longer every admin login). Cash-up asks who is doing it with their own staff PIN (tap your name, type your PIN; checked by the database), so the saved cash-up is under the right person (Keren, 20 Dec 2026). Before: tap a name only. | v1.11.0: Room tags follow Keren's checklist rules (same as Task Hub v2.13.0): a finished game shows 'Not shut down' and 'Not reset' if both are still open; the room's next game shows 'Not reset' until the room is reset (open shut downs no longer show there). | v1.10.0: v1.10.0: Room tags open the checklist for that game's own booking. The room's next game shows 'Not reset' or 'Not shut down' for the room's game before it today (before: the oldest reset still open in the room, whichever game it was for); if that game's list is done it falls back to anything still open from an earlier day, as before. A finished game shows its own open reset or shut down. | v1.9.4: Invoiced bookings — a game on an invoice that has been sent shows a blue '🧾 Invoiced · due Tue 22 Dec' chip in place of 'Not paid' / 'Deposit paid' (amber '🧾 Invoice overdue' once past its due date, green '✓ Paid on invoice' once paid), and its pop-up says 'On invoice INV-… · due …, paid by invoice, so payment isn't due at the door'. Invoiced games no longer count in 'Deposits not paid'. Needs SQL 2026-12-19_booking_invoices.sql for the front desk login (owners and managers see it straight away). | v1.9.3: opens faster: who is signed in, the screen's information and the next working days' games are asked for at the same time (nothing else changed). | v1.9.0: A game's pop-up has 'Add to this group': opens the New booking form for the same client and day, starting when their game ends, so extras like VR Hour go on the same client and the same POS bill (staff pick what they're adding), then comes back here. | v1.8.1: Cash-up's 'POS says today' now also counts deposits taken that day and gift vouchers sold that day (cash/eftpos), with a line for each; a booking with no price saved shows 'Price not set – check in POS' instead of looking like $0 owing. | v1.8.0: Cash-up is on the front desk (tile): pick who's doing it, count the till by notes and coins (+/−), float, eftpos total, live 'matches / over / short', notes; saves to the same cash-ups list as Task Hub. Stays open 10 minutes while counting | v1.7.0: Less on screen: games + one big POS box (VR, Board game sale, Voucher, General sale); bigger top buttons; tiles show counts (no ticks) with a red 'new' badge when something comes in; Staff jobs is a tile that opens a 30-second list where staff tap 'I'm doing it'; games can look ahead 3 working days; stray logo removed | v1.6.0: Clock in screen shows a big circle for everyone working today, like Staff Portal › Timesheets: green ON NOW (tap to clock out), teal DUE (tap to clock in), orange LATE (wiggles), red dashed NO CLOCK-IN once the shift is over (tell an owner), amber STILL IN from an earlier day, grey DONE ✓ with in and out times. Same Yes step before saving. | v1.5.0: Green 'Clock in' button at the top: shows who is on now (Clock out), who is due in today from the roster (Clock in, flagged late or shift over) and, folded away, everyone else; a Yes step before saving; after clocking out past the shift end it asks why (quick choices or typed) for the owners. Uses SQL 2026-12-14_front_desk_clock.sql; until that is run it says the database update is still needed. | v1.4.0: Staff jobs show each checklist once. Open copies of the same checklist (e.g. four 'Shut down Christmas') are one row that opens the copy furthest along, with 'N copies open' so owners can see there are extras. | v1.3.1: v1.3.1: Deposits not paid counts today's games only. Shifts list moved under Today's games. Count tiles in one slim row and smaller Sell buttons, so Staff jobs has room for several checklists. | v1.3.0: v1.3.0: 'SHIFTS TODAY' list above Staff jobs, from the Staff Portal roster: time and first name, back-to-back shifts joined up, a green dot for who's on now, finished shifts faded. Open shifts aren't listed. | v1.2.1: v1.2.1: The front desk login has no 'Open in calendar' button (Quick book shows only the booking form). | v1.2.0: v1.2.0: Privacy code — an owner sets a tap code (owner banner › Privacy code): the screen is 2 rows (A top, B bottom) by 3 columns (1–3), and staff leave the privacy screen by tapping those parts in order. No code set = tap anywhere. The privacy screen stays up after a reload. | v1.1.0: v1.1.0: Game masters now show (staff names read the same way as the BtB App's first load). A game is Done once its time is over (no more 'Finishing' for games that never used Control Room). Paid badge on each game: ✓ Paid / Deposit paid / Not paid. The booking's calendar tags (Birthday, Corporate…) and occasion show on the card and in the pop-up. Take payment only shows when money is owing and opens POS on just that booking, then comes back here. Sell shortcuts (VR casual, Voucher, Board game, General sale, Open full POS) that come back here after the sale; Game lookup has a Sell button. Buttons for pages this login can't use are hidden; the front desk login has no BtB App link. | v1.0.0: New page. Game lookup: search the shop's games and show price, RRP, in stock, players, age, description and condition (no cost prices), with a link to the game's reviews online. Its own login: when an owner is signed in, a banner offers 'Set up front desk login' (a Gamemaster login with no staff record, so no owners' jobs, Settings, Reports or Cash-up). Today's games board (on now with timer, next, done), room reset / set-up tags, help alerts, counts for customer messages, booking requests, deposits not paid and open issues, staff jobs (today's checklists and due to-dos, tick a to-do with who did it), Quick book (open times for today or tomorrow, opens the New booking form in the BtB App and comes back here), and a Privacy screen.
 console.log(`%cFront Desk — build v${BUILD_VERSION}`,'color:#07b4c5;font-weight:bold;font-size:13px');
 
 const SB_URL='https://dcksohetvlonijtcbjwe.supabase.co';
@@ -825,7 +842,7 @@ function pickGameDay(d){
   if(gameDay)gameDayTimer=setTimeout(()=>{gameDay=null;renderGames()},120000); // back to today after 2 minutes
   renderGames();
 }
-function renderAll(){renderGames();renderTiles();renderShifts()}
+function renderAll(){renderGames();renderTiles();renderTodoBox();renderShifts()}
 // v1.3.0: today's shifts from the Staff Portal roster. One line per person; back-to-back shifts join up
 // (10:00-2:00 then 2:00-4:30 shows as 10:00-4:30). Open (unfilled) shifts aren't listed.
 function shiftTime(t){if(!t)return'?';const[h,m]=t.split(':').map(Number);return`${h%12||12}:${String(m).padStart(2,'0')}`}
@@ -971,7 +988,7 @@ function tileIds(k){
   if(k==='deposits')return depositsOwed.map(b=>b.id);
   if(k==='issues')return issues.map(i=>i.id);
   if(k==='cashup')return[];
-  if(k==='jobs')return[...runs.map(r=>r.id),...todos.filter(todoIsDue).map(t=>t.id)];
+  if(k==='jobs')return[...runs.map(r=>r.id),...todos.filter(todoIsOn).map(t=>t.id)];
   return[];
 }
 function seenGet(k){const v=parseJSON(localStorage.getItem('btb_fd_seen_'+k),null);return Array.isArray(v)?v:null}
@@ -982,7 +999,7 @@ function newCount(k){
   const s=new Set(seen);return ids.filter(id=>!s.has(id)).length;
 }
 function markSeen(k){seenSet(k,[...new Set([...(seenGet(k)||[]),...tileIds(k)])])}
-function jobsCount(){return onePerChecklist(runs).length+todos.filter(todoIsDue).length}
+function jobsCount(){return onePerChecklist(runs).length+todos.filter(todoIsOn).length}
 function renderTiles(){
   const req=groupedRequests();
   const tiles=[
@@ -1001,6 +1018,20 @@ function renderTiles(){
 const KIND_ICON={reset:'🔄',setup:'🛠️',shutdown:'🌙',opening:'☀️',closing:'🔒',safety:'🦺',maintenance:'🔧',owners:'👑'};
 function todoShowFrom(t){return t.due_date?addToDate(t.due_date,-(t.remind_days||0),'day'):null}
 function todoIsDue(t){const f=todoShowFrom(t);return!!f&&f<=todayStr()}
+// v1.17.0: on the board = due now, or no date (it can be done any time). Dated jobs wait for their day.
+function todoIsOn(t){return!t.due_date||todoIsDue(t)}
+function todoWhen(t){const today=todayStr();return!t.due_date?'any time':t.due_date<today?'overdue, was due '+fmtDate(t.due_date):t.due_date===today?'due today':'due '+fmtDate(t.due_date)}
+// v1.17.0 (Keren, 29 Dec 2026): to-do jobs on the main screen, so staff see them without opening Staff jobs
+function renderTodoBox(){
+  const box=document.getElementById('todoBox'),list=todos.filter(todoIsOn),later=todos.length-list.length;
+  box.classList.toggle('hidden',!list.length);box.parentElement.classList.toggle('has-todos',!!list.length);
+  if(!list.length){box.innerHTML='';return}
+  const today=todayStr(),old=box.querySelector('.todobox-l'),y=old?old.scrollTop:0;
+  box.innerHTML=`<div class="todobox-h"><i class="ti ti-list-check"></i>To-do jobs (${list.length})<a href="task_hub.html?tab=todos">${later?later+' coming up':'Open Task Hub'} <i class="ti ti-chevron-right" style="font-size:15px;color:inherit"></i></a></div>
+    <div class="todobox-l">${list.map(t=>`<div class="tdr ${!t.due_date?'any':t.due_date<today?'late':''}"><div class="tx" onclick="openTodo('${t.id}')"><div class="tt">${esc(t.title)}</div><div class="ts">${esc([todoWhen(t),areaName(t.area_id),t.notes?'tap for the note':''].filter(Boolean).join(' · '))}</div></div>
+      ${t.assigned_staff_id?`<span class="own">${esc((staffName(t.assigned_staff_id)||'Someone').split(' ')[0])}</span>`:`<button class="abtn claim" onclick="askWhoClaims('todo','${t.id}',true)"><i class="ti ti-hand-grab"></i>I'm doing it</button>`}<button class="abtn" onclick="askWhoDid('${t.id}')"><i class="ti ti-check"></i>Done</button></div>`).join('')}</div>`;
+  box.querySelector('.todobox-l').scrollTop=y;
+}
 function runSub(r){
   const bits=[];const today=todayStr();
   const gname=r.game_id?(games.find(g=>g.id===r.game_id)||{}).name:'';
@@ -1036,7 +1067,7 @@ function onePerChecklist(list){
 // person (the same as starting it in Task Hub) or puts an 'Anyone' to-do in their name.
 function jobsHtml(){
   const today=todayStr();
-  const dueTodos=todos.filter(todoIsDue),laterTodos=todos.length-dueTodos.length;
+  const dueTodos=todos.filter(todoIsOn),laterTodos=todos.length-dueTodos.length;
   const runList=onePerChecklist(runs).sort((a,b)=>{const ab=a.booking_id?hm((todays.find(x=>x.id===a.booking_id)||{}).slot_time):9999,bb=b.booking_id?hm((todays.find(x=>x.id===b.booking_id)||{}).slot_time):9999;return(a.run_date<today?-1:0)-(b.run_date<today?-1:0)||ab-bb});
   let html='';
   if(runList.length){
@@ -1050,23 +1081,24 @@ function jobsHtml(){
   if(dueTodos.length){
     html+='<div class="sec-label">To-dos</div>'+dueTodos.map(t=>{
       const over=t.due_date&&t.due_date<today;
-      const sub=[t.due_date?(over?'overdue, was due '+fmtDate(t.due_date):t.due_date===today?'due today':'due '+fmtDate(t.due_date)):'',t.assigned_staff_id?staffName(t.assigned_staff_id):'Anyone',areaName(t.area_id)].filter(Boolean).join(' · ');
+      const sub=[todoWhen(t),t.assigned_staff_id?staffName(t.assigned_staff_id):'Anyone',areaName(t.area_id)].filter(Boolean).join(' · ');
       return`<div class="jrow ${over?'urgent':'due'}"><div class="jic">✅</div>
         <div style="min-width:0;flex:1" onclick="openTodo('${t.id}')"><div class="jt">${esc(t.title)}</div><div class="js">${esc(sub)}</div></div>
         <div class="jb">${t.assigned_staff_id?'':`<button class="abtn claim" onclick="askWhoClaims('todo','${t.id}')"><i class="ti ti-hand-grab"></i>I'm doing it</button>`}<button class="abtn" onclick="askWhoDid('${t.id}')"><i class="ti ti-check"></i>Done</button></div></div>`}).join('');
   }
   if(!html)html='<div class="empty"><div class="big">✅</div>No staff jobs waiting.</div>';
-  if(laterTodos>0)html+=`<a class="more-link" href="task_hub.html?tab=todos">${laterTodos} more to-do${laterTodos!==1?'s':''} not due yet. Open Task Hub</a>`;
+  if(laterTodos>0)html+=`<a class="more-link" href="task_hub.html?tab=todos">${laterTodos} more to-do${laterTodos!==1?'s':''} coming up. Open Task Hub</a>`;
   return html+'<div class="actions"><a class="abtn" href="task_hub.html" style="text-decoration:none"><i class="ti ti-list-check"></i>Open Task Hub</a></div>';
 }
 function openJobs(note){openSheet('🧹 Staff jobs',(note?`<div class="fdc-done">${note}</div>`:'')+jobsHtml())}
-function askWhoClaims(kind,id){
+function askWhoClaims(kind,id,board){
   const item=kind==='run'?runs.find(x=>x.id===id):todos.find(x=>x.id===id);if(!item)return;
   openSheet("Who's doing it?",`<div style="font-size:17px;margin-bottom:6px">${esc(kind==='run'?item.template_name||'Checklist':item.title)}</div>
-    <div class="people">${staff.filter(p=>p.name!=='Front desk').map(p=>`<button class="person" onclick="claimJob('${kind}','${id}','${p.id}')">${esc(p.name)}</button>`).join('')}</div>
-    <div class="actions"><button class="abtn" onclick="openJobs()">Back</button></div>`);
+    <div class="people">${staff.filter(p=>p.name!=='Front desk').map(p=>`<button class="person" onclick="claimJob('${kind}','${id}','${p.id}',${!!board})">${esc(p.name)}</button>`).join('')}</div>
+    <div class="actions"><button class="abtn" onclick="${board?'closeSheet':'openJobs'}()">Back</button></div>`);
 }
-async function claimJob(kind,id,pid){
+async function claimJob(kind,id,pid,board){
+  if(board)closeSheet();const item0=todos.find(x=>x.id===id);
   const nowIso=new Date().toISOString();
   try{
     if(kind==='run'){
@@ -1077,8 +1109,9 @@ async function claimJob(kind,id,pid){
       if(!rows.length)throw new Error('It is already in someone\'s name');
     }
     await loadAll();
+    if(board){showToast(`${staffName(pid)||'Done'} has it: ${item0?item0.title:''}`,false);return}
     openJobs(`<i class="ti ti-circle-check"></i> ${esc(staffName(pid)||'Done')}${kind==='run'?' is doing it':' has it'}.`);
-  }catch(e){await loadAll();openJobs(`<span style="color:#fecaca">Not saved: ${esc(e.message)}</span>`)}
+  }catch(e){await loadAll();if(board){alert('Not saved: '+e.message);return}openJobs(`<span style="color:#fecaca">Not saved: ${esc(e.message)}</span>`)}
 }
 function openRun(id){location.href='task_hub.html?run='+encodeURIComponent(id)}
 
@@ -1386,7 +1419,9 @@ async function tickTodo(id,byId){
   const t=todos.find(x=>x.id===id);if(!t)return;closeSheet();
   const nowIso=new Date().toISOString();
   try{
-    await patch('cl_todos',`id=eq.${id}`,{status:'done',done_at:nowIso,done_by:byId||currentUser.staffId||null,done_note:'Ticked on the front desk',updated_at:nowIso});
+    // v1.17.0: only if it's still open, so ticking it here and on a phone can't make two next copies
+    const got=await patch('cl_todos',`id=eq.${id}&status=eq.open`,{status:'done',done_at:nowIso,done_by:byId||currentUser.staffId||null,done_note:'Ticked on the front desk',updated_at:nowIso});
+    if(!got.length){showToast(`"${t.title}" was already ticked on another screen.`,false);await loadAll();return}
     let newId=null,next=null;
     if(t.repeat_every){ // a repeating to-do gets its next one straight away (same as Task Hub)
       next=addToDate(t.due_date||todayStr(),t.repeat_every,t.repeat_unit||'month');

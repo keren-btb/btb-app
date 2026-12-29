@@ -6,6 +6,15 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## To-do jobs easy to see, tick and add (29 Dec 2026)
+btb_app 16.23.0, front_desk 1.17.0, task_hub 2.28.0, staff_portal 2.18.0, btb_todo_jobs.js 1.0.0 (new), help.html, manuals/staff-guide.md, manuals/technical-guide.md. No database change.
+- Keren: "make sure that any todo jobs are easily accessable from the app and front desk for Dean, Sean and James", and "I need to be able to put a job easily, quickly onto Task Hub. And get the boys to see it and do it."
+- Staff logins: a Jobs to do box at the top of the calendar (both looks) to tick or claim, a red number on Tasks, and the jobs at the top of Task Hub on a phone. Owners' calendars are unchanged.
+- Front desk: To-do jobs list on the main screen with I'm doing it and Done. Jobs with no date show; before they were only counted as "not due yet". The POS buttons are a little shorter on low screens while there are jobs.
+- Task Hub: Add a job box with day buttons, who it's for, and Add for staff / Add for owners only in place of the Owners only tick box, which started ticked. Giving a job to someone who isn't an owner turns Owners only off, because they could never see it.
+- To-dos given to you count in Given to you. Ticking at the front desk checks the job is still open first.
+- Nothing removed.
+
 ## Shared games, training by part, and booking online with a shared game master (29 Dec 2026)
 btb_app 16.22.0, btb_calendar_new 1.2.0, staff_portal 2.17.0, front_desk 1.16.0, control_room 36, booking_widget 1.8.18, btb_gm_parts.js 1.0.0 (new), sql/2026-12-29_shared_games.sql (run before the pages go up), help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: two game masters each doing part of a game. With two or more ticked, choose who does the welcome, the room and the debrief, and who takes over the room and when. Calendar (both looks) shows three boxes, her pick (option B); front desk, Control Room, Today's bookings and the roster say it in words.
