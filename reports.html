@@ -155,6 +155,9 @@ tr.open-bk{cursor:pointer}tr.open-bk:hover td{background:#e0f7f9}tr.open-bk:focu
 .sub2{display:block;font-size:12px;color:#374151;white-space:normal}
 .wrap{white-space:normal;min-width:150px;max-width:300px}
 .table-card th{white-space:normal;vertical-align:bottom}
+.no-dates .range-btn,.no-dates .custom-range{display:none}
+.grp td{font-weight:700;padding:9px!important;color:#111827}
+.grp button{margin-left:10px;min-height:36px;padding:4px 14px;border:2px solid #1a1033;border-radius:18px;background:#fff;color:#1a1033;font:inherit;font-size:14px;cursor:pointer}
 .no-dep{display:flex;align-items:center;gap:8px;min-height:44px;max-width:190px;font-size:14px;line-height:1.3;color:#111827;white-space:normal;cursor:pointer}
 .no-dep input{width:22px;height:22px;flex:none;margin:0;accent-color:#0e7490;cursor:pointer}
 .note{font-size:14px;color:#111827;padding:10px 12px;max-width:760px;white-space:normal}
@@ -220,8 +223,7 @@ tr.grp td{background:#f3f4f6;font-weight:700;cursor:pointer}tr.grp:hover td{back
 
     <div class="sidebar-section">Revenue</div>
     <div class="nav-item active" onclick="showReport('revenue',this)"><i class="ti ti-currency-dollar"></i><span class="nav-label"> Revenue Overview</span></div>
-    <div class="nav-item" onclick="showReport('outstanding',this)"><i class="ti ti-clock-dollar"></i><span class="nav-label"> Outstanding Balances</span></div>
-    <div class="nav-item" id="navChase" onclick="showReport('chase',this)"><i class="ti ti-phone"></i><span class="nav-label"> Who to Chase</span></div>
+    <div class="nav-item" id="navOwed" onclick="showReport('owed',this)"><i class="ti ti-clock-dollar"></i><span class="nav-label"> Who Owes Money</span></div>
     <div class="nav-item" onclick="showReport('payments',this)"><i class="ti ti-credit-card"></i><span class="nav-label"> Payment Methods</span></div>
     <div class="nav-item" onclick="showReport('products',this)"><i class="ti ti-package"></i><span class="nav-label"> Products Sold</span></div>
 
@@ -284,24 +286,14 @@ tr.grp td{background:#f3f4f6;font-weight:700;cursor:pointer}tr.grp:hover td{back
         </div>
       </div>
 
-      <!-- OUTSTANDING BALANCES -->
-      <div class="report-panel" id="panel-outstanding">
-        <div class="stat-row" id="out-stats"></div>
+      <!-- WHO OWES MONEY (v1.2.0): Outstanding Balances and Who to Chase in one -->
+      <div class="report-panel" id="panel-owed">
+        <div class="stat-row" id="owed-stats"></div>
         <div class="table-card">
-          <div class="table-header"><span class="table-title">Bookings with outstanding balance</span></div>
-          <div class="note">Games in the dates chosen above. For upcoming games with nothing paid yet, see <a href="#" class="bk-link" onclick="showReport('chase',document.getElementById('navChase'));return false">Who to Chase</a>.</div>
-          <div class="table-wrap"><table class="cards"><thead><tr><th>Date</th><th>Game</th><th>Customer</th><th>Players</th><th class="num">Price</th><th>Collected</th><th class="num">Owing</th></tr></thead><tbody id="out-tbody"></tbody></table></div>
-        </div>
-      </div>
-
-      <!-- WHO TO CHASE (v1.1.0) -->
-      <div class="report-panel" id="panel-chase">
-        <div class="stat-row" id="chase-stats"></div>
-        <div class="table-card">
-          <div class="table-header"><span class="table-title">Nothing paid yet</span></div>
-          <div class="note">Every upcoming game and gift voucher with no money recorded, whatever dates are picked above. Tap a booking to see everything about it.</div>
-          <div id="chase-msg" class="note" role="status" style="display:none;font-weight:700"></div>
-          <div class="table-wrap"><table class="cards"><thead><tr><th>Booked</th><th>Customer</th><th>What for</th><th>To pay</th><th>Said they'd pay by</th><th>Contact</th><th>Paying on the day</th></tr></thead><tbody id="chase-tbody"></tbody></table></div>
+          <div class="table-header"><span class="table-title">Who owes money</span></div>
+          <div class="note">Every game and gift voucher with money still to come in, whatever the date. Tap a booking to see everything about it.</div>
+          <div id="owed-msg" class="note" role="status" style="display:none;font-weight:700"></div>
+          <div class="table-wrap"><table class="cards"><thead><tr><th>Booked</th><th>Customer</th><th>What for</th><th class="num">Price</th><th class="num">Paid</th><th class="num">Owing</th><th>Ask for</th><th>Contact</th><th>Paying on the day</th></tr></thead><tbody id="owed-tbody"></tbody></table></div>
         </div>
       </div>
 
@@ -530,7 +522,7 @@ const H = (k) => {
 // v1.0.25: time requests (asked-for times not yet confirmed) are left out too
 function isRealBooking(b){return !['cancelled','enquiry','abandoned','waitlist','requested','group_request','time_request'].includes(b.status)}
 function isNoShow(b){return !!b.no_show||b.status==='no_show'}
-const BUILD_VERSION = '1.2.0'; // v1.2.0 (29 Dec 2026, Keren): Who to Chase has a tickbox on each booking, 'No deposit, paying in full on the day'. Ticked ones move out of Chase now to their own list at the end. A booking with no deposit amount saved shows the usual deposit, as the front desk does. Nothing removed. | v1.1.0 (29 Dec 2026, Keren): every report says how much is really paid (Paid in full, Deposit paid, Part paid, Not paid yet, Paid by voucher) in place of 'confirmed'; new Who to Chase; tap a booking for everything about it (btb_booking_details.js); products grouped by kind; corporate shown; no-shows and cancelled apart; occasions charts leave out 'no occasion'; date buttons always show the dates pressed; keeps itself up to date; tables close together. Nothing removed. | v1.0.30 (26 Dec 2026): safer display of customer text in the tables. Looks and works the same. | v1.0.29 (26 Dec 2026): code lock on past customers (btb_past_lock.js). Old bookings of locked customers show '🔒 Past customer'; all figures stay the same. Nothing removed. | v1.0.28: If part of a report doesn't load, a red banner says which part and that totals may be too low; tap it to try again (before, it quietly showed $0). | v1.0.25: Time requests no longer count as bookings or revenue. Bookings list leaves out unfinished online bookings, requests and waitlist entries (cancelled ones are still listed, marked Cancelled), and Total bookings / Total players count real bookings only. Customers counts (bookings, total spent, last booking, returning clients) use real bookings only, and 'New this period' uses the NZ date the client was added. Payments: money given back shows as Refund, and a note says payments are shown on the game's date. | v1.0.24: 'Sales with comments' shows just the comment for a sale split between people on the POS (the split details aren't shown as part of the comment). | v1.0.23: v1.0.23: Products report has a 'Sales with comments' table — each POS sale with a comment (date, items, total, how paid, who sold it, the comment). | v1.0.22: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.0.21: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.0.20: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.0.19: requests (not yet confirmed), waitlist entries and group placeholders no longer count as revenue or bookings; no-shows are recognised by the no-show tick. // v1.0.18: Payments list shows a deposit on the date it was received (and its bank reference) when that was recorded.
+const BUILD_VERSION = '1.2.0'; // v1.2.0 (29 Dec 2026, Keren's Option A): Who Owes Money is one report in place of Outstanding Balances and Who to Chase: everyone who owes, past and upcoming, in groups (played but not paid, chase now, just booked, invoice sent, paying in full on the day, deposit paid with the rest due). Upcoming games with a deposit paid were on neither report before. New tickbox on each booking, 'No deposit, paying in full on the day'. How many bookings are paid in full for the dates picked is now on Revenue Overview. A blank deposit shows the usual one, as the front desk does. | v1.1.0 (29 Dec 2026, Keren): every report says how much is really paid (Paid in full, Deposit paid, Part paid, Not paid yet, Paid by voucher) in place of 'confirmed'; new Who to Chase; tap a booking for everything about it (btb_booking_details.js); products grouped by kind; corporate shown; no-shows and cancelled apart; occasions charts leave out 'no occasion'; date buttons always show the dates pressed; keeps itself up to date; tables close together. Nothing removed. | v1.0.30 (26 Dec 2026): safer display of customer text in the tables. Looks and works the same. | v1.0.29 (26 Dec 2026): code lock on past customers (btb_past_lock.js). Old bookings of locked customers show '🔒 Past customer'; all figures stay the same. Nothing removed. | v1.0.28: If part of a report doesn't load, a red banner says which part and that totals may be too low; tap it to try again (before, it quietly showed $0). | v1.0.25: Time requests no longer count as bookings or revenue. Bookings list leaves out unfinished online bookings, requests and waitlist entries (cancelled ones are still listed, marked Cancelled), and Total bookings / Total players count real bookings only. Customers counts (bookings, total spent, last booking, returning clients) use real bookings only, and 'New this period' uses the NZ date the client was added. Payments: money given back shows as Refund, and a note says payments are shown on the game's date. | v1.0.24: 'Sales with comments' shows just the comment for a sale split between people on the POS (the split details aren't shown as part of the comment). | v1.0.23: v1.0.23: Products report has a 'Sales with comments' table — each POS sale with a comment (date, items, total, how paid, who sold it, the comment). | v1.0.22: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.0.21: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.0.20: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.0.19: requests (not yet confirmed), waitlist entries and group placeholders no longer count as revenue or bookings; no-shows are recognised by the no-show tick. // v1.0.18: Payments list shows a deposit on the date it was received (and its bank reference) when that was recorded.
 
 // Previous build: 1.0.17 — // v1.0.17: Phone layout — menu is a slim icon bar that opens over the page.
 
@@ -599,7 +591,7 @@ let currentUser=null;
 let currentReport='revenue';
 let dateFrom='',dateTo='';
 let allBookings=[],allClients=[],allStaff=[],allVouchers=[],allQuickSales=[],allSettings={};
-let allInvoices=[],allInvReqs=[],allProducts=[],upcomingRows=[],cancelRows=[],cancelLogs=[],tagNames={}; // v1.1.0
+let allInvoices=[],allInvReqs=[],allProducts=[],owedRows=[],cancelRows=[],cancelLogs=[],tagNames={}; // v1.1.0
 let currentCharts={};
 let lastCSVData=[];
 let lastCSVFilename='report';
@@ -764,7 +756,7 @@ function showReportLoadWarn(){const el=document.getElementById('reportLoadWarn')
 // v1.1.0: loads into a parcel and only hands it over when it's all in, so an older, slower load can't replace a newer one.
 async function loadData(from,to,fails){
   const get=(name,path)=>rget(name,`${SB_URL}/rest/v1/${path}`,fails);
-  const today=toStr(nzNow());
+  const yearAgo=toStr(new Date(nzNow().getTime()-365*864e5));
   const[bRows,cRows,sRows,vRows,qRows,setRows,invRows,reqRows,upRows,canRows,canLog,prRows]=await Promise.all([
     get('bookings',`game_bookings?booking_date=gte.${from}&booking_date=lte.${to}&order=booking_date.desc,slot_time.asc&select=*,clients(first_name,last_name,email,phone,source,company)`),
     get('customers',`clients?order=created_at.desc`),
@@ -774,7 +766,8 @@ async function loadData(from,to,fails){
     get('settings',`settings?key=in.(btb_booking_config,btb_tags)&select=key,value`),
     get('invoices',`invoices?status=neq.draft&select=id,invoice_number,kind,status,booking_ids,group_booking_id,bill_to,contact_name,client_id,total,paid_amount,sent_at,due_date`),
     get('invoice requests',`invoice_requests?select=booking_id,group_booking_id,org_name`),
-    get('upcoming bookings',`game_bookings?booking_date=gte.${today}&status=eq.confirmed&order=booking_date.asc,slot_time.asc&select=*,clients(first_name,last_name,email,phone,source,company)`),
+    // v1.2.0: a year back as well as everything ahead, for Who Owes Money. Newest first, so a very long list would only lose old ones
+    get('money owed',`game_bookings?booking_date=gte.${yearAgo}&status=in.(confirmed,completed)&total_amount=gt.0&order=booking_date.desc,slot_time.desc&select=id,client_id,game_id,game_name,booking_date,slot_time,status,no_show,done,players_booked,total_amount,deposit_amount,deposit_paid,deposit_method,payments,addons,staff_notes,notes_when_booked,group_booking_id,created_at,clients(first_name,last_name,email,phone,source,company)`),
     get('cancelled bookings',`game_bookings?or=(status.eq.cancelled,no_show.is.true)&select=id,client_id,booking_date,status,no_show,group_booking_id,notes_when_booked`),
     get('cancelled dates',`activity_log?table_name=eq.game_bookings&action=eq.changed&changes=cs.${encodeURIComponent('{"status":["cancelled"]}')}&order=at.asc&select=row_id,at,who,changes`),
     allProducts.length?allProducts:get('products',`products?select=id,name,category&limit=5000`),
@@ -788,7 +781,7 @@ function useData(d){
   try{const c=JSON.parse(val('btb_booking_config')||'{}');depositCfg={type:c.depositType||'fixed',amount:c.depositAmount??35}}catch(e){depositCfg={type:'fixed',amount:35}}
   tagNames={};try{(JSON.parse(val('btb_tags')||'[]')||[]).forEach(t=>{tagNames[t.id]=t.label})}catch(e){}
   allBookings=d.bRows;allClients=d.cRows;allStaff=d.sRows;allVouchers=d.vRows;allQuickSales=d.qRows;
-  allInvoices=d.invRows;allInvReqs=d.reqRows;upcomingRows=d.upRows;cancelRows=d.canRows;cancelLogs=d.canLog;allProducts=d.prRows;
+  allInvoices=d.invRows;allInvReqs=d.reqRows;owedRows=d.upRows;cancelRows=d.canRows;cancelLogs=d.canLog;allProducts=d.prRows;
 }
 
 // v1.0.15: deposit actually paid on a booking. Matches POS: if the deposit is ticked paid but no amount was
@@ -912,7 +905,8 @@ async function showApp(){
 // v1.1.0: only the newest press counts. Before, a slow load (say This month) could finish after the button pressed next
 // (say Today) and put the wrong dates' figures on the screen. The page now fades while it loads, says which dates it's
 // showing and when it was read, and keeps itself up to date while it's open.
-let loadSeq=0,lastLoad=0,dataSig='',loadingNow=false;
+let loadSeq=0,lastLoad=0,dataSig='',loadingNow=false,updatedAt='';
+function showRangeInfo(){if(updatedAt&&!loadingNow)document.getElementById('rangeInfo').textContent=(currentReport==='owed'?'Showing everyone who owes, whatever the date':'Showing '+rangeText(dateFrom,dateTo))+'. Updated '+updatedAt+'.'}
 async function loadAndRender(quiet){
   const my=++loadSeq,from=dateFrom,to=dateTo,fails=[];loadingNow=true;
   const box=document.getElementById('content');
@@ -925,8 +919,8 @@ async function loadAndRender(quiet){
   reportLoadFails=fails;
   if(d){const sig=from+to+JSON.stringify(d);if(quiet!==true||sig!==dataSig){dataSig=sig;useData(d);renderReport(currentReport)}}
   box.classList.remove('loading-now');
-  document.getElementById('rangeInfo').textContent='Showing '+rangeText(from,to)+'. Updated '+new Date().toLocaleTimeString('en-NZ',{timeZone:'Pacific/Auckland',hour:'numeric',minute:'2-digit'}).replace(/\s?([ap])\.?m\.?/i,(m,a)=>' '+a.toUpperCase()+'M')+'.';
-  showReportLoadWarn();
+  updatedAt=new Date().toLocaleTimeString('en-NZ',{timeZone:'Pacific/Auckland',hour:'numeric',minute:'2-digit'}).replace(/\s?([ap])\.?m\.?/i,(m,a)=>' '+a.toUpperCase()+'M');
+  showRangeInfo();showReportLoadWarn();
 }
 function rangeText(a,b){return a===b?fmtDate(a):fmtDate(a)+' to '+fmtDate(b)}
 function refreshReports(){if(currentUser&&dateFrom&&!loadingNow)return loadAndRender(true)}
@@ -938,20 +932,20 @@ window.addEventListener('focus',()=>refreshIfOld(5000));
 setInterval(()=>refreshIfOld(55000),60000);
 
 function showReport(id,el){
-  currentReport=id;
+  if(id==='outstanding'||id==='chase')id='owed'; // v1.2.0: the two are one report now
+  currentReport=id;document.body.classList.toggle('no-dates',id==='owed');showRangeInfo();
   document.querySelectorAll('.report-panel').forEach(p=>p.classList.remove('active'));
   document.getElementById('panel-'+id)?.classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   if(el)el.classList.add('active');
-  const titles={revenue:'Revenue Overview',outstanding:'Outstanding Balances',chase:'Who to Chase',payments:'Payment Methods',bookings:'Bookings List',byDay:'Bookings by Day of Week',bySlot:'Bookings by Time Slot',occasions:'Occasions',noShows:'No-Shows & Cancelled',customers:'Customer List',sources:'Booking Sources',staffBookings:'Bookings per Gamemaster',vouchers:'Voucher Summary',products:'Products Sold'};
+  const titles={revenue:'Revenue Overview',owed:'Who Owes Money',payments:'Payment Methods',bookings:'Bookings List',byDay:'Bookings by Day of Week',bySlot:'Bookings by Time Slot',occasions:'Occasions',noShows:'No-Shows & Cancelled',customers:'Customer List',sources:'Booking Sources',staffBookings:'Bookings per Gamemaster',vouchers:'Voucher Summary',products:'Products Sold'};
   document.getElementById('reportTitle').textContent=titles[id]||id;
   renderReport(id);
 }
 
 function renderReport(id){
   if(id==='revenue')renderRevenue();
-  else if(id==='outstanding')renderOutstanding();
-  else if(id==='chase')renderChase();
+  else if(id==='owed')renderOwed();
   else if(id==='payments')renderPayments();
   else if(id==='bookings')renderBookings();
   else if(id==='byDay')renderByDay();
@@ -991,7 +985,7 @@ function renderRevenue(){
 
   document.getElementById('rev-stats').innerHTML=`
     <div class="stat-card teal"><div class="stat-label">Total revenue</div><div class="stat-value">${fmtMoney(totalRevenue)}</div><div class="stat-sub">${bookingCount} bookings + ${qs.length} sales${vs.length?` + ${vs.length} voucher${vs.length!==1?'s':''}`:''}</div></div>
-    <div class="stat-card green"><div class="stat-label">Collected</div><div class="stat-value">${fmtMoney(totalCollected)}</div><div class="stat-sub">${totalRevenue?Math.round(totalCollected/totalRevenue*100):0}% of total</div></div>
+    <div class="stat-card green"><div class="stat-label">Collected</div><div class="stat-value">${fmtMoney(totalCollected)}</div><div class="stat-sub">${totalRevenue?Math.round(totalCollected/totalRevenue*100):0}% of total${bookingCount?`, ${confirmed.filter(b=>!isNoShow(b)&&calcCollected(b)>=(parseFloat(b.total_amount)||0)).length} of ${bookingCount} bookings paid in full`:''}</div></div>
     <div class="stat-card amber"><div class="stat-label">Outstanding</div><div class="stat-value">${fmtMoney(outstanding)}</div><div class="stat-sub">across ${bookingOwingCount+qsOwingCount} transactions</div></div>
     <div class="stat-card"><div class="stat-label">Avg transaction value</div><div class="stat-value">${fmtMoney(avgValue)}</div><div class="stat-sub">per booking/sale</div></div>
   `;
@@ -1054,99 +1048,87 @@ function renderRevenue(){
   lastCSVFilename='revenue_'+dateFrom+'_'+dateTo;
 }
 
-// ── OUTSTANDING ───────────────────────────────────────────────
-function renderOutstanding(){
-  const confirmed=allBookings.filter(b=>isRealBooking(b)&&!isNoShow(b));
-  const owing=confirmed.filter(b=>{const t=parseFloat(b.total_amount)||0;return t>0&&calcCollected(b)<t});
-  const totalOwing=owing.reduce((s,b)=>s+Math.max(0,(parseFloat(b.total_amount)||0)-calcCollected(b)),0);
-  const nothingPaid=chaseList().length;
-
-  document.getElementById('out-stats').innerHTML=`
-    <div class="stat-card red"><div class="stat-label">Total outstanding</div><div class="stat-value">${fmtMoney(totalOwing)}</div><div class="stat-sub">across ${owing.length} bookings</div></div>
-    <div class="stat-card amber" role="button" tabindex="0" style="cursor:pointer" onclick="showReport('chase',document.getElementById('navChase'))"><div class="stat-label">Nothing paid yet</div><div class="stat-value">${nothingPaid}</div><div class="stat-sub">upcoming games and vouchers. Tap to see who.</div></div>
-    <div class="stat-card"><div class="stat-label">Fully paid</div><div class="stat-value">${confirmed.length-owing.length}</div><div class="stat-sub">bookings settled</div></div>
-  `;
-
-  const tbody=document.getElementById('out-tbody');
-  if(!owing.length){tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:#111827;padding:24px">No outstanding balances in this period.</td></tr>';
-  } else {
-    // v1.1.0: what's been paid sits with the amount collected, so a paid deposit can't look like the whole booking is paid
-    tbody.innerHTML=owing.map(b=>{const m=moneyState(b);return`<tr ${openAttr(b)}>
-        <td data-l="Date">${fmtDay(b.booking_date)}</td>
-        <td data-l="Game">${escapeHtml(b.game_name)}</td>
-        <td class="who" style="order:-1">${nameLink(b,customerName(b))}</td>
-        <td data-l="Players">${b.players_booked??'—'}</td>
-        <td data-l="Price" class="num">${fmtMoney(m.total)}</td>
-        <td data-l="Collected">${fmtMoney(m.paid)} <span class="badge ${m.badge}">${escapeHtml(m.label)}</span></td>
-        <td data-l="Owing" class="num"><strong style="color:#991b1b">${fmtMoney(m.owing)}</strong></td>
-      </tr>`}).join('');
-  }
-
-  lastCSVData=owing.map(b=>({Date:b.booking_date,Game:b.game_name,Customer:customerName(b),Players:b.players_booked,Total:(parseFloat(b.total_amount)||0).toFixed(2),Collected:calcCollected(b).toFixed(2),Outstanding:Math.max(0,(parseFloat(b.total_amount)||0)-calcCollected(b)).toFixed(2),DepositPaid:b.deposit_paid?'Yes':'No',Payment:moneyState(b).label}));
-  lastCSVFilename='outstanding_'+dateFrom+'_'+dateTo;
-}
-
-// ── WHO TO CHASE (v1.1.0) ─────────────────────────────────────
+// ── WHO OWES MONEY (v1.2.0) ───────────────────────────────────
+// Outstanding Balances and Who to Chase in one (Keren's Option A, 29 Dec 2026). It doesn't use the dates picked at the top.
 // Keren: "see who hasn't paid their deposit or voucher amount - but also showing when they booked as I need to chase up if
 // late, and wait if only recently done". Late = booked 2 or more days ago, or the game is today or tomorrow.
-const CHASE_AFTER_DAYS=2;
-function chaseList(){
-  const today=toStr(nzNow()),out=[];
-  upcomingRows.filter(b=>isRealBooking(b)&&!isNoShow(b)&&!b.done).forEach(b=>{
-    const m=moneyState(b);if(m.noPrice||m.owing<=0||m.paid>0)return;
-    const booked=nzDate(b.created_at),age=daysBetween(booked,today),left=daysBetween(today,b.booking_date),inv=/^Invoice sent/.test(m.label)?invoicesOf(b).find(i=>i.sent_at&&i.status!=='paid'):null,
-      none=noDepositExpected(b)&&(!inv||tickedNoDeposit(b)),dep=none?0:r2(b.deposit_amount??usualDeposit(b));
-    const c=b.clients||{};
-    out.push({b,booked,age,none,group:none?'day':inv?'invoice':age>=CHASE_AFTER_DAYS||left<=1?'late':'new',customer:customerName(b),
-      what:b.game_name,date:b.booking_date,soon:left===0?'today':left===1?'tomorrow':'',amount:none?m.total:inv?r2(inv.total-(parseFloat(inv.paid_amount)||0)):dep>0?dep:m.total,
-      amountNote:none?'full amount, on the day'+(inv?', also on invoice '+inv.invoice_number:''):inv?(inv.kind==='deposit'?'deposit, on invoice ':'on invoice ')+inv.invoice_number+((inv.booking_ids||[]).length>1?`, for ${inv.booking_ids.length} bookings`:''):dep>0?'deposit, of '+fmtMoney(m.total):'full price',
-      by:b.deposit_method?METHOD_LABELS[b.deposit_method]||b.deposit_method:'Not said',phone:c.phone||'',email:c.email||''});
+const CHASE_AFTER_DAYS=2,OLD_AFTER_DAYS=30;
+const OWED_GROUPS={
+  played:{name:'Played, not fully paid',head:'Played, not fully paid: ask for the rest',bg:'#fecaca'},
+  late:{name:'Chase now',head:`Chase now: nothing paid, and booked ${CHASE_AFTER_DAYS} or more days ago or playing today or tomorrow`,bg:'#fee2e2'},
+  new:{name:'Just booked',head:'Just booked, nothing paid yet: give them time',bg:'#e0f7f9'},
+  invoice:{name:'Invoice sent',head:'Invoice sent, not paid yet',bg:'#fef3c7'},
+  day:{name:'Paying in full on the day',head:'No deposit expected: paying in full on the day',bg:'#dcfce7'},
+  rest:{name:'Deposit paid, rest due',head:'Deposit or part paid: the rest is due on the day',bg:'#ede9fe'},
+  old:{name:'Older',head:`Played over ${OLD_AFTER_DAYS} days ago, not fully paid in the app`,bg:'#e5e7eb'},
+};
+let owedOldOpen=false;
+function owedList(){
+  const today=toStr(nzNow()),out=[],how=x=>x?METHOD_LABELS[x]||x:'';
+  owedRows.filter(b=>isRealBooking(b)&&!isNoShow(b)).forEach(b=>{
+    const m=moneyState(b);if(m.noPrice||m.owing<=0)return;
+    const booked=nzDate(b.created_at),age=daysBetween(booked,today),left=daysBetween(today,b.booking_date),c=b.clients||{},
+      inv=invoicesOf(b).find(i=>i.sent_at&&i.status!=='paid'),none=m.paid<=0&&noDepositExpected(b)&&(!inv||tickedNoDeposit(b)),
+      dep=r2(b.deposit_amount??usualDeposit(b)),said=how(b.deposit_method);
+    const group=none&&left>=0?'day':inv?'invoice':left<-OLD_AFTER_DAYS?'old':left<0?'played':m.paid>0?'rest':age>=CHASE_AFTER_DAYS||left<=1?'late':'new';
+    let ask=m.owing,note=left<0?(m.paid>0?'the rest':'the full amount'):m.paid>0?'the rest, on the day':'the full amount, on the day';
+    if(group==='day'&&inv)note+=', also on invoice '+inv.invoice_number;
+    if(group==='invoice'){ask=r2(inv.total-(parseFloat(inv.paid_amount)||0));note=(inv.kind==='deposit'?'deposit, on invoice ':'on invoice ')+inv.invoice_number+((inv.booking_ids||[]).length>1?`, for ${inv.booking_ids.length} bookings`:'')}
+    if(group==='late'||group==='new'){ask=dep>0?Math.min(dep,m.owing):m.owing;note=(dep>0?'deposit':'full price')+(said?', by '+said.toLowerCase():'')}
+    out.push({b,booked,age,none,group,left,customer:customerName(b),what:b.game_name,date:b.booking_date,players:b.players_booked,price:m.total,paid:m.paid,owing:m.owing,label:m.label,badge:m.badge,
+      canTick:m.paid<=0&&left>=0,ask,note,said,phone:c.phone||'',email:c.email||''});
   });
   allVouchers.filter(v=>['requested','active'].includes(v.status)&&!(parseFloat(v.paid_amount)>0)&&v.how_paid!=='giveaway'&&parseFloat(v.value)>0).forEach(v=>{
-    const booked=nzDate(v.issued_at||v.created_at),age=daysBetween(booked,today),c=allClients.find(x=>x.id===v.client_id)||{};
-    out.push({v,booked,age,group:age>=CHASE_AFTER_DAYS?'late':'new',customer:v.purchased_by||'—',what:'Gift voucher '+v.code,date:'',soon:'',amount:r2(v.value),amountNote:'voucher',by:v.how_paid?METHOD_LABELS[v.how_paid]||v.how_paid:'Not said',phone:c.phone||'',email:c.email||''});
+    const booked=nzDate(v.issued_at||v.created_at),age=daysBetween(booked,today),c=allClients.find(x=>x.id===v.client_id)||{},value=r2(v.value),said=how(v.how_paid);
+    out.push({v,booked,age,group:age>=CHASE_AFTER_DAYS?'late':'new',customer:v.purchased_by||'—',what:'Gift voucher '+v.code,date:'',price:value,paid:0,owing:value,ask:value,note:'voucher'+(said?', by '+said.toLowerCase():''),said,phone:c.phone||'',email:c.email||''});
   });
-  const o={late:0,new:1,invoice:2,day:3};
-  return out.sort((a,b)=>o[a.group]-o[b.group]||(a.date||a.booked).localeCompare(b.date||b.booked));
+  const o=Object.keys(OWED_GROUPS);
+  // soonest game first; played ones and the old ones newest first
+  return out.sort((a,b)=>o.indexOf(a.group)-o.indexOf(b.group)||(a.group==='played'||a.group==='old'?-1:1)*(a.date||a.booked).localeCompare(b.date||b.booked));
 }
-function renderChase(){
-  const rows=chaseList(),n=g=>rows.filter(r=>r.group===g),sum=l=>l.reduce((s,r)=>s+r.amount,0);
-  document.getElementById('chase-stats').innerHTML=`
-    <div class="stat-card red"><div class="stat-label">Chase now</div><div class="stat-value">${n('late').length}</div><div class="stat-sub">${fmtMoney(sum(n('late')))} to ask for</div></div>
-    <div class="stat-card teal"><div class="stat-label">Just booked, wait</div><div class="stat-value">${n('new').length}</div><div class="stat-sub">${fmtMoney(sum(n('new')))}, booked in the last day or so</div></div>
-    ${n('invoice').length?`<div class="stat-card"><div class="stat-label">Invoice sent</div><div class="stat-value">${n('invoice').length}</div><div class="stat-sub">not paid yet</div></div>`:''}
-    ${n('day').length?`<div class="stat-card"><div class="stat-label">Paying on the day</div><div class="stat-value">${n('day').length}</div><div class="stat-sub">${fmtMoney(sum(n('day')))}, no deposit expected</div></div>`:''}`;
-  const heads={late:`Chase now: booked ${CHASE_AFTER_DAYS} or more days ago, or playing today or tomorrow`,new:'Just booked: give them time',invoice:'Invoice sent, not paid yet',day:'No deposit expected: paying in full on the day'};
-  const ago=a=>a<=0?'today':a===1?'yesterday':a+' days ago';
+function renderOwed(){
+  const rows=owedList(),n=g=>rows.filter(r=>r.group===g),sum=(l,k='owing')=>l.reduce((s,r)=>s+r[k],0);
+  const old=n('old'),cur=rows.filter(r=>r.group!=='old'),now=rows.filter(r=>r.left===0),things=k=>k+(k===1?' booking or voucher':' bookings and vouchers');
+  const card=(cls,label,value,sub)=>`<div class="stat-card ${cls}"><div class="stat-label">${label}</div><div class="stat-value">${value}</div><div class="stat-sub">${sub}</div></div>`;
+  document.getElementById('owed-stats').innerHTML=card('amber','Total owed',fmtMoney(sum(cur)),things(cur.length)+(old.length?`. Older ones add ${fmtMoney(sum(old))}`:''))
+    +card('teal',"Today's games",fmtMoney(sum(now)),now.length?`still to pay, ${now.length} game${now.length===1?'':'s'}`:'nothing still to pay')
+    +card('red','Chase now',n('late').length,fmtMoney(sum(n('late'),'ask'))+' to ask for')
+    +(n('played').length?card('red','Played, not paid',n('played').length,fmtMoney(sum(n('played')))+' owing'):'');
+  const ago=a=>a<=0?'today':a===1?'yesterday':a+' days ago',soon=l=>l===0?'today':l===1?'tomorrow':l<0?-l+(l===-1?' day ago':' days ago'):'';
   let h='',last='';
   rows.forEach(r=>{
-    if(r.group!==last){last=r.group;h+=`<tr><td colspan="7" class="who" style="background:${r.group==='late'?'#fee2e2':r.group==='new'?'#e0f7f9':r.group==='day'?'#dcfce7':'#fef3c7'};font-weight:700;padding:9px">${heads[r.group]}</td></tr>`}
+    const g=OWED_GROUPS[r.group];
+    if(r.group!==last){last=r.group;const l=n(r.group);h+=`<tr class="grp"><td colspan="9" class="who" style="background:${g.bg}">${g.head} (${l.length}, ${fmtMoney(sum(l))} owing)${r.group==='old'?`<button type="button" onclick="owedOldOpen=!owedOldOpen;renderOwed()" aria-expanded="${owedOldOpen}">${owedOldOpen?'Hide':'Show'}</button>`:''}</td></tr>`}
+    if(r.group==='old'&&!owedOldOpen)return;
+    const when=soon(r.left);
     h+=`<tr ${r.b?openAttr(r.b):''}>
       <td data-l="${r.v?'Asked for':'Booked'}">${fmtDay(r.booked)}<span class="sub2">${ago(r.age)}</span></td>
       <td class="who" style="order:-1">${r.b?nameLink(r.b,r.customer):`<a class="bk-link" href="pos.html?voucher_code=${encodeURIComponent(r.v.code)}">${escapeHtml(r.customer)}</a>`}</td>
-      <td data-l="What for">${escapeHtml(r.what)}${r.date?`<span class="sub2">${fmtDay(r.date)}${r.soon?`, <strong style="color:#991b1b">${r.soon}</strong>`:''}</span>`:''}</td>
-      <td data-l="To pay"><strong>${fmtMoney(r.amount)}</strong><span class="sub2">${escapeHtml(r.amountNote)}</span></td>
-      <td data-l="Said they'd pay by">${escapeHtml(r.by)}</td>
+      <td data-l="What for">${escapeHtml(r.what)}${r.date?`<span class="sub2">${fmtDay(r.date)}${when?`, <strong style="color:#991b1b">${when}</strong>`:''}${r.players?', '+r.players+(r.players===1?' player':' players'):''}</span>`:''}</td>
+      <td data-l="Price" class="num">${fmtMoney(r.price)}</td>
+      <td data-l="Paid" class="num">${fmtMoney(r.paid)}${r.paid>0?`<span class="sub2"><span class="badge ${r.badge}">${escapeHtml(r.label)}</span></span>`:''}</td>
+      <td data-l="Owing" class="num"><strong style="color:#991b1b">${fmtMoney(r.owing)}</strong></td>
+      <td data-l="Ask for"><strong>${fmtMoney(r.ask)}</strong><span class="sub2">${escapeHtml(r.note)}</span></td>
       <td data-l="Contact">${r.phone?`<a class="bk-link" href="tel:${escapeHtml(r.phone.replace(/[^+\d]/g,''))}" onclick="event.stopPropagation()">${escapeHtml(r.phone)}</a>`:''}${r.email?`<span class="sub2">${escapeHtml(r.email)}</span>`:''}${!r.phone&&!r.email?'—':''}</td>
-      <td data-l="">${r.b?`<label class="no-dep"><input type="checkbox" data-nodep="${escapeHtml(r.b.id)}" ${r.none?'checked':''}><span>No deposit, paying in full on the day</span></label>`:''}</td>
+      <td data-l="">${r.canTick?`<label class="no-dep"><input type="checkbox" data-nodep="${escapeHtml(r.b.id)}" ${r.none?'checked':''}><span>No deposit, paying in full on the day</span></label>`:''}</td>
     </tr>`;
   });
-  document.getElementById('chase-tbody').innerHTML=h||'<tr><td colspan="7" style="text-align:center;color:#111827;padding:24px">Nobody to chase. Every upcoming game and voucher has something paid.</td></tr>';
-  lastCSVData=rows.map(r=>({What:{late:'Chase now',new:'Just booked',invoice:'Invoice sent',day:'Paying in full on the day'}[r.group],Booked:r.booked,DaysAgo:r.age,Customer:r.customer,For:r.what,GameDate:r.date,ToPay:r.amount.toFixed(2),SaidTheydPayBy:r.by,Phone:r.phone,Email:r.email}));
-  lastCSVFilename='who_to_chase_'+toStr(nzNow());
+  document.getElementById('owed-tbody').innerHTML=h||'<tr><td colspan="9" style="text-align:center;color:#111827;padding:24px">Nobody owes anything.</td></tr>';
+  lastCSVData=rows.map(r=>({Group:OWED_GROUPS[r.group].name,Booked:r.booked,DaysAgo:r.age,Customer:r.customer,For:r.what,GameDate:r.date,Players:r.players??'',Price:r.price.toFixed(2),Paid:r.paid.toFixed(2),Owing:r.owing.toFixed(2),AskFor:r.ask.toFixed(2),What:r.note,SaidTheydPayBy:r.said||'Not said',Phone:r.phone,Email:r.email}));
+  lastCSVFilename='who_owes_money_'+toStr(nzNow());
 }
 // On a game with an invoice sent, a deposit of 0 can just mean it's all on the invoice, so there it counts as ticked only if someone ticked it here
 function tickedNoDeposit(b){return/^No deposit expected/.test((safeJSON(b.staff_notes)||[]).filter(n=>/^(No deposit expected|Deposit expected again)/.test(n)).pop()||'')}
 // v1.2.0 (Keren): "a tickbox to say no deposit expected, full amount on day". Saves deposit_amount 0 and a staff comment saying who
 // ticked it. Unticking puts back the deposit that was asked for (kept in that comment), or blank for the usual one.
 async function setNoDeposit(id,on){
-  const msg=document.getElementById('chase-msg'),say=(t,bad)=>{msg.textContent=t;msg.style.display=t?'block':'none';msg.style.color=bad?'#991b1b':'#111827'};
+  const msg=document.getElementById('owed-msg'),say=(t,bad)=>{msg.textContent=t;msg.style.display=t?'block':'none';msg.style.color=bad?'#991b1b':'#111827'};
   const u=`${SB_URL}/rest/v1/game_bookings?id=eq.${encodeURIComponent(id)}`,sel='&select=id,deposit_amount,deposit_paid,payments,staff_notes';
   say('Saving…');
   try{
     const g=await fetch(u+sel,{headers:H()});if(!g.ok)throw new Error('HTTP '+g.status);
     const now=(await g.json())[0];if(!now)throw new Error('booking not found');
-    if(now.deposit_paid||(safeJSON(now.payments)||[]).length){say('Something has just been paid on this one, so there was nothing to change.');await refreshReports();return renderChase()}
+    if(now.deposit_paid||(safeJSON(now.payments)||[]).length){say('Something has just been paid on this one, so there was nothing to change.');await refreshReports();return renderOwed()}
     const notes=safeJSON(now.staff_notes)||[],stamp=new Date().toLocaleString('en-NZ',{timeZone:'Pacific/Auckland',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}),by=` (${currentUser?.name||'staff'}, ${stamp})`;
     let amt,note;
     if(on){amt=0;note='No deposit expected, paying in full on the day'+(parseFloat(now.deposit_amount)>0?`. Deposit was $${r2(now.deposit_amount).toFixed(2)}`:'')+by}
@@ -1157,10 +1139,10 @@ async function setNoDeposit(id,on){
     const r=await fetch(u+'&deposit_paid=not.is.true',{method:'PATCH',headers:{...H(),Prefer:'return=representation'},body:JSON.stringify({deposit_amount:amt,staff_notes:JSON.stringify([...notes,note])})});
     if(!r.ok)throw new Error('HTTP '+r.status);
     const saved=(await r.json())[0];if(!saved)throw new Error('it was not saved');
-    [...upcomingRows,...allBookings].filter(b=>b.id===id).forEach(b=>{b.deposit_amount=saved.deposit_amount;b.staff_notes=saved.staff_notes});
-    renderChase();
-    const b=upcomingRows.find(b=>b.id===id);say('✓ Saved. '+(b?customerName(b):'This booking')+(on?' is paying in full on the day.':' is expected to pay a deposit again.'));
-  }catch(e){renderChase();say('Not saved: '+e.message+'. Please try again.',true)}
+    [...owedRows,...allBookings].filter(b=>b.id===id).forEach(b=>{b.deposit_amount=saved.deposit_amount;b.staff_notes=saved.staff_notes});
+    renderOwed();
+    const b=owedRows.find(b=>b.id===id);say('✓ Saved. '+(b?customerName(b):'This booking')+(on?' is paying in full on the day.':' is expected to pay a deposit again.'));
+  }catch(e){renderOwed();say('Not saved: '+e.message+'. Please try again.',true)}
 }
 document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('[data-nodep]');if(!c)return;c.disabled=true;setNoDeposit(c.dataset.nodep,c.checked)});
 

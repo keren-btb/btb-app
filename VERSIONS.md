@@ -6,12 +6,13 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
-## Who to Chase tickbox (29 Dec 2026)
+## Who Owes Money (29 Dec 2026)
 reports 1.2.0, btb_booking_details.js 1.0.1, help.html, manuals/staff-guide.md, manuals/technical-guide.md
-- Keren: "on the who to chase, can i have a tickbox to say no deposit expected, full amount on day".
-- Ticked bookings move from Chase now to their own list at the end, and the front desk stops counting them as a deposit owed. A staff comment says who ticked it. Untick to undo.
-- Games with an invoice sent have the tickbox too, and To pay shows the invoice's amount and number (it showed the deposit before, which was misleading).
-- A booking with no deposit amount saved shows the usual deposit, the same as the front desk (it said the full price before).
+- Keren chose Option A: Outstanding Balances and Who to Chase are one report, Who Owes Money, with everyone who owes in groups. Upcoming games with a deposit paid were on neither before.
+- Keren: "on the who to chase, can i have a tickbox to say no deposit expected, full amount on day". Ticked bookings move to their own group and the front desk stops counting them as a deposit owed. A staff comment says who ticked it. Untick to undo. Games with an invoice have it too.
+- Invoiced games show the invoice's amount and number (the deposit before, which was misleading).
+- A blank deposit shows the usual one, the same as the front desk (it said the full price before).
+- Moved, not removed: how many bookings are paid in full for the dates picked is on Revenue Overview, beside Collected.
 
 ## Clearer reports (29 Dec 2026)
 reports 1.1.0, btb_booking_details.js 1.0.0 (new), btb_app 16.21.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md

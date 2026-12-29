@@ -460,7 +460,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>Date buttons: Today, This week, This month, Last month, This year, or your own dates. Under them it says which dates you're looking at and when the figures were read.</li>
 <li>Reports keep themselves up to date: once a minute while open, and when you come back to the page (say, after taking a payment in POS). Refresh now does it straight away.</li>
 <li>If part of a report doesn't load, a red banner says which part and that totals may be too low. Tap it to try again.</li>
-<li>The reports: Revenue Overview (bookings, shop sales and gift vouchers), Outstanding Balances, Who to Chase, Payment Methods, Products Sold (with Sales with comments), Bookings List, By Day of Week, By Time Slot, Occasions, No-Shows &amp; Cancelled, Customer List, Booking Sources, Bookings per GM, Voucher Summary.</li>
+<li>The reports: Revenue Overview (bookings, shop sales and gift vouchers), Who Owes Money, Payment Methods, Products Sold (with Sales with comments), Bookings List, By Day of Week, By Time Slot, Occasions, No-Shows &amp; Cancelled, Customer List, Booking Sources, Bookings per GM, Voucher Summary.</li>
 </ul>
 </div>
 <div class="sub"><h3>What the payment words mean</h3>
@@ -474,17 +474,26 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li><b>Card in person</b>: the customer picked "Card or eftpos in person" when booking. It used to say Stripe. No card payments are taken online.</li>
 </ul>
 </div>
-<div class="sub"><h3>Who to Chase</h3>
+<div class="sub"><h3>Who Owes Money</h3>
 <ul>
-<li>Every upcoming game and gift voucher with nothing paid, whatever dates are picked, with when they booked, what to ask for, how they said they'd pay, and their phone and email.</li>
-<li><b>Chase now</b>: booked 2 or more days ago, or playing today or tomorrow. <b>Just booked</b>: give them time. Invoices already sent are listed on their own, with what the invoice asks for and its number.</li>
-<li><b>No deposit, paying in full on the day</b>: tick this on a booking when you aren't expecting a deposit. It moves to its own list at the end, the front desk stops counting it as a deposit owed, and a staff comment says who ticked it and when. Untick it to expect the deposit again. On a game with an invoice, ticking it doesn't change the invoice. It isn't there for gift vouchers.</li>
-<li>A booking made with the deposit set to 0 is already ticked. One with the deposit left blank shows the usual deposit.</li>
+<li>One list of every game and gift voucher with money still to come in, whatever the date. It took the place of Outstanding Balances and Who to Chase on 29 December 2026. For what's owing in a set of dates, use Revenue Overview.</li>
+<li>Each line has when they booked, the price, what's paid, what's owing, what to ask for now, and their phone and email. The groups, in order:</li>
+</ul>
+<p>  - <b>Played, not fully paid</b>: the game is over and there's still money owing.</p>
+<p>  - <b>Chase now</b>: nothing paid, and they booked 2 or more days ago or are playing today or tomorrow.</p>
+<p>  - <b>Just booked</b>: nothing paid yet, but give them time.</p>
+<p>  - <b>Invoice sent</b>: with what the invoice asks for and its number.</p>
+<p>  - <b>Paying in full on the day</b>: no deposit expected.</p>
+<p>  - <b>Deposit or part paid</b>: the rest is due on the day.</p>
+<p>  - <b>Played over 30 days ago</b>: closed until you press Show. It goes back a year. If one was paid at the time, record the payment on the booking and it drops off.</p>
+<ul>
+<li><b>No deposit, paying in full on the day</b>: tick this on a booking when you aren't expecting a deposit. It moves to its own group, the front desk stops counting it as a deposit owed, and a staff comment says who ticked it and when. Untick it to expect the deposit again. On a game with an invoice, ticking it doesn't change the invoice. It isn't there for gift vouchers, or once something is paid.</li>
+<li>A booking made with the deposit set to 0 is already ticked. One with the deposit left blank asks for the usual deposit.</li>
 </ul>
 </div>
 <div class="sub"><h3>Everything about one booking</h3>
 <ul>
-<li>Tap a booking in Revenue Overview, Outstanding Balances, Who to Chase, Payment Methods, Bookings List or No-Shows &amp; Cancelled.</li>
+<li>Tap a booking in Revenue Overview, Who Owes Money, Payment Methods, Bookings List or No-Shows &amp; Cancelled.</li>
 <li>It shows the price, extras and money off, when and how the deposit and the rest were paid (with bank reference and who recorded it), the voucher, the invoice and when it was sent, comments, emails, their other bookings, and what happened in order: players added or taken off, price changes, moves, gamemaster changes and who did it.</li>
 <li>Who changed what has been kept since 14 December 2026, and only owners see it. Changes before then weren't kept.</li>
 <li><b>For Xero</b>: says 182 Sales - Corporate when something on the booking shows a company or group (company name, Corporate tag, team building, or who the invoice is to), and what that was.</li>
@@ -827,7 +836,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>One set of money words: moneyState(b) in reports.html gives {label, badge, total, paid, owing}; bookingState(b) is where the booking is up to; paidHow(b) is how the money really came in. Every report uses these, so change words there. calcCollected() and the totals are unchanged.</li>
 <li>deposit_method 'stripe' is what booking_widget saves for "Card or eftpos in person". There is no Stripe connection anywhere. METHOD_LABELS in reports.html shows it as "Card in person". POS and the calendar still say Stripe.</li>
 <li>Loading: loadData(from, to, fails) returns a parcel and useData() puts it in place. loadAndRender() numbers each load (loadSeq) and drops any that isn't the newest. Before this, a slow This month could finish after a quick Today and put the wrong figures under the lit button. refreshReports() is the quiet refresh (every minute while visible, and on focus): it redraws only if something changed, and a failed quiet refresh changes nothing.</li>
-<li>Who to Chase: chaseList(), from upcomingRows (status confirmed, today on, whatever dates are picked) and allVouchers (requested or active, not paid, not a giveaway). CHASE_AFTER_DAYS = 2. The tickbox (setNoDeposit(), reports 1.2.0) saves game_bookings.deposit_amount = 0, which front_desk and invoices already read as no deposit asked for, and adds a staff_notes line holding the old amount ("Deposit was $35.00"). Unticking puts that amount back, or null (the usual deposit from btb_booking_config). It re-reads the booking first and won't change one that has just been paid. With an unpaid sent invoice, 0 can just mean it's all on the invoice, so tickedNoDeposit() looks at the staff comment instead, and To pay is what's left on the invoice. POS turns 0 into blank when it loads its list, so it can still show the usual amount beside "Deposit received" until the booking is opened.</li>
+<li>Who Owes Money (reports 1.2.0): owedList(), from owedRows (confirmed or completed, price over 0, from a year ago onwards, whatever dates are picked) and allVouchers (requested or active, not paid, not a giveaway). Groups are in OWED_GROUPS. CHASE_AFTER_DAYS = 2, OLD_AFTER_DAYS = 30. It replaced Outstanding Balances and Who to Chase; showReport('outstanding') and ('chase') open it. body.no-dates hides the date buttons there. How many bookings are paid in full for the dates picked moved to Revenue Overview. The tickbox (setNoDeposit(), reports 1.2.0) saves game_bookings.deposit_amount = 0, which front_desk and invoices already read as no deposit asked for, and adds a staff_notes line holding the old amount ("Deposit was $35.00"). Unticking puts that amount back, or null (the usual deposit from btb_booking_config). It re-reads the booking first and won't change one that has just been paid. With an unpaid sent invoice, 0 can just mean it's all on the invoice, so tickedNoDeposit() looks at the staff comment instead, and To pay is what's left on the invoice. POS turns 0 into blank when it loads its list, so it can still show the usual amount beside "Deposit received" until the booking is opened.</li>
 <li>corporateOf(b) returns {why, name} or null: company on the client, "Company:" or "School:" in the booking note, invoice request, invoice bill_to, Corporate tag, or a company/team building occasion. realCompany() throws out phone numbers, n/a and the customer's own name.</li>
 <li>Products: productKinds(). Extras (money off, money added) on a shop sale go with the kind when the sale has one kind, else "Extras and money off"; they never count as items sold. A booking counts once under its game's kind (gameKind()), less its paid extras, which go under their own kind through productId. The total always equals Revenue Overview's.</li>
 <li>btb_booking_details.js: btbStory.open(id) opens the box on any row with data-bk. It reads game_bookings, activity_log, invoices, client_interactions, staff and waivers. changeLines() turns one activity_log row into plain words (timers and photos are left out). activity_log is owners only (RLS) and began 14 Dec 2026, so for older bookings it falls back to payments[].at, deposit_paid_at and addons[].at.</li>

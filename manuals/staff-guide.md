@@ -325,7 +325,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Date buttons: Today, This week, This month, Last month, This year, or your own dates. Under them it says which dates you're looking at and when the figures were read.
 - Reports keep themselves up to date: once a minute while open, and when you come back to the page (say, after taking a payment in POS). Refresh now does it straight away.
 - If part of a report doesn't load, a red banner says which part and that totals may be too low. Tap it to try again.
-- The reports: Revenue Overview (bookings, shop sales and gift vouchers), Outstanding Balances, Who to Chase, Payment Methods, Products Sold (with Sales with comments), Bookings List, By Day of Week, By Time Slot, Occasions, No-Shows & Cancelled, Customer List, Booking Sources, Bookings per GM, Voucher Summary.
+- The reports: Revenue Overview (bookings, shop sales and gift vouchers), Who Owes Money, Payment Methods, Products Sold (with Sales with comments), Bookings List, By Day of Week, By Time Slot, Occasions, No-Shows & Cancelled, Customer List, Booking Sources, Bookings per GM, Voucher Summary.
 
 ### What the payment words mean
 - **Paid in full**: nothing left to pay. **Paid by voucher**: a gift voucher covered it all.
@@ -336,14 +336,21 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - **Booked**, **Played** and **Past game** (its day has gone, but nobody marked it as played) are about the game, not the money. (Reports used to say "confirmed", which only meant the booking was definite.)
 - **Card in person**: the customer picked "Card or eftpos in person" when booking. It used to say Stripe. No card payments are taken online.
 
-### Who to Chase
-- Every upcoming game and gift voucher with nothing paid, whatever dates are picked, with when they booked, what to ask for, how they said they'd pay, and their phone and email.
-- **Chase now**: booked 2 or more days ago, or playing today or tomorrow. **Just booked**: give them time. Invoices already sent are listed on their own, with what the invoice asks for and its number.
-- **No deposit, paying in full on the day**: tick this on a booking when you aren't expecting a deposit. It moves to its own list at the end, the front desk stops counting it as a deposit owed, and a staff comment says who ticked it and when. Untick it to expect the deposit again. On a game with an invoice, ticking it doesn't change the invoice. It isn't there for gift vouchers.
-- A booking made with the deposit set to 0 is already ticked. One with the deposit left blank shows the usual deposit.
+### Who Owes Money
+- One list of every game and gift voucher with money still to come in, whatever the date. It took the place of Outstanding Balances and Who to Chase on 29 December 2026. For what's owing in a set of dates, use Revenue Overview.
+- Each line has when they booked, the price, what's paid, what's owing, what to ask for now, and their phone and email. The groups, in order:
+  - **Played, not fully paid**: the game is over and there's still money owing.
+  - **Chase now**: nothing paid, and they booked 2 or more days ago or are playing today or tomorrow.
+  - **Just booked**: nothing paid yet, but give them time.
+  - **Invoice sent**: with what the invoice asks for and its number.
+  - **Paying in full on the day**: no deposit expected.
+  - **Deposit or part paid**: the rest is due on the day.
+  - **Played over 30 days ago**: closed until you press Show. It goes back a year. If one was paid at the time, record the payment on the booking and it drops off.
+- **No deposit, paying in full on the day**: tick this on a booking when you aren't expecting a deposit. It moves to its own group, the front desk stops counting it as a deposit owed, and a staff comment says who ticked it and when. Untick it to expect the deposit again. On a game with an invoice, ticking it doesn't change the invoice. It isn't there for gift vouchers, or once something is paid.
+- A booking made with the deposit set to 0 is already ticked. One with the deposit left blank asks for the usual deposit.
 
 ### Everything about one booking
-- Tap a booking in Revenue Overview, Outstanding Balances, Who to Chase, Payment Methods, Bookings List or No-Shows & Cancelled.
+- Tap a booking in Revenue Overview, Who Owes Money, Payment Methods, Bookings List or No-Shows & Cancelled.
 - It shows the price, extras and money off, when and how the deposit and the rest were paid (with bank reference and who recorded it), the voucher, the invoice and when it was sent, comments, emails, their other bookings, and what happened in order: players added or taken off, price changes, moves, gamemaster changes and who did it.
 - Who changed what has been kept since 14 December 2026, and only owners see it. Changes before then weren't kept.
 - **For Xero**: says 182 Sales - Corporate when something on the booking shows a company or group (company name, Corporate tag, team building, or who the invoice is to), and what that was.

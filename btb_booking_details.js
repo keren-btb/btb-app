@@ -1,4 +1,4 @@
-// btb_booking_details.js v1.0.1 (29 Dec 2026, Keren): says when no deposit is expected (the tickbox in Who to Chase).
+// btb_booking_details.js v1.0.1 (29 Dec 2026, Keren): says when no deposit is expected (the tickbox in Who Owes Money).
 // v1.0.0 (29 Dec 2026, Keren): everything about one booking in one box, opened from Reports
 // (tap a booking in any table). Keren: "basically every bit of information about this booking so that I can go back
 // and check if someone queries something".
