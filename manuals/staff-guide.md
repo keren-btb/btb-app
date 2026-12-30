@@ -335,6 +335,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Picture clues: add a photo to any puzzle and send it, or press Show them where to look, which lights up the right spot on a photo of the box.
 - **Show the answer** is only on your screen. Players never see answers unless you send them.
 - Finishing the last step stops the timer and fills in Time Taken. Still press Save & Complete Session in Control Room afterwards.
+- **Reset the box after the game** (button at the top): every reset job in order, each with a photo. Orange still needs doing, green is done. Click each one when it's done. The ticks stay with that booking. It doesn't mark the room as reset, so still use the room's own reset checklist for that.
 - The times for a game stay with its booking: open the booking again to see them.
 - If the internet drops, keep going. Everything is kept on that device and saved when it comes back.
 

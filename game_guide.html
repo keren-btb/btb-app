@@ -147,20 +147,26 @@ footer{padding-bottom:90px}
 #msg{max-width:560px;margin:14vh auto;padding:0 20px;display:grid;gap:14px;font-size:18px}
 @media(min-width:1360px){.cols{grid-template:"box next scr" 1fr/minmax(0,1.15fr) minmax(0,1fr) minmax(0,.95fr)}}
 @media(max-width:560px){.bar .tl{margin:0}}
+main.rv>:not(#reset){display:none}
+.rsg{display:grid;gap:14px;padding-block:12px 24px}.rsg .step{margin:0}.rsg .step h3{margin:0;padding:12px 14px;background:var(--now);color:var(--navy);font-size:20px}
+.rsg .step.ok{border-color:var(--ok)}.rsg .step.ok h3{background:var(--ok);color:#fff}
+.rsg .in>div{display:grid;gap:10px;align-content:start}.rsg img{width:100%;height:auto;border-radius:10px}.rsg ul{margin:0;padding-left:22px;display:grid;gap:8px;font-size:18px}
+@media(min-width:760px){.rsg .in{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
 </style>
 </head>
 <body>
-<!-- game_guide.html v1.0.1 (31 Dec 2026: Quick messages says they go straight to the players' screen, and your own nudges show their words on the button) | v1.0.0 (30 Dec 2026, Keren): the game master's guide. Opens inside Control Room, on top of the booking, and uses Control Room's login and timer.
+<!-- game_guide.html v1.1.0 (31 Dec 2026: Reset the box after the game, a picture list kept in the private guide) | v1.0.1 (31 Dec 2026: Quick messages says they go straight to the players' screen, and your own nudges show their words on the button) | v1.0.0 (30 Dec 2026, Keren): the game master's guide. Opens inside Control Room, on top of the booking, and uses Control Room's login and timer.
      No answers or photos are in this file: they are loaded from the private game guide for that game. -->
 <div id="msg"><p>Opening the guide…</p></div>
 <div id="app" hidden>
 <header>
  <div class="wrap bar"><button id="back">Back to Control Room</button><div><h1 id="gname"></h1><p id="who"></p></div>
  <div class="tl"><div class="clock" id="clk" role="timer">0:00</div><p id="sofar"></p></div>
- <div class="ctl"><button id="run"></button><button id="add1" title="One more minute">+1 min</button><button id="less1" title="One minute less">−1 min</button><button id="undo">Undo last click</button><button id="sos">Ask for help</button></div></div>
+ <div class="ctl"><button id="run"></button><button id="add1" title="One more minute">+1 min</button><button id="less1" title="One minute less">−1 min</button><button id="undo">Undo last click</button><button id="rst" hidden>Reset the box after the game</button><button id="sos">Ask for help</button></div></div>
  <div class="sub"><div class="wrap" id="sub"></div></div>
 </header>
 <main>
+<div class="wrap" id="reset" hidden></div>
 <div class="wrap">
  <ol class="miles" id="miles" aria-label="How far they are"></ol>
  <div class="cols">
@@ -188,7 +194,7 @@ footer{padding-bottom:90px}
 <div id="big" hidden><div class="tv" id="btv"></div><button id="bigx">Go back</button></div>
 <div id="toast" role="status" hidden></div>
 <script>
-const BUILD_VERSION='1.0.1';
+const BUILD_VERSION='1.1.0';
 // BtB error logger v1.0.0 — sends uncaught errors to the Supabase error_logs table (see Settings > Errors).
 // Never throws, ignores browser-extension noise, de-duplicates, and sends at most 20 per page load.
 (function(){
@@ -278,7 +284,7 @@ function start(row,saved){const G=row.guide,img=n=>url(row.game_id+'/'+n+'.jpg')
 const {SP,SIDES,N,GR,IT,FR,MS,AL,INS,QM}=G;
 const M=Object.fromEntries(N.map(x=>[x.id,x])),$=i=>document.getElementById(i),dlg=$('dlg');
 const mins=s=>{const m=Math.floor(s/60);return m<1?'under a minute':m+' min'};
-const blank=()=>({done:{},items:{},given:[],lv:{},side:SIDES[0][0],open:null,log:[],inn:null,ended:false,at:0,scr:{m:'',pic:null,ck:true}});
+const blank=()=>({done:{},items:{},given:[],lv:{},side:SIDES[0][0],open:null,log:[],inn:null,ended:false,at:0,scr:{m:'',pic:null,ck:true},rs:{}});
 let S=null,U=[],W={},C={},own={},P={},look=cleanLook(row.look),lk='w',pf=null,rm=false,ans={},edit=null,draft=null,hi=null,tt=0;
 const el=()=>B.elapsed();
 const push=()=>{U.push(JSON.stringify({done:S.done,items:S.items,given:S.given,lv:S.lv,ended:S.ended,log:S.log}));if(U.length>80)U.shift()};
@@ -313,7 +319,12 @@ function body(k){const g=GR[k]||M[k],mine=C[k]||[],l=Math.min(S.lv[k]??0,2+mine.
  <div class="row"><button data-an="${k}" aria-expanded="${!!ans[k]}">${ans[k]?'Hide the answer':'Show the answer (only you see it)'}</button>${ans[k]?`<span class="ans">${esc(g.a)}</span>`:''}</div>
  ${g.q?`<p class="ask"><b>Please check:</b> ${esc(g.q)}</p>`:''}`}
 const thumbs=(k,l)=>(P[k]||[]).length?`<div class="thumbs">${P[k].map((id,i)=>`<div><img src="${esc(url(id))}" alt="Picture ${i+1}"><button class="say" data-ps="${k}:${i}">Send this picture</button>${l==null?'':`<button data-pw="${k}:${i}:${l}">Send it with the nudge above</button>`}<button class="txt" data-pd="${k}:${i}">Take it off this list</button></div>`).join('')}</div>`:'';
-function draw(){save();
+// the reset list: G.R={w:warning,s:[[title,photo,[what to do],[what still needs checking]]]}. Nothing moves when it's clicked, it only changes colour
+let rv=false;
+function drawR(){const R=G.R;$('rst').hidden=!R;if(!R)return;const n=R.s.filter((x,i)=>S.rs[i]).length;
+ $('rst').textContent=rv?'Back to the game':'Reset the box after the game';$('reset').hidden=!rv;document.querySelector('main').classList.toggle('rv',rv);if(!rv)return;
+ $('reset').innerHTML=`<h2>Reset the box: ${n} of ${R.s.length} done</h2><p>Orange still needs doing. Green is done.</p><p class="stop">${esc(R.w)}</p><div class="rsg">`+R.s.map(([t,p,l,c],i)=>`<article class="step ${S.rs[i]?'ok':''}"><h3>${S.rs[i]?'✓ ':''}${i+1}. ${esc(t)}</h3><div class="in"><img src="${img(p)}" alt="${esc(t)}"><div><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${c.map(x=>`<p class="ask"><b>Please check:</b> ${esc(x)}</p>`).join('')}<div class="row"><button class="${S.rs[i]?'':'say'}" data-rs="${i}">${S.rs[i]?'Undo, this isn’t done yet':'Click when this is done'}</button></div></div></div></article>`).join('')+'</div>'}
+function draw(){drawR();save();
  const t=el(),L=list();
  $('run').textContent=S.ended?'Finished':B.running()?'Pause the timer':t?'Restart the timer':'Start the timer';$('run').disabled=S.ended;$('undo').disabled=!U.length;
  let nx=0;$('miles').innerHTML=MS.map(([i,n])=>{const d=S.done[i],c=d?'d':nx++?'':'n';return `<li class="${c}">${n}<span>${d?f(d.t):c?'next':''}</span></li>`}).join('');
@@ -373,6 +384,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){
  else if(D.mk)mark(D.mk);
  else if(D.force)mark(D.force,true);
  else if(D.un)unmark(D.un);
+ else if(D.rs){if(S.rs[D.rs])delete S.rs[D.rs];else S.rs[D.rs]=1;draw()}
+ else if(b.id==='rst'){rv=!rv;draw();scrollTo(0,0)}
  else if('x' in D){edit=null;dlg.close();draw()}
  else if(D.lv){const[k,l]=two(D.lv);edit=null;S.lv[k]=+l;re()}
  else if(D.gv||D.sc){const[k,l]=two(D.gv||D.sc),m=words(k,+l);push();give({k,l:+l+1,t:el()});if(+l<2)S.lv[k]=+l+1;if(D.sc)send(m);re();toast((D.sc?'On their screen now. ':'')+'Nudge noted at '+f(el())+'.',true)}
@@ -416,7 +429,7 @@ dlg.addEventListener('close',()=>{delete dlg.dataset.id;edit=null;draw()});
 const keepMine=k=>part('own',k,C[k]||[]);
 $('qs').innerHTML=[...N.filter(x=>x.q),...Object.values(GR)].filter(x=>x.q).map(x=>`<li><b>${esc(x.t)}:</b> ${esc(x.q)}</li>`).join('');$('qbox').hidden=!$('qs').innerHTML;
 // ---- saving: on this device at once, and in the database a moment later. Tries again if the internet drops.
-const LK='btb_guide_'+bk.id,SHARED=['done','items','given','lv','log','ended','scr'];
+const LK='btb_guide_'+bk.id,SHARED=['done','items','given','lv','log','ended','scr','rs'];
 const shared=()=>Object.fromEntries(SHARED.map(k=>[k,S[k]]));
 let lastJ='',saveBad=false,dirty=false,saveT=0,putting=false;
 function save(){const j=JSON.stringify(shared());if(j===lastJ)return;lastJ=j;S.at=Date.now();dirty=true;try{localStorage.setItem(LK,JSON.stringify({...shared(),at:S.at}))}catch(e){}clearTimeout(saveT);saveT=setTimeout(put,500)}

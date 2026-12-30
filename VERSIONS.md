@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Game guide: Reset the box after the game (31 Dec 2026)
+game_guide 1.1.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren asked for a reset in the same style as the guide. A button at the top opens the reset jobs in order, with photos. Orange is to do, green is done.
+- The jobs come from the private guide, never from this repo. No database structure change.
+
 ## Game guide: Quick messages label (31 Dec 2026)
 game_guide 1.0.1, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: next to quick messages, add something like "goes straight to room when clicked". The label now says they go straight to the players' screen when you click them.
