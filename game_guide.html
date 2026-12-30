@@ -125,7 +125,7 @@ dialog img{width:100%;max-height:300px;object-fit:contain;background:#e9eef2;bor
 #toast p{flex:1}
 #toast button{border-color:#fff;background:#fff}
 footer{padding-bottom:90px}
-@media(max-width:560px){header{top:-60px}.bar .ctl{order:-1}.clock{font-size:32px}.miles{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:10px}.bar .ctl{width:100%}.bar .ctl button{flex:1}.spot span{font-size:13px;padding:0 3px}}
+@media(max-width:560px){.clock{font-size:32px}.miles{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:10px}.spot span{font-size:13px;padding:0 3px}}
 .clock.over{color:#ff9c9c}
 .bar .tl{margin-inline-start:auto;text-align:right}
 .bar .clock{margin:0}
@@ -146,7 +146,9 @@ footer{padding-bottom:90px}
 .devs svg{width:150px;height:150px;display:block}
 #msg{max-width:560px;margin:14vh auto;padding:0 20px;display:grid;gap:14px;font-size:18px}
 @media(min-width:1360px){.cols{grid-template:"box next scr" 1fr/minmax(0,1.15fr) minmax(0,1fr) minmax(0,.95fr)}}
-@media(max-width:560px){.bar .tl{margin:0}}
+/* phone: name, then the buttons in even rows, then Back and the clock, which stay at the top as you scroll (stick() sets how far) */
+@media(max-width:560px){.bar>div:nth-child(2){order:1;width:100%}.bar .ctl{order:2;width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#back{order:3}.bar .tl{order:4}
+.bar .ctl button{grid-column:span 2;min-width:0;min-height:46px;padding:5px 6px;font-size:16px;line-height:1.2;text-align:center}.bar #run,.bar #undo{grid-column:span 3}.bar #undo{order:1}.bar #run{order:0}.bar #add1,.bar #less1,.bar #sos{order:2}.bar #rst{order:3;grid-column:1/-1}.lg{display:none}}
 main.rv>:not(#reset){display:none}
 .rsg{display:grid;gap:14px;padding-block:12px 24px}.rsg .step{margin:0}.rsg .step h3{margin:0;padding:12px 14px;background:var(--now);color:var(--navy);font-size:20px}
 .rsg .step.ok{border-color:var(--ok)}.rsg .step.ok h3{background:var(--ok);color:#fff}
@@ -155,12 +157,12 @@ main.rv>:not(#reset){display:none}
 </style>
 </head>
 <body>
-<!-- game_guide.html v1.1.0 (31 Dec 2026: Reset the box after the game, a picture list kept in the private guide) | v1.0.1 (31 Dec 2026: Quick messages says they go straight to the players' screen, and your own nudges show their words on the button) | v1.0.0 (30 Dec 2026, Keren): the game master's guide. Opens inside Control Room, on top of the booking, and uses Control Room's login and timer.
+<!-- game_guide.html v1.1.1 (31 Dec 2026: the top buttons fit on a phone) | v1.1.0 (31 Dec 2026: Reset the box after the game, a picture list kept in the private guide) | v1.0.1 (31 Dec 2026: Quick messages says they go straight to the players' screen, and your own nudges show their words on the button) | v1.0.0 (30 Dec 2026, Keren): the game master's guide. Opens inside Control Room, on top of the booking, and uses Control Room's login and timer.
      No answers or photos are in this file: they are loaded from the private game guide for that game. -->
 <div id="msg"><p>Opening the guide…</p></div>
 <div id="app" hidden>
 <header>
- <div class="wrap bar"><button id="back">Back to Control Room</button><div><h1 id="gname"></h1><p id="who"></p></div>
+ <div class="wrap bar"><button id="back" aria-label="Back to Control Room">Back<span class="lg"> to Control Room</span></button><div><h1 id="gname"></h1><p id="who"></p></div>
  <div class="tl"><div class="clock" id="clk" role="timer">0:00</div><p id="sofar"></p></div>
  <div class="ctl"><button id="run"></button><button id="add1" title="One more minute">+1 min</button><button id="less1" title="One minute less">−1 min</button><button id="undo">Undo last click</button><button id="rst" hidden>Reset the box after the game</button><button id="sos">Ask for help</button></div></div>
  <div class="sub"><div class="wrap" id="sub"></div></div>
@@ -194,7 +196,7 @@ main.rv>:not(#reset){display:none}
 <div id="big" hidden><div class="tv" id="btv"></div><button id="bigx">Go back</button></div>
 <div id="toast" role="status" hidden></div>
 <script>
-const BUILD_VERSION='1.1.0';
+const BUILD_VERSION='1.1.1';
 // BtB error logger v1.0.0 — sends uncaught errors to the Supabase error_logs table (see Settings > Errors).
 // Never throws, ignores browser-extension noise, de-duplicates, and sends at most 20 per page load.
 (function(){
@@ -461,7 +463,8 @@ const mineNewer=mine&&(+mine.at||0)>(+(saved||{}).at||0);
 take(mineNewer?mine:saved);if(mineNewer){dirty=true;put()}lastJ=JSON.stringify(shared());
 B.cluesAtLeast(S.given.length);
 $('gname').textContent=row.name;$('who').textContent=B.who();
-addEventListener('resize',()=>fit($('tv')));document.fonts?.addEventListener?.('loadingdone',()=>fit($('tv')));
+addEventListener('resize',()=>fit($('tv')));
+{const h=document.querySelector('header'),stick=()=>{h.style.top=window.matchMedia?.('(max-width:560px)').matches?Math.min(0,8-Math.min($('back').offsetTop,h.querySelector('.tl').offsetTop))+'px':''};stick();if(window.ResizeObserver)new ResizeObserver(stick).observe(h)}document.fonts?.addEventListener?.('loadingdone',()=>fit($('tv')));
 drawLook();draw();look4();setInterval(tick,1000);
 // the last game's message is cleared off the screen when a different game's guide opens; this game's own message is sent again
 // (only for a game that's on today, so looking back at an old game never changes the screen)

@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Game guide: top buttons on a phone (31 Dec 2026)
+game_guide 1.1.1, help.html, manuals/technical-guide.md
+- Keren: not looking good on phone. The buttons at the top now sit in even rows and their words fit. Back and the clock stay in view as you scroll. The computer layout is the same.
+
 ## Game guide: Reset the box after the game (31 Dec 2026)
 game_guide 1.1.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren asked for a reset in the same style as the guide. A button at the top opens the reset jobs in order, with photos. Orange is to do, green is done.
