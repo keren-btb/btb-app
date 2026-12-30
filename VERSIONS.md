@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Task Hub: The Cube's reset opens the guide's reset list (31 Dec 2026)
+task_hub 2.30.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: should this reset be the one that opens when chosen in tasks/rooms. "Yes, build it".
+- One list, kept in the private guide, with the same ticks in both places. The maintenance question and photo stay at the end, and Finished marks the room reset. It asks first if some jobs aren't ticked. No database change.
+
 ## Game guide: reset list on its own (31 Dec 2026)
 game_guide 1.1.2, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: when resetting, nothing is needed from the teal bar upwards, except a small back button. Those parts are hidden only while the reset list is open.
