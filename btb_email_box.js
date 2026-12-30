@@ -1,4 +1,5 @@
-/* btb_email_box.js v1.2.0 (29 Dec 2026): a client with two addresses has a To list to pick which one to send to.
+/* btb_email_box.js v1.3.0 (30 Dec 2026): photos can go with the email (btb_email_photos.js, loaded before this file).
+   v1.2.0 (29 Dec 2026): a client with two addresses has a To list to pick which one to send to.
    v1.1.0 (28 Dec 2026): an address that looks wrong can be corrected in the box (btb_email_check.js), and a failed send
    says why and keeps the message. v1.0.0 (26 Dec 2026): the client page's email box, opened over the page you are on.
    Keren: "3dot menu and email on customer booking tries to open outlook but it needs to use the email in the profile via resend."
@@ -10,7 +11,7 @@
   const FROM = 'Beyond the Box <enquiries@mail.btbescaperooms.co.nz>', SUBJECT = 'Your booking at Beyond the Box';
   const NO = "Your login can't email customers. Please ask Keren or Joolz.";
   const h = s => escapeHtml(s == null ? '' : String(s)), $ = id => document.getElementById(id);
-  let box = null, st = {}, who = null, templates = null, turn = 0, sending = false, back = null;
+  let box = null, st = {}, who = null, templates = null, turn = 0, sending = false, back = null, pics = null;
 
   // the same people who can email from a client's page
   function allowed() {
@@ -86,10 +87,10 @@
       <div id="ebBlocks"></div>
       <div class="form-row"><label class="form-label" for="ebTemplate">Template</label><select class="form-select" id="ebTemplate"><option value="">Free-form (write your own)</option></select></div>
       <div class="form-row"><label class="form-label" for="ebSubject">Subject</label><input class="form-input" type="text" id="ebSubject"></div>
-      <label class="form-label" for="ebBody">Message</label><textarea class="em" id="ebBody"></textarea>
+      <label class="form-label" for="ebBody">Message</label><textarea class="em" id="ebBody"></textarea><div id="ebPhotos" style="margin-top:8px"></div>
       <div class="ef" id="ebFrom"></div><div class="ms" id="ebMsg" role="status"></div><div id="ebFix"></div>
       <div class="ea"><button type="button" class="es" id="ebSend"><i class="ti ti-send"></i> Send email</button><button type="button" class="ec" id="ebCancel">Cancel</button></div></div>`;
-    document.body.appendChild(box); show(); top();
+    document.body.appendChild(box); pics = btbEmailPhotos.make($('ebPhotos'), () => { const m = $('ebMsg'); if (m && m.textContent === btbEmailPhotos.WAIT) m.textContent = ''; }); show(); top();
     $('ebSubject').oninput = e => { st.subject = e.target.value; }; $('ebBody').oninput = e => { st.body = e.target.value; };
     $('ebTemplate').onchange = e => pick(e.target.value); $('ebSend').onclick = send; $('ebCancel').onclick = close;
     document.addEventListener('keydown', key, true); $('ebTitle').focus({ preventScroll: true });
@@ -109,7 +110,7 @@
   }
   function close() {
     if (!box || sending) return;
-    document.removeEventListener('keydown', key, true); box.remove(); box = null; turn++; st = {}; who = null;
+    document.removeEventListener('keydown', key, true); pics.clear(); pics = null; box.remove(); box = null; turn++; st = {}; who = null;
     if (back && back.isConnected && back.focus) back.focus();
   }
   function key(e) {
@@ -126,20 +127,21 @@
     if (!who.email) return say('No email address on file.', '#b91c1c');
     if (!subject || !body.trim()) return say('Fill in the subject and message first.', '#b91c1c');
     if (body.trim() === `Hi ${first()},`) return say('Write your message first.', '#b91c1c');
+    if (pics.busy()) return say(btbEmailPhotos.WAIT, '#b91c1c');
     const left = BTBMail.unfilled(subject + '\n' + body);
     if (left.length) return say('Not sent. Fill in ' + left.join(', ') + ' first.', '#b91c1c');
     if (btbEmailCheck.problem(who.email)) { const typed = $('ebToFix').querySelector('.btb-ec-in')?.value; $('ebToFix').innerHTML = ''; $('ebToFix')._ec = null; again(false, typed); return say('Not sent. Your message is still here.', '#b91c1c'); }
     $('ebFix').innerHTML = ''; $('ebFix')._ec = null;
-    const t = (Array.isArray(templates) ? templates : []).find(x => x.id === st.templateId), to = who.email, btns = box.querySelectorAll('button');
-    sending = true; btns.forEach(b => { b.disabled = true; }); say('Sending…');
+    const t = (Array.isArray(templates) ? templates : []).find(x => x.id === st.templateId), to = who.email, btns = box.querySelectorAll('button'), n = pics.count();
+    sending = true; pics.lock(true); btns.forEach(b => { b.disabled = true; }); say(n ? 'Sending your email and photos…' : 'Sending…');
     try {
       const r = await callEdgeFunction('send_enquiry_template_email', {
         to, subject, htmlBody: h(body).replace(/ {2}/g, '&nbsp; ').replace(/\n/g, '<br>'), plainBody: body,
-        fromEmail: t && t.from_email, fromName: t && t.from_name, templateName: (t && t.name) || subject, clientId: who.clientId, staffId: currentUser.staffId,
+        fromEmail: t && t.from_email, fromName: t && t.from_name, templateName: (t && t.name) || subject, clientId: who.clientId, staffId: currentUser.staffId, ...pics.payload(),
       }, currentUser.token);
       sending = false; close();
-      showLinkCopiedToast('✉️ Email sent to ' + to + (r && r.interactionLogError ? ". It couldn't be saved on their client page" : ''));
-    } catch (e) { sending = false; if (box) { btns.forEach(b => { b.disabled = false; }); const w = btbEmailCheck.why(e); say('Not sent. ' + w + ' Your message is still here.', '#b91c1c'); if (/address/i.test(w)) again(true); } }
+      showLinkCopiedToast('✉️ Email ' + (n ? 'and ' + n + (n === 1 ? ' photo' : ' photos') + ' ' : '') + 'sent to ' + to + (r && r.interactionLogError ? ". It couldn't be saved on their client page" : ''));
+    } catch (e) { sending = false; if (box) { btns.forEach(b => { b.disabled = false; }); pics.lock(false); const w = btbEmailCheck.why(e); say('Not sent. ' + w + ' Your message is still here.', '#b91c1c'); if (/address/i.test(w)) again(true); } }
   }
-  window.btbEmail = { open, close, allowed, isOpen: () => !!box, draft: () => box ? (st.subject || '') + '\n' + (st.body || '') : '', NO };
+  window.btbEmail = { open, close, allowed, isOpen: () => !!box, draft: () => box ? (st.subject || '') + '\n' + (st.body || '') + '\n' + pics.text() : '', NO };
 })();

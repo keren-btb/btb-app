@@ -6,6 +6,15 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Photos in emails to customers (30 Dec 2026)
+btb_email_photos.js 1.0.0 (new), btb_email_box.js 1.3.0, btb_app 16.26.0, clients 1.5.47, clients_mobile 1.3.40, edge function btb-admin v37, sql/2026-12-30_email_photos.sql (+ undo; run first, then the function, then the pages), help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "Can you make the app able to send photos".
+- Add photos (and Take a photo on a phone or tablet) under the message, wherever the email box opens: a booking's Email, Clients and Clients (mobile). Up to 8, each with a ✕ to take it off before sending.
+- Photos are made smaller on the device first, and the hidden details a phone stores in them, like where they were taken, are left out. They go as attachments.
+- The message on the client's page says how many photos went, and shows them when it's opened. Tap one to see it large.
+- Photos are kept in a private place. A login can open one only if it can see that message. Who can send emails hasn't changed.
+- Pressing Send twice on the client pages now sends one email. An email with no photos goes exactly as before. Nothing removed.
+
 ## No help button over Save page text in Settings (30 Dec 2026)
 btb_app 16.25.3, btb_help.js 1.2.4, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "Take it off there too". The ? button is also hidden while Settings > Page Text is open. Help there is More > Help.

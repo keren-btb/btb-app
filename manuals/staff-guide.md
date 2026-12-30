@@ -208,6 +208,15 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Save sets of ticks as ready-made emails. Owners and managers can edit the paragraphs.
 - Manage templates (computer Clients page).
 
+### Sending photos to a client (30 Dec 2026)
+- Under the message, press Add photos and pick one or more from your phone or computer. On a phone or tablet you can also press Take a photo.
+- Up to 8 photos can go in one email. Press the ✕ on a photo to take it off before you send.
+- The app makes big photos smaller by itself, so they send faster. It also leaves out the hidden details a phone keeps, like where the photo was taken.
+- Type a subject and a message, then press Send email. The photos go as attachments. If it doesn't send, your message and photos stay there so you can try again.
+- Afterwards the email on the client's page says how many photos went. Open the email to see them, and tap one to see it large.
+- Only people who can see that client's messages can see the photos.
+- If the app says a photo couldn't be opened, it's probably in a format called HEIC. Send a screenshot of it instead, or turn HEIC (high efficiency) pictures off in the phone's camera settings.
+
 ### When an email address is wrong (28 Dec 2026)
 - Stray spaces come out by themselves, for example "sam@ gmail.com" becomes "sam@gmail.com". It works on the website forms, on every email box in the app, and when the app saves or sends.
 - The app never guesses at a different address. If someone types a name in front of their email, or leaves the end off, it's left as they typed it and the app says it looks wrong.

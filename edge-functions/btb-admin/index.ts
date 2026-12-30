@@ -1,6 +1,10 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 
+// v37 (2026-12-30): Keren: "Can you make the app able to send photos". 'send_enquiry_template_email' takes photos
+// (up to 8 JPEGs as base64, made smaller on the device). They go as attachments, and are kept in the private
+// 'email-photos' bucket under the message's own id, with their paths on client_interactions.photo_paths. Who may send
+// is unchanged, and an email with no photos does exactly what it did before.
 // v36 (2026-12-28): Keren: "it hasn't sent as she typed her email address with a space in it". Every email sent from here has
 // the spaces taken out of its address first, an address that can't work is refused with the reason in plain words, and
 // the email service's own errors are put in plain words. New staff logins get the same clean address.
@@ -84,6 +88,32 @@ function plainSendError(status: number, d: any): string {
   if (status === 429) return 'Too many emails went at once. Wait a minute, then try again.'
   if (status >= 500 || !m) return "The email service didn't answer. Wait a minute, then try again."
   return `The email service said: ${m}`
+}
+
+// v37: photos for an email. Anything that isn't a JPEG photo of a sensible size is refused before anything is sent.
+const MAX_PHOTOS = 8, MAX_PHOTO_BYTES = 5 * 1024 * 1024, MAX_ALL_PHOTOS = 12 * 1024 * 1024
+function readPhotos(v: unknown): { photos: { filename: string; content: string; bytes: Uint8Array }[]; error?: string } {
+  if (v == null || (Array.isArray(v) && !v.length)) return { photos: [] }
+  if (!Array.isArray(v)) return { photos: [], error: "The photos couldn't be read. Take them off, add them again, then send." }
+  if (v.length > MAX_PHOTOS) return { photos: [], error: `Only ${MAX_PHOTOS} photos can go in one email.` }
+  const photos = []
+  let all = 0
+  for (let n = 0; n < v.length; n++) {
+    let bytes: Uint8Array
+    try {
+      if (typeof v[n] !== 'string' || v[n].length > MAX_PHOTO_BYTES * 1.4) throw new Error('size')
+      const bin = atob(v[n])
+      bytes = new Uint8Array(bin.length)
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+    } catch (_e) {
+      return { photos: [], error: `Photo ${n + 1} couldn't be read or is too big. Take it off, then send again.` }
+    }
+    all += bytes.length
+    if (bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) return { photos: [], error: `Photo ${n + 1} isn't a photo the app can send. Take it off, then send again.` }
+    if (bytes.length > MAX_PHOTO_BYTES || all > MAX_ALL_PHOTOS) return { photos: [], error: 'The photos are too big to send together. Take one off, then send again.' }
+    photos.push({ filename: v.length === 1 ? 'Beyond the Box photo.jpg' : `Beyond the Box photo ${n + 1}.jpg`, content: v[n], bytes })
+  }
+  return { photos }
 }
 
 const VALID_ROLES = ['gamemaster_own', 'gamemaster', 'manager', 'admin']
@@ -248,16 +278,47 @@ Deno.serve(async (req) => {
       if (emailProblem(to)) return json({ error: wrongAddress(to) }, 400)
       const from = safeFrom(fromEmail, 'enquiries@mail.btbescaperooms.co.nz')
 
-      const sendRes = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          from: `${safeName(fromName)} <${from}>`,
-          to: [to], subject, html: htmlBody,
-        }),
-      })
+      // v37: the photos are saved first, so an email never goes with photos nobody can look up afterwards.
+      const { photos, error: photoError } = readPhotos(body.photos)
+      if (photoError) return json({ error: photoError }, 400)
+      const messageId = crypto.randomUUID()
+      const photoPaths: string[] = []
+      const dropPhotos = async () => { // only the ones this email just saved, when it didn't go or couldn't be logged
+        if (photoPaths.length) await admin.storage.from('email-photos').remove(photoPaths).catch(() => {})
+      }
+      if (clientId) {
+        for (let n = 0; n < photos.length; n++) {
+          const path = `${messageId}/${n + 1}.jpg`
+          const { error: upErr } = await admin.storage.from('email-photos').upload(path, photos[n].bytes, { contentType: 'image/jpeg', upsert: false })
+          if (upErr) {
+            console.error('email-photos upload failed:', upErr.message)
+            await dropPhotos()
+            return json({ error: "The photos couldn't be saved, so nothing was sent. Wait a minute, then try again." }, 502)
+          }
+          photoPaths.push(path)
+        }
+      }
+
+      let sendRes: Response
+      try {
+        sendRes = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            from: `${safeName(fromName)} <${from}>`,
+            to: [to], subject, html: htmlBody,
+            ...(photos.length ? { attachments: photos.map((p) => ({ filename: p.filename, content: p.content })) } : {}),
+          }),
+        })
+      } catch (e) {
+        await dropPhotos()
+        throw e
+      }
       const sendData = await sendRes.json().catch(() => ({}))
-      if (!sendRes.ok) return json({ error: plainSendError(sendRes.status, sendData) }, 502)
+      if (!sendRes.ok) {
+        await dropPhotos()
+        return json({ error: plainSendError(sendRes.status, sendData) }, 502)
+      }
 
       if (enquiryId) {
         try {
@@ -280,8 +341,10 @@ Deno.serve(async (req) => {
           from_email: from,
           to_do: true,
           to_do_done: false,
+          ...(photoPaths.length ? { id: messageId, photo_paths: photoPaths } : {}),
         })
         if (logErr) {
+          await dropPhotos()
           interactionLogError = logErr.message
           console.error('client_interactions insert failed:', JSON.stringify(logErr))
         }
