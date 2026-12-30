@@ -6,6 +6,12 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Game guide: Quick messages label (31 Dec 2026)
+game_guide 1.0.1, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: next to quick messages, add something like "goes straight to room when clicked". The label now says they go straight to the players' screen when you click them.
+- Nudges staff have added show their first words on the button instead of My own 1, 2, 3.
+- No database change to the app. Keren's own clues for The Cube were added to its private guide.
+
 ## Game guide and players' screen in Control Room (30 Dec 2026): on main on Keren's "Put it live"
 control_room 37, game_guide 1.0.0 (new), room_screen 1.0.0 (new), btb_room_screen.js 1.0.0 (new), sql/2026-12-30_game_guides.sql (+ undo; run before the pages go up), help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "Wanting to do a system for the game master to use to help know where the group are and what they have done", then "Yes you can build into control room".

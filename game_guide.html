@@ -72,7 +72,7 @@ header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
 .in{padding:12px 14px 14px;display:grid;gap:12px}
 .in img{width:100%;border-radius:10px;display:block}
 .nud{background:var(--mist);border-radius:10px;padding:12px;display:grid;gap:8px}
-.nud q{font-size:18px;font-weight:700;line-height:1.35}
+.nud q{white-space:pre-line;font-size:18px;font-weight:700;line-height:1.35}
 .lv{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .lv button{padding:4px 10px;font-size:15px}
 .lv button[aria-pressed=true]{background:var(--navy);color:#fff}
@@ -150,7 +150,7 @@ footer{padding-bottom:90px}
 </style>
 </head>
 <body>
-<!-- game_guide.html v1.0.0 (30 Dec 2026, Keren): the game master's guide. Opens inside Control Room, on top of the booking, and uses Control Room's login and timer.
+<!-- game_guide.html v1.0.1 (31 Dec 2026: Quick messages says they go straight to the players' screen, and your own nudges show their words on the button) | v1.0.0 (30 Dec 2026, Keren): the game master's guide. Opens inside Control Room, on top of the booking, and uses Control Room's login and timer.
      No answers or photos are in this file: they are loaded from the private game guide for that game. -->
 <div id="msg"><p>Opening the guide…</p></div>
 <div id="app" hidden>
@@ -188,7 +188,7 @@ footer{padding-bottom:90px}
 <div id="big" hidden><div class="tv" id="btv"></div><button id="bigx">Go back</button></div>
 <div id="toast" role="status" hidden></div>
 <script>
-const BUILD_VERSION='1.0.0';
+const BUILD_VERSION='1.0.1';
 // BtB error logger v1.0.0 — sends uncaught errors to the Supabase error_logs table (see Settings > Errors).
 // Never throws, ignores browser-extension noise, de-duplicates, and sends at most 20 per page load.
 (function(){
@@ -305,7 +305,7 @@ function unmark(id){push();delete S.done[id];S.log=S.log.filter(i=>i!==id);for(c
 const list=()=>{const o=[],seen={};for(const x of N){if(!can(x))continue;if(x.g){if(!seen[x.g]){seen[x.g]=1;const g=GR[x.g];o.push({k:x.g,t:g.t,w:g.w,g,left:g.ids.filter(i=>!is(i)),at:since(x)})}}else o.push({k:x.id,t:x.t,w:x.w,g:x,at:since(x)})}return o};
 function body(k){const g=GR[k]||M[k],mine=C[k]||[],l=Math.min(S.lv[k]??0,2+mine.length),n=S.given.filter(x=>x.k===k).length,e=edit===k+l;
  return `<p>${esc(g.d)}</p>${g.pre?`<img src="${img(g.p)}" alt="${esc(g.t)}">`:''}${g.x?`<p class="stop" style="margin:0">${esc(g.x)}</p>`:''}
- <div class="nud"><p class="lab">Next nudge</p><div class="lv" role="group" aria-label="Which nudge">${['Gentle','Clearer','Nearly there',...mine.map((x,i)=>'My own '+(i+1))].map((x,i)=>`<button data-lv="${k}:${i}" aria-pressed="${i===l}">${x}${S.given.some(y=>y.k===k&&y.l===i+1)?' ✓':''}</button>`).join('')}</div>
+ <div class="nud"><p class="lab">Next nudge</p><div class="lv" role="group" aria-label="Which nudge">${['Gentle','Clearer','Nearly there',...mine.map(x=>{const y=x.replace(/\s+/g,' ').trim();return esc(y.length>34?y.slice(0,33).trim()+'…':y)})].map((x,i)=>`<button data-lv="${k}:${i}" aria-pressed="${i===l}">${x}${S.given.some(y=>y.k===k&&y.l===i+1)?' ✓':''}</button>`).join('')}</div>
  ${e?`<textarea class="ed" rows="4" aria-label="Nudge words">${esc(draft??words(k,l))}</textarea><div class="row"><button class="say" data-sv="${k}:${l}">Save these words</button><button data-cx>Cancel</button></div>`:`<q>${esc(words(k,l))}</q><div class="row"><button class="say" data-sc="${k}:${l}">Send to their screen</button><button data-gv="${k}:${l}">I said it out loud</button></div><div class="row"><button class="txt" data-ed="${k}:${l}">Edit this nudge</button>${l>2?`<button class="txt" data-dm="${k}:${l}">Remove this one</button>`:''}</div>`}
  <div class="own"><label>Type your own nudge<textarea data-own="${k}" rows="2">${esc(own[k]||'')}</textarea></label><div class="row"><button class="say" data-os="${k}">Send mine to their screen</button><button data-ok="${k}">Send it and keep it for next time</button></div></div>
  <div class="own"><p class="lab">Picture clues</p>${thumbs(k,l)}<div class="row">${spot(k)?`<button data-wh="${k}">Show them where to look</button>`:''}<button data-add="${k}">Add a picture</button></div></div>
@@ -336,7 +336,7 @@ const scrNow=()=>({m:S.scr.m,pic:S.scr.pic?S.scr.pic.file?{url:img(S.scr.pic.fil
 const paintMe=t=>paint($('tv'),scrNow(),clock(look,t,B.dur()));
 function drawScr(){paintMe(el());const a=C.all||[];
  $('scrB').innerHTML=`<div class="row"><button data-clr ${S.scr.m||S.scr.pic?'':'disabled'}>Clear the message</button><button data-ck>${S.scr.ck?'Hide the timer from them':'Show them the timer'}</button><button data-full>See it full size</button></div>
- <p class="lab" style="margin-top:14px">Quick messages</p><div class="items">${QM.map((q,i)=>`<button data-qm="${i}">${esc(q)}</button>`).join('')}${a.map((q,i)=>`<button data-qa="${i}">${rm?'Remove: ':''}${esc(q)}</button>`).join('')}</div>${a.length?`<button class="txt" data-rm>${rm?'Finished removing':'Remove a saved message'}</button>`:''}
+ <p class="lab" style="margin-top:14px">Quick messages: these go straight to the players’ screen when you click them</p><div class="items">${QM.map((q,i)=>`<button data-qm="${i}">${esc(q)}</button>`).join('')}${a.map((q,i)=>`<button data-qa="${i}">${rm?'Remove: ':''}${esc(q)}</button>`).join('')}</div>${a.length?`<button class="txt" data-rm>${rm?'Finished removing':'Remove a saved message'}</button>`:''}
  <div class="own" style="margin-top:14px"><label>Type any message<textarea data-own="all" rows="2">${esc(own.all||'')}</textarea></label><div class="row"><button class="say" data-os="all">Send mine to their screen</button><button data-ok="all">Send it and keep it for next time</button></div></div>
  <div class="own" style="margin-top:14px"><p class="lab">Other pictures</p>${thumbs('all')}<div class="row"><button data-add="all">Add a picture</button></div></div>`}
 function drawLook(){const o=look[lk],b=(a,v,on,x,c='')=>`<button data-lk="${a}" data-v="${esc(v)}" aria-pressed="${on}" ${c}>${esc(x)}</button>`;

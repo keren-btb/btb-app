@@ -331,7 +331,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - **Undo last click** takes back a wrong click.
 - **Look inside** shows a photo of what's behind each door and drawer, what stays there and what they take out.
 - **Items they should have**: click each one when they find it.
-- Nudges: each puzzle has a gentle one, a clearer one and one that nearly gives it away. Send it to their screen, or press I said it out loud. You can edit them, type your own, and keep your own for next time. Every nudge adds one to Clues Given.
+- Nudges: each puzzle has a gentle one, a clearer one and one that nearly gives it away. Send it to their screen, or press I said it out loud. You can edit them, type your own, and keep your own for next time: they show as extra buttons with the first few words on them. Every nudge adds one to Clues Given.
 - Picture clues: add a photo to any puzzle and send it, or press Show them where to look, which lights up the right spot on a photo of the box.
 - **Show the answer** is only on your screen. Players never see answers unless you send them.
 - Finishing the last step stops the timer and fills in Time Taken. Still press Save & Complete Session in Control Room afterwards.
@@ -343,7 +343,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - On the same computer: in the guide press **Open their screen in a new window on this computer**, drag it onto their screen, then press Fill the whole screen. It connects by itself, and messages still show if the internet is down.
 - On a tablet or another device: open the address shown under Use a tablet or another device as their screen. It shows 6 numbers. Type them in the guide and press Connect it. It needs no staff login, and stays connected for the next games. Disconnect it takes it off.
 - Change how their screen looks: one background (a picture, or a video that loops with no sound), and the font, size, colour and position of the words and the timer. The timer can count down or up. These stay for every game.
-- Quick messages are there for things like Well done and Keep going, and you can type any message.
+- Quick messages, like Well done and Keep going, go straight to the players' screen when you click them. You can type any message too.
 - Owners, admins and managers add a game's guide from its file: Add the game guide in Control Room, on a booking for that game.
 
 ## Task Hub
