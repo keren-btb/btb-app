@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Front desk on a phone (31 Dec 2026)
+front_desk 1.18.1, help.html, manuals/technical-guide.md
+- Keren: it annoys her when testing on her phone. Under 700px wide the top bar, yellow notice, games, tiles and pop-ups wrap to fit. Tablets and computers are the same.
+
 ## Game guide: top buttons on a phone (31 Dec 2026)
 game_guide 1.1.1, help.html, manuals/technical-guide.md
 - Keren: not looking good on phone. The buttons at the top now sit in even rows and their words fit. Back and the clock stay in view as you scroll. The computer layout is the same.
