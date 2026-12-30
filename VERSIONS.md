@@ -6,6 +6,14 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Game guide and players' screen in Control Room (30 Dec 2026): NOT LIVE until Keren says "Put it live"
+control_room 37, game_guide 1.0.0 (new), room_screen 1.0.0 (new), btb_room_screen.js 1.0.0 (new), sql/2026-12-30_game_guides.sql (+ undo; run before the pages go up), help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: "Wanting to do a system for the game master to use to help know where the group are and what they have done", then "Yes you can build into control room".
+- A game with a guide (The Cube first) has an Open the game guide button in Control Room: photos of the box to click, what they can do now, nudges, a look inside each door, items found, and the time of every step.
+- A players' screen in place of the PowerPoint: messages, picture clues, the timer, a background picture or looped video, and fonts, sizes, colours and positions. In a window on the same computer, or on a tablet linked with a code.
+- The timer and Clues Given are the ones Control Room already has. Nothing removed.
+- The answers and photos are not in GitHub. An owner loads them from a file inside the app.
+
 ## Photos in emails to customers (30 Dec 2026) — on main on Keren's "Yes"
 btb_email_photos.js 1.0.0 (new), btb_email_box.js 1.3.0, btb_app 16.26.0, clients 1.5.47, clients_mobile 1.3.40, edge function btb-admin v37, sql/2026-12-30_email_photos.sql (+ undo; run first, then the function, then the pages), help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: "Can you make the app able to send photos".

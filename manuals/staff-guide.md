@@ -323,6 +323,29 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Ask for help button.
 - "Played before" shows the group's past games, times and clues, and the notes about them, so you can add a puzzle or an extra clue. Phone numbers and emails never show there. It's on the calendar's booking cards and the front desk's booking details too (from 26 Dec 2026).
 
+### The game guide (from 30 Dec 2026, The Cube first)
+- In Control Room, open the booking and press **Open the game guide**. It opens over the booking and uses the same timer, so nothing you've typed is lost. **Back to Control Room** closes it.
+- It's laid out for a computer. It works on a phone too, and a phone and the computer can have the same game open together.
+- The box: orange parts are what they can do now, green is done, a dashed line is not yet. Click a part when they do it. The time is recorded by itself.
+- **What they can do now** lists every puzzle open to them, each with an orange title. Click the button when they've done it. If you missed one, click a later step and the earlier ones are ticked for you, marked as not timed.
+- **Undo last click** takes back a wrong click.
+- **Look inside** shows a photo of what's behind each door and drawer, what stays there and what they take out.
+- **Items they should have**: click each one when they find it.
+- Nudges: each puzzle has a gentle one, a clearer one and one that nearly gives it away. Send it to their screen, or press I said it out loud. You can edit them, type your own, and keep your own for next time. Every nudge adds one to Clues Given.
+- Picture clues: add a photo to any puzzle and send it, or press Show them where to look, which lights up the right spot on a photo of the box.
+- **Show the answer** is only on your screen. Players never see answers unless you send them.
+- Finishing the last step stops the timer and fills in Time Taken. Still press Save & Complete Session in Control Room afterwards.
+- The times for a game stay with its booking: open the booking again to see them.
+- If the internet drops, keep going. Everything is kept on that device and saved when it comes back.
+
+### The players' screen
+- It replaces the PowerPoint. It shows your message or picture, and the timer.
+- On the same computer: in the guide press **Open their screen in a new window on this computer**, drag it onto their screen, then press Fill the whole screen. It connects by itself, and messages still show if the internet is down.
+- On a tablet or another device: open the address shown under Use a tablet or another device as their screen. It shows 6 numbers. Type them in the guide and press Connect it. It needs no staff login, and stays connected for the next games. Disconnect it takes it off.
+- Change how their screen looks: one background (a picture, or a video that loops with no sound), and the font, size, colour and position of the words and the timer. The timer can count down or up. These stay for every game.
+- Quick messages are there for things like Well done and Keep going, and you can type any message.
+- Owners, admins and managers add a game's guide from its file: Add the game guide in Control Room, on a booking for that game.
+
 ## Task Hub
 - On a phone (Task Hub 2.14, 20 Dec 2026) it opens on big tiles with counts: Rooms, Today's jobs, To-dos, Issues, Health & safety, Given to you, History, Checklists and Settings (if you can edit checklists) and Cash-up (owners and logins ticked for it). Tap a tile to open it; Back at the top (or the phone's own Back button) returns to the tiles. On the tiles screen the top left goes back to the BtB App. Tap your initial (top right) for BtB App, Help and Sign out.
 - Rooms (on a phone, and on a computer's Today page from Task Hub 2.19.0): round circles on a navy panel, like the clock-in screen, with the room's name, when its next game is and a button; the colour shows what it needs. Most urgent first: rooms that need a reset or set-up before a game (soonest game at the top), then resets with no game today, then ready rooms. Red ring = reset now, a game is within the hour. Orange = needs a reset before its next game. Yellow = needs a reset, no game coming today. Blue = set-up needed. Green = ready. Grey dashed = no reset checklist yet. When the room has a game coming up, the inside of its circle turns redder as the game gets closer (from when the last game in that room ended); the ring stays a plain border in the room's colour. When someone has started a reset or set-up, the circle shows who, for example "Jorja is resetting · since 2:01pm", so two people don't do the same room. The button under each circle does the main job: Reset (asks Quick reset or Full checklist; a reset already started carries on), Set up, or See checklist. Tap the circle for all its buttons (Quick reset, Full checklist, Give to someone; Set up; See checklist, Mark as not reset). On a computer, click the circle and its buttons open in a pop-up in the middle of the screen; click outside it to close it. From Task Hub 2.29.0 (29 Dec 2026) the circles are smaller, three to a row on a phone, so the rooms fit without scrolling and there's space for more games.

@@ -45,6 +45,7 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - pos.html sizes (POS 1.14.0, 29 Dec 2026): phone sizes are in one block, @media(max-width:600px), at the end of the first style tag; nothing wider changes. An Android phone set to bigger text makes the words bigger but not the boxes, so test phone changes at 125% text as well as 100%. .psa-grid has grid-auto-rows:max-content at every size, so a tile with a long name grows instead of its price hanging out.
 - front_desk.html: front counter touch screen (own login, privacy code, 30-second refresh).
 - control_room.html: live game timers and session log. Opens with ?date=&booking=.
+- game_guide.html v1.0.0 (30 Dec 2026): the game master's guide, in a frame over Control Room. room_screen.html v1.0.0: the players' screen, no login. See Game guide and players' screen.
 - task_hub.html: checklists, room board, issues, health and safety, to-dos, cash-ups. From 2.14 (20 Dec 2026; task_hub_try.html now just forwards to task_hub.html) a screen 760px wide or less gets the phone layout (home tiles, navy bar with Back, colour-square rooms, big + New task); wider screens keep the left menu and top tabs. roomList() works out each room's state once; rbPanelHtml() draws the navy panel of room circles for both the phone Rooms page and, from 2.19.0, the computer's Today page (renderRoomBoard), and openRoomSheet() shows a room's buttons (a bottom sheet on a phone, a centred pop-up on a wider screen). From 2.29.0 dayLists() picks today's Opening and Close of Day runs (by kind) and dayListsHtml() draws them at the top of that panel; renderToday() leaves them out of Today's jobs on a computer. renderPicker() (Start a checklist) draws each group as a closed details element, opened when searching. The old room cards (a._card) are still worked out but no longer shown. Partly done room checklists (2.17.0): Stop here adds a note line starting ⏸ (who, when, what's left) and Carry on adds one starting ▶; a run counts as partly done when its last note line starts ⏸ or its last answer is 20+ minutes old (runProg from cl_answers).
 - clients.html (computer), clients_mobile.html (phone, "Client Inbox"), client_profile.html: client records, history, to-dos, emails. clients.html?client=ID opens one client.
 - reports.html, invoices.html, receipt_capture.html (own manifest_receipts.json; from v1.3.0, 24 Dec 2026, Keren's Option D look, Big and simple: Nunito font, cream page, the New form is five steps held in formStep/editMode with finished steps folded; no GST boxes, but receipts.gst_* are still saved as before and filled from the last receipt at the same shop; v1.3.1 made it smaller with a one-line top bar and moved category onto each item, v1.3.2 made New / Receipts / Check plain underlined tabs: chips are LINE_TYPES plus receipt_categories, + New adds one, saved on receipt_lines.category), activity_log.html (?who=Name), smart_devices.html, site_rooms.html, site_faqs.html, site_reviews.html, shift_offer.html, help.html (this guide).
@@ -81,6 +82,7 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - btb_fd_offline.js v1.0.0 and front_desk_sw.js v1.0.0 (29 Dec 2026): the front desk screen with no internet. See Front desk with no internet.
 - btb_booking_details.js v1.1.0 (29 Dec 2026): everything about one booking in a box, on Reports. See Clearer reports.
 - btb_deposits.js v1.0.0 (29 Dec 2026): what happens to a cancelled booking's deposit. On btb_app, clients, clients_mobile, client_profile and reports. See Deposits moved to a new game.
+- btb_room_screen.js v1.0.0 (30 Dec 2026): draws the players' screen, for room_screen.html and the small copy in game_guide.html.
 - Error logger (copied into each page): sends uncaught errors to error_logs, shown in Settings › Errors (max 20 per page load).
 
 ### My week: Copy to next week (26 Dec 2026, staff_portal 2.14.0)
@@ -94,6 +96,19 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - Settings: openLine in btb_booking_config: { on, words: { online, store }, days: [{ date, off, words, store }] }. Days that have gone are dropped at the next save. The panel is btb_today_line.js. saveConfigPart() in btb_app.html re-reads the settings and changes only siteText and openLine, so a page left open can't put older settings back.
 - If the store hours or the booking page can't be reached, that half is left off. With neither, there is no box.
 - Undo: turn it off in Settings. To take the database part out, sql/2026-12-29_store_hours_line_undo.sql.
+
+### Game guide and players' screen (30 Dec 2026, control_room 37, game_guide 1.0.0, room_screen 1.0.0, sql/2026-12-30_game_guides.sql)
+- Run the SQL before the pages go up. With no tables the button stays hidden and Control Room works as before.
+- No puzzle answers or box photos are in GitHub (the repo is public). A guide is one file, <game>-game-guide.json (btbGameGuide: 1, game_id, name, guide, photos as data URLs). An owner, admin or manager loads it in the app: the photos go to the private game-guides bucket, the rest to game_guides.guide. Loading a newer file keeps staff changes (words, own, pics, look). The Cube's file is kept in Claude's btb-app channel files, not here.
+- control_room.html opens game_guide.html in a frame and gives it window.BTB_GUIDE: the booking, the timer functions, Clues Given, Ask for help, and api() (Control Room's own login and renewal). The guide has no login or timer of its own.
+- showGuideButton(): the button shows when game_guides has the booking's game. Without a guide it shows only for g_hire_cube, to owners, admins and managers. Add other game ids there when they have a file.
+- guide JSON: SIDES (photo tabs), SP (tap areas, % of the photo), N (steps: need = steps that come first, auto = opens by itself, guard = question before it, go = photo to turn to, end = last step, spot and show = where to point), GR (steps done as a set), IT (items: name, found at, used for), INS (inside photos), MS (progress bar), warn, QM (quick messages).
+- game_guide_runs: one row per booking, state = steps with their second, items, nudges. Whoever can see the booking can read and save it (RLS through game_bookings). Kept in localStorage (btb_guide_<booking>) too; the newer one wins; another device's changes are picked up every 6 seconds.
+- game_guides: staff read; changes only through game_guide_save (one part at a time) and game_guide_load. These tables don't write to the Activity log, because every click would fill it.
+- Players' screen: room_screen_start() gives a screen an id, a secret and a 6-number code; staff link the code to a game (room_screen_link). room_screen_get() needs the secret and returns only that game's current message, look and timer, asked every 1.5 seconds. room_screens and room_now have no direct access. Anyone can start a screen (60 waiting at most in 10 minutes), but it shows nothing until staff link it.
+- A window on the same computer (room_screen.html?game=<id>) also gets messages through BroadcastChannel btb_room, so it is instant and works with no internet.
+- Pictures are sent as signed links that last 7 days; opening the guide for a game today makes new ones.
+- Undo: put control_room 36 back, then sql/2026-12-30_game_guides_undo.sql (turns it off, keeps the data).
 
 ### Not saved yet: btb_unsaved.js (26 Dec 2026, on every staff page with something to change)
 - Load it before btb_nav.js. It remembers what each box held before a person touched it, and asks when something still differs as they leave. Boxes that the page fills in by itself don't count, nor do boxes that are hidden.
@@ -312,6 +327,7 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 ### Bookings and customers
 - game_bookings: every booking, request, waitlist, enquiry, hire and package row (group_booking_id links a package). Holds price (total_amount), deposit fields, payments (JSON), tags, game masters, hire fields, public_token, created_by_staff, time_tbc.
 - clients, client_interactions (emails, calls, notes, to-dos), game_wishlist, waivers, vouchers.
+- game_guides, game_guide_runs, room_screens, room_now: see Game guide and players' screen.
 - kept_deposits: deposits from cancelled bookings, waiting for or moved to a new one (see Deposits moved to a new game).
 - booking_private: old booking notes of past customers (see Past customer code lock). past_lock_settings, past_lock_devices, past_lock_unlocks, past_lock_tries, past_lock_lookups: the lock itself, no direct access.
 - booking_request_offers: who was asked to run a requested booking.
@@ -354,7 +370,7 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 
 ### Storage buckets
 - Public: game-photos, site-photos.
-- Private: receipts, staff-documents, task-photos, voucher-designs, email-photos.
+- Private: receipts, staff-documents, task-photos, voucher-designs, email-photos, game-guides.
 - email-photos (30 Dec 2026): photos sent in customer emails, JPEG only, 5 MB each, named <client_interactions id>/<n>.jpg and listed in client_interactions.photo_paths. Only btb-admin adds files. Policy email_photos_read lets a login open a file only when it can see that message, so the messages rules (own games, front desk days, past customer lock) cover the photos. Nothing deletes them automatically; deleting a client or message leaves the files, which no login can then open.
 
 ## Edge functions (Supabase)

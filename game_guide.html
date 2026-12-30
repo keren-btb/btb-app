@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<title>Game guide</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Special+Elite&family=Caveat:wght@700&family=Cinzel:wght@700&family=Orbitron:wght@700&family=Bebas+Neue&display=swap">
+<style>
+:root{color-scheme:light;--navy:#1a1035;--teal:#07b4c5;--now:#ff9f1c;--now2:#c2570c;--mist:#e3f6f8;--ink:#111827;--mid:#374151;--line:#9aa5b4;--ok:#166534;--okbg:#dcfce7;--warn:#9a1b1b;--warnbg:#fde8e8;--yel:#ffd84a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:500 16px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip;color-scheme:light}
+h1,h2,h3,p{margin:0}
+h1{font-size:22px;line-height:1.1;font-weight:800}
+h2{font-size:20px;line-height:1.2;font-weight:800}
+h3{font-size:17px;line-height:1.25;font-weight:800}
+button,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:10px;padding:6px 14px;font-weight:700;cursor:pointer}
+button.go{background:var(--now);border-color:var(--now2);color:var(--navy);font-weight:800}
+button.say{background:var(--navy);color:#fff}
+button.big{width:100%;min-height:54px;font-size:18px}
+button.txt{border-color:transparent;background:none;text-decoration:underline;padding:6px 8px}
+button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #c2410c;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.wrap{max-width:1760px;margin:auto;padding-inline:16px}
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding-block:10px}
+.bar p{font-size:14px;color:#fff}
+.clock{font-size:38px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;margin-inline-start:auto}
+.bar .ctl{display:flex;gap:8px}
+.bar button{background:none;border-color:#fff;color:#fff}
+.sub{background:var(--teal);color:var(--navy);font-weight:700;font-size:15px}
+.sub .wrap{display:flex;flex-wrap:wrap;gap:2px 20px;padding-block:7px}
+.sub .slow{background:var(--yel);padding:0 8px;border-radius:6px}
+.miles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:14px 0 6px;list-style:none;margin:0}
+.miles li{border-top:8px solid #c3cad4;padding-top:5px;font-size:14px;font-weight:700;line-height:1.2}
+.miles li.d{border-color:var(--ok)}
+.miles li.n{border-color:var(--now)}
+.miles span{display:block;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cols{display:grid;gap:22px;padding-block:10px 24px}
+@media(min-width:840px){.cols{grid-template:"box next" auto "scr next" 1fr/minmax(0,1.08fr) minmax(0,1fr);align-items:start}.boxcol{grid-area:box}.nextcol{grid-area:next}#scr{grid-area:scr}}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tabs button{padding:4px 11px;border-width:2px;font-size:15px;display:flex;align-items:center;gap:6px}
+.tabs button[aria-pressed=true]{background:var(--navy);color:#fff}
+.tabs b{background:var(--now);color:var(--navy);border-radius:9px;min-width:20px;padding:0 5px;font-size:14px;line-height:20px;text-align:center}
+.pic{position:relative;border-radius:12px;overflow:hidden;background:#e9eef2}
+.pic img{display:block;width:100%;height:auto}
+.spot{position:absolute;min-height:0;padding:0;border-radius:8px;border:2px dashed #fff;background:#0000;display:flex;align-items:flex-start;justify-content:flex-start}
+.spot::after{content:"";position:absolute;inset:-5px}
+.spot span{background:#fff;color:var(--navy);font-size:13px;font-weight:800;line-height:1.25;padding:1px 5px;border-radius:0 0 6px 0;white-space:nowrap}
+.spot.n{border:4px solid var(--now);background:#ff9f1c50}
+.spot.n span{background:var(--now)}
+.spot.d{border:3px solid #22c55e;background:#16653466}
+.spot.d span{background:var(--ok);color:#fff}
+.spot.hi{box-shadow:0 0 0 6px var(--yel)}
+.pic.inn{background:#fff;border:2px solid var(--navy);display:grid}
+.pic.inn img{max-height:620px;object-fit:contain;background:#e9eef2}
+.pic.inn div{padding:12px 14px 14px;display:grid;gap:8px}
+.ins{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ins button{padding:4px 11px;font-size:15px}
+.ins button.d{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+.ins button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.seen{font-weight:700;margin-top:4px}.seen.on{color:var(--ok)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;font-weight:600;padding-block:8px}
+.key i{display:inline-block;width:18px;height:14px;border-radius:4px;vertical-align:-2px;margin-inline-end:6px}
+.step{border:3px solid var(--now);border-radius:12px;margin-top:14px;overflow:hidden}
+.step>button{width:100%;border:0;border-radius:0;text-align:start;display:flex;gap:10px;align-items:center;padding:12px 14px;background:var(--now);color:var(--navy);font-size:18px;font-weight:800}
+.step>button span{flex:1}
+.step>button small{display:block;font-size:14px;font-weight:700;color:var(--navy)}
+.step>button em{font-style:normal;font-size:22px;line-height:1}
+.in{padding:12px 14px 14px;display:grid;gap:12px}
+.in img{width:100%;border-radius:10px;display:block}
+.nud{background:var(--mist);border-radius:10px;padding:12px;display:grid;gap:8px}
+.nud q{font-size:18px;font-weight:700;line-height:1.35}
+.lv{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lv button{padding:4px 10px;font-size:15px}
+.lv button[aria-pressed=true]{background:var(--navy);color:#fff}
+.nud textarea{width:100%;border:2px solid var(--navy);border-radius:8px;padding:8px;font-size:16px;background:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ans{font-weight:800;font-size:18px}
+.ask{border-inline-start:0;background:#fff3c4;border-radius:8px;padding:8px 10px;font-size:15px}
+.stop:empty{display:none}
+.stop{background:var(--warnbg);color:var(--warn);border:2px solid var(--warn);border-radius:12px;padding:10px 14px;font-weight:800;margin-top:10px}
+.items{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.items button{font-size:15px;padding:4px 12px}
+.items button[aria-pressed=true]{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.sec{margin-top:24px}
+.from{font-weight:800;margin-top:12px}.from+.items{margin-top:4px}
+.tk{font-style:normal;display:inline-block;width:1.3em}
+.thumbs{display:flex;flex-wrap:wrap;gap:12px}
+.thumbs>div{width:190px;display:grid;gap:6px;align-content:start}
+.thumbs img{width:100%;height:120px;object-fit:contain;background:#fff;border:2px solid var(--navy);border-radius:8px}
+#look{border:2px solid var(--navy);border-radius:12px;margin-top:18px}
+#look summary{padding:12px 14px;font-weight:800;font-size:17px;cursor:pointer}
+#look>div{padding:0 14px 14px;display:grid;gap:14px}
+.opt{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.opt button[aria-pressed=true],.p9 button[aria-pressed=true]{background:var(--navy);color:#fff}
+.opt .sw{width:44px;padding:0}
+.opt .sw[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--navy)}
+.opt input{width:60px;height:44px;padding:2px;border:2px solid var(--navy);border-radius:10px;background:#fff}
+.p9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px;max-width:420px}
+.p9 button{padding:4px;font-size:15px}
+.own{display:grid;gap:8px}
+.own label,.lab{font-weight:800}
+.own textarea{width:100%;border:2px solid var(--navy);border-radius:8px;padding:8px;font-size:16px;background:#fff}
+.band{border-top:8px solid var(--navy);padding-block:26px}
+.pair{display:grid;gap:28px}
+@media(min-width:840px){.pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;margin-top:10px;font-variant-numeric:tabular-nums}
+th{text-align:start;font-size:14px;background:var(--teal);color:var(--navy);padding:7px 8px}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td:nth-child(n+2),th:nth-child(n+2){text-align:end;white-space:nowrap}
+.big3{display:flex;flex-wrap:wrap;gap:10px 30px;margin-top:10px}
+.big3 b{display:block;font-size:30px;line-height:1.1}
+ol.q{padding-inline-start:22px;margin:10px 0 0;display:grid;gap:9px}
+dialog{border:0;border-radius:16px;padding:0;width:min(520px,calc(100vw - 20px));max-height:88vh;color:var(--ink)}
+dialog::backdrop{background:#1a1035b0}
+dialog .hd{background:var(--navy);color:#fff;padding:12px 16px;display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:1}
+dialog .hd h2{flex:1}
+dialog .hd button{background:none;color:#fff;border-color:#fff}
+dialog .bd{padding:14px 16px 18px;display:grid;gap:12px}
+dialog img{width:100%;max-height:300px;object-fit:contain;background:#e9eef2;border-radius:10px}
+#toast{position:fixed;inset-inline:12px;bottom:12px;margin:auto;max-width:560px;background:var(--navy);color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;z-index:9;font-weight:700;box-shadow:0 6px 24px #0006}
+#toast p{flex:1}
+#toast button{border-color:#fff;background:#fff}
+footer{padding-bottom:90px}
+@media(max-width:560px){header{top:-60px}.bar .ctl{order:-1}.clock{font-size:32px}.miles{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:10px}.bar .ctl{width:100%}.bar .ctl button{flex:1}.spot span{font-size:13px;padding:0 3px}}
+.clock.over{color:#ff9c9c}
+.bar .tl{margin-inline-start:auto;text-align:right}
+.bar .clock{margin:0}
+.bar .tl p{font-weight:700}
+.bar .ctl{flex-wrap:wrap}
+.bar #sos{background:#c81e1e;border-color:#fff;font-weight:800}
+#big{position:fixed;inset:0;background:#120a26;z-index:20}
+#big .tv{width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0;margin:0}
+#big button{position:absolute;left:12px;bottom:12px}
+.devs{display:grid;gap:8px;margin-top:10px}
+.devs li,.devs p{font-weight:600}
+.devs ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.devs li{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.devs details{border:2px solid var(--navy);border-radius:12px;padding:0 14px}
+.devs summary{padding:12px 0;font-weight:800;cursor:pointer}
+.devs details>div{padding-bottom:14px;display:grid;gap:10px}
+.devs input{width:150px;border:2px solid var(--navy);border-radius:10px;height:48px;padding:0 10px;font:800 22px/1 Manrope,system-ui,sans-serif;letter-spacing:3px;color:var(--ink);background:#fff}
+.devs svg{width:150px;height:150px;display:block}
+#msg{max-width:560px;margin:14vh auto;padding:0 20px;display:grid;gap:14px;font-size:18px}
+@media(min-width:1360px){.cols{grid-template:"box next scr" 1fr/minmax(0,1.15fr) minmax(0,1fr) minmax(0,.95fr)}}
+@media(max-width:560px){.bar .tl{margin:0}}
+</style>
+</head>
+<body>
+<!-- game_guide.html v1.0.0 (30 Dec 2026, Keren): the game master's guide. Opens inside Control Room, on top of the booking, and uses Control Room's login and timer.
+     No answers or photos are in this file: they are loaded from the private game guide for that game. -->
+<div id="msg"><p>Opening the guide…</p></div>
+<div id="app" hidden>
+<header>
+ <div class="wrap bar"><button id="back">Back to Control Room</button><div><h1 id="gname"></h1><p id="who"></p></div>
+ <div class="tl"><div class="clock" id="clk" role="timer">0:00</div><p id="sofar"></p></div>
+ <div class="ctl"><button id="run"></button><button id="add1" title="One more minute">+1 min</button><button id="less1" title="One minute less">−1 min</button><button id="undo">Undo last click</button><button id="sos">Ask for help</button></div></div>
+ <div class="sub"><div class="wrap" id="sub"></div></div>
+</header>
+<main>
+<div class="wrap">
+ <ol class="miles" id="miles" aria-label="How far they are"></ol>
+ <div class="cols">
+  <section class="boxcol"><div class="tabs" id="tabs"></div><div class="pic" id="pic"></div>
+   <p class="key"><span><i style="border:4px solid var(--now);background:#ff9f1c50"></i>They can do this now. Click it when they do</span><span><i style="background:var(--ok)"></i>Done</span><span><i style="border:2px dashed var(--navy)"></i>Not yet</span></p>
+   <p class="lab">Look inside (only you see this)</p><div class="ins" id="ins"></div></section>
+  <section class="nextcol"><div id="next"></div><div id="items" class="sec"></div></section>
+  <section id="scr"><h2>Their screen</h2><p>This is what the players see on the screen in their room.</p><p class="seen" id="seen"></p><p class="stop" id="sbad" hidden>The last message may not have reached a screen on another device. Trying again.</p>
+   <div class="tv" id="tv"></div><div id="scrB"></div>
+   <div class="devs"><button data-win>Open their screen in a new window on this computer</button>
+    <details><summary>Use a tablet or another device as their screen</summary><div><p>1. On that device, open <b id="addr"></b></p><div id="qr" aria-hidden="true"></div><p>2. Type the 6 numbers it shows here:</p><div class="row"><input id="code" inputmode="numeric" maxlength="7" autocomplete="off" aria-label="The 6 numbers on the screen"><button class="say" data-linkit>Connect it</button></div><p id="codeM" class="stop" style="margin:0"></p><p>It stays connected for the next games too.</p></div></details>
+    <ul id="slist"></ul></div>
+   <details id="look"><summary>Change how their screen looks</summary><div id="lookB"></div></details><input type="file" id="pick" hidden></section>
+ </div>
+</div>
+<div class="wrap band pair">
+ <section id="times"></section>
+ <section><div id="qbox"><h2>Still to check</h2><ol class="q" id="qs"></ol></div>
+ <p style="margin-top:16px" id="newer" hidden><button data-load>Load a newer guide file</button><br>Nudges, pictures and styles your team has added stay as they are.</p></section>
+</div>
+</main>
+</div>
+<input type="file" id="gfile" accept=".json,application/json" hidden>
+<dialog id="dlg" aria-labelledby="dT"></dialog>
+<div id="big" hidden><div class="tv" id="btv"></div><button id="bigx">Go back</button></div>
+<div id="toast" role="status" hidden></div>
+<script>
+const BUILD_VERSION='1.0.0';
+// BtB error logger v1.0.0 — sends uncaught errors to the Supabase error_logs table (see Settings > Errors).
+// Never throws, ignores browser-extension noise, de-duplicates, and sends at most 20 per page load.
+(function(){
+  var PAGE='game_guide.html', EP='https://dcksohetvlonijtcbjwe.supabase.co/rest/v1/error_logs', KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRja3NvaGV0dmxvbmlqdGNiandlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NTQ1NzgsImV4cCI6MjA5NjQzMDU3OH0.M_oDB2e0upZUYZijNmigsmXtcKaAFx8iF-nn5FZUkzk';
+  var sent=0, seen={};
+  function clip(v,n){v=(v==null?'':String(v));return v.length>n?v.slice(0,n):v;}
+  function send(level,source,msg,stack,ctx){
+    try{
+      msg=clip(msg||'(no message)',2000);
+      if(/ResizeObserver loop|^Script error\.?$/i.test(msg))return;
+      var key=source+'|'+msg; if(seen[key]||sent>=20)return; seen[key]=1; sent++;
+      var token=KEY;
+      try{ if(typeof currentUser!=='undefined'&&currentUser&&currentUser.token)token=currentUser.token; }catch(e){}
+      var ver=null; try{ if(typeof BUILD_VERSION!=='undefined')ver=clip(BUILD_VERSION,40); }catch(e){}
+      var c={}; try{ c=ctx||{}; if(JSON.stringify(c).length>6000)c={note:'context too large'}; }catch(e){c={};}
+      var body=JSON.stringify({level:level,source:clip(source,50),message:msg,stack:stack?clip(stack,8000):null,
+        page:PAGE,url:clip(location.origin+location.pathname,500),context:c,user_agent:clip(navigator.userAgent,400),app_version:ver});
+      var post=function(tok){
+        return fetch(EP,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+tok,'Prefer':'return=minimal'},body:body,keepalive:true})
+          .then(function(r){ if(!r.ok&&tok!==KEY)return post(KEY); });
+      };
+      post(token).catch(function(){});
+    }catch(e){}
+  }
+  window.addEventListener('error',function(e){
+    try{
+      var fn=e.filename||''; if(/^(chrome|moz|safari|webkit)-extension:/.test(fn))return;
+      send('error','window.onerror',e.message,e.error&&e.error.stack,{file:fn.split('/').pop(),line:e.lineno,col:e.colno});
+    }catch(x){}
+  });
+  window.addEventListener('unhandledrejection',function(e){
+    try{ var r=e.reason; send('error','promise',(r&&r.message)||String(r),r&&r.stack); }catch(x){}
+  });
+  // For known trouble spots: btbLogError('where', err, {any:'extra info'}, 'warn')  (level optional: error / warn / info)
+  window.btbLogError=function(source,err,ctx,level){ send(level||'error',source,(err&&err.message)||String(err),err&&err.stack,ctx); };
+  // v1.1.0: also log problems the page catches itself (console.error) and failure pop-ups (alert), so failed saves show in Settings > Errors
+  try{ var ce=console.error; console.error=function(){ try{ce.apply(console,arguments)}catch(x){} try{ var a=[].slice.call(arguments), er=null, parts=[]; a.forEach(function(x){ if(x&&x.message){er=er||x;parts.push(x.message)} else if(typeof x==='string')parts.push(x) }); if(parts.length)send('error','console.error',parts.join(' '),er&&er.stack); }catch(x){} }; }catch(x){}
+  try{ var al=window.alert; window.alert=function(m){ try{ if(/could not|couldn.t|not saved|error|failed/i.test(String(m)))send('warn','alert',String(m)); }catch(x){} return al.apply(window,arguments); }; }catch(x){}
+})();
+
+</script>
+<script src="btb_qr.js"></script>
+<script src="btb_room_screen.js?v=1.0.0"></script>
+<script>
+{
+const $id=i=>document.getElementById(i);
+let B=null;try{B=window.parent!==window?window.parent.BTB_GUIDE:null}catch(e){}
+const bk=B&&B.booking();
+const {FT,SZ,CO,PO,cleanLook,okId,paint,fit,esc,f,clock}=window.BTBScreen;
+const say=(h,b='')=>{$id('msg').innerHTML=h+b;$id('msg').hidden=false;$id('app').hidden=true};
+const api=async(p,o={})=>{const r=await B.api(p,o);if(!r.ok){const e=new Error((await r.text()).slice(0,300));e.status=r.status;throw e}const t=await r.text();return t?JSON.parse(t):null};
+const rpc=(n,a)=>api('/rest/v1/rpc/'+n,{method:'POST',body:JSON.stringify(a||{})});
+const URLS={},url=id=>URLS[id]||'';
+async function sign(ids){ids=[...new Set(ids)].filter(okId);if(!ids.length)return;for(const x of await api('/storage/v1/object/sign/game-guides',{method:'POST',body:JSON.stringify({expiresIn:604800,paths:ids})})||[])if(x.signedURL)URLS[x.path]=B.base+'/storage/v1'+x.signedURL}
+const putFile=(path,blob,over)=>api('/storage/v1/object/game-guides/'+path,{method:'POST',body:blob,headers:{'Content-Type':blob.type,...(over?{'x-upsert':'true'}:{})}});
+const EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','video/webm':'webm'};
+async function upload(blob){const id=bk.game_id+'/c-'+crypto.randomUUID()+'.'+(EXT[blob.type]||'jpg');await putFile(id,blob);return id}
+let BC=null;try{BC=new BroadcastChannel('btb_room')}catch(e){}
+
+// owners, admins and managers: load a game's guide from its file (steps, nudges, answers and photos)
+async function loadFile(x){
+ let d;try{d=JSON.parse(await x.text())}catch(e){}
+ if(!d||d.btbGameGuide!==1||!d.guide||!Array.isArray(d.guide.N))return say('<h2>That isn’t a game guide file</h2><p>Choose the file that ends in game-guide.json.</p>',LOADB);
+ if(d.game_id!==bk.game_id)return say(`<h2>That guide is for another game</h2><p>The file is for ${esc(d.name)}, and this booking is for ${esc(bk.game_name)}.</p>`,LOADB);
+ try{const ph=Object.entries(d.photos||{});let n=0;
+  for(const[k,v]of ph){say(`<h2>Loading the guide…</h2><p>Photo ${++n} of ${ph.length}. Keep this page open.</p>`);const m=/^data:(image\/(?:jpeg|png));base64,(.+)$/.exec(v);if(!m||!/^[\w-]+$/.test(k))throw new Error('A photo in the file is damaged.');const a=Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0));await putFile(d.game_id+'/'+k+'.jpg',new Blob([a],{type:m[1]}),true)}
+  await rpc('game_guide_load',{p_game:d.game_id,p_name:d.name,p_guide:d.guide});location.reload()
+ }catch(e){console.error('Game guide load:',e.message);say('<h2>The guide didn’t load</h2><p>Nothing was lost. Check the internet and try again.</p>',LOADB)}}
+const LOADB='<button class="go" data-load>Choose the guide file</button> <button data-out>Back to Control Room</button>';
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('load' in b.dataset){$id('gfile').value='';$id('gfile').click()}if('out' in b.dataset)B.close()});
+$id('gfile').addEventListener('change',e=>{if(e.target.files[0])loadFile(e.target.files[0])});
+
+(async()=>{
+ if(!bk)return say('<h2>Open this from Control Room</h2><p>Open the booking there, then press Open the game guide.</p>');
+ try{
+  const g=(await api('/rest/v1/game_guides?game_id=eq.'+encodeURIComponent(bk.game_id||'-')+'&select=*'))[0];
+  const boss=(await Promise.all(['is_admin_or_manager','is_owner'].map(n=>rpc(n).catch(()=>false)))).some(x=>x===true);
+  if(!g)return say(`<h2>${esc(bk.game_name)} has no guide yet</h2>`,boss?'<p>Choose the game’s guide file to add it.</p>'+LOADB:'<p>Ask Keren or Joolz to add one.</p><button data-out>Back to Control Room</button>');
+  const run=(await api('/rest/v1/game_guide_runs?booking_id=eq.'+bk.id+'&select=state'))[0];
+  const G=g.guide,ph=[...G.SIDES.map(s=>s[0]),...G.N.map(x=>x.p).filter(Boolean)].map(x=>g.game_id+'/'+x+'.jpg');
+  await sign([...ph,...Object.values(g.pics||{}).flat(),g.look&&g.look.bg]).catch(e=>console.error('Game guide photos:',e.message));
+  $id('msg').hidden=true;$id('app').hidden=false;$id('newer').hidden=!boss;start(g,run&&run.state);
+ }catch(e){console.error('Game guide:',e.message);say('<h2>The guide couldn’t open</h2><p>Check the internet, then try again. The timer in Control Room still works.</p>','<button class="go" onclick="location.reload()">Try again</button> <button data-out>Back to Control Room</button>')}
+})();
+
+function start(row,saved){const G=row.guide,img=n=>url(row.game_id+'/'+n+'.jpg');
+const {SP,SIDES,N,GR,IT,FR,MS,AL,INS,QM}=G;
+const M=Object.fromEntries(N.map(x=>[x.id,x])),$=i=>document.getElementById(i),dlg=$('dlg');
+const mins=s=>{const m=Math.floor(s/60);return m<1?'under a minute':m+' min'};
+const blank=()=>({done:{},items:{},given:[],lv:{},side:SIDES[0][0],open:null,log:[],inn:null,ended:false,at:0,scr:{m:'',pic:null,ck:true}});
+let S=null,U=[],W={},C={},own={},P={},look=cleanLook(row.look),lk='w',pf=null,rm=false,ans={},edit=null,draft=null,hi=null,tt=0;
+const el=()=>B.elapsed();
+const push=()=>{U.push(JSON.stringify({done:S.done,items:S.items,given:S.given,lv:S.lv,ended:S.ended,log:S.log}));if(U.length>80)U.shift()};
+const undo=()=>{if(!U.length)return;const w=S.ended,gn=S.given.length;Object.assign(S,JSON.parse(U.pop()));B.clue(S.given.length-gn);if(w&&!S.ended){if(!B.running())B.toggle();S.scr.m='';sync()}toast('Undone.');draw();if(dlg.open)dlg.close()};
+const is=i=>!!S.done[i],can=x=>!is(x.id)&&x.need.every(is);
+const since=x=>Math.max(0,...x.need.map(i=>S.done[i]?.t||0));
+const words=(k,l)=>l>2?(C[k]?.[l-3]??''):W[k]?.[l]||(GR[k]||M[k]).n[l];
+const spotOf=k=>{const g=GR[k],i=g?g.ids.find(j=>!is(j))||g.ids[0]:k,x=M[i];if(x.spot===0)return null;const z=x.spot||(SIDES.find(z=>!z[2]&&SP[z[0]].s[i])||[])[0];if(!z)return null;const[a,b]=Array.isArray(z)?z:[z,i];return{side:a,sp:b}};
+const spot=k=>{const z=spotOf(k);return z&&{file:z.side+'.jpg',ar:SP[z.side].ar,r:SP[z.side].s[z.sp]}};
+function toast(h,u){const t=$('toast');t.textContent='';const p=document.createElement('p');p.textContent=h;t.append(p);if(u){const b=document.createElement('button');b.textContent='Undo';b.onclick=undo;t.append(b)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,u?9000:3000)}
+function mark(id,ok){
+ const gd=M[id].guard;if(gd&&!ok&&!gd.need.every(is))return keysAsk(id,gd);
+ edit=null;push();const t=el(),late=[];
+ const go=(i,main)=>{if(is(i))return;M[i].need.forEach(j=>go(j));S.done[i]=main?{t}:{t,late:1};if(!main)late.push(M[i].t);S.log.push(i)};
+ go(id,true);
+ for(const x of N)if(x.auto&&can(x)){S.done[x.id]={t};S.log.push(x.id);S.side=(SIDES.find(z=>!z[2]&&SP[z[0]].s[x.id])||[S.side])[0]}
+ for(const x of IT){const u=x.slice(2).find(is);if(u&&!(x[0] in S.items)&&is(x[1]))S.items[x[0]]=S.done[u].t}
+ if(M[id].go)S.side=M[id].go;
+ if(M[id].end){S.ended=true;B.end();S.scr.m='You did it! '+f(t);S.scr.pic=null;sync()}
+ S.open=null;if(dlg.open)dlg.close();draw();
+ toast((M[id].end?'Finished at ':M[id].t+' at ')+f(t)+(late.length?'. I also ticked '+late.length+' earlier step'+(late.length>1?'s':'')+' you hadn’t clicked.':''),true)}
+function keysAsk(id,gd){dlg.innerHTML=`<div class="hd"><h2 id="dT">${esc(gd.t)}</h2></div><div class="bd"><p>${esc(gd.d)}</p><button class="go big" data-force="${esc(id)}">${esc(gd.yes)}</button><button class="big" data-x>Not yet, go back</button></div>`;if(!dlg.open)dlg.showModal()}
+function unmark(id){push();delete S.done[id];S.log=S.log.filter(i=>i!==id);for(const x of N)if(x.auto&&x.need.includes(id)){delete S.done[x.id];S.log=S.log.filter(i=>i!==x.id)}if(M[id].end){S.ended=false;if(!B.running())B.toggle();S.scr.m='';sync()}dlg.close();draw();toast('Set back to not done.',true)}
+const list=()=>{const o=[],seen={};for(const x of N){if(!can(x))continue;if(x.g){if(!seen[x.g]){seen[x.g]=1;const g=GR[x.g];o.push({k:x.g,t:g.t,w:g.w,g,left:g.ids.filter(i=>!is(i)),at:since(x)})}}else o.push({k:x.id,t:x.t,w:x.w,g:x,at:since(x)})}return o};
+function body(k){const g=GR[k]||M[k],mine=C[k]||[],l=Math.min(S.lv[k]??0,2+mine.length),n=S.given.filter(x=>x.k===k).length,e=edit===k+l;
+ return `<p>${esc(g.d)}</p>${g.pre?`<img src="${img(g.p)}" alt="${esc(g.t)}">`:''}${g.x?`<p class="stop" style="margin:0">${esc(g.x)}</p>`:''}
+ <div class="nud"><p class="lab">Next nudge</p><div class="lv" role="group" aria-label="Which nudge">${['Gentle','Clearer','Nearly there',...mine.map((x,i)=>'My own '+(i+1))].map((x,i)=>`<button data-lv="${k}:${i}" aria-pressed="${i===l}">${x}${S.given.some(y=>y.k===k&&y.l===i+1)?' ✓':''}</button>`).join('')}</div>
+ ${e?`<textarea class="ed" rows="4" aria-label="Nudge words">${esc(draft??words(k,l))}</textarea><div class="row"><button class="say" data-sv="${k}:${l}">Save these words</button><button data-cx>Cancel</button></div>`:`<q>${esc(words(k,l))}</q><div class="row"><button class="say" data-sc="${k}:${l}">Send to their screen</button><button data-gv="${k}:${l}">I said it out loud</button></div><div class="row"><button class="txt" data-ed="${k}:${l}">Edit this nudge</button>${l>2?`<button class="txt" data-dm="${k}:${l}">Remove this one</button>`:''}</div>`}
+ <div class="own"><label>Type your own nudge<textarea data-own="${k}" rows="2">${esc(own[k]||'')}</textarea></label><div class="row"><button class="say" data-os="${k}">Send mine to their screen</button><button data-ok="${k}">Send it and keep it for next time</button></div></div>
+ <div class="own"><p class="lab">Picture clues</p>${thumbs(k,l)}<div class="row">${spot(k)?`<button data-wh="${k}">Show them where to look</button>`:''}<button data-add="${k}">Add a picture</button></div></div>
+ ${n?`<p>${n} nudge${n>1?'s':''} given for this so far.</p>`:''}</div>
+ <div class="row"><button data-an="${k}" aria-expanded="${!!ans[k]}">${ans[k]?'Hide the answer':'Show the answer (only you see it)'}</button>${ans[k]?`<span class="ans">${esc(g.a)}</span>`:''}</div>
+ ${g.q?`<p class="ask"><b>Please check:</b> ${esc(g.q)}</p>`:''}`}
+const thumbs=(k,l)=>(P[k]||[]).length?`<div class="thumbs">${P[k].map((id,i)=>`<div><img src="${esc(url(id))}" alt="Picture ${i+1}"><button class="say" data-ps="${k}:${i}">Send this picture</button>${l==null?'':`<button data-pw="${k}:${i}:${l}">Send it with the nudge above</button>`}<button class="txt" data-pd="${k}:${i}">Take it off this list</button></div>`).join('')}</div>`:'';
+function draw(){save();
+ const t=el(),L=list();
+ $('run').textContent=S.ended?'Finished':B.running()?'Pause the timer':t?'Restart the timer':'Start the timer';$('run').disabled=S.ended;$('undo').disabled=!U.length;
+ let nx=0;$('miles').innerHTML=MS.map(([i,n])=>{const d=S.done[i],c=d?'d':nx++?'':'n';return `<li class="${c}">${n}<span>${d?f(d.t):c?'next':''}</span></li>`}).join('');
+ const cnt=k=>new Set(Object.keys(SP[k].s).map(i=>AL[i]||i).filter(i=>can(M[i]))).size;
+ $('tabs').innerHTML=SIDES.filter(s=>!s[2]||is(s[2])).map(([k,n])=>`<button data-side="${k}" aria-pressed="${!S.inn&&S.side===k}">${n}${cnt(k)?`<b aria-label="${cnt(k)} to do">${cnt(k)}</b>`:''}</button>`).join('');
+ $('ins').innerHTML=INS.map(([i,n])=>`<button data-in="${i}" class="${is(i)?'d':''}" aria-pressed="${S.inn===i}">${is(i)?'✓ ':''}${esc(n)}</button>`).join('');
+ const v=SP[S.side],nm=SIDES.find(s=>s[0]===S.side)[1];
+ $('pic').innerHTML=`<img src="${img(S.side)}" width="${v.ar[0]}" height="${v.ar[1]}" alt="${esc(nm)}">`+Object.entries(v.s).sort((a,b)=>b[1][2]*b[1][3]-a[1][2]*a[1][3]).map(([sid,r])=>{const x=M[AL[sid]||sid],c=is(x.id)?'d':can(x)?'n':'',lb=x.s3?.[sid]||x.s2?.[S.side]||x.s;return `<button class="spot ${c} ${hi&&(hi===x.id||hi===x.g)?'hi':''}" data-n="${x.id}" style="left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%" title="${esc(c==='d'?'Done: '+x.t:c?x.b:'Not yet: '+x.t)}" aria-label="${esc(c==='d'?'Done: '+x.t:c?x.b:'Not yet: '+x.t)}">${c?`<span>${c==='d'?'✓ ':''}${esc(lb)}${c==='d'&&INS.some(z=>z[0]===x.id)&&!x.small?': look inside':''}</span>`:''}</button>`}).join('');
+ $('pic').className='pic'+(S.inn?' inn':'');
+ if(S.inn){const[i,n,fx]=INS.find(x=>x[0]===S.inn),its=IT.filter(x=>x[1]===i);
+  $('pic').innerHTML=`<img src="${img(M[i].p)}" alt="Inside: ${esc(n)}"><div><h3>Inside: ${esc(n)}</h3>${is(i)?'':'<p class="ask">They haven’t opened this yet.</p>'}${fx?`<p><b>Stays there:</b> ${esc(fx)}.</p>`:''}${its.length?is(i)?`<p><b>They take out:</b> click each one when they find it.</p><div class="items" style="margin:0">${its.map(x=>`<button data-it="${esc(x[0])}" aria-pressed="${x[0] in S.items}"><i class="tk">${x[0] in S.items?'✓':'○'}</i>${esc(x[0])}</button>`).join('')}</div>`:`<p><b>They take out:</b> ${esc(its.map(x=>x[0]).join(', '))}.</p>`:''}<div class="row"><button class="say" data-inx>Back to the outside of the box</button></div></div>`}
+ if(!L.some(x=>x.k===S.open)&&S.open!=='')S.open=L[0]?.k??null;
+ $('next').innerHTML=S.ended?`<h2>They did it in ${f(endT())}</h2><p>The times are below.</p>`:`<h2>What they can do now</h2>${(G.warn||[]).filter(w=>is(w.after)&&!w.until.every(is)).map(w=>`<p class="stop">${esc(w.t)}</p>`).join('')}`+L.map(x=>`<article class="step ${x.k===S.open?'open':''}"><button data-op="${x.k}" aria-expanded="${x.k===S.open}"><span>${esc(x.g.h||x.t)}${x.left&&x.left.length<3?` (${3-x.left.length} of 3 done)`:''}<small>${esc(x.w)}. Open to them for <time data-at="${x.at}">${mins(t-x.at)}</time></small></span><em aria-hidden="true">${x.k===S.open?'−':'+'}</em></button>${x.k===S.open?`<div class="in">${body(x.k)}${x.left?`<div class="row">${x.left.map(i=>`<button class="go" data-mk="${i}">${esc(M[i].b)}</button>`).join('')}</div>`:`<button class="go big" data-mk="${x.k}">${esc(x.g.b)}</button>`}<button class="txt" data-sh="${x.k}">Show where it is on the box</button></div>`:''}</article>`).join('');
+ const I=IT.filter(x=>is(x[1])&&!x.slice(2).every(is));
+ $('items').innerHTML=I.length?`<h2>Items they should have</h2><p>Click each one when they find it. It turns green.</p>${N.filter(n=>I.some(x=>x[1]===n.id)).map(n=>`<p class="from">${esc(FR[n.id]||n.t)}</p><div class="items">${I.filter(x=>x[1]===n.id).map(x=>`<button data-it="${esc(x[0])}" aria-pressed="${x[0] in S.items}"><i class="tk">${x[0] in S.items?'✓':'○'}</i>${esc(x[0])}</button>`).join('')}</div>`).join('')}`:'';
+ const seq=[...S.log].filter(is).map((i,n)=>[i,S.done[i],n]).sort((a,b)=>a[1].t-b[1].t||a[2]-b[2]);let p=0;
+ $('times').innerHTML=`<h2>Times for this game</h2><div class="big3"><span><b id="tt">${f(t)}</b>${S.ended?'to finish':'so far'}</span><span><b>${seq.length} of ${N.length}</b>steps done</span><span><b>${S.given.length}</b>nudge${S.given.length===1?'':'s'} given</span></div>`+(seq.length?`<table><thead><tr><th>Step</th><th>At</th><th>Since the last</th></tr></thead><tbody>${seq.map(([i,d])=>{const g=d.t-p;p=d.t;const c=S.given.filter(x=>x.k===i||(M[i].g===x.k&&i===GR[x.k].ids.filter(is).at(-1))).length;return `<tr><td>${esc(M[i].t)}${c?` (${c} nudge${c>1?'s':''})`:''}</td><td>${f(d.t)}</td><td>${d.late?'not timed':f(g)}</td></tr>`}).join('')}</tbody></table>`:'<p>Each step shows here with its time as you click it.</p>');
+ drawScr();tick()}
+const scrNow=()=>({m:S.scr.m,pic:S.scr.pic?S.scr.pic.file?{url:img(S.scr.pic.file.replace('.jpg','')),ar:S.scr.pic.ar,r:S.scr.pic.r}:{url:url(S.scr.pic.id)}:null,ck:S.scr.ck,look,bg:look.bg?url(look.bg):'',dur:B.dur()});
+const paintMe=t=>paint($('tv'),scrNow(),clock(look,t,B.dur()));
+function drawScr(){paintMe(el());const a=C.all||[];
+ $('scrB').innerHTML=`<div class="row"><button data-clr ${S.scr.m||S.scr.pic?'':'disabled'}>Clear the message</button><button data-ck>${S.scr.ck?'Hide the timer from them':'Show them the timer'}</button><button data-full>See it full size</button></div>
+ <p class="lab" style="margin-top:14px">Quick messages</p><div class="items">${QM.map((q,i)=>`<button data-qm="${i}">${esc(q)}</button>`).join('')}${a.map((q,i)=>`<button data-qa="${i}">${rm?'Remove: ':''}${esc(q)}</button>`).join('')}</div>${a.length?`<button class="txt" data-rm>${rm?'Finished removing':'Remove a saved message'}</button>`:''}
+ <div class="own" style="margin-top:14px"><label>Type any message<textarea data-own="all" rows="2">${esc(own.all||'')}</textarea></label><div class="row"><button class="say" data-os="all">Send mine to their screen</button><button data-ok="all">Send it and keep it for next time</button></div></div>
+ <div class="own" style="margin-top:14px"><p class="lab">Other pictures</p>${thumbs('all')}<div class="row"><button data-add="all">Add a picture</button></div></div>`}
+function drawLook(){const o=look[lk],b=(a,v,on,x,c='')=>`<button data-lk="${a}" data-v="${esc(v)}" aria-pressed="${on}" ${c}>${esc(x)}</button>`;
+ $('lookB').innerHTML=`<div><p class="lab">Background, stays on all the time</p><div class="row" style="margin-top:6px"><button data-add="bg">${look.bg?'Change the background':'Choose a picture or video'}</button>${look.bg?'<button data-nobg>Take the background off</button>':''}</div><p style="margin-top:6px">The background and these styles are kept for every ${esc(row.name)} game. Videos need to be MP4 or WebM, up to 32 MB. They loop with no sound.</p></div>
+ <div class="opt" role="group" aria-label="What to change">${b('tab','w',lk==='w','Change the words')}${b('tab','t',lk==='t','Change the timer')}</div>
+ <div><p class="lab">Font</p><div class="opt">${Object.entries(FT).map(([k,[n,c]])=>b('f',k,o.f===k,n,`style="font-family:${esc(c)}"`)).join('')}</div></div>
+ <div><p class="lab">Size</p><div class="opt">${SZ[lk].map(([n],i)=>b('s',i,o.s===i,n)).join('')}</div></div>
+ <div><p class="lab">Colour</p><div class="opt">${CO.map(([n,c])=>`<button class="sw" data-lk="c" data-v="${c}" aria-pressed="${o.c===c}" aria-label="${n}" title="${n}" style="background:${c}"></button>`).join('')}<label>Any colour <input type="color" id="anyc" value="${o.c}"></label></div></div>
+ <div><p class="lab">Position</p><div class="p9">${PO.map((n,i)=>b('p',i,o.p===i,n)).join('')}</div></div>
+ <div><p class="lab">Panel behind ${lk==='w'?'the words':'the timer'}</p><div class="opt">${b('b','none',o.b==='none','None')}${b('b','dark',o.b==='dark','Dark')}${b('b','lite',o.b==='lite','Light')}</div></div>${lk==='t'?`<div><p class="lab">The players’ timer</p><div class="opt">${b('up','',!o.up,'Counts down')}${b('up','1',o.up,'Counts up')}</div></div>`:''}`}
+function setLook(){drawLook();paintMe(el());clearTimeout(setLook.t);setLook.t=setTimeout(()=>{part('look','',look);sync()},400)}
+const keepPics=k=>part('pics',k,P[k]||[]);
+const shrink=async x=>{if(!/^image\/(jpeg|png|webp)$/.test(x.type)||x.size<1.5e6)return x;try{const b=await createImageBitmap(x),q=Math.min(1,1920/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*q;c.height=b.height*q;c.getContext('2d').drawImage(b,0,0,c.width,c.height);const n=await new Promise(z=>c.toBlob(z,x.type,.88));return n&&n.size<x.size?n:x}catch(e){return x}};
+async function addFile(x,k){const vid=x.type.startsWith('video/');
+ if(k==='bg'?!/^(image\/(jpeg|png|gif|webp|svg\+xml)|video\/(mp4|webm))$/.test(x.type):!/^image\/(jpeg|png|gif|webp|svg\+xml)$/.test(x.type))return toast(k==='bg'?'That kind of file won’t work. Use a JPG or PNG picture, or an MP4 video.':'That kind of file won’t work. Use a JPG or PNG picture.');
+ toast('Adding '+x.name+'…');try{const id=await upload(await shrink(x));await sign([id]);if(k==='bg'){look.bg=id;look.vid=vid;if(look.w.b==='none')look.w.b='dark';if(look.t.b==='none')look.t.b='dark';setLook();toast('Background added.')}else{P[k]=[...(P[k]||[]),id];keepPics(k);re();toast('Picture added. It’s kept for next time.')}}catch(e){toast(x.size>33554432||e?.status===413?'That file is too big. The limit is 32 MB.':'That didn’t upload. '+'Please try again.')}}
+function send(m,pic=null){S.scr.m=m;S.scr.pic=pic;sync();draw()}
+// what goes to the players' screen: straight to a window on this computer, and through the database to any other device
+let sending=false,more=false,tryT=0;
+async function sync(){const st=scrNow();BC?.postMessage({game:row.game_id,booking:bk.id,state:st});if(sending){more=true;return}sending=true;do{more=false;try{await rpc('room_screen_send',{p_game:row.game_id,p_booking:bk.id,p_state:scrNow()});sendBad=false}catch(e){sendBad=true}}while(more);sending=false;linkDraw();clearTimeout(tryT);if(sendBad)tryT=setTimeout(sync,8000)}
+let sendBad=false,lastDur=0;
+function tick(){const t=el(),left=B.dur()*60-t;paintMe(t);$('clk').textContent=(left<0?'-':'')+f(Math.abs(left));$('clk').className='clock'+(left<0?' over':'');$('sofar').textContent=S.ended?'Finished in '+f(endT()):f(t)+' played';BC?.postMessage({game:row.game_id,booking:bk.id,sec:t,run:B.running()});if($('tt'))$('tt').textContent=f(t);document.querySelectorAll('[data-at]').forEach(e=>e.textContent=mins(t-e.dataset.at));
+ const last=Math.max(0,...Object.values(S.done).map(d=>d.t)),g=t-last;
+ $('sub').innerHTML=S.ended?`<span>Finished in ${f(endT())}</span><span>${S.given.length} nudges given</span>`:`<span class="${g>480?'slow':''}">Last step ${mins(g)} ago</span><span>${S.given.length} nudge${S.given.length===1?'':'s'} given</span>${G.usual?`<span>${esc(G.usual)}</span>`:''}<span class="${saveBad?'slow':''}">${saveBad?'Not saved yet, trying again':''}</span>`}
+function sheet(id){const x=M[id],d=S.done[id],k=x.g||id;
+ dlg.innerHTML=`<div class="hd"><h2 id="dT">${esc(x.t)}</h2><button data-x>Close</button></div><div class="bd">${d?`<div class="row"><b>Done at ${f(d.t)}</b><button data-tm="${id}:-60">1 min earlier</button><button data-tm="${id}:60">1 min later</button></div>`:can(x)?`<button class="go big" data-mk="${id}">${esc(x.b)}</button>`:`<p><b>Not yet.</b> First they need: ${esc(x.need.filter(i=>!is(i)).map(i=>M[i].t).join(', '))}.</p>`}
+ ${d&&x.p?`<img src="${img(x.p)}" alt="Inside: ${esc(x.t)}">`:''}${d&&IT.some(i=>i[1]===id)?`<div><h3>Found here</h3><div class="items">${IT.filter(i=>i[1]===id).map(i=>`<button data-it="${esc(i[0])}" aria-pressed="${i[0] in S.items}">${i[0] in S.items?'✓ ':''}${esc(i[0])}</button>`).join('')}</div></div>`:''}
+ ${d?`<button data-un="${id}">Undo this, it isn’t done yet</button>`:body(k)+(can(x)?'':`<button data-mk="${id}">Click if this is already done (ticks the steps before it too)</button>`)}</div>`;dlg.dataset.id=id;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+const re=()=>{draw();if(dlg.open&&dlg.dataset.id){const y=dlg.scrollTop;sheet(dlg.dataset.id);dlg.scrollTop=y}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target===dlg)dlg.close();return}const D=b.dataset,two=s=>s.split(':');
+ if(D.side){S.inn=null;S.side=D.side;hi=null;draw()}
+ else if(D.n)sheet(D.n);
+ else if(D.op){edit=null;S.open=S.open===D.op?'':D.op;draw()}
+ else if(D.mk)mark(D.mk);
+ else if(D.force)mark(D.force,true);
+ else if(D.un)unmark(D.un);
+ else if('x' in D){edit=null;dlg.close();draw()}
+ else if(D.lv){const[k,l]=two(D.lv);edit=null;S.lv[k]=+l;re()}
+ else if(D.gv||D.sc){const[k,l]=two(D.gv||D.sc),m=words(k,+l);push();give({k,l:+l+1,t:el()});if(+l<2)S.lv[k]=+l+1;if(D.sc)send(m);re();toast((D.sc?'On their screen now. ':'')+'Nudge noted at '+f(el())+'.',true)}
+ else if(D.os||D.ok){const k=D.os||D.ok,m=(own[k]||'').trim();if(!m){toast('Type your message in the box first.');return}push();if(D.ok){C[k]=[...(C[k]||[]),m];keepMine(k)}if(k!=='all')give({k,l:D.ok?C[k].length+3:0,t:el()});own[k]='';send(m);re();toast('On their screen now.'+(D.ok?' Kept for next time.':''))}
+ else if(D.dm){const[k,l]=two(D.dm);C[k]=C[k].filter((x,i)=>i!==+l-3);S.lv[k]=0;keepMine(k);re();toast('Removed.')}
+ else if(D.qm){send(QM[+D.qm])}
+ else if(D.qa){if(rm){C.all=C.all.filter((x,i)=>i!==+D.qa);if(!C.all.length)rm=false;keepMine('all');draw()}else send(C.all[+D.qa])}
+ else if(D.in){S.inn=S.inn===D.in?null:D.in;draw()}
+ else if('inx' in D){S.inn=null;draw()}
+ else if(D.lk){if(D.lk==='tab'){lk=D.v;drawLook()}else{look[lk][D.lk]=D.lk==='s'||D.lk==='p'?+D.v:D.lk==='up'?!!D.v:D.v;setLook()}}
+ else if('nobg' in D){look.bg='';look.vid=false;setLook()}
+ else if(D.add){pf=D.add;$('pick').accept=pf==='bg'?'image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm':'image/jpeg,image/png,image/webp,image/gif';$('pick').value='';$('pick').click()}
+ else if(D.wh){const k=D.wh;push();give({k,l:0,t:el()});send('Have a look here',spot(k));re();toast('On their screen now. Nudge noted at '+f(el())+'.',true)}
+ else if(D.ps||D.pw){const[k,i,l]=two(D.ps||D.pw);if(k!=='all'){push();give({k,l:l?+l+1:0,t:el()})}send(l?words(k,+l):'',{id:P[k][+i]});re();toast('On their screen now.')}
+ else if(D.pd){const[k,i]=two(D.pd);P[k]=P[k].filter((x,j)=>j!==+i);keepPics(k);re();toast('Taken off the list.')}
+ else if('rm' in D){rm=!rm;draw()}
+ else if('clr' in D)send('');
+ else if('ck' in D){S.scr.ck=!S.scr.ck;sync();draw()}
+ else if('full' in D){$('big').hidden=false;paint($('btv'),scrNow(),clock(look,el(),B.dur()))}
+ else if(b.id==='bigx')$('big').hidden=true;
+ else if('win' in D){const w=open('room_screen.html?game='+encodeURIComponent(row.game_id),'btbRoom_'+row.game_id,'popup,width=1280,height=720');toast(w?'Drag that window onto their screen, then press Fill the whole screen in it.':'The browser blocked the new window. Allow pop-ups for this site and try again.');}
+ else if('linkit' in D)linkCode();
+ else if(D.offscr)takeOff(D.offscr);
+ else if(b.id==='back')B.close();
+ else if(b.id==='sos'){b.disabled=true;B.help().then(ok=>{toast(ok?'Help is on its way: the team has been told.':'The call for help didn’t go through. Please phone or shout.');b.disabled=false})}
+ else if(b.id==='add1'||b.id==='less1'){B.plus(b.id==='add1'?1:-1);draw()}
+ else if(D.an){ans[D.an]=!ans[D.an];re()}
+ else if(D.ed){edit=two(D.ed).join('');draft=null;re();(dlg.open?dlg:$('next')).querySelector('.ed')?.focus()}
+ else if('cx' in D){edit=null;re()}
+ else if(D.sv){const[k,l]=two(D.sv),v=b.closest('.nud').querySelector('.ed').value.trim();edit=null;if(+l>2){if(v)C[k][+l-3]=v;re();keepMine(k)}else{const w=[0,1,2].map(i=>words(k,i));if(v)w[+l]=v;W[k]=w;re();part('words',k,w)}}
+ else if(D.it){push();if(D.it in S.items)delete S.items[D.it];else S.items[D.it]=el();re()}
+ else if(D.tm){const[k,s]=two(D.tm);push();S.done[k]={t:Math.min(el(),Math.max(0,S.done[k].t+ +s))};re()}
+ else if(D.sh){const k=D.sh,g=GR[k],i=g?g.ids.find(j=>!is(j)):k,x=M[i];if(x.show){S.side=x.show[0];hi=x.show[1]}else{S.side=(SIDES.find(z=>(!z[2]||is(z[2]))&&SP[z[0]].s[i])||[S.side])[0];hi=k}S.inn=null;draw();$('tabs').scrollIntoView({block:'center'})}
+ else if(b.id==='run'){B.toggle();sync();draw()}
+ else if(b.id==='undo')undo();
+});
+$('pick').addEventListener('change',e=>{const x=e.target.files[0];if(x&&pf)addFile(x,pf)});
+document.addEventListener('change',e=>{if(e.target.id==='anyc'){look[lk].c=e.target.value;setLook()}});
+document.addEventListener('input',e=>{if(e.target.matches('.ed'))draft=e.target.value;if(e.target.dataset.own)own[e.target.dataset.own]=e.target.value});
+dlg.addEventListener('close',()=>{delete dlg.dataset.id;edit=null;draw()});
+const keepMine=k=>part('own',k,C[k]||[]);
+$('qs').innerHTML=[...N.filter(x=>x.q),...Object.values(GR)].filter(x=>x.q).map(x=>`<li><b>${esc(x.t)}:</b> ${esc(x.q)}</li>`).join('');$('qbox').hidden=!$('qs').innerHTML;
+// ---- saving: on this device at once, and in the database a moment later. Tries again if the internet drops.
+const LK='btb_guide_'+bk.id,SHARED=['done','items','given','lv','log','ended','scr'];
+const shared=()=>Object.fromEntries(SHARED.map(k=>[k,S[k]]));
+let lastJ='',saveBad=false,dirty=false,saveT=0,putting=false;
+function save(){const j=JSON.stringify(shared());if(j===lastJ)return;lastJ=j;S.at=Date.now();dirty=true;try{localStorage.setItem(LK,JSON.stringify({...shared(),at:S.at}))}catch(e){}clearTimeout(saveT);saveT=setTimeout(put,500)}
+async function put(){if(putting||!dirty)return;putting=true;dirty=false;try{await api('/rest/v1/game_guide_runs?on_conflict=booking_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({booking_id:bk.id,game_id:row.game_id,state:{...shared(),at:S.at},updated_at:new Date().toISOString()})});saveBad=false}catch(e){dirty=true;saveBad=true;console.warn('Game guide save:',e.message)}putting=false;if(dirty){clearTimeout(saveT);saveT=setTimeout(put,saveBad?5000:300)}}
+addEventListener('pagehide',()=>{if(dirty)put()});
+async function part(p,k,v){try{await rpc('game_guide_save',{p_game:row.game_id,p_part:p,p_key:k,p_value:v})}catch(e){console.warn('Game guide:',e.message);toast('That didn’t save for next time. Check the internet and try again.')}}
+function give(o){S.given.push(o);B.clue(1)}
+const endT=()=>{const x=N.find(n=>n.end);return S.done[x&&x.id]?.t??el()};
+const take=d=>{if(!d||!d.done||!Array.isArray(d.log))return false;for(const k of SHARED)if(k in d)S[k]=d[k];for(const k in S.done)if(!M[k])delete S.done[k];S.log=S.log.filter(k=>M[k]);S.at=+d.at||0;lastJ=JSON.stringify(shared());return true};
+// ---- players' screens
+let screens=[],hereAt=0,codeMsg='';
+const link=async(c,quiet)=>{try{const ok=await rpc('room_screen_link',{p_code:c,p_game:row.game_id});if(!quiet){codeMsg=ok?'':'That code didn’t match. Check the number on the screen.';if(ok){$('code').value='';toast('Screen connected.')}}if(ok)sync();await look4()}catch(e){if(!quiet)codeMsg='Couldn’t connect. Check the internet and try again.';linkDraw()}};
+const linkCode=()=>{const c=$('code').value.replace(/\D/g,'');if(c.length!==6){codeMsg='The code has 6 numbers.';return linkDraw()}link(c)};
+async function takeOff(id){try{await rpc('room_screen_unlink',{p_id:id});toast('Screen disconnected.')}catch(e){toast('That didn’t work. Please try again.')}look4()}
+async function look4(){try{screens=await rpc('room_screen_list',{p_game:row.game_id})||[]}catch(e){}linkDraw()}
+function linkDraw(){const on=screens.filter(s=>s.on).length,here=Date.now()-hereAt<6000,n=Math.max(on,here?1:0);
+ $('seen').className='seen'+(n?' on':'');$('seen').textContent=n?(n>1?`✓ ${n} players’ screens are connected`:'✓ A players’ screen is connected'):'No players’ screen is connected yet';
+ $('sbad').hidden=!sendBad;
+ $('slist').innerHTML=screens.map((s,i)=>`<li>${s.on?'✓':'○'} Screen ${i+1}${s.on?'':': not open right now'} <button class="txt" data-offscr="${esc(s.id)}">Disconnect it</button></li>`).join('');
+ $('codeM').textContent=codeMsg}
+if(BC)BC.onmessage=e=>{const d=e.data||{};if(d.hello&&d.game===row.game_id){const was=Date.now()-hereAt<6000;hereAt=Date.now();if(/^\d{6}$/.test(d.code||''))link(d.code,true);if(!was)sync();linkDraw()}};
+{const u=location.origin+location.pathname.replace(/[^/]*$/,'room_screen.html');$('addr').textContent=u.replace(/^https?:\/\/(www\.)?/,'');try{const q=qrcode(0,'M');q.addData(u);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}}
+// ---- open
+for(const[k,v]of Object.entries(row.words||{}))if((GR[k]||M[k])&&Array.isArray(v))W[k]=v.map(String);
+for(const[k,v]of Object.entries(row.own||{}))if((k==='all'||GR[k]||M[k])&&Array.isArray(v))C[k]=v.map(String);
+for(const[k,v]of Object.entries(row.pics||{}))if((k==='all'||GR[k]||M[k])&&Array.isArray(v))P[k]=v.filter(okId);
+S=blank();let mine=null;try{mine=JSON.parse(localStorage.getItem(LK))}catch(e){}
+const mineNewer=mine&&(+mine.at||0)>(+(saved||{}).at||0);
+take(mineNewer?mine:saved);if(mineNewer){dirty=true;put()}lastJ=JSON.stringify(shared());
+B.cluesAtLeast(S.given.length);
+$('gname').textContent=row.name;$('who').textContent=B.who();
+addEventListener('resize',()=>fit($('tv')));document.fonts?.addEventListener?.('loadingdone',()=>fit($('tv')));
+drawLook();draw();look4();setInterval(tick,1000);
+// the last game's message is cleared off the screen when a different game's guide opens; this game's own message is sent again
+// (only for a game that's on today, so looking back at an old game never changes the screen)
+if(B.live())sync();
+// a phone and a computer can both have this game open: pick up what the other one did
+setInterval(async()=>{look4();await B.refresh();if(dirty||putting)return;try{const x=(await api('/rest/v1/game_guide_runs?booking_id=eq.'+bk.id+'&select=state'))[0];if(x&&!dirty&&(+x.state.at||0)>(S.at||0)){const n=S.given.length;take(x.state);B.clue(S.given.length-n);if(!edit&&!document.activeElement?.matches?.('textarea,input'))re()}}catch(e){}},6000);
+}
+}
+</script>
+</body>
+</html>
