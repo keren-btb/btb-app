@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Game guide: reset list on its own (31 Dec 2026)
+game_guide 1.1.2, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: when resetting, nothing is needed from the teal bar upwards, except a small back button. Those parts are hidden only while the reset list is open.
+
 ## Front desk on a phone (31 Dec 2026)
 front_desk 1.18.1, help.html, manuals/technical-guide.md
 - Keren: it annoys her when testing on her phone. Under 700px wide the top bar, yellow notice, games, tiles and pop-ups wrap to fit. Tablets and computers are the same.

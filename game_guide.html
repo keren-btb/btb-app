@@ -150,14 +150,14 @@ footer{padding-bottom:90px}
 @media(max-width:560px){.bar>div:nth-child(2){order:1;width:100%}.bar .ctl{order:2;width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#back{order:3}.bar .tl{order:4}
 .bar .ctl button{grid-column:span 2;min-width:0;min-height:46px;padding:5px 6px;font-size:16px;line-height:1.2;text-align:center}.bar #run,.bar #undo{grid-column:span 3}.bar #undo{order:1}.bar #run{order:0}.bar #add1,.bar #less1,.bar #sos{order:2}.bar #rst{order:3;grid-column:1/-1}.lg{display:none}}
 main.rv>:not(#reset){display:none}
-.rsg{display:grid;gap:14px;padding-block:12px 24px}.rsg .step{margin:0}.rsg .step h3{margin:0;padding:12px 14px;background:var(--now);color:var(--navy);font-size:20px}
+.rb{position:sticky;top:8px;z-index:3;margin-top:8px;padding:4px 12px;font-size:15px}.rsg{display:grid;gap:14px;padding-block:12px 24px}.rsg .step{margin:0}.rsg .step h3{margin:0;padding:12px 14px;background:var(--now);color:var(--navy);font-size:20px}
 .rsg .step.ok{border-color:var(--ok)}.rsg .step.ok h3{background:var(--ok);color:#fff}
 .rsg .in>div{display:grid;gap:10px;align-content:start}.rsg img{width:100%;height:auto;border-radius:10px}.rsg ul{margin:0;padding-left:22px;display:grid;gap:8px;font-size:18px}
 @media(min-width:760px){.rsg .in{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
 </style>
 </head>
 <body>
-<!-- game_guide.html v1.1.1 (31 Dec 2026: the top buttons fit on a phone) | v1.1.0 (31 Dec 2026: Reset the box after the game, a picture list kept in the private guide) | v1.0.1 (31 Dec 2026: Quick messages says they go straight to the players' screen, and your own nudges show their words on the button) | v1.0.0 (30 Dec 2026, Keren): the game master's guide. Opens inside Control Room, on top of the booking, and uses Control Room's login and timer.
+<!-- game_guide.html v1.1.2 (31 Dec 2026: the reset list hides the timer, buttons and teal bar, with a small Back button) | v1.1.1 (31 Dec 2026: the top buttons fit on a phone) | v1.1.0 (31 Dec 2026: Reset the box after the game, a picture list kept in the private guide) | v1.0.1 (31 Dec 2026: Quick messages says they go straight to the players' screen, and your own nudges show their words on the button) | v1.0.0 (30 Dec 2026, Keren): the game master's guide. Opens inside Control Room, on top of the booking, and uses Control Room's login and timer.
      No answers or photos are in this file: they are loaded from the private game guide for that game. -->
 <div id="msg"><p>Opening the guide…</p></div>
 <div id="app" hidden>
@@ -196,7 +196,7 @@ main.rv>:not(#reset){display:none}
 <div id="big" hidden><div class="tv" id="btv"></div><button id="bigx">Go back</button></div>
 <div id="toast" role="status" hidden></div>
 <script>
-const BUILD_VERSION='1.1.1';
+const BUILD_VERSION='1.1.2';
 // BtB error logger v1.0.0 — sends uncaught errors to the Supabase error_logs table (see Settings > Errors).
 // Never throws, ignores browser-extension noise, de-duplicates, and sends at most 20 per page load.
 (function(){
@@ -324,8 +324,8 @@ const thumbs=(k,l)=>(P[k]||[]).length?`<div class="thumbs">${P[k].map((id,i)=>`<
 // the reset list: G.R={w:warning,s:[[title,photo,[what to do],[what still needs checking]]]}. Nothing moves when it's clicked, it only changes colour
 let rv=false;
 function drawR(){const R=G.R;$('rst').hidden=!R;if(!R)return;const n=R.s.filter((x,i)=>S.rs[i]).length;
- $('rst').textContent=rv?'Back to the game':'Reset the box after the game';$('reset').hidden=!rv;document.querySelector('main').classList.toggle('rv',rv);if(!rv)return;
- $('reset').innerHTML=`<h2>Reset the box: ${n} of ${R.s.length} done</h2><p>Orange still needs doing. Green is done.</p><p class="stop">${esc(R.w)}</p><div class="rsg">`+R.s.map(([t,p,l,c],i)=>`<article class="step ${S.rs[i]?'ok':''}"><h3>${S.rs[i]?'✓ ':''}${i+1}. ${esc(t)}</h3><div class="in"><img src="${img(p)}" alt="${esc(t)}"><div><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${c.map(x=>`<p class="ask"><b>Please check:</b> ${esc(x)}</p>`).join('')}<div class="row"><button class="${S.rs[i]?'':'say'}" data-rs="${i}">${S.rs[i]?'Undo, this isn’t done yet':'Click when this is done'}</button></div></div></div></article>`).join('')+'</div>'}
+ document.querySelector('header').hidden=rv;$('reset').hidden=!rv;document.querySelector('main').classList.toggle('rv',rv);if(!rv)return;
+ $('reset').innerHTML=`<button class="rb" data-rb>← Back</button><h2>Reset the box: ${n} of ${R.s.length} done</h2><p>Orange still needs doing. Green is done.</p><p class="stop">${esc(R.w)}</p><div class="rsg">`+R.s.map(([t,p,l,c],i)=>`<article class="step ${S.rs[i]?'ok':''}"><h3>${S.rs[i]?'✓ ':''}${i+1}. ${esc(t)}</h3><div class="in"><img src="${img(p)}" alt="${esc(t)}"><div><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${c.map(x=>`<p class="ask"><b>Please check:</b> ${esc(x)}</p>`).join('')}<div class="row"><button class="${S.rs[i]?'':'say'}" data-rs="${i}">${S.rs[i]?'Undo, this isn’t done yet':'Click when this is done'}</button></div></div></div></article>`).join('')+'</div>'}
 function draw(){drawR();save();
  const t=el(),L=list();
  $('run').textContent=S.ended?'Finished':B.running()?'Pause the timer':t?'Restart the timer':'Start the timer';$('run').disabled=S.ended;$('undo').disabled=!U.length;
@@ -387,7 +387,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){
  else if(D.force)mark(D.force,true);
  else if(D.un)unmark(D.un);
  else if(D.rs){if(S.rs[D.rs])delete S.rs[D.rs];else S.rs[D.rs]=1;draw()}
- else if(b.id==='rst'){rv=!rv;draw();scrollTo(0,0)}
+ else if(b.id==='rst'||'rb' in D){rv=!rv;draw();scrollTo(0,0)}
  else if('x' in D){edit=null;dlg.close();draw()}
  else if(D.lv){const[k,l]=two(D.lv);edit=null;S.lv[k]=+l;re()}
  else if(D.gv||D.sc){const[k,l]=two(D.gv||D.sc),m=words(k,+l);push();give({k,l:+l+1,t:el()});if(+l<2)S.lv[k]=+l+1;if(D.sc)send(m);re();toast((D.sc?'On their screen now. ':'')+'Nudge noted at '+f(el())+'.',true)}
