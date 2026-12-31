@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Old demo copy of the booking page deleted (1 Jan 2027, Keren: "I think we could delete the old copy of booking page code")
+- btb-demo-files/booking_widget_demo.html (7,751 lines, made 27 Nov 2026 to try the new look). No page, script or link used it, and it couldn't be opened on either website. It stays in GitHub's history (last in 545bdff) if it is ever wanted.
+- Kept: booking_widget.html, booking_widget_classic.html (the old look), the small forwarding page booking_widget_demo.html that the website's links use, and the rest of btb-demo-files.
+
 ## Quicker to open (1 Jan 2027): live on Keren's "Yes"
 Keren: "Overnight you need to see what you can do to make my app faster and more efficient in coding. Do not remove any features." and "Make sure I am still cyber safe"
 btb_role.js 1.0.0 (new), btb_update_check.js 1.1.0, control_room_tw.css (new), font-*.woff2 (new), deploy.sh, manuals/page-history.md (new), tools/control-room-styles.sh (new), help.html, both manuals
