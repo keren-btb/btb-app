@@ -1,4 +1,4 @@
--- 1 Jan 2027 (Keren: "see what you can do to make my app faster"). NOT RUN until Keren says yes.
+-- 1 Jan 2027 (Keren: "see what you can do to make my app faster"). Run 1 Jan 2027 on Keren's "Yes".
 -- The rules about who may see what stay word for word the same. The only change: "is this login an owner / a manager /
 -- the front desk?" is now worked out ONCE for each question the app asks, not once for EVERY ROW it looks at.
 -- (select f()) is Supabase's own advice for this. Only the USING half is touched; the checks on saving are untouched.

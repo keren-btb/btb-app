@@ -1,4 +1,4 @@
--- 1 Jan 2027 (Keren: "see what you can do to make my app faster"). NOT RUN until Keren says yes.
+-- 1 Jan 2027 (Keren: "see what you can do to make my app faster"). Run 1 Jan 2027 on Keren's "Yes".
 -- my_login(): the signed-in person's own row in user_roles (name, role, page ticks), or nothing.
 -- It is the same row btb-admin's get_my_role gives them today, but straight from the database (tens of milliseconds
 -- instead of about half a second). btb_role.js asks it first and falls back to btb-admin, so the pages work with or without it.
