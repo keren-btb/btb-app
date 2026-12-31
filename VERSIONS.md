@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Game photos made smaller when you upload them (1 Jan 2027): NOT live until Keren says "Put it live"
+btb_app 16.26.2, help.html, both manuals
+- Keren: "if you mean photos of the games themselves, yes they can be shrunk", and "I need photos taken of groups to be usual jpg or png so customers can have them". Settings > Games, Photo and Thumbnail save as webp, much smaller. Photos sent to customers and voucher pictures are unchanged. Pictures already uploaded are not touched. No database change.
+
 ## Game guide: tick to mark done, click the clock to start and pause (1 Jan 2027): live on Keren's "Yes"
 game_guide 1.7.0, help.html, both manuals
 - Keren's five: the first of three bolts keeps its box open; Look inside scrolls to the photo; a tick box on each orange line marks it done; one click on the timer starts or pauses, a double click swaps counting down and up; Undo is beside Back. The tick boxes are small (Keren: "Smaller").

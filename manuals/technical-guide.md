@@ -411,7 +411,7 @@ Nothing on any page was taken away, and the rules on who may see what are the sa
 - help_alerts, push_subscriptions.
 
 ### Storage buckets
-- Public: game-photos, site-photos.
+- Public: game-photos, site-photos. Game photos and thumbnails are shrunk to webp in the browser before upload (uploadGamePhoto, 1800 and 800 wide at most; the original goes up if that isn't smaller, or for gif and svg). Email photos stay jpg on purpose, because customers keep them, and voucher pictures stay png, because some email programs can't show webp.
 - Private: receipts, staff-documents, task-photos, voucher-designs, email-photos, game-guides.
 - email-photos (30 Dec 2026): photos sent in customer emails, JPEG only, 5 MB each, named <client_interactions id>/<n>.jpg and listed in client_interactions.photo_paths. Only btb-admin adds files. Policy email_photos_read lets a login open a file only when it can see that message, so the messages rules (own games, front desk days, past customer lock) cover the photos. Nothing deletes them automatically; deleting a client or message leaves the files, which no login can then open.
 

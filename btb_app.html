@@ -4447,11 +4447,13 @@ function toggleBookable(id){const g=games.find(x=>x.id===id);if(g)g.bookable=g.b
 async function uploadGamePhoto(id,file,field){
   if(!file)return;
   const g=games.find(x=>x.id===id);if(!g)return;
-  const ext=(file.name.split('.').pop()||'jpg').toLowerCase();
-  const path=`${id}/${field}_${Date.now()}.${ext}`;
   try{
+    // Pictures of the game itself, never of customers: made smaller first. Kept as they are if that wouldn't save space, or if it's a moving gif or a drawing (svg).
+    let out={blob:file,ext:(file.name.split('.').pop()||'jpg').toLowerCase(),type:file.type};
+    if(/^image\/(jpeg|png|webp|avif)$/.test(file.type)){const s=await shrinkImage(file,field==='photo'?1800:800);if(s.blob.size<file.size)out=s}
+    const path=`${id}/${field}_${Date.now()}.${out.ext}`;
     const auth=H();
-    const r=await fetch(`${SB_URL}/storage/v1/object/game-photos/${path}`,{method:'POST',headers:{'Authorization':auth.Authorization,'apikey':SB_ANON,'Content-Type':file.type||'application/octet-stream','x-upsert':'true'},body:file});
+    const r=await fetch(`${SB_URL}/storage/v1/object/game-photos/${path}`,{method:'POST',headers:{'Authorization':auth.Authorization,'apikey':SB_ANON,'Content-Type':out.type||'application/octet-stream','x-upsert':'true'},body:out.blob});
     if(!r.ok)throw new Error(await r.text().catch(()=>String(r.status))); // v16.6.22: say so if the upload failed
     const url=`${SB_URL}/storage/v1/object/public/game-photos/${path}`;
     if(field==='photo')g.photoUrl=url;else g.thumbnailUrl=url;
@@ -6111,7 +6113,7 @@ async function saveShiftTimes() {
   } catch(e) { console.error('Error saving shift times:', e); alert('Shift times not saved: ' + e.message); return false; } // v16.6.22: say so if it didn't save
 }
 
-const BUILD_VERSION = '16.26.1'; // What changed in each build: VERSIONS.md (older notes: manuals/page-history.md). Keep notes out of here: every phone downloads them.
+const BUILD_VERSION = '16.26.2'; // What changed in each build: VERSIONS.md (older notes: manuals/page-history.md). Keep notes out of here: every phone downloads them.
 console.log(`%cBtB App — build v${BUILD_VERSION}`, 'color:#07b4c5;font-weight:bold;font-size:13px');
 
   window.addEventListener('DOMContentLoaded',async()=>{
