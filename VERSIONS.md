@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Game guide for Pirate Chest (31 Dec 2026): NOT LIVE until Keren says
+control_room 38, help.html, manuals/staff-guide.md, manuals/technical-guide.md
+- Keren: make a game play guide for the pirate chest, like The Cube's. Control Room now offers "Add the game guide" on Pirate Chest bookings.
+- The steps, answers and photos are in a private file that an owner loads in the app, never in this repo. No reset list yet. No database change.
+
 ## Task Hub: The Cube's reset opens the guide's reset list (31 Dec 2026)
 task_hub 2.30.0, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: should this reset be the one that opens when chosen in tasks/rooms. "Yes, build it".

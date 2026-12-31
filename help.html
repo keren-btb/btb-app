@@ -461,7 +461,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>"Played before" shows the group's past games, times and clues, and the notes about them, so you can add a puzzle or an extra clue. Phone numbers and emails never show there. It's on the calendar's booking cards and the front desk's booking details too (from 26 Dec 2026).</li>
 </ul>
 </div>
-<div class="sub"><h3>The game guide (from 30 Dec 2026, The Cube first)</h3>
+<div class="sub"><h3>The game guide (from 30 Dec 2026: The Cube, and Pirate Chest from 31 Dec 2026)</h3>
 <ul>
 <li>In Control Room, open the booking and press <b>Open the game guide</b>. It opens over the booking and uses the same timer, so nothing you've typed is lost. <b>Back to Control Room</b> closes it.</li>
 <li>It's laid out for a computer. It works on a phone too, and a phone and the computer can have the same game open together.</li>
@@ -486,7 +486,7 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>On a tablet or another device: open the address shown under Use a tablet or another device as their screen. It shows 6 numbers. Type them in the guide and press Connect it. It needs no staff login, and stays connected for the next games. Disconnect it takes it off.</li>
 <li>Change how their screen looks: one background (a picture, or a video that loops with no sound), and the font, size, colour and position of the words and the timer. The timer can count down or up. These stay for every game.</li>
 <li>Quick messages, like Well done and Keep going, go straight to the players' screen when you click them. You can type any message too.</li>
-<li>Owners, admins and managers add a game's guide from its file: Add the game guide in Control Room, on a booking for that game.</li>
+<li>Owners, admins and managers add a game's guide from its file: Add the game guide in Control Room, on a booking for that game. The Cube and Pirate Chest have one. Pirate Chest's guide has no reset list yet, so the reset button isn't there for that game.</li>
 </ul>
 </div>
 </section>
@@ -842,9 +842,9 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <div class="sub"><h3>Game guide and players' screen (30 Dec 2026, control_room 37, game_guide 1.0.0, room_screen 1.0.0, sql/2026-12-30_game_guides.sql)</h3>
 <ul>
 <li>Run the SQL before the pages go up. With no tables the button stays hidden and Control Room works as before.</li>
-<li>No puzzle answers or box photos are in GitHub (the repo is public). A guide is one file, &lt;game&gt;-game-guide.json (btbGameGuide: 1, game_id, name, guide, photos as data URLs). An owner, admin or manager loads it in the app: the photos go to the private game-guides bucket, the rest to game_guides.guide. Loading a newer file keeps staff changes (words, own, pics, look). The Cube's file is kept in Claude's btb-app channel files, not here.</li>
+<li>No puzzle answers or box photos are in GitHub (the repo is public). A guide is one file, &lt;game&gt;-game-guide.json (btbGameGuide: 1, game_id, name, guide, photos as data URLs). An owner, admin or manager loads it in the app: the photos go to the private game-guides bucket, the rest to game_guides.guide. Loading a newer file keeps staff changes (words, own, pics, look). The Cube's and Pirate Chest's files are kept in Claude's btb-app channel files, not here. A guide with no R has no reset list, and the reset button stays hidden.</li>
 <li>control_room.html opens game_guide.html in a frame and gives it window.BTB_GUIDE: the booking, the timer functions, Clues Given, Ask for help, and api() (Control Room's own login and renewal). The guide has no login or timer of its own.</li>
-<li>showGuideButton(): the button shows when game_guides has the booking's game. Without a guide it shows only for g_hire_cube, to owners, admins and managers. Add other game ids there when they have a file.</li>
+<li>showGuideButton(): the button shows when game_guides has the booking's game. Without a guide it shows only for g_hire_cube and g_hire_piratechest (control_room 38), to owners, admins and managers. Add other game ids there when they have a file.</li>
 <li>guide JSON: SIDES (photo tabs), SP (tap areas, % of the photo), N (steps: need = steps that come first, auto = opens by itself, guard = question before it, go = photo to turn to, end = last step, spot and show = where to point), GR (steps done as a set), IT (items: name, found at, used for), INS (inside photos), MS (progress bar), warn, QM (quick messages).</li>
 <li>game_guide_runs: one row per booking, state = steps with their second, items, nudges. Whoever can see the booking can read and save it (RLS through game_bookings). Kept in localStorage (btb_guide_&lt;booking&gt;) too; the newer one wins; another device's changes are picked up every 6 seconds.</li>
 <li>game_guides: staff read; changes only through game_guide_save (one part at a time) and game_guide_load. These tables don't write to the Activity log, because every click would fill it.</li>

@@ -323,7 +323,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Ask for help button.
 - "Played before" shows the group's past games, times and clues, and the notes about them, so you can add a puzzle or an extra clue. Phone numbers and emails never show there. It's on the calendar's booking cards and the front desk's booking details too (from 26 Dec 2026).
 
-### The game guide (from 30 Dec 2026, The Cube first)
+### The game guide (from 30 Dec 2026: The Cube, and Pirate Chest from 31 Dec 2026)
 - In Control Room, open the booking and press **Open the game guide**. It opens over the booking and uses the same timer, so nothing you've typed is lost. **Back to Control Room** closes it.
 - It's laid out for a computer. It works on a phone too, and a phone and the computer can have the same game open together.
 - The box: orange parts are what they can do now, green is done, a dashed line is not yet. Click a part when they do it. The time is recorded by itself.
@@ -345,7 +345,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - On a tablet or another device: open the address shown under Use a tablet or another device as their screen. It shows 6 numbers. Type them in the guide and press Connect it. It needs no staff login, and stays connected for the next games. Disconnect it takes it off.
 - Change how their screen looks: one background (a picture, or a video that loops with no sound), and the font, size, colour and position of the words and the timer. The timer can count down or up. These stay for every game.
 - Quick messages, like Well done and Keep going, go straight to the players' screen when you click them. You can type any message too.
-- Owners, admins and managers add a game's guide from its file: Add the game guide in Control Room, on a booking for that game.
+- Owners, admins and managers add a game's guide from its file: Add the game guide in Control Room, on a booking for that game. The Cube and Pirate Chest have one. Pirate Chest's guide has no reset list yet, so the reset button isn't there for that game.
 
 ## Task Hub
 - On a phone (Task Hub 2.14, 20 Dec 2026) it opens on big tiles with counts: Rooms, Today's jobs, To-dos, Issues, Health & safety, Given to you, History, Checklists and Settings (if you can edit checklists) and Cash-up (owners and logins ticked for it). Tap a tile to open it; Back at the top (or the phone's own Back button) returns to the tiles. On the tiles screen the top left goes back to the BtB App. Tap your initial (top right) for BtB App, Help and Sign out.
