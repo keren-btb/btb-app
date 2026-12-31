@@ -36,6 +36,8 @@ put() {
 put book/gift_voucher_request.html $CUSTOMER_PAGES "$BOOK/"
 put btb_stepper.js btb_timepicker.js btb_icon.js btb_email_check.js btb_slide_times.js invoice_render.js manifest.json sw.js \
    apple-touch-icon.png icon-32.png invoice_letterhead.png "$BOOK/"
+# The customer pages' own fonts (1 Jan 2027), so they don't wait for Google's
+put font-*.woff2 "$BOOK/"
 # The players' screen for the game guides (31 Dec 2026): no login. It's in /app/ too, for the window on the game master's computer.
 put room_screen.html btb_room_screen.js "$BOOK/"
 
