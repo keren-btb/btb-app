@@ -6,7 +6,7 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
-## Game guide: a phone view that shows more (31 Dec 2026): NOT live until Keren says "Put it live"
+## Game guide: a phone view that shows more (31 Dec 2026): live on Keren's "Put it live"
 game_guide 1.5.0, help.html, both manuals
 - Keren, with a screenshot: "Phone view. Can't see enough." On a phone the top is about half the height it was, and the box picture and every puzzle open to them come straight after it. The less used buttons are under More buttons. The computer view is the same. Nothing removed, no database change.
 
