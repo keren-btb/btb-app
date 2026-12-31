@@ -848,6 +848,12 @@ async function loadClients(){
     allClients=await r.json();
   }catch(e){console.error('Clients load:',e)}
 }
+// v1.5.48: a reply (or the template list) opened before the templates came in gets them now
+function templatesArrived(){
+  const sel=document.getElementById('panelReplyTemplateSelect');
+  if(sel&&sel.options.length===1)enquiryTemplates.forEach(t=>sel.add(new Option(t.name,t.id,false,replyState.templateId===t.id)));
+  if(tplAdminOpen&&!document.getElementById('tplAdminBody').contains(document.activeElement))renderTemplateAdmin();
+}
 async function loadEnquiryTemplates(){
   try{
     enquiryTemplates=await callEdgeFunction('list_enquiry_templates',{},currentUser.token);
@@ -884,13 +890,16 @@ function parseAbandonedDraft(row){
     email:emailMatch?emailMatch[0]:null,phone:phoneMatch?phoneMatch[0]:null,
   };
 }
+// v1.5.48: answers true when it had an unfinished booking to put on a client (so the lists need loading again)
 async function reconcileAbandonedDrafts(){
+  let changed=false;
   try{
     const r=await fetch(`${SB_URL}/rest/v1/game_bookings?status=eq.abandoned&client_id=is.null&select=*`,{headers:H()});
     const drafts=await r.json();
     for(const row of drafts){
       const info=parseAbandonedDraft(row);
       if(!info.email&&!info.phone)continue; // not enough to match or create on
+      changed=true;
       let clientId=null;
       // v1.5.40: also finds past customers who are locked, so no second record is made
       const foundId=await btbPast.find(info.email,info.phone);
@@ -927,6 +936,7 @@ async function reconcileAbandonedDrafts(){
       if(!ir.ok)await fetch(`${SB_URL}/rest/v1/game_bookings?id=eq.${row.id}`,{method:'PATCH',headers:H(),body:JSON.stringify({client_id:null})});
     }
   }catch(e){console.error('Abandoned draft reconciliation:',e)}
+  return changed;
 }
 
 // app icon number = customer messages still waiting (same count as the Clients tab badge in BtB App)
@@ -1888,11 +1898,12 @@ window.fetch=async function(input,init){
 
 
 async function loadAppData(){
-  await Promise.all([loadInteractions(),loadClients(),loadEnquiryTemplates(),loadOpenEnquiries(),loadStatusList(),loadGames(),loadStaffList()]);
-  await reconcileAbandonedDrafts();
+  // v1.5.48: the list no longer waits for the email templates (half a second), or loads every client and message twice.
+  loadEnquiryTemplates().then(templatesArrived);
+  const res=await Promise.all([reconcileAbandonedDrafts(),loadInteractions(),loadClients(),loadOpenEnquiries(),loadStatusList(),loadGames(),loadStaffList()]);
   // Reconciliation may have created/updated clients and logged interactions,
-  // so refresh those two before building the table.
-  await Promise.all([loadClients(),loadInteractions()]);
+  // so refresh those two before building the table - only when it did.
+  if(res[0])await Promise.all([loadClients(),loadInteractions()]);
   buildClientGroups();
   renderStatusChips();
   populateAssigneeFilter();

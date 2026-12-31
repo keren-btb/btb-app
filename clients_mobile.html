@@ -528,6 +528,11 @@ async function loadClients(){
     allClients=await r.json();
   }catch(e){console.error('Clients load:',e)}
 }
+// v1.3.41: a reply opened before the templates came in gets them now
+function templatesArrived(){
+  const sel=document.getElementById('replyTemplateSelect');
+  if(sel&&sel.options.length===1)enquiryTemplates.forEach(t=>sel.add(new Option(t.name,t.id,false,replyState.templateId===t.id)));
+}
 async function loadEnquiryTemplates(){
   try{
     enquiryTemplates=await callEdgeFunction('list_enquiry_templates',{},currentUser.token);
@@ -1116,7 +1121,8 @@ window.fetch=async function(input,init){
 
 
 async function loadAppData(){
-  await Promise.all([loadInteractions(),loadClients(),loadEnquiryTemplates(),loadStaffList(),loadStatusList()]);
+  loadEnquiryTemplates().then(templatesArrived); // v1.3.41: the list no longer waits for the email templates (half a second)
+  await Promise.all([loadInteractions(),loadClients(),loadStaffList(),loadStatusList()]);
   buildClientGroups();
   const roleOpts=Object.entries(ROLE_LABELS).map(([k,label])=>`<option value="role:${k}">${escapeHtml(label)}</option>`).join('');
   document.getElementById('teAssignee').innerHTML=`<option value="">Unassigned</option>`+staffList.map(s=>`<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')+roleOpts;
