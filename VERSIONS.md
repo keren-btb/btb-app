@@ -6,7 +6,7 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
-## Game guide: smaller words on a phone, answers showing, nudges reviewed at the end (1 Jan 2027): NOT live until Keren says "Put it live"
+## Game guide: smaller words on a phone, answers showing, nudges reviewed at the end (1 Jan 2027): live on Keren's "Put it live"
 game_guide 1.6.0, help.html, both manuals
 - Keren: "it needs to be smaller again. Text is large on my phone. Keep size of box pics". Words are about a quarter smaller on Keren's phone. The big copy of their screen is lower down on a phone, after the quick messages, and a puzzle's Click when button sits right under its answer there.
 - The answer always shows, in purple (Keren: it "doesn't need to be hidden"). It replaces the Show the answer button.
