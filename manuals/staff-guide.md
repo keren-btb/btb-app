@@ -335,7 +335,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Picture clues: add a photo to any puzzle and send it, or press Show them where to look, which lights up the right spot on a photo of the box.
 - **Show the answer** is only on your screen. Players never see answers unless you send them.
 - Finishing the last step stops the timer and fills in Time Taken. Still press Save & Complete Session in Control Room afterwards.
-- **Reset the box after the game** (button at the top): every reset job in order, each with a photo. The timer and other buttons are hidden while it's open, and the small Back button returns to the game. Orange still needs doing, green is done. Click each one when it's done. The ticks stay with that booking. The Cube's reset in Task Hub (Rooms) opens this same list with the same ticks, then asks the maintenance question. Press **Finished** there to mark the room as reset; the guide on its own doesn't.
+- **Reset the box after the game** (button at the top): every reset job in order, each with a photo. The timer and other buttons are hidden while it's open, and the small Back button returns to the game. Orange still needs doing, green is done. Click each one when it's done. The ticks stay with that booking. The Cube's and Pirate Chest's resets in Task Hub (Rooms) open this same list with the same ticks, then asks the maintenance question. Press **Finished** there to mark the room as reset; the guide on its own doesn't.
 - The times for a game stay with its booking: open the booking again to see them.
 - If the internet drops, keep going. Everything is kept on that device and saved when it comes back.
 
@@ -345,7 +345,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - On a tablet or another device: open the address shown under Use a tablet or another device as their screen. It shows 6 numbers. Type them in the guide and press Connect it. It needs no staff login, and stays connected for the next games. Disconnect it takes it off.
 - Change how their screen looks: one background (a picture, or a video that loops with no sound), and the font, size, colour and position of the words and the timer. The timer can count down or up. These stay for every game.
 - Quick messages, like Well done and Keep going, go straight to the players' screen when you click them. You can type any message too.
-- Owners, admins and managers add a game's guide from its file: Add the game guide in Control Room, on a booking for that game. The Cube and Pirate Chest have one. Pirate Chest's guide has no reset list yet, so the reset button isn't there for that game.
+- Owners, admins and managers add a game's guide from its file: Add the game guide in Control Room, on a booking for that game. The Cube and Pirate Chest have one.
 
 ## Task Hub
 - On a phone (Task Hub 2.14, 20 Dec 2026) it opens on big tiles with counts: Rooms, Today's jobs, To-dos, Issues, Health & safety, Given to you, History, Checklists and Settings (if you can edit checklists) and Cash-up (owners and logins ticked for it). Tap a tile to open it; Back at the top (or the phone's own Back button) returns to the tiles. On the tiles screen the top left goes back to the BtB App. Tap your initial (top right) for BtB App, Help and Sign out.

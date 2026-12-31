@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Pirate Chest reset list (31 Dec 2026): not live until Keren says
+help.html, manuals/staff-guide.md
+- The reset list is in the private guide, not in this repo. The staff guide says The Cube's and Pirate Chest's resets both open the guide's list. No page changed.
+
 ## Game guide for Pirate Chest (31 Dec 2026): on main on Keren's "Put it live"
 control_room 38, help.html, manuals/staff-guide.md, manuals/technical-guide.md
 - Keren: make a game play guide for the pirate chest, like The Cube's. Control Room now offers "Add the game guide" on Pirate Chest bookings.
