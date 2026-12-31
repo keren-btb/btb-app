@@ -154,6 +154,7 @@ main.rv>:not(#reset){display:none}
 .rsg .step.ok{border-color:var(--ok)}.rsg .step.ok h3{background:var(--ok);color:#fff}
 .rsg .in>div{display:grid;gap:10px;align-content:start}.rsg img{width:100%;height:auto;border-radius:10px}.rsg ul{margin:0;padding-left:22px;display:grid;gap:8px;font-size:18px}
 /* editing */
+main{padding-bottom:90px}
 .fm{display:grid;gap:14px}.fm label{display:grid;gap:4px;font-weight:800}.fm small{font-size:14px;font-weight:600}
 .fm textarea{width:100%;border:2px solid var(--navy);border-radius:8px;padding:9px 10px;font-size:17px;font-weight:600;line-height:1.4;background:#fff;resize:vertical}
 .fm .ask,.fm .stop{margin:0}.fm img{max-height:240px}
@@ -161,12 +162,13 @@ main.rv>:not(#reset){display:none}
 .ck{display:grid;gap:4px;justify-items:start}.ck .txt{padding:4px 0;min-height:44px}
 .edr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.edr button{padding:6px 8px}
 .edr .w{grid-column:1/-1}
+.nds{display:grid;gap:8px}.nds label{display:flex;gap:12px;align-items:center;border:2px solid var(--navy);border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer}.nds input{width:26px;height:26px;flex:none;accent-color:var(--ok);margin:0}.nds small{display:block}.nds .no{border-color:var(--line);cursor:default}
 .red .in img{height:130px;object-fit:contain;background:#e9eef2}
 @media(min-width:760px){.rsg .in{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
 </style>
 </head>
 <body>
-<!-- game_guide.html v1.2.0 (31 Dec 2026, Keren: Joolz can edit): owners, admins and managers can change a step's words, answer and Please check note, and the reset list (words, photo, order, add, take off). Changes are kept beside the guide (game_guide_edits), so the first words can always come back. Nothing removed | v1.1.2 (31 Dec 2026: the reset list hides the timer, buttons and teal bar, with a small Back button) | v1.1.1 (31 Dec 2026: the top buttons fit on a phone) | v1.1.0 (31 Dec 2026: Reset the box after the game, a picture list kept in the private guide) | v1.0.1 (31 Dec 2026: Quick messages says they go straight to the players' screen, and your own nudges show their words on the button) | v1.0.0 (30 Dec 2026, Keren): the game master's guide. Opens inside Control Room, on top of the booking, and uses Control Room's login and timer.
+<!-- game_guide.html v1.2.0 (31 Dec 2026, Keren: Joolz can edit): owners, admins and managers can change a step's words, answer and Please check note, and the reset list (words, photo, order, add, take off), and the puzzles' order and what each needs first. Changes are kept beside the guide (game_guide_edits), so the first words can always come back. Nothing removed | v1.1.2 (31 Dec 2026: the reset list hides the timer, buttons and teal bar, with a small Back button) | v1.1.1 (31 Dec 2026: the top buttons fit on a phone) | v1.1.0 (31 Dec 2026: Reset the box after the game, a picture list kept in the private guide) | v1.0.1 (31 Dec 2026: Quick messages says they go straight to the players' screen, and your own nudges show their words on the button) | v1.0.0 (30 Dec 2026, Keren): the game master's guide. Opens inside Control Room, on top of the booking, and uses Control Room's login and timer.
      No answers or photos are in this file: they are loaded from the private game guide for that game. -->
 <div id="msg"><p>Opening the guide…</p></div>
 <div id="app" hidden>
@@ -196,7 +198,8 @@ main.rv>:not(#reset){display:none}
 <div class="wrap band pair">
  <section id="times"></section>
  <section><div id="qbox"><h2>Still to check</h2><ol class="q" id="qs"></ol></div>
- <p style="margin-top:16px" id="newer" hidden><button data-load>Load a newer guide file</button><br>Nudges, pictures, styles and steps your team has changed stay as they are.</p></section>
+ <p style="margin-top:16px" id="newer" hidden><button data-load>Load a newer guide file</button><br>Nudges, pictures, styles and steps your team has changed stay as they are.</p>
+ <p style="margin-top:16px" id="ovp" hidden><button data-ov>Change the puzzles or their order</button></p></section>
 </div>
 </main>
 </div>
@@ -301,8 +304,10 @@ const M=Object.fromEntries(N.map(x=>[x.id,x])),$=i=>document.getElementById(i),d
 const mins=s=>{const m=Math.floor(s/60);return m<1?'under a minute':m+' min'};
 const blank=()=>({done:{},items:{},given:[],lv:{},side:SIDES[0][0],open:null,log:[],inn:null,ended:false,at:0,scr:{m:'',pic:null,ck:true},rs:{}});
 // ---- what an owner, admin or manager has changed is laid over the guide's first words, which stay as they were in B0
-const EF=['h','t','b','w','d','a','x','q'],B0={N:JSON.parse(JSON.stringify(M)),GR:JSON.parse(JSON.stringify(GR))};let RS=[];
-function lay(e){E=e||{};for(const[kind,all]of[['N',M],['GR',GR]])for(const id in all){const c=E[kind+'.'+id]||{};for(const f of EF){const v=typeof c[f]==='string'?c[f]:B0[kind][id][f];if(v===undefined)delete all[id][f];else all[id][f]=v}}RS=GE.steps(G.R,E)}
+const EF=['h','t','b','w','d','a','x','q'],B0={N:JSON.parse(JSON.stringify(M)),GR:JSON.parse(JSON.stringify(GR)),L:N.map(x=>({id:x.id,need:[...x.need],g:x.g,end:x.end}))};let RS=[];
+function lay(e){E=e||{};for(const[kind,all]of[['N',M],['GR',GR]])for(const id in all){const c=E[kind+'.'+id]||{};for(const f of EF){const v=typeof c[f]==='string'?c[f]:B0[kind][id][f];if(v===undefined)delete all[id][f];else all[id][f]=v}}RS=GE.steps(G.R,E);
+ // the order of the puzzles and what each needs first. What's already done in a game stays done, whatever moves
+ const p=GE.play(B0.L,E),at=Object.fromEntries(p.order.map((id,i)=>[id,i]));for(const x of N)x.need=p.need[x.id];N.sort((a,b)=>at[a.id]-at[b.id]);for(const l of[MS,INS])l.sort((a,b)=>at[a[0]]-at[b[0]])}
 lay(E);
 let S=null,U=[],W={},C={},own={},P={},look=cleanLook(row.look),lk='w',pf=null,rm=false,ans={},edit=null,draft=null,hi=null,tt=0;
 const el=()=>B.elapsed();
@@ -336,17 +341,27 @@ function body(k){const g=GR[k]||M[k],mine=C[k]||[],l=Math.min(S.lv[k]??0,2+mine.
  <div class="own"><p class="lab">Picture clues</p>${thumbs(k,l)}<div class="row">${spot(k)?`<button data-wh="${k}">Show them where to look</button>`:''}<button data-add="${k}">Add a picture</button></div></div>
  ${n?`<p>${n} nudge${n>1?'s':''} given for this so far.</p>`:''}</div>
  <div class="row"><button data-an="${k}" aria-expanded="${!!ans[k]}">${ans[k]?'Hide the answer':'Show the answer (only you see it)'}</button>${ans[k]?`<span class="ans">${esc(g.a)}</span>`:''}</div>
- ${g.q?`<div class="ask ck"><p><b>Please check:</b> ${esc(g.q)}</p>${canEdit?`<button class="txt" data-cn="${k}">It’s sorted. Clear this note</button>`:''}</div>`:''}${canEdit?`<div class="row"><button data-ee="${k}">Edit this step</button></div>`:''}`}
+ ${g.q?`<div class="ask ck"><p><b>Please check:</b> ${esc(g.q)}</p>${canEdit?`<button class="txt" data-cn="${k}">It’s sorted. Clear this note</button>`:''}</div>`:''}${canEdit?`<div class="row"><button data-ee="${k}">Edit this step</button><button data-ov>Change the order of the puzzles</button></div>`:''}`}
 const thumbs=(k,l)=>(P[k]||[]).length?`<div class="thumbs">${P[k].map((id,i)=>`<div><img src="${esc(url(id))}" alt="Picture ${i+1}"><button class="say" data-ps="${k}:${i}">Send this picture</button>${l==null?'':`<button data-pw="${k}:${i}:${l}">Send it with the nudge above</button>`}<button class="txt" data-pd="${k}:${i}">Take it off this list</button></div>`).join('')}</div>`:'';
 // the reset list: G.R={w:warning,s:[[title,photo,[what to do],[what still needs checking],id]]} with the changes on top (RS).
 // Nothing moves when it's clicked, it only changes colour. In editing (re2) each step has its edit buttons in place of the tick.
-let rv=false,re2=false;
-function drawR(){const R=G.R;$('rst').hidden=!R;if(!R)return;const L=RS.filter(x=>!x.off),off=RS.filter(x=>x.off),n=L.filter(x=>S.rs[x.id]).length,w=GE.top(R,E),ed=canEdit&&re2;
- document.querySelector('header').hidden=rv;$('reset').hidden=!rv;document.querySelector('main').classList.toggle('rv',rv);if(!rv)return;
+let rv=false,re2=false,ov=false;
+function drawR(){const R=G.R,on=rv||ov;$('rst').hidden=!R;$('ovp').hidden=!canEdit;
+ document.querySelector('header').hidden=on;$('reset').hidden=!on;document.querySelector('main').classList.toggle('rv',on);if(ov)return drawO();if(!R||!rv)return;
+ const L=RS.filter(x=>!x.off),off=RS.filter(x=>x.off),n=L.filter(x=>S.rs[x.id]).length,w=GE.top(R,E),ed=canEdit&&re2;
  $('reset').innerHTML=`<button class="rb" data-rb>← Back</button>`+(ed?`<h2>Edit the reset list</h2><p>What you change here changes for everyone, every time this game runs.</p><div class="row" style="margin-top:8px"><button class="say" data-er>Finished editing</button></div>`:`<h2>Reset the box: ${n} of ${L.length} done</h2><p>Orange still needs doing. Green is done.</p>${canEdit?'<div class="row" style="margin-top:8px"><button data-er>Edit this list</button></div>':''}`)
  +(w?`<p class="stop">${esc(w)}</p>`:'')+(ed?`<div class="row" style="margin-top:8px"><button data-ew>${w?'Edit the words above':'Add a warning at the top'}</button></div>`:'')+`<div class="rsg${ed?' red':''}">`+L.map((x,i)=>{const on=!ed&&S.rs[x.id],p=img(x.p);
  return `<article class="step ${on?'ok':''}" id="rs-${x.id}"><h3>${on?'✓ ':''}${i+1}. ${esc(x.t)}</h3><div class="in">${p?`<img src="${p}" alt="${esc(x.t)}">`:'<p>No photo yet.</p>'}<div><ul>${x.l.map(y=>`<li>${esc(y)}</li>`).join('')}</ul>${x.c.map((y,c)=>`<div class="ask ck"><p><b>Please check:</b> ${esc(y)}</p>${canEdit?`<button class="txt" data-cr="${x.id}:${c}">It’s sorted. Clear this note</button>`:''}</div>`).join('')}${ed?`<div class="edr"><button class="say w" data-re="${x.id}">Edit this step</button><button data-up="${x.id}" ${i?'':'disabled'}>Move up</button><button data-dn="${x.id}" ${i<L.length-1?'':'disabled'}>Move down</button><button class="w" data-ra="${x.id}">Add a new step after this one</button>${L.length>1?`<button class="w" data-ro="${x.id}">Take this step off the list</button>`:''}</div>`:`<div class="row"><button class="${on?'':'say'}" data-rs="${x.id}">${on?'Undo, this isn’t done yet':'Click when this is done'}</button></div>`}</div></div></article>`}).join('')+'</div>'
  +(ed&&off.length?`<h2>Steps taken off the list</h2><p>These are kept, so you can put them back.</p><div class="rsg">${off.map(x=>`<div class="row"><b>${esc(x.t)}</b><button data-rp="${x.id}">Put it back</button></div>`).join('')}</div>`:'')+(ed?'<div class="row" style="padding-bottom:24px"><button class="say" data-er>Finished editing</button></div>':'')}
+// every puzzle in order, to move them and say what each needs first. A set (GR) moves as one
+const unit=x=>x.g||x.id,units=()=>[...new Set(N.map(unit))],idsOf=u=>GR[u]?GR[u].ids:[u],short=u=>GR[u]?GR[u].t:M[u].t,title=u=>GR[u]?GR[u].t:M[u].h||M[u].t,isEnd=u=>idsOf(u).some(i=>M[i].end),needU=u=>[...new Set(M[idsOf(u)[0]].need.map(i=>unit(M[i])))];
+const allNeed=(u,s=new Set())=>{for(const n of needU(u))if(!s.has(n)){s.add(n);allNeed(n,s)}return s}; // and everything those need
+function drawO(){const L=units(),ch=!!E['N.order']&&!same(E['N.order'],{})||N.some(x=>'need' in(E['N.'+x.id]||{}));
+ $('reset').innerHTML=`<button class="rb" data-rb>← Back</button><h2>The puzzles, in order</h2><p>What you change here changes for everyone, every time this game runs. The guide offers a puzzle as soon as the ones it needs are done, with the first on this list at the top.</p>${S.log.length&&!S.ended?'<p class="ask" style="margin-top:8px">Steps already ticked in this game stay ticked.</p>':''}${ch?'<div class="row" style="margin-top:8px"><button data-ox>Put back the first order</button></div>':''}<div class="rsg">`+L.map((u,i)=>{const x=GR[u]||M[u],n=needU(u).map(short),e=isEnd(u);
+ return `<article class="step" id="ps-${u}"><h3>${i+1}. ${esc(x.h||x.t)}</h3><div class="in"><p><b>Needs first:</b> ${n.length?esc(n.join(', ')):'nothing, they can do it from the start'}.</p><div class="edr"><button class="say" data-ee="${u}">Edit the words</button><button class="say" data-on="${u}">Change what it needs first</button>${e?'<p class="w">This is the end of the game, so it stays last.</p>':`<button data-ou="${u}" ${i?'':'disabled'}>Move up</button><button data-od="${u}" ${i<L.length-1&&!isEnd(L[i+1])?'':'disabled'}>Move down</button>`}</div></div></article>`}).join('')+'</div>'}
+// a puzzle can't go above one it needs: say which, and where to change that
+function moveP(u,by){const L=units(),i=L.indexOf(u),o=L[i+by];if(!o||isEnd(o))return;const[a,b]=by<0?[u,o]:[o,u];if(allNeed(a).has(b))return toast(`“${title(b)}” has to come before “${title(a)}”. To change that, press Change what it needs first.`);
+ L.splice(i,1);L.splice(i+by,0,u);quick({'N.order':L.flatMap(idsOf)},by<0?'Moved up.':'Moved down.',()=>$('ps-'+u)?.scrollIntoView({block:'center'}))}
 // ---- editing. fm is the form that is open: its fields, what was there when it opened, and what the database had (was)
 let fm=null,busy=false;
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),dots=l=>l.map(x=>'• '+x).join('\n'),lines=v=>v.split('\n').map(x=>x.replace(/^\s*[-•]\s*/,'').trim()).filter(Boolean);
@@ -358,51 +373,60 @@ async function putE(set,was=wasOf(set)){const d=await rpc('game_guide_edit',{p_g
 async function quick(set,msg,after){if(busy)return toast('One moment, still saving the last change.');busy=true;toast('Saving…');const old=wasOf(set);
  try{if(await putE(set)){re();after?.();toast(msg,async()=>{try{const ok=await putE(old,set);re();toast(ok?'Put back how it was.':'Someone else has changed that since, so it was left alone.')}catch(e){editBad(e)}})}else{re();toast('Someone else changed this just now. This is how it is now. Please try again.')}}catch(e){editBad(e)}
  busy=false}
-const editBad=e=>{console.warn('Game guide edit:',e.message);toast('That didn’t save, and nothing was changed. Check the internet and try again.')};
+const LOOP='Then two puzzles would each be waiting for the other, so nothing was saved.';
+const editBad=e=>{console.warn('Game guide edit:',e.message);if(/LOOP/.test(e.message))return toast(LOOP);toast('That didn’t save, and nothing was changed. Check the internet and try again.')};
 const HELP={h:['Title',''],w:['Where it is',''],d:['How it works','Only you see this.'],a:['Answer','Only you see this.'],x:['Warning in red','Leave it empty for none.'],q:['Please check','A note for the team. Empty the box when it’s sorted.'],b:['Words on the button you click when it’s done',''],t:['Short name','Shows in the times list, and when it’s done.']};
 function formOf(kind,id){const F=(key,f,v,first,must,lab,help,list)=>({key,f,v,first,must,lab,help,list}),nf=(key,x,b,fs,add='')=>fs.map(f=>F(key,f,x[f]||'',b[f]||'',!'axq'.includes(f),HELP[f][0]+add,HELP[f][1]));
  if(kind==='n'){if(!GR[id])return{title:'Edit this step',fs:nf('N.'+id,M[id],B0.N[id],['h','w','d','a','x','q','b','t'])};
   const g=GR[id];return{title:'Edit this step',fs:[...nf('GR.'+id,g,B0.GR[id],['t','w','d','a','x','q']).map(x=>x.f==='t'?{...x,lab:'Title',help:''}:x),...g.ids.flatMap(i=>nf('N.'+i,M[i],B0.N[i],['b','t'],': '+B0.N[i].s))]}}
+ if(kind==='need')return{title:'What comes first?',u:id,keys:idsOf(id).map(i=>'N.'+i),need:needU(id),needf:[...new Set(B0.N[idsOf(id)[0]].need.map(i=>unit(M[i])))],fs:[]};
  if(kind==='w')return{title:'Words at the top',fs:[F('R.w','w',GE.top(G.R,E),(G.R.w||''),false,'Warning at the top of the reset list','Leave it empty for none.')]};
  const x=kind==='r'?RS.find(z=>z.id===id):{id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:'',l:[],c:[],p:'',added:true},b=GE.first(G.R).find(z=>z.id===x.id)||{t:'',p:'',l:[],c:[]},k='R.'+x.id;
  return{title:kind==='r'?'Edit this step':'Add a new step',rid:x.id,added:x.added,p:x.p,p0:x.p,pf:b.p,after:kind==='r'?null:id,fs:[F(k,'t',x.t,b.t,true,'Title',''),F(k,'l',dots(x.l),dots(b.l),true,'What to do','One job on each line.',true),F(k,'c',dots(x.c),dots(b.c),false,'Please check','Notes for the team, one on each line. Empty the box when they’re sorted.',true)]}}
 async function openEd(kind,id){for(let i=0;busy&&i<80;i++)await new Promise(z=>setTimeout(z,100));if(busy||fm)return;busy=true;try{const e=await loadE();if(!same(e,E)){lay(e);draw()}}catch(e){busy=false;return toast('Couldn’t check for the newest words. Check the internet and try again.')}busy=false;
  if(kind==='r'&&!RS.some(x=>x.id===id&&!x.off))return toast('Someone else has just taken that step off the list.');
- fm={kind,...formOf(kind,id)};fm.keys=[...new Set(fm.fs.map(x=>x.key))];fm.was=Object.fromEntries([...fm.keys,...(kind==='new'?['R.order']:[])].map(k=>[k,E[k]||{}]));fm.fs.forEach(x=>x.v0=x.v);fm.msg='';fm.ask=false;delete dlg.dataset.id;edit=null;drawEd();if(!dlg.open)dlg.showModal();dlg.querySelectorAll('textarea').forEach(tall);dlg.scrollTop=0}
-const dirtyEd=()=>!!fm&&(fm.fs.some(x=>x.v!==x.v0)||fm.p!==fm.p0);
-function drawEd(){const f=fm,ch=!f.added&&(f.fs.some(x=>x.v!==x.first)||f.pf!==f.p),y=dlg.scrollTop;
+ fm={kind,...formOf(kind,id)};fm.keys=fm.keys||[...new Set(fm.fs.map(x=>x.key))];if(fm.need)fm.need0=[...fm.need];fm.was=Object.fromEntries([...fm.keys,...(kind==='new'?['R.order']:[])].map(k=>[k,E[k]||{}]));fm.fs.forEach(x=>x.v0=x.v);fm.msg='';fm.ask=false;delete dlg.dataset.id;edit=null;drawEd();if(!dlg.open)dlg.showModal();dlg.querySelectorAll('textarea').forEach(tall);dlg.scrollTop=0}
+const dirtyEd=()=>!!fm&&(fm.fs.some(x=>x.v!==x.v0)||fm.p!==fm.p0||!!fm.need&&!same([...fm.need].sort(),[...fm.need0].sort()));
+function drawEd(){const f=fm,ch=!f.added&&(f.fs.some(x=>x.v!==x.first)||f.pf!==f.p||!!f.need&&!same([...f.need].sort(),[...f.needf].sort())),y=dlg.scrollTop;
  dlg.innerHTML=`<div class="hd"><h2 id="dT">${f.title}</h2><button data-fx>Cancel</button></div><div class="bd fm"><p>This changes for everyone, every time this game runs.</p>${f.rid?`<div class="own"><p class="lab">Photo</p>${img(f.p)?`<img src="${img(f.p)}" alt="The photo for this step">`:'<p>No photo yet.</p>'}<div class="row"><button data-fp>${f.p?'Change the photo':'Add a photo'}</button></div></div>`:''}
+ ${f.need?`<p class="lab">What has to be done before “${esc(title(f.u))}”?</p><p>Tick only what they need just before it. Whatever those need is counted already. Tick nothing if they can do it from the start.</p><div class="nds">${units().filter(u=>u!==f.u&&!isEnd(u)).map(u=>{const no=allNeed(u).has(f.u);return `<label class="${no?'no':''}"><input type="checkbox" data-fn="${u}" ${f.need.includes(u)?'checked':''} ${no?'disabled':''}><span>${esc(short(u))}${no?'<small>Comes after this one, so it can’t be ticked</small>':''}</span></label>`}).join('')}</div>`:''}
  ${f.fs.map((x,i)=>`<label>${esc(x.lab)}${x.help?`<small>${esc(x.help)}</small>`:''}<textarea data-f="${i}" rows="${x.list?3:1}">${esc(x.v)}</textarea></label>${x.now!=null?`<p class="ask"><b>Someone else just changed this to:</b> ${esc(x.now||'(empty)')}</p>`:''}`).join('')}
- ${ch?'<div class="row"><button class="txt" data-fo>Put back the first words</button></div>':''}
+ ${ch?'<div class="row"><button class="txt" data-fo>'+(f.need?'Put back the first ticks':'Put back the first words')+'</button></div>':''}
  <div class="fsave">${f.msg?`<p class="stop" role="alert">${esc(f.msg)}</p>`:''}${f.ask?`<p class="lab">You haven’t saved your changes.</p><div class="edr"><button class="say w" data-fs>Save</button><button data-fd>Don’t save</button><button data-fk>Stay here</button></div>`:`<button class="say big" data-fs ${f.sav?'disabled':''}>${f.sav?f.note||'Saving…':'Save'}</button>`}</div></div>`;dlg.querySelectorAll('textarea').forEach(tall);dlg.scrollTop=y}
 const tall=t=>{t.style.height='auto';if(t.scrollHeight)t.style.height=t.scrollHeight+4+'px'}; // the box is as tall as its words
 const closeEd=()=>{fm=null;dlg.close()},leaveEd=()=>{if(fm.sav)return;if(!dirtyEd())return closeEd();fm.ask=true;fm.msg='';drawEd()};
 async function saveEd(){const f=fm;if(!f||f.sav)return;f.ask=false;f.msg='';
  const no=f.fs.find(x=>x.must&&!x.v.trim());if(no){f.msg=`“${no.lab}” can’t be empty.`;drawEd();dlg.querySelector(`[data-f="${f.fs.indexOf(no)}"]`).focus();return}
  // only what is different from the guide's first words is kept
+ if(f.need&&!f.need.length&&idsOf(f.u).some(i=>M[i].auto)){f.msg='This one ticks itself when the steps before it are done, so it needs at least one.';return drawEd()}
  const set={};for(const k of f.keys)set[k]={...(E[k]||{})};
  for(const x of f.fs){const o=set[x.key],v=x.list?lines(x.v):x.v.trim(),b=x.list?lines(x.first):x.first;if(!f.added&&same(v,b))delete o[x.f];else o[x.f]=v}
+ if(f.need){const v=units().filter(u=>f.need.includes(u)).flatMap(idsOf);for(const i of idsOf(f.u)){const o=set['N.'+i];if(same([...v].sort(),[...B0.N[i].need].sort()))delete o.need;else o.need=v}}
  if(f.rid){const o=set['R.'+f.rid];if(!f.added&&f.p===f.pf)delete o.p;else o.p=f.p}
  if(f.kind==='new'){const o=RS.map(x=>x.id);const at=o.indexOf(f.after);o.splice(at<0?o.length:at+1,0,f.rid);set['R.order']=o}
  for(const k in set)if(same(set[k],E[k]||{}))delete set[k];
  if(!Object.keys(set).length){closeEd();return toast('Nothing was changed.')}
  f.sav=true;drawEd();const old=Object.fromEntries(Object.keys(set).map(k=>[k,f.was[k]||{}]));
  try{const ok=await putE(set,old);f.sav=false;
+  if(!ok&&f.need){f.need=needU(f.u);f.need0=[...f.need];for(const k in f.was)f.was[k]=E[k]||{};f.msg='Someone else changed this just now, so nothing was saved. The ticks show how it is now. Change them and press Save again.';draw();return drawEd()}
   if(!ok&&f.kind==='new'&&!f.again){f.again=1;f.was['R.order']=E['R.order']||{};return saveEd()} // only the order had changed: add it to the newest list
   if(!ok){// someone else saved this step while the form was open: show theirs, keep what was typed, and let them choose
    const n=formOf(f.kind==='new'?'new':f.kind,f.kind==='n'?f.keys[0].split('.')[1]:f.kind==='new'?f.after:f.rid);
    if(f.kind!=='new')for(const x of f.fs){const z=n.fs.find(q=>q.key===x.key&&q.f===x.f);x.now=z&&z.v!==x.v0?z.v:null;if(z&&x.v===x.v0&&z.v!==x.v0){x.v=z.v;x.now=null}if(z)x.v0=z.v}
    if(f.kind==='r'){if(f.p===f.p0)f.p=n.p;f.p0=n.p}
    for(const k in f.was)f.was[k]=E[k]||{};f.msg='Someone else changed this while you had it open, so nothing is saved yet. Look at their words, then press Save to use what’s in the boxes now.';draw();return drawEd()}
-  const id=f.kind==='new'?f.rid:null;closeEd();if(id)$('rs-'+id)?.scrollIntoView({block:'center'});
+  const id=f.kind==='new'?f.rid:null;closeEd();if(id)$('rs-'+id)?.scrollIntoView({block:'center'});if(f.need)$('ps-'+f.u)?.scrollIntoView({block:'center'});
   toast(f.kind==='new'?'New step added.':'Saved.',async()=>{try{const u=await putE(old,set);re();toast(u?'Put back how it was.':'Someone else has changed that since, so it was left alone.')}catch(e){editBad(e)}})
- }catch(e){console.warn('Game guide edit:',e.message);f.sav=false;if(fm===f){f.msg='That didn’t save. Your words are still here. Check the internet and press Save again.';drawEd()}}}
+ }catch(e){console.warn('Game guide edit:',e.message);f.sav=false;if(fm===f){f.msg=/LOOP/.test(e.message)?LOOP+' Change the ticks and try again.':'That didn’t save. Your words are still here. Check the internet and press Save again.';drawEd()}}}
 async function photoEd(x){const f=fm;if(!f)return;if(!/^image\/(jpeg|png|gif|webp)$/.test(x.type)){f.msg='That kind of file won’t work. Use a JPG or PNG picture.';return drawEd()}
  f.msg='';f.note='Adding the photo…';f.sav=true;drawEd();try{const id=await upload(await shrink(x));await sign([id]);f.p=id.split('/')[1];f.msg=''}catch(e){f.msg=x.size>33554432||e?.status===413?'That photo is too big. The limit is 32 MB.':'That photo didn’t upload. Please try again.'}f.note='';f.sav=false;if(fm===f)drawEd()}
 // moves past the step next to it on the list. Steps that are off the list keep their place
 const move=(id,by)=>{const o=RS.map(x=>x.id),L=RS.filter(x=>!x.off).map(x=>x.id),to=L[L.indexOf(id)+by];if(!to)return;const a=o.indexOf(id),b=o.indexOf(to);o.splice(a,1);o.splice(b,0,id);quick({'R.order':o},by<0?'Moved up.':'Moved down.',()=>$('rs-'+id)?.scrollIntoView({block:'center'}))};
 function editClick(D){
  if('er' in D){re2=!re2;draw();if(!re2)scrollTo(0,0)}
+ else if('ov' in D){if(dlg.open)dlg.close();ov=true;rv=false;draw();scrollTo(0,0)}
+ else if(D.on)openEd('need',D.on);else if(D.ou)moveP(D.ou,-1);else if(D.od)moveP(D.od,1);
+ else if('ox' in D){const set={'N.order':{}};for(const x of N){const k='N.'+x.id;if('need' in(E[k]||{})){const{need,...o}=E[k];set[k]=o}}quick(set,'The first order is back.')}
  else if('ew' in D)openEd('w');else if(D.ee)openEd('n',D.ee);else if(D.re)openEd('r',D.re);else if(D.ra)openEd('new',D.ra);
  else if(D.up)move(D.up,-1);else if(D.dn)move(D.dn,1);
  else if(D.ro){const k='R.'+D.ro;quick({[k]:{...(E[k]||{}),off:true}},'Taken off the list. It’s at the bottom if you want it back.')}
@@ -410,7 +434,7 @@ function editClick(D){
  else if(D.cr){const[id,c]=D.cr.split(':'),k='R.'+id,x=RS.find(z=>z.id===id);if(x)quick({[k]:{...(E[k]||{}),c:x.c.filter((y,i)=>i!==+c)}},'Note cleared.')}
  else if(D.cn){const k=(GR[D.cn]?'GR.':'N.')+D.cn;quick({[k]:{...(E[k]||{}),q:''}},'Note cleared.')}
  else if('fx' in D)leaveEd();else if('fs' in D)saveEd();else if('fd' in D)closeEd();else if('fk' in D){fm.ask=false;drawEd()}
- else if('fo' in D){fm.fs.forEach(x=>x.v=x.first);if(fm.rid)fm.p=fm.pf;fm.msg='The first words are back in the boxes. Press Save to keep them.';drawEd()}
+ else if('fo' in D){fm.fs.forEach(x=>x.v=x.first);if(fm.rid)fm.p=fm.pf;if(fm.need)fm.need=[...fm.needf];fm.msg=fm.need?'The first ticks are back. Press Save to keep them.':'The first words are back in the boxes. Press Save to keep them.';drawEd()}
  else if('fp' in D){pf='~photo';$('pick').accept='image/jpeg,image/png,image/webp,image/gif';$('pick').value='';$('pick').click()}
  else return false;return true}
 const drawQ=()=>{$('qs').innerHTML=[...N.filter(x=>x.q).map(x=>[x.id,x]),...Object.entries(GR).filter(([k,x])=>x.q)].map(([k,x])=>`<li><b>${esc(x.t)}:</b> ${esc(x.q)}${canEdit?`<div class="row"><button class="txt" data-cn="${k}">It’s sorted. Clear this note</button><button class="txt" data-ee="${k}">Edit this step</button></div>`:''}</li>`).join('');$('qbox').hidden=!$('qs').innerHTML};
@@ -476,7 +500,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){
  else if(D.force)mark(D.force,true);
  else if(D.un)unmark(D.un);
  else if(D.rs){if(S.rs[D.rs])delete S.rs[D.rs];else S.rs[D.rs]=1;draw()}
- else if(b.id==='rst'||'rb' in D){rv=!rv;re2=false;draw();scrollTo(0,0)}
+ else if(b.id==='rst'||'rb' in D){rv=ov?false:!rv;ov=re2=false;draw();scrollTo(0,0)}
  else if('x' in D){edit=null;dlg.close();draw()}
  else if(D.lv){const[k,l]=two(D.lv);edit=null;S.lv[k]=+l;re()}
  else if(D.gv||D.sc){const[k,l]=two(D.gv||D.sc),m=words(k,+l);push();give({k,l:+l+1,t:el()});if(+l<2)S.lv[k]=+l+1;if(D.sc)send(m);re();toast((D.sc?'On their screen now. ':'')+'Nudge noted at '+f(el())+'.',true)}
@@ -514,7 +538,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){
  else if(b.id==='undo')undo();
 });
 $('pick').addEventListener('change',e=>{const x=e.target.files[0];if(!x||!pf)return;if(pf==='~photo')photoEd(x);else addFile(x,pf)});
-document.addEventListener('change',e=>{if(e.target.id==='anyc'){look[lk].c=e.target.value;setLook()}});
+document.addEventListener('change',e=>{if(fm?.need&&e.target.dataset.fn){const u=e.target.dataset.fn;fm.need=e.target.checked?[...fm.need,u]:fm.need.filter(x=>x!==u);return}if(e.target.id==='anyc'){look[lk].c=e.target.value;setLook()}});
 document.addEventListener('input',e=>{if(e.target.matches('.ed'))draft=e.target.value;if(fm&&e.target.dataset.f){fm.fs[+e.target.dataset.f].v=e.target.value;tall(e.target)}if(e.target.dataset.own)own[e.target.dataset.own]=e.target.value});
 dlg.addEventListener('close',()=>{delete dlg.dataset.id;edit=null;fm=null;draw()});
 dlg.addEventListener('cancel',e=>{if(fm){e.preventDefault();leaveEd()}});
