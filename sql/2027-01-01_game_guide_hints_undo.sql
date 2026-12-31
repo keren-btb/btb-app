@@ -1,5 +1,5 @@
 -- Undo for 2027-01-01_game_guide_hints.sql: any staff login can change hints again, and the new function is turned off. No hint is lost.
-revoke execute on function public.game_guide_hint(text, text, text, text, text, jsonb) from authenticated;
+revoke execute on function public.game_guide_hint(text, text, text, text, text, jsonb, text) from authenticated;
 create or replace function public.game_guide_save(p_game text, p_part text, p_key text, p_value jsonb) returns boolean
 language plpgsql security definer set search_path = public, pg_temp as $$
 begin
