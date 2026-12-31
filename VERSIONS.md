@@ -6,7 +6,7 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
-## Practise with a game guide, no booking needed (31 Dec 2026): NOT live until Keren says "Put it live"
+## Practise with a game guide, no booking needed (31 Dec 2026): live on Keren's "Put it live"
 control_room 39, game_guide 1.4.0, help.html, both manuals
 - Keren: "I think i need a way to open these and look at them without being in a game, I will need this for training gamemasters". Control Room has a Practise button for each guide, under the bookings.
 - Nothing in practice reaches a real game, a real players' screen or the help alert. Owners, admins and managers can still change the guide itself from there. Nothing removed, no database change.
