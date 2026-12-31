@@ -336,6 +336,12 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - **Show the answer** is only on your screen. Players never see answers unless you send them.
 - Finishing the last step stops the timer and fills in Time Taken. Still press Save & Complete Session in Control Room afterwards.
 - **Reset the box after the game** (button at the top): every reset job in order, each with a photo. The timer and other buttons are hidden while it's open, and the small Back button returns to the game. Orange still needs doing, green is done. Click each one when it's done. The ticks stay with that booking. The Cube's and Pirate Chest's resets in Task Hub (Rooms) open this same list with the same ticks, then asks the maintenance question. Press **Finished** there to mark the room as reset; the guide on its own doesn't.
+- **Changing the steps and the reset list** (owners, admins and managers): open the game guide from any booking for that game, an old one is fine. What you change shows for everyone, every time that game runs, in Task Hub's reset too.
+- To change a puzzle step: open the step and press **Edit this step**. You can change its title, where it is, how it works, the answer, the red warning, the Please check note and the button words. The order of the puzzles can't be changed here.
+- To change the reset list: press **Reset the box after the game**, then **Edit this list**. Each step then has Edit this step (words and photo), Move up, Move down, Add a new step after this one, and Take this step off the list. A step you take off is kept at the bottom, with **Put it back**. Press **Finished editing** when you're done.
+- To clear a Please check note: press **It's sorted. Clear this note**.
+- After each change you can press **Undo** for a few seconds. **Put back the first words** in the form brings back what the guide said to begin with.
+- If someone else changed the same step while you had it open, nothing is saved until you've seen their words and pressed Save again.
 - The times for a game stay with its booking: open the booking again to see them.
 - If the internet drops, keep going. Everything is kept on that device and saved when it comes back.
 

@@ -114,7 +114,7 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:end;white-space:nowrap}
 .big3{display:flex;flex-wrap:wrap;gap:10px 30px;margin-top:10px}
 .big3 b{display:block;font-size:30px;line-height:1.1}
 ol.q{padding-inline-start:22px;margin:10px 0 0;display:grid;gap:9px}
-dialog{border:0;border-radius:16px;padding:0;width:min(520px,calc(100vw - 20px));max-height:88vh;color:var(--ink)}
+dialog{border:0;border-radius:16px;padding:0;width:min(520px,calc(100vw - 20px));max-height:88vh;max-height:88dvh;color:var(--ink)}
 dialog::backdrop{background:#1a1035b0}
 dialog .hd{background:var(--navy);color:#fff;padding:12px 16px;display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:1}
 dialog .hd h2{flex:1}
@@ -153,11 +153,20 @@ main.rv>:not(#reset){display:none}
 .rb{position:sticky;top:8px;z-index:3;margin-top:8px;padding:4px 12px;font-size:15px}.rsg{display:grid;gap:14px;padding-block:12px 24px}.rsg .step{margin:0}.rsg .step h3{margin:0;padding:12px 14px;background:var(--now);color:var(--navy);font-size:20px}
 .rsg .step.ok{border-color:var(--ok)}.rsg .step.ok h3{background:var(--ok);color:#fff}
 .rsg .in>div{display:grid;gap:10px;align-content:start}.rsg img{width:100%;height:auto;border-radius:10px}.rsg ul{margin:0;padding-left:22px;display:grid;gap:8px;font-size:18px}
+/* editing */
+.fm{display:grid;gap:14px}.fm label{display:grid;gap:4px;font-weight:800}.fm small{font-size:14px;font-weight:600}
+.fm textarea{width:100%;border:2px solid var(--navy);border-radius:8px;padding:9px 10px;font-size:17px;font-weight:600;line-height:1.4;background:#fff;resize:vertical}
+.fm .ask,.fm .stop{margin:0}.fm img{max-height:240px}
+.fsave{position:sticky;bottom:0;background:#fff;border-top:2px solid var(--navy);margin:0 -16px -18px;padding:10px 16px 14px;display:grid;gap:10px}
+.ck{display:grid;gap:4px;justify-items:start}.ck .txt{padding:4px 0;min-height:44px}
+.edr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.edr button{padding:6px 8px}
+.edr .w{grid-column:1/-1}
+.red .in img{height:130px;object-fit:contain;background:#e9eef2}
 @media(min-width:760px){.rsg .in{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
 </style>
 </head>
 <body>
-<!-- game_guide.html v1.1.2 (31 Dec 2026: the reset list hides the timer, buttons and teal bar, with a small Back button) | v1.1.1 (31 Dec 2026: the top buttons fit on a phone) | v1.1.0 (31 Dec 2026: Reset the box after the game, a picture list kept in the private guide) | v1.0.1 (31 Dec 2026: Quick messages says they go straight to the players' screen, and your own nudges show their words on the button) | v1.0.0 (30 Dec 2026, Keren): the game master's guide. Opens inside Control Room, on top of the booking, and uses Control Room's login and timer.
+<!-- game_guide.html v1.2.0 (31 Dec 2026, Keren: Joolz can edit): owners, admins and managers can change a step's words, answer and Please check note, and the reset list (words, photo, order, add, take off). Changes are kept beside the guide (game_guide_edits), so the first words can always come back. Nothing removed | v1.1.2 (31 Dec 2026: the reset list hides the timer, buttons and teal bar, with a small Back button) | v1.1.1 (31 Dec 2026: the top buttons fit on a phone) | v1.1.0 (31 Dec 2026: Reset the box after the game, a picture list kept in the private guide) | v1.0.1 (31 Dec 2026: Quick messages says they go straight to the players' screen, and your own nudges show their words on the button) | v1.0.0 (30 Dec 2026, Keren): the game master's guide. Opens inside Control Room, on top of the booking, and uses Control Room's login and timer.
      No answers or photos are in this file: they are loaded from the private game guide for that game. -->
 <div id="msg"><p>Opening the guide…</p></div>
 <div id="app" hidden>
@@ -187,7 +196,7 @@ main.rv>:not(#reset){display:none}
 <div class="wrap band pair">
  <section id="times"></section>
  <section><div id="qbox"><h2>Still to check</h2><ol class="q" id="qs"></ol></div>
- <p style="margin-top:16px" id="newer" hidden><button data-load>Load a newer guide file</button><br>Nudges, pictures and styles your team has added stay as they are.</p></section>
+ <p style="margin-top:16px" id="newer" hidden><button data-load>Load a newer guide file</button><br>Nudges, pictures, styles and steps your team has changed stay as they are.</p></section>
 </div>
 </main>
 </div>
@@ -196,7 +205,7 @@ main.rv>:not(#reset){display:none}
 <div id="big" hidden><div class="tv" id="btv"></div><button id="bigx">Go back</button></div>
 <div id="toast" role="status" hidden></div>
 <script>
-const BUILD_VERSION='1.1.2';
+const BUILD_VERSION='1.2.0';
 // BtB error logger v1.0.0 — sends uncaught errors to the Supabase error_logs table (see Settings > Errors).
 // Never throws, ignores browser-extension noise, de-duplicates, and sends at most 20 per page load.
 (function(){
@@ -240,6 +249,7 @@ const BUILD_VERSION='1.1.2';
 </script>
 <script src="btb_qr.js"></script>
 <script src="btb_room_screen.js?v=1.0.0"></script>
+<script src="btb_guide_edits.js?v=1.0.0"></script>
 <script>
 {
 const $id=i=>document.getElementById(i);
@@ -249,6 +259,7 @@ const {FT,SZ,CO,PO,cleanLook,okId,paint,fit,esc,f,clock}=window.BTBScreen;
 const say=(h,b='')=>{$id('msg').innerHTML=h+b;$id('msg').hidden=false;$id('app').hidden=true};
 const api=async(p,o={})=>{const r=await B.api(p,o);if(!r.ok){const e=new Error((await r.text()).slice(0,300));e.status=r.status;throw e}const t=await r.text();return t?JSON.parse(t):null};
 const rpc=(n,a)=>api('/rest/v1/rpc/'+n,{method:'POST',body:JSON.stringify(a||{})});
+const GE=window.BTBGuideEdits,getEdits=async id=>GE.map(await api('/rest/v1/game_guide_edits?game_id=eq.'+encodeURIComponent(id)+'&select=key,value'));
 const URLS={},url=id=>URLS[id]||'';
 async function sign(ids){ids=[...new Set(ids)].filter(okId);if(!ids.length)return;for(const x of await api('/storage/v1/object/sign/game-guides',{method:'POST',body:JSON.stringify({expiresIn:604800,paths:ids})})||[])if(x.signedURL)URLS[x.path]=B.base+'/storage/v1'+x.signedURL}
 const putFile=(path,blob,over)=>api('/storage/v1/object/game-guides/'+path,{method:'POST',body:blob,headers:{'Content-Type':blob.type,...(over?{'x-upsert':'true'}:{})}});
@@ -274,19 +285,25 @@ $id('gfile').addEventListener('change',e=>{if(e.target.files[0])loadFile(e.targe
  try{
   const g=(await api('/rest/v1/game_guides?game_id=eq.'+encodeURIComponent(bk.game_id||'-')+'&select=*'))[0];
   const boss=(await Promise.all(['is_admin_or_manager','is_owner'].map(n=>rpc(n).catch(()=>false)))).some(x=>x===true);
+  // what has been changed in the app. 404 means the database part isn't there yet: the guide works, without editing
+  let ed=null;if(g)try{ed=await getEdits(g.game_id)}catch(e){if(e.status!==404)throw e}
   if(!g)return say(`<h2>${esc(bk.game_name)} has no guide yet</h2>`,boss?'<p>Choose the game’s guide file to add it.</p>'+LOADB:'<p>Ask Keren or Joolz to add one.</p><button data-out>Back to Control Room</button>');
   const run=(await api('/rest/v1/game_guide_runs?booking_id=eq.'+bk.id+'&select=state'))[0];
-  const G=g.guide,ph=[...G.SIDES.map(s=>s[0]),...G.N.map(x=>x.p).filter(Boolean)].map(x=>g.game_id+'/'+x+'.jpg');
+  const G=g.guide,ph=[...G.SIDES.map(s=>s[0]),...G.N.map(x=>x.p).filter(Boolean),...GE.steps(G.R,ed).map(x=>x.p)].map(GE.photo).filter(Boolean).map(x=>g.game_id+'/'+x);
   await sign([...ph,...Object.values(g.pics||{}).flat(),g.look&&g.look.bg]).catch(e=>console.error('Game guide photos:',e.message));
-  $id('msg').hidden=true;$id('app').hidden=false;$id('newer').hidden=!boss;start(g,run&&run.state);
+  $id('msg').hidden=true;$id('app').hidden=false;$id('newer').hidden=!boss;start(g,run&&run.state,ed,boss&&!!ed);
  }catch(e){console.error('Game guide:',e.message);say('<h2>The guide couldn’t open</h2><p>Check the internet, then try again. The timer in Control Room still works.</p>','<button class="go" onclick="location.reload()">Try again</button> <button data-out>Back to Control Room</button>')}
 })();
 
-function start(row,saved){const G=row.guide,img=n=>url(row.game_id+'/'+n+'.jpg');
+function start(row,saved,E,canEdit){const G=row.guide,img=n=>url(row.game_id+'/'+GE.photo(n));
 const {SP,SIDES,N,GR,IT,FR,MS,AL,INS,QM}=G;
 const M=Object.fromEntries(N.map(x=>[x.id,x])),$=i=>document.getElementById(i),dlg=$('dlg');
 const mins=s=>{const m=Math.floor(s/60);return m<1?'under a minute':m+' min'};
 const blank=()=>({done:{},items:{},given:[],lv:{},side:SIDES[0][0],open:null,log:[],inn:null,ended:false,at:0,scr:{m:'',pic:null,ck:true},rs:{}});
+// ---- what an owner, admin or manager has changed is laid over the guide's first words, which stay as they were in B0
+const EF=['h','t','b','w','d','a','x','q'],B0={N:JSON.parse(JSON.stringify(M)),GR:JSON.parse(JSON.stringify(GR))};let RS=[];
+function lay(e){E=e||{};for(const[kind,all]of[['N',M],['GR',GR]])for(const id in all){const c=E[kind+'.'+id]||{};for(const f of EF){const v=typeof c[f]==='string'?c[f]:B0[kind][id][f];if(v===undefined)delete all[id][f];else all[id][f]=v}}RS=GE.steps(G.R,E)}
+lay(E);
 let S=null,U=[],W={},C={},own={},P={},look=cleanLook(row.look),lk='w',pf=null,rm=false,ans={},edit=null,draft=null,hi=null,tt=0;
 const el=()=>B.elapsed();
 const push=()=>{U.push(JSON.stringify({done:S.done,items:S.items,given:S.given,lv:S.lv,ended:S.ended,log:S.log}));if(U.length>80)U.shift()};
@@ -296,7 +313,7 @@ const since=x=>Math.max(0,...x.need.map(i=>S.done[i]?.t||0));
 const words=(k,l)=>l>2?(C[k]?.[l-3]??''):W[k]?.[l]||(GR[k]||M[k]).n[l];
 const spotOf=k=>{const g=GR[k],i=g?g.ids.find(j=>!is(j))||g.ids[0]:k,x=M[i];if(x.spot===0)return null;const z=x.spot||(SIDES.find(z=>!z[2]&&SP[z[0]].s[i])||[])[0];if(!z)return null;const[a,b]=Array.isArray(z)?z:[z,i];return{side:a,sp:b}};
 const spot=k=>{const z=spotOf(k);return z&&{file:z.side+'.jpg',ar:SP[z.side].ar,r:SP[z.side].s[z.sp]}};
-function toast(h,u){const t=$('toast');t.textContent='';const p=document.createElement('p');p.textContent=h;t.append(p);if(u){const b=document.createElement('button');b.textContent='Undo';b.onclick=undo;t.append(b)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,u?9000:3000)}
+function toast(h,u){const t=$('toast');t.textContent='';const p=document.createElement('p');p.textContent=h;t.append(p);if(u){const b=document.createElement('button');b.textContent='Undo';b.onclick=typeof u==='function'?()=>{t.hidden=true;u()}:undo;t.append(b)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,u?9000:3000)}
 function mark(id,ok){
  const gd=M[id].guard;if(gd&&!ok&&!gd.need.every(is))return keysAsk(id,gd);
  edit=null;push();const t=el(),late=[];
@@ -319,14 +336,85 @@ function body(k){const g=GR[k]||M[k],mine=C[k]||[],l=Math.min(S.lv[k]??0,2+mine.
  <div class="own"><p class="lab">Picture clues</p>${thumbs(k,l)}<div class="row">${spot(k)?`<button data-wh="${k}">Show them where to look</button>`:''}<button data-add="${k}">Add a picture</button></div></div>
  ${n?`<p>${n} nudge${n>1?'s':''} given for this so far.</p>`:''}</div>
  <div class="row"><button data-an="${k}" aria-expanded="${!!ans[k]}">${ans[k]?'Hide the answer':'Show the answer (only you see it)'}</button>${ans[k]?`<span class="ans">${esc(g.a)}</span>`:''}</div>
- ${g.q?`<p class="ask"><b>Please check:</b> ${esc(g.q)}</p>`:''}`}
+ ${g.q?`<div class="ask ck"><p><b>Please check:</b> ${esc(g.q)}</p>${canEdit?`<button class="txt" data-cn="${k}">It’s sorted. Clear this note</button>`:''}</div>`:''}${canEdit?`<div class="row"><button data-ee="${k}">Edit this step</button></div>`:''}`}
 const thumbs=(k,l)=>(P[k]||[]).length?`<div class="thumbs">${P[k].map((id,i)=>`<div><img src="${esc(url(id))}" alt="Picture ${i+1}"><button class="say" data-ps="${k}:${i}">Send this picture</button>${l==null?'':`<button data-pw="${k}:${i}:${l}">Send it with the nudge above</button>`}<button class="txt" data-pd="${k}:${i}">Take it off this list</button></div>`).join('')}</div>`:'';
-// the reset list: G.R={w:warning,s:[[title,photo,[what to do],[what still needs checking]]]}. Nothing moves when it's clicked, it only changes colour
-let rv=false;
-function drawR(){const R=G.R;$('rst').hidden=!R;if(!R)return;const n=R.s.filter((x,i)=>S.rs[i]).length;
+// the reset list: G.R={w:warning,s:[[title,photo,[what to do],[what still needs checking],id]]} with the changes on top (RS).
+// Nothing moves when it's clicked, it only changes colour. In editing (re2) each step has its edit buttons in place of the tick.
+let rv=false,re2=false;
+function drawR(){const R=G.R;$('rst').hidden=!R;if(!R)return;const L=RS.filter(x=>!x.off),off=RS.filter(x=>x.off),n=L.filter(x=>S.rs[x.id]).length,w=GE.top(R,E),ed=canEdit&&re2;
  document.querySelector('header').hidden=rv;$('reset').hidden=!rv;document.querySelector('main').classList.toggle('rv',rv);if(!rv)return;
- $('reset').innerHTML=`<button class="rb" data-rb>← Back</button><h2>Reset the box: ${n} of ${R.s.length} done</h2><p>Orange still needs doing. Green is done.</p><p class="stop">${esc(R.w)}</p><div class="rsg">`+R.s.map(([t,p,l,c],i)=>`<article class="step ${S.rs[i]?'ok':''}"><h3>${S.rs[i]?'✓ ':''}${i+1}. ${esc(t)}</h3><div class="in"><img src="${img(p)}" alt="${esc(t)}"><div><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${c.map(x=>`<p class="ask"><b>Please check:</b> ${esc(x)}</p>`).join('')}<div class="row"><button class="${S.rs[i]?'':'say'}" data-rs="${i}">${S.rs[i]?'Undo, this isn’t done yet':'Click when this is done'}</button></div></div></div></article>`).join('')+'</div>'}
-function draw(){drawR();save();
+ $('reset').innerHTML=`<button class="rb" data-rb>← Back</button>`+(ed?`<h2>Edit the reset list</h2><p>What you change here changes for everyone, every time this game runs.</p><div class="row" style="margin-top:8px"><button class="say" data-er>Finished editing</button></div>`:`<h2>Reset the box: ${n} of ${L.length} done</h2><p>Orange still needs doing. Green is done.</p>${canEdit?'<div class="row" style="margin-top:8px"><button data-er>Edit this list</button></div>':''}`)
+ +(w?`<p class="stop">${esc(w)}</p>`:'')+(ed?`<div class="row" style="margin-top:8px"><button data-ew>${w?'Edit the words above':'Add a warning at the top'}</button></div>`:'')+`<div class="rsg${ed?' red':''}">`+L.map((x,i)=>{const on=!ed&&S.rs[x.id],p=img(x.p);
+ return `<article class="step ${on?'ok':''}" id="rs-${x.id}"><h3>${on?'✓ ':''}${i+1}. ${esc(x.t)}</h3><div class="in">${p?`<img src="${p}" alt="${esc(x.t)}">`:'<p>No photo yet.</p>'}<div><ul>${x.l.map(y=>`<li>${esc(y)}</li>`).join('')}</ul>${x.c.map((y,c)=>`<div class="ask ck"><p><b>Please check:</b> ${esc(y)}</p>${canEdit?`<button class="txt" data-cr="${x.id}:${c}">It’s sorted. Clear this note</button>`:''}</div>`).join('')}${ed?`<div class="edr"><button class="say w" data-re="${x.id}">Edit this step</button><button data-up="${x.id}" ${i?'':'disabled'}>Move up</button><button data-dn="${x.id}" ${i<L.length-1?'':'disabled'}>Move down</button><button class="w" data-ra="${x.id}">Add a new step after this one</button>${L.length>1?`<button class="w" data-ro="${x.id}">Take this step off the list</button>`:''}</div>`:`<div class="row"><button class="${on?'':'say'}" data-rs="${x.id}">${on?'Undo, this isn’t done yet':'Click when this is done'}</button></div>`}</div></div></article>`}).join('')+'</div>'
+ +(ed&&off.length?`<h2>Steps taken off the list</h2><p>These are kept, so you can put them back.</p><div class="rsg">${off.map(x=>`<div class="row"><b>${esc(x.t)}</b><button data-rp="${x.id}">Put it back</button></div>`).join('')}</div>`:'')+(ed?'<div class="row" style="padding-bottom:24px"><button class="say" data-er>Finished editing</button></div>':'')}
+// ---- editing. fm is the form that is open: its fields, what was there when it opened, and what the database had (was)
+let fm=null,busy=false;
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),dots=l=>l.map(x=>'• '+x).join('\n'),lines=v=>v.split('\n').map(x=>x.replace(/^\s*[-•]\s*/,'').trim()).filter(Boolean);
+async function loadE(){const e=await getEdits(row.game_id),ps=GE.steps(G.R,e).map(x=>GE.photo(x.p)).filter(Boolean).map(x=>row.game_id+'/'+x).filter(x=>!URLS[x]);if(ps.length)await sign(ps).catch(()=>{});return e}
+const wasOf=set=>Object.fromEntries(Object.keys(set).map(k=>[k,E[k]||{}]));
+// saves all or none. true: saved. false: someone else changed it first (E is now theirs). It throws when it couldn't reach the database
+async function putE(set,was=wasOf(set)){const d=await rpc('game_guide_edit',{p_game:row.game_id,p_set:set,p_was:was});lay(d.edits);return d.ok}
+// one-click changes (clear a note, move, take off, put back), each with an Undo
+async function quick(set,msg,after){if(busy)return toast('One moment, still saving the last change.');busy=true;toast('Saving…');const old=wasOf(set);
+ try{if(await putE(set)){re();after?.();toast(msg,async()=>{try{const ok=await putE(old,set);re();toast(ok?'Put back how it was.':'Someone else has changed that since, so it was left alone.')}catch(e){editBad(e)}})}else{re();toast('Someone else changed this just now. This is how it is now. Please try again.')}}catch(e){editBad(e)}
+ busy=false}
+const editBad=e=>{console.warn('Game guide edit:',e.message);toast('That didn’t save, and nothing was changed. Check the internet and try again.')};
+const HELP={h:['Title',''],w:['Where it is',''],d:['How it works','Only you see this.'],a:['Answer','Only you see this.'],x:['Warning in red','Leave it empty for none.'],q:['Please check','A note for the team. Empty the box when it’s sorted.'],b:['Words on the button you click when it’s done',''],t:['Short name','Shows in the times list, and when it’s done.']};
+function formOf(kind,id){const F=(key,f,v,first,must,lab,help,list)=>({key,f,v,first,must,lab,help,list}),nf=(key,x,b,fs,add='')=>fs.map(f=>F(key,f,x[f]||'',b[f]||'',!'axq'.includes(f),HELP[f][0]+add,HELP[f][1]));
+ if(kind==='n'){if(!GR[id])return{title:'Edit this step',fs:nf('N.'+id,M[id],B0.N[id],['h','w','d','a','x','q','b','t'])};
+  const g=GR[id];return{title:'Edit this step',fs:[...nf('GR.'+id,g,B0.GR[id],['t','w','d','a','x','q']).map(x=>x.f==='t'?{...x,lab:'Title',help:''}:x),...g.ids.flatMap(i=>nf('N.'+i,M[i],B0.N[i],['b','t'],': '+B0.N[i].s))]}}
+ if(kind==='w')return{title:'Words at the top',fs:[F('R.w','w',GE.top(G.R,E),(G.R.w||''),false,'Warning at the top of the reset list','Leave it empty for none.')]};
+ const x=kind==='r'?RS.find(z=>z.id===id):{id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:'',l:[],c:[],p:'',added:true},b=GE.first(G.R).find(z=>z.id===x.id)||{t:'',p:'',l:[],c:[]},k='R.'+x.id;
+ return{title:kind==='r'?'Edit this step':'Add a new step',rid:x.id,added:x.added,p:x.p,p0:x.p,pf:b.p,after:kind==='r'?null:id,fs:[F(k,'t',x.t,b.t,true,'Title',''),F(k,'l',dots(x.l),dots(b.l),true,'What to do','One job on each line.',true),F(k,'c',dots(x.c),dots(b.c),false,'Please check','Notes for the team, one on each line. Empty the box when they’re sorted.',true)]}}
+async function openEd(kind,id){for(let i=0;busy&&i<80;i++)await new Promise(z=>setTimeout(z,100));if(busy||fm)return;busy=true;try{const e=await loadE();if(!same(e,E)){lay(e);draw()}}catch(e){busy=false;return toast('Couldn’t check for the newest words. Check the internet and try again.')}busy=false;
+ if(kind==='r'&&!RS.some(x=>x.id===id&&!x.off))return toast('Someone else has just taken that step off the list.');
+ fm={kind,...formOf(kind,id)};fm.keys=[...new Set(fm.fs.map(x=>x.key))];fm.was=Object.fromEntries([...fm.keys,...(kind==='new'?['R.order']:[])].map(k=>[k,E[k]||{}]));fm.fs.forEach(x=>x.v0=x.v);fm.msg='';fm.ask=false;delete dlg.dataset.id;edit=null;drawEd();if(!dlg.open)dlg.showModal();dlg.querySelectorAll('textarea').forEach(tall);dlg.scrollTop=0}
+const dirtyEd=()=>!!fm&&(fm.fs.some(x=>x.v!==x.v0)||fm.p!==fm.p0);
+function drawEd(){const f=fm,ch=!f.added&&(f.fs.some(x=>x.v!==x.first)||f.pf!==f.p),y=dlg.scrollTop;
+ dlg.innerHTML=`<div class="hd"><h2 id="dT">${f.title}</h2><button data-fx>Cancel</button></div><div class="bd fm"><p>This changes for everyone, every time this game runs.</p>${f.rid?`<div class="own"><p class="lab">Photo</p>${img(f.p)?`<img src="${img(f.p)}" alt="The photo for this step">`:'<p>No photo yet.</p>'}<div class="row"><button data-fp>${f.p?'Change the photo':'Add a photo'}</button></div></div>`:''}
+ ${f.fs.map((x,i)=>`<label>${esc(x.lab)}${x.help?`<small>${esc(x.help)}</small>`:''}<textarea data-f="${i}" rows="${x.list?3:1}">${esc(x.v)}</textarea></label>${x.now!=null?`<p class="ask"><b>Someone else just changed this to:</b> ${esc(x.now||'(empty)')}</p>`:''}`).join('')}
+ ${ch?'<div class="row"><button class="txt" data-fo>Put back the first words</button></div>':''}
+ <div class="fsave">${f.msg?`<p class="stop" role="alert">${esc(f.msg)}</p>`:''}${f.ask?`<p class="lab">You haven’t saved your changes.</p><div class="edr"><button class="say w" data-fs>Save</button><button data-fd>Don’t save</button><button data-fk>Stay here</button></div>`:`<button class="say big" data-fs ${f.sav?'disabled':''}>${f.sav?f.note||'Saving…':'Save'}</button>`}</div></div>`;dlg.querySelectorAll('textarea').forEach(tall);dlg.scrollTop=y}
+const tall=t=>{t.style.height='auto';if(t.scrollHeight)t.style.height=t.scrollHeight+4+'px'}; // the box is as tall as its words
+const closeEd=()=>{fm=null;dlg.close()},leaveEd=()=>{if(fm.sav)return;if(!dirtyEd())return closeEd();fm.ask=true;fm.msg='';drawEd()};
+async function saveEd(){const f=fm;if(!f||f.sav)return;f.ask=false;f.msg='';
+ const no=f.fs.find(x=>x.must&&!x.v.trim());if(no){f.msg=`“${no.lab}” can’t be empty.`;drawEd();dlg.querySelector(`[data-f="${f.fs.indexOf(no)}"]`).focus();return}
+ // only what is different from the guide's first words is kept
+ const set={};for(const k of f.keys)set[k]={...(E[k]||{})};
+ for(const x of f.fs){const o=set[x.key],v=x.list?lines(x.v):x.v.trim(),b=x.list?lines(x.first):x.first;if(!f.added&&same(v,b))delete o[x.f];else o[x.f]=v}
+ if(f.rid){const o=set['R.'+f.rid];if(!f.added&&f.p===f.pf)delete o.p;else o.p=f.p}
+ if(f.kind==='new'){const o=RS.map(x=>x.id);const at=o.indexOf(f.after);o.splice(at<0?o.length:at+1,0,f.rid);set['R.order']=o}
+ for(const k in set)if(same(set[k],E[k]||{}))delete set[k];
+ if(!Object.keys(set).length){closeEd();return toast('Nothing was changed.')}
+ f.sav=true;drawEd();const old=Object.fromEntries(Object.keys(set).map(k=>[k,f.was[k]||{}]));
+ try{const ok=await putE(set,old);f.sav=false;
+  if(!ok&&f.kind==='new'&&!f.again){f.again=1;f.was['R.order']=E['R.order']||{};return saveEd()} // only the order had changed: add it to the newest list
+  if(!ok){// someone else saved this step while the form was open: show theirs, keep what was typed, and let them choose
+   const n=formOf(f.kind==='new'?'new':f.kind,f.kind==='n'?f.keys[0].split('.')[1]:f.kind==='new'?f.after:f.rid);
+   if(f.kind!=='new')for(const x of f.fs){const z=n.fs.find(q=>q.key===x.key&&q.f===x.f);x.now=z&&z.v!==x.v0?z.v:null;if(z&&x.v===x.v0&&z.v!==x.v0){x.v=z.v;x.now=null}if(z)x.v0=z.v}
+   if(f.kind==='r'){if(f.p===f.p0)f.p=n.p;f.p0=n.p}
+   for(const k in f.was)f.was[k]=E[k]||{};f.msg='Someone else changed this while you had it open, so nothing is saved yet. Look at their words, then press Save to use what’s in the boxes now.';draw();return drawEd()}
+  const id=f.kind==='new'?f.rid:null;closeEd();if(id)$('rs-'+id)?.scrollIntoView({block:'center'});
+  toast(f.kind==='new'?'New step added.':'Saved.',async()=>{try{const u=await putE(old,set);re();toast(u?'Put back how it was.':'Someone else has changed that since, so it was left alone.')}catch(e){editBad(e)}})
+ }catch(e){console.warn('Game guide edit:',e.message);f.sav=false;if(fm===f){f.msg='That didn’t save. Your words are still here. Check the internet and press Save again.';drawEd()}}}
+async function photoEd(x){const f=fm;if(!f)return;if(!/^image\/(jpeg|png|gif|webp)$/.test(x.type)){f.msg='That kind of file won’t work. Use a JPG or PNG picture.';return drawEd()}
+ f.msg='';f.note='Adding the photo…';f.sav=true;drawEd();try{const id=await upload(await shrink(x));await sign([id]);f.p=id.split('/')[1];f.msg=''}catch(e){f.msg=x.size>33554432||e?.status===413?'That photo is too big. The limit is 32 MB.':'That photo didn’t upload. Please try again.'}f.note='';f.sav=false;if(fm===f)drawEd()}
+// moves past the step next to it on the list. Steps that are off the list keep their place
+const move=(id,by)=>{const o=RS.map(x=>x.id),L=RS.filter(x=>!x.off).map(x=>x.id),to=L[L.indexOf(id)+by];if(!to)return;const a=o.indexOf(id),b=o.indexOf(to);o.splice(a,1);o.splice(b,0,id);quick({'R.order':o},by<0?'Moved up.':'Moved down.',()=>$('rs-'+id)?.scrollIntoView({block:'center'}))};
+function editClick(D){
+ if('er' in D){re2=!re2;draw();if(!re2)scrollTo(0,0)}
+ else if('ew' in D)openEd('w');else if(D.ee)openEd('n',D.ee);else if(D.re)openEd('r',D.re);else if(D.ra)openEd('new',D.ra);
+ else if(D.up)move(D.up,-1);else if(D.dn)move(D.dn,1);
+ else if(D.ro){const k='R.'+D.ro;quick({[k]:{...(E[k]||{}),off:true}},'Taken off the list. It’s at the bottom if you want it back.')}
+ else if(D.rp){const k='R.'+D.rp,{off,...o}=E[k]||{};quick({[k]:o},'Back on the list.',()=>$('rs-'+D.rp)?.scrollIntoView({block:'center'}))}
+ else if(D.cr){const[id,c]=D.cr.split(':'),k='R.'+id,x=RS.find(z=>z.id===id);if(x)quick({[k]:{...(E[k]||{}),c:x.c.filter((y,i)=>i!==+c)}},'Note cleared.')}
+ else if(D.cn){const k=(GR[D.cn]?'GR.':'N.')+D.cn;quick({[k]:{...(E[k]||{}),q:''}},'Note cleared.')}
+ else if('fx' in D)leaveEd();else if('fs' in D)saveEd();else if('fd' in D)closeEd();else if('fk' in D){fm.ask=false;drawEd()}
+ else if('fo' in D){fm.fs.forEach(x=>x.v=x.first);if(fm.rid)fm.p=fm.pf;fm.msg='The first words are back in the boxes. Press Save to keep them.';drawEd()}
+ else if('fp' in D){pf='~photo';$('pick').accept='image/jpeg,image/png,image/webp,image/gif';$('pick').value='';$('pick').click()}
+ else return false;return true}
+const drawQ=()=>{$('qs').innerHTML=[...N.filter(x=>x.q).map(x=>[x.id,x]),...Object.entries(GR).filter(([k,x])=>x.q)].map(([k,x])=>`<li><b>${esc(x.t)}:</b> ${esc(x.q)}${canEdit?`<div class="row"><button class="txt" data-cn="${k}">It’s sorted. Clear this note</button><button class="txt" data-ee="${k}">Edit this step</button></div>`:''}</li>`).join('');$('qbox').hidden=!$('qs').innerHTML};
+function draw(){drawR();drawQ();save();
  const t=el(),L=list();
  $('run').textContent=S.ended?'Finished':B.running()?'Pause the timer':t?'Restart the timer':'Start the timer';$('run').disabled=S.ended;$('undo').disabled=!U.length;
  let nx=0;$('miles').innerHTML=MS.map(([i,n])=>{const d=S.done[i],c=d?'d':nx++?'':'n';return `<li class="${c}">${n}<span>${d?f(d.t):c?'next':''}</span></li>`}).join('');
@@ -379,7 +467,8 @@ function sheet(id){const x=M[id],d=S.done[id],k=x.g||id;
  ${d&&x.p?`<img src="${img(x.p)}" alt="Inside: ${esc(x.t)}">`:''}${d&&IT.some(i=>i[1]===id)?`<div><h3>Found here</h3><div class="items">${IT.filter(i=>i[1]===id).map(i=>`<button data-it="${esc(i[0])}" aria-pressed="${i[0] in S.items}">${i[0] in S.items?'✓ ':''}${esc(i[0])}</button>`).join('')}</div></div>`:''}
  ${d?`<button data-un="${id}">Undo this, it isn’t done yet</button>`:body(k)+(can(x)?'':`<button data-mk="${id}">Click if this is already done (ticks the steps before it too)</button>`)}</div>`;dlg.dataset.id=id;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 const re=()=>{draw();if(dlg.open&&dlg.dataset.id){const y=dlg.scrollTop;sheet(dlg.dataset.id);dlg.scrollTop=y}};
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target===dlg)dlg.close();return}const D=b.dataset,two=s=>s.split(':');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target===dlg){if(fm)leaveEd();else dlg.close()}return}const D=b.dataset,two=s=>s.split(':');
+ if(canEdit&&editClick(D))return;
  if(D.side){S.inn=null;S.side=D.side;hi=null;draw()}
  else if(D.n)sheet(D.n);
  else if(D.op){edit=null;S.open=S.open===D.op?'':D.op;draw()}
@@ -387,7 +476,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){
  else if(D.force)mark(D.force,true);
  else if(D.un)unmark(D.un);
  else if(D.rs){if(S.rs[D.rs])delete S.rs[D.rs];else S.rs[D.rs]=1;draw()}
- else if(b.id==='rst'||'rb' in D){rv=!rv;draw();scrollTo(0,0)}
+ else if(b.id==='rst'||'rb' in D){rv=!rv;re2=false;draw();scrollTo(0,0)}
  else if('x' in D){edit=null;dlg.close();draw()}
  else if(D.lv){const[k,l]=two(D.lv);edit=null;S.lv[k]=+l;re()}
  else if(D.gv||D.sc){const[k,l]=two(D.gv||D.sc),m=words(k,+l);push();give({k,l:+l+1,t:el()});if(+l<2)S.lv[k]=+l+1;if(D.sc)send(m);re();toast((D.sc?'On their screen now. ':'')+'Nudge noted at '+f(el())+'.',true)}
@@ -424,12 +513,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){
  else if(b.id==='run'){B.toggle();sync();draw()}
  else if(b.id==='undo')undo();
 });
-$('pick').addEventListener('change',e=>{const x=e.target.files[0];if(x&&pf)addFile(x,pf)});
+$('pick').addEventListener('change',e=>{const x=e.target.files[0];if(!x||!pf)return;if(pf==='~photo')photoEd(x);else addFile(x,pf)});
 document.addEventListener('change',e=>{if(e.target.id==='anyc'){look[lk].c=e.target.value;setLook()}});
-document.addEventListener('input',e=>{if(e.target.matches('.ed'))draft=e.target.value;if(e.target.dataset.own)own[e.target.dataset.own]=e.target.value});
-dlg.addEventListener('close',()=>{delete dlg.dataset.id;edit=null;draw()});
+document.addEventListener('input',e=>{if(e.target.matches('.ed'))draft=e.target.value;if(fm&&e.target.dataset.f){fm.fs[+e.target.dataset.f].v=e.target.value;tall(e.target)}if(e.target.dataset.own)own[e.target.dataset.own]=e.target.value});
+dlg.addEventListener('close',()=>{delete dlg.dataset.id;edit=null;fm=null;draw()});
+dlg.addEventListener('cancel',e=>{if(fm){e.preventDefault();leaveEd()}});
+addEventListener('beforeunload',e=>{if(dirtyEd())e.preventDefault()});
 const keepMine=k=>part('own',k,C[k]||[]);
-$('qs').innerHTML=[...N.filter(x=>x.q),...Object.values(GR)].filter(x=>x.q).map(x=>`<li><b>${esc(x.t)}:</b> ${esc(x.q)}</li>`).join('');$('qbox').hidden=!$('qs').innerHTML;
 // ---- saving: on this device at once, and in the database a moment later. Tries again if the internet drops.
 const LK='btb_guide_'+bk.id,SHARED=['done','items','given','lv','log','ended','scr','rs'];
 const shared=()=>Object.fromEntries(SHARED.map(k=>[k,S[k]]));
@@ -464,6 +554,8 @@ take(mineNewer?mine:saved);if(mineNewer){dirty=true;put()}lastJ=JSON.stringify(s
 B.cluesAtLeast(S.given.length);
 $('gname').textContent=row.name;$('who').textContent=B.who();
 addEventListener('resize',()=>fit($('tv')));
+// changes someone else makes to the words show here too, within half a minute. Never while something is being typed
+if(E)setInterval(async()=>{if(fm||busy)return;try{const e=await loadE();if(!fm&&!busy&&!same(e,E)&&!edit&&!document.activeElement?.matches?.('textarea,input')){lay(e);re()}}catch(e){}},30000);
 {const h=document.querySelector('header'),stick=()=>{h.style.top=window.matchMedia?.('(max-width:560px)').matches?Math.min(0,8-Math.min($('back').offsetTop,h.querySelector('.tl').offsetTop))+'px':''};stick();if(window.ResizeObserver)new ResizeObserver(stick).observe(h)}document.fonts?.addEventListener?.('loadingdone',()=>fit($('tv')));
 drawLook();draw();look4();setInterval(tick,1000);
 // the last game's message is cleared off the screen when a different game's guide opens; this game's own message is sent again
