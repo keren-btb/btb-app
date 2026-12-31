@@ -6,7 +6,7 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
-## Pirate Chest reset list (31 Dec 2026): not live until Keren says
+## Pirate Chest reset list (31 Dec 2026): live on Keren's "Put it live"
 help.html, manuals/staff-guide.md
 - The reset list is in the private guide, not in this repo. The staff guide says The Cube's and Pirate Chest's resets both open the guide's list. No page changed.
 
