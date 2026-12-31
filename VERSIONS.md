@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Game guide: see a hint live while you edit it (1 Jan 2027): NOT live until Keren says "Put it live"
+game_guide 1.12.0, help.html, both manuals. No database change
+- Keren: "when i'm editing a hint, i need to see the live results". The preview was at the bottom, in a part that could be closed. Now it's beside the words on a computer and above them on a phone, and stays in view
+- On a phone, Edit this nudge opens the same form, so it has the preview and every look choice. The old small box there only had the words and title
+
 ## Game guide: small gaps between paragraphs in a clue, smaller words, and Save at the top (1 Jan 2027): live on Keren's "Put it live"
 game_guide 1.11.0, btb_hint_file.js 1.0.1 (one more line of help), btb_room_screen.js 1.4.0, room_screen 1.3.1, help.html, both manuals. No database change
 - Keren: "When i put a line space in a clue, can it automatically be a half line as I want little spaces inbetween each paragraph". An empty line now shows as half a line, on the players' screen, the preview, and the hint lists. The saved words don't change
