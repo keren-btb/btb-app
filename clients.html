@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#07b4c5">
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(e){console.error('SW registration failed:',e);});}</script>
 <link rel="stylesheet" href="btb_icons.css?v=1.0.0">
-<script src="btb_icons.js?v=1.0.0"></script>
+<script src="btb_icons.js?v=1.0.0"></script><script src="btb_role.js?v=1.0.0"></script>
 <script src="btb_email_check.js?v=1.1.0"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -602,76 +602,7 @@ tr:last-child td{border-bottom:none}
 </script>
 <script>
 // BUILD VERSION — bump this each time this file is shipped.
-// v1.0.0 — initial build. Desktop table view of all clients (reports.html-style
-//          layout), filterable by status/source/name search, with a slide-in
-//          side panel (table stays visible on the left) for reading the full
-//          thread, replying by email (free-form + templates), logging a
-//          call/note, and marking resolved — same data model as clients_mobile.html.
-// v1.1.0 — Added "+ New client" button/modal so staff can log a brand new
-//          walk-in/phone contact directly (no booking or enquiry required).
-//          Added an "Open enquiry" badge on any client row with a pending
-//          enquiry in enquiries.html (game_bookings status='enquiry'),
-//          linking through to the Enquiries screen.
-// v1.2.0 — Added "Edit profile" button in the panel header, linking to the
-//          new client_profile.html page for editing name/email/phone/company/notes.
-// v1.2.1 — Default tab changed from "Needs reply" to "All", so newly added
-//          clients and confirmed bookings (which have no logged interaction
-//          yet) aren't hidden by default.
-// v1.3.0 — RENAMED from client_overview.html to clients.html (this is now
-//          the main desktop hub — everything about a client in one place).
-//          Status is no longer computed live from interactions — it's now a
-//          real stored field (clients.status) that staff set directly via a
-//          dropdown, using the merged list in settings.btb_statuses
-//          (No contact yet / Needs reply / Awaiting them / Booked /
-//          Incomplete booking / Complete). Filter chips are now built
-//          dynamically from that list instead of being hardcoded.
-//          Split "status" from "to-do": a client can be "Booked" and still
-//          have an outstanding to-do (e.g. "email them the waiver link") —
-//          shown as a separate red to-do count badge, cleared independently
-//          via the renamed "Clear to-dos" button (old "Mark resolved" used
-//          to conflate the two). Added "Text" as a source option (new
-//          clients.source / game_bookings.source constraint value).
-//          Session key renamed btb_clients_user -> btb_clients_user.
-// v1.3.1–1.3.5 — Diagnosed and fixed two real bugs found while testing
-// clients_mobile reply-by-email: (1) free-form replies fell back to an
-// unverified sender domain, and (2) the staffId looked up at login was
-// silently wrong because that lookup used the anon key (blocked by RLS),
-// causing a foreign key error on every logged email interaction. Temp
-// debug output used during diagnosis has now been removed.
-// v1.3.6 — Cleaned up: removed temporary debug alert/messages from v1.3.1–1.3.5
-// now that the underlying bugs are confirmed fixed.
-// v1.4.0 — First step of retiring enquiries.html: this file now covers
-// everything it did. "New client" modal gained optional enquiry-detail
-// fields (game/date/players/occasion/experience/notes) and a Status picker;
-// submitting with any of those fields logs a type='enquiry' interaction to
-// the client's thread, and now checks for an existing client by email/phone
-// before creating a duplicate. Added automatic reconciliation of abandoned
-// booking-widget drafts (game_bookings status='abandoned' with no client) on
-// every load: matches/creates the client, tags them "Incomplete booking",
-// and logs a type='abandoned_booking' interaction — client_id gets backfilled
-// onto the draft so it's never reprocessed. Added admin-only "Manage
-// templates" button/modal (create/edit/delete email templates), ported from
-// enquiries.html. Thread view now shows dedicated icons for enquiry (🔍) and
-// abandoned booking (🚪) entries. Requires the client_interactions.type
-// check constraint to include 'enquiry' and 'abandoned_booking' (SQL run
-// 26 Jul 2026).
-// v1.4.1 — Moved "New client" and "Manage templates" out of the topbar and
-// into the sidebar under a new "Actions" section, per feedback.
-// v1.5.0 — To-Do Hub. client_interactions gained assigned_staff_id (FK ->
-// staff.id) and due_date columns (SQL migration run 3 Aug 2026). Added a new
-// "To-Dos" nav view listing every open to-do across all clients (filterable
-// by assignee), each individually tickable and editable (note text, assignee,
-// due date) via a small modal — replacing the old all-or-nothing model where
-// only the total count was visible. The client panel now shows the same
-// individual checklist for that client's own open to-dos, above the message
-// thread. The bulk "Clear to-dos" button in the panel header is unchanged
-// and still available as a convenience for clearing everything at once.
-const BUILD_VERSION = '1.5.47'; // v1.5.47 (30 Dec 2026, Keren): photos can go with an email (btb_email_photos.js), and show on the message afterwards. One press of Send sends once. Nothing removed. Previous: v1.5.46 (29 Dec 2026, Keren): a client's page shows a deposit from a cancelled game, with buttons to move it to their next game or to one they've booked (btb_deposits.js). Nothing removed. Previous: v1.5.45 (29 Dec 2026, Keren): a client can have two email addresses. Both show on their page and in the list, search finds either, New client has a second box, and the Email box asks which one to send to. Reply goes back to the address they wrote from (clients.email2). Nothing removed. Previous build 1.5.44: v1.5.44 (28 Dec 2026, Keren): an email address that looks wrong is shown at the top of the client with a box to correct it, spaces come out of typed addresses by themselves, and when an email does not send it says why, keeps your message, and lets you correct the address and send again (btb_email_check.js). Nothing removed. Previous build 1.5.43: v1.5.43 (27 Dec 2026): a note at the top when a customer may be in twice, with a merge (btb_duplicates.js). Previous: v1.5.40 (26 Dec 2026): code lock on past customers (btb_past_lock.js). The bar at the top sets up your code, unlocks past customers for an hour and locks them again; New client and unfinished online bookings find a locked past customer instead of making a second record. Nothing removed. | v1.5.39 (22 Dec 2026): the Email box fills in voucher details too ({{voucher_code}}, {{voucher_amount}}, {{voucher_what}}, {{voucher_for}}, {{voucher_date}}, {{voucher_buyer}}) for the gift voucher payment reminder, with a 'Voucher details from' box when the client has a voucher not used yet (btb_email_blocks.js v1.1.0). Nothing removed. | v1.5.38 (21 Dec 2026, overnight tidy-up): teal buttons and chips have dark navy text instead of white (easier to read); on iPhones, boxes no longer make the page zoom in when tapped; saving says '✓ Saved' the same way as other pages; a bar offers Reload when a newer copy of this page is live. Nothing removed. | v1.5.37: a giveaway voucher shows '🎁 giveaway' instead of 'paid by giveaway'. | v1.5.34: New client form matches an existing client's phone by the digits only (spaces, dashes and brackets ignored, +64 counts as 0), and shows an error if updating that existing client doesn't save. Overdue to-dos use today's NZ date, not the device's date. | v1.5.33: voucher cards no longer squash the details into a narrow column. | v1.5.32: Booked, Awaiting payment, Deposit paid and Fully paid are now put on clients automatically from their upcoming bookings (database, sql/2026-12-14_client_auto_statuses.sql); the status picker shows which ones came from bookings. Colours for the new Deposit paid (💵, blue) and Fully paid (💯, dark green) badges. | v1.5.31: the Book, Package booking (was Hire package), Voucher and Profile & bookings buttons on the client page all look the same: teal border with dark text, filling teal when the mouse is over them. | v1.5.30: a client can have several statuses at once (e.g. Booked and Player numbers to be confirmed). Each shows as its own coloured badge in the list and on the client page; click the badges to tick or untick statuses. The status filter finds clients with that status among any of theirs. New client form adds the chosen status to an existing client's statuses instead of replacing them. Needs sql/2026-12-14_client_statuses.sql (already applied). | v1.5.29: emails you sent show in the client's history line by line exactly as you typed them (a list of short lines like '4 - Gregg in the Box ...' was being joined into one line on screen; the email itself was fine). Extra spaces you type in an email are kept when it sends. | v1.5.28: ticking an email paragraph puts it where your cursor is in the message (or at the end), without replacing a template or what you've typed; unticking takes it out again if unchanged (btb_email_blocks.js v1.0.5). | v1.5.27: Email template title bars are a lighter teal (#7dd8e3) so the dark text is easier to read. btb_email_blocks.js v1.0.4. | v1.5.26: Email templates: each template is its own outlined box with a solid teal name row; paragraph editor boxes (btb_email_blocks.js v1.0.3). | v1.5.25: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.5.24: the email paragraph tick boxes sit in columns (btb_email_blocks.js v1.0.1), and a bar offers Reload when a newer copy of this page has gone live (btb_update_check.js), so new features aren't missed on a page left open. | v1.5.23: the Email box can build a message from ticked paragraphs (btb_email_blocks.js) and fills in the booking's game, date, time and players; it won't send while anything is still unfilled. | v1.5.22: the ← Clients button now always returns to the list (it sometimes did nothing when a client had been opened from a link, or after coming back from Book or Profile). | v1.5.21: the installed app's icon shows the number of customer messages still waiting (open to-dos from customers). | v1.5.20: a Vouchers box on the client page lists every voucher linked to that client (code, value, paid / not paid yet / used, issued date) — tap one to open it in POS. | v1.5.19: new Voucher button on the client (under Hire package) — opens Vouchers in POS with this client's name, phone and email filled in as the purchaser. | v1.5.18: Players box on the new-booking form has big − / + buttons (btb_stepper.js). | v1.5.17: clients can be grouped under a company — the client page shows the company and everyone else at it (tap to open them), the company can be set or changed right there, '+ Add someone at this company' starts a new client with the company filled in, the New client form has a Company box, the list search finds companies, and the Email box has a 'To' picker so you can email this client or anyone else at the same company (the email is saved on the record of the person it went to).
-// Previous build: 1.5.16 — // v1.5.16: an abandoned booking no longer makes a to-do — it is still noted in the client's history and the client is still tagged 'Incomplete booking'. | v1.5.15: a client now opens as a full page (← Clients / browser Back returns to the list) with details and Book/Package/Profile down the left. Emails, calls and notes are one-line rows (who, subject, preview, date), newest first — click one to read the whole email with its paragraphs, earlier quoted emails tucked behind 'Show earlier emails', and a Reply button. To-dos are a short line (e.g. 'Reply to email: subject') that jumps to the email. Email and Log call/note open from buttons. clients.html?client=ID opens a client directly. | v1.5.14: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). Gamemaster Own only see their own clients (database rule). | v1.5.13: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.5.12: 'Abandoned booking' to-dos can't be made twice when two Clients pages are open, and a to-do that fails to save is tried again next time; a new client's enquiry note says so if it couldn't be saved. // v1.5.11: Profile opens in its own tab (Profile & bookings). Open to-dos show once at the top (with when/how they came in) instead of also in the history. Saves are checked (to-do tick/edit/assign, status, log a call). clients.html?templates=1 opens Email templates. Email matching ignores capitals. Phone layout.
-
-// Previous build: 1.5.10 — // v1.5.10: The link back to the main app in the sidebar now says "BtB App" (was "Calendar"), the same as every other page.
-// Previous build: 1.5.9 — // v1.5.9: New "Package" button next to Book — opens the hire package builder in btb_app.html for this client.
-// Previous build: 1.5.8 — // v1.5.8: Error logging. Uncaught errors and failed background tasks on this page are now saved to the Supabase error_logs table so they show up in the app under Settings > Errors (page name, build version, time, device; at most 20 per page load, duplicates skipped). Nothing visible changes for staff. Nothing existing was changed or removed. | v1.5.7: Added a "Book" button to the client side panel — opens btb_app.html's booking form pre-filled with this client's name, phone and email, and links the booking to their profile (needs btb_app.html v16.4.52+). // v1.5.6: Suite-wide mobile viewport fix — sidebar and slide-in side panel now use 100dvh instead of 100vh so they don't get clipped behind the browser's address bar on phones. Added safe-area-inset-bottom padding to the panel body so form fields/buttons aren't hidden under the iPhone home-indicator area.
+const BUILD_VERSION = '1.5.48'; // What changed in each build: VERSIONS.md (older notes: manuals/page-history.md). Keep notes out of here: every phone downloads them.
 console.log(`%cClients — build v${BUILD_VERSION}`, 'color:#07b4c5;font-weight:bold;font-size:13px');
 
 const SB_URL='https://dcksohetvlonijtcbjwe.supabase.co';
@@ -848,6 +779,12 @@ async function loadClients(){
     allClients=await r.json();
   }catch(e){console.error('Clients load:',e)}
 }
+// v1.5.48: a reply (or the template list) opened before the templates came in gets them now
+function templatesArrived(){
+  const sel=document.getElementById('panelReplyTemplateSelect');
+  if(sel&&sel.options.length===1)enquiryTemplates.forEach(t=>sel.add(new Option(t.name,t.id,false,replyState.templateId===t.id)));
+  if(tplAdminOpen&&!document.getElementById('tplAdminBody').contains(document.activeElement))renderTemplateAdmin();
+}
 async function loadEnquiryTemplates(){
   try{
     enquiryTemplates=await callEdgeFunction('list_enquiry_templates',{},currentUser.token);
@@ -884,13 +821,16 @@ function parseAbandonedDraft(row){
     email:emailMatch?emailMatch[0]:null,phone:phoneMatch?phoneMatch[0]:null,
   };
 }
+// v1.5.48: answers true when it had an unfinished booking to put on a client (so the lists need loading again)
 async function reconcileAbandonedDrafts(){
+  let changed=false;
   try{
     const r=await fetch(`${SB_URL}/rest/v1/game_bookings?status=eq.abandoned&client_id=is.null&select=*`,{headers:H()});
     const drafts=await r.json();
     for(const row of drafts){
       const info=parseAbandonedDraft(row);
       if(!info.email&&!info.phone)continue; // not enough to match or create on
+      changed=true;
       let clientId=null;
       // v1.5.40: also finds past customers who are locked, so no second record is made
       const foundId=await btbPast.find(info.email,info.phone);
@@ -927,6 +867,7 @@ async function reconcileAbandonedDrafts(){
       if(!ir.ok)await fetch(`${SB_URL}/rest/v1/game_bookings?id=eq.${row.id}`,{method:'PATCH',headers:H(),body:JSON.stringify({client_id:null})});
     }
   }catch(e){console.error('Abandoned draft reconciliation:',e)}
+  return changed;
 }
 
 // app icon number = customer messages still waiting (same count as the Clients tab badge in BtB App)
@@ -1888,11 +1829,12 @@ window.fetch=async function(input,init){
 
 
 async function loadAppData(){
-  await Promise.all([loadInteractions(),loadClients(),loadEnquiryTemplates(),loadOpenEnquiries(),loadStatusList(),loadGames(),loadStaffList()]);
-  await reconcileAbandonedDrafts();
+  // v1.5.48: the list no longer waits for the email templates (half a second), or loads every client and message twice.
+  loadEnquiryTemplates().then(templatesArrived);
+  const res=await Promise.all([reconcileAbandonedDrafts(),loadInteractions(),loadClients(),loadOpenEnquiries(),loadStatusList(),loadGames(),loadStaffList()]);
   // Reconciliation may have created/updated clients and logged interactions,
-  // so refresh those two before building the table.
-  await Promise.all([loadClients(),loadInteractions()]);
+  // so refresh those two before building the table - only when it did.
+  if(res[0])await Promise.all([loadClients(),loadInteractions()]);
   buildClientGroups();
   renderStatusChips();
   populateAssigneeFilter();
@@ -1984,7 +1926,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
   }
 });
 </script>
-<script>window.BTB_ACCESS={tab:'leads'};</script><script src="btb_access.js?v=1.0.0"></script>
+<script>window.BTB_ACCESS={tab:'leads'};</script><script src="btb_access.js?v=1.0.1"></script>
 <script src="btb_email_blocks.js?v=1.1.0"></script>
 <script src="btb_email_photos.js?v=1.0.0"></script>
 <script>
@@ -2005,12 +1947,12 @@ BTBMail.attach({
 replyPhotos=btbEmailPhotos.make(document.getElementById('panelReplyPhotos'),()=>{const m=document.getElementById('panelReplyMsg');if(m.textContent===btbEmailPhotos.WAIT)m.textContent=''});
 if(activeClientId)BTBMail.refresh();
 </script>
-<script src="btb_update_check.js?v=1.0.1"></script>
+<script src="btb_update_check.js?v=1.1.0"></script>
 <script src="btb_stepper.js?v=1.0.0"></script>
 <script src="btb_password.js?v=1.1.0"></script>
 <script src="btb_past_lock.js?v=1.0.0"></script>
 <script src="btb_duplicates.js?v=1.1.0"></script>
-<script src="btb_help.js?v=1.1.0"></script>
+<script src="btb_help.js?v=1.2.4"></script>
 <script>
 // changes not saved: what is on this page (btb_unsaved.js asks before you leave)
 window.BTB_UNSAVED = {

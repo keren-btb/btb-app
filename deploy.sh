@@ -21,21 +21,34 @@ TEST_REDIRECTS=on
 
 mkdir -p "$APP" "$BOOK"
 
+# put: copies only the files that are new or different (added 1 Jan 2027). A plain cp gives every file today's date, so
+# after each pull every phone and computer downloaded the whole app again, changed or not. Files that haven't changed
+# now keep their date, and the browser keeps its copy. If the comparing fails for any reason, the file is copied.
+put() {
+  for last do :; done            # the last word is the folder to copy into
+  for src do
+    [ "$src" = "$last" ] && continue
+    cmp -s "$src" "$last${src##*/}" 2>/dev/null || cp "$src" "$last"
+  done
+}
+
 # ---- /book/: customer pages and what they load ----
-cp book/gift_voucher_request.html $CUSTOMER_PAGES "$BOOK/"
-cp btb_stepper.js btb_timepicker.js btb_icon.js btb_email_check.js btb_slide_times.js invoice_render.js manifest.json sw.js \
+put book/gift_voucher_request.html $CUSTOMER_PAGES "$BOOK/"
+put btb_stepper.js btb_timepicker.js btb_icon.js btb_email_check.js btb_slide_times.js invoice_render.js manifest.json sw.js \
    apple-touch-icon.png icon-32.png invoice_letterhead.png "$BOOK/"
+# The customer pages' own fonts (1 Jan 2027), so they don't wait for Google's
+put font-*.woff2 "$BOOK/"
 # The players' screen for the game guides (31 Dec 2026): no login. It's in /app/ too, for the window on the game master's computer.
-cp room_screen.html btb_room_screen.js "$BOOK/"
+put room_screen.html btb_room_screen.js "$BOOK/"
 
 # ---- /app/: staff pages and everything they load ----
 for f in *.html; do
   case " $CUSTOMER_PAGES gift_voucher_request.html " in
     *" $f "*) ;;                 # customer page (or the old voucher forwarder): not in /app/
-    *) cp "$f" "$APP/" ;;
+    *) put "$f" "$APP/" ;;
   esac
 done
-cp *.css *.js *.json *.png *.svg *.otf *.woff2 "$APP/"
+put *.css *.js *.json *.png *.svg *.otf *.woff2 "$APP/"
 
 # ---- /app/.htaccess: compression and caching, so the app opens faster (added 19 Dec 2026) ----
 # Comes from app.htaccess in GitHub. Only written when /app/ has no .htaccess yet, or when the one there is

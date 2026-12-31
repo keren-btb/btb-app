@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#07b4c5">
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(e){console.error('SW registration failed:',e);});}</script>
 <link rel="stylesheet" href="btb_icons.css?v=1.0.0">
-<script src="btb_icons.js?v=1.0.0"></script>
+<script src="btb_icons.js?v=1.0.0"></script><script src="btb_role.js?v=1.0.0"></script>
 <script src="btb_email_check.js?v=1.1.0"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -153,24 +153,7 @@ header.topbar{background:var(--navy);padding:14px 16px;display:flex;align-items:
 })();
 </script>
 <script>
-const BUILD_VERSION = '1.1.14'; // v1.1.14 (29 Dec 2026, Keren): shows a deposit from a cancelled game, with buttons to move it to their next game or to one they've booked (btb_deposits.js). Nothing removed. Previous build 1.1.13: v1.1.13 (29 Dec 2026, Keren): a Second email box. Whichever address someone writes or books from, it lands on this client. Emails the app sends by itself go to the first one (clients.email2). Nothing removed. Previous build 1.1.12: v1.1.12 (28 Dec 2026, Keren): says under the Email box when an address looks wrong, and spaces come out by themselves (btb_email_check.js). Nothing removed. Previous build 1.1.11: v1.1.10 (26 Dec 2026): code lock on past customers (btb_past_lock.js). The bar at the top unlocks past customers; a locked one says so instead of 'Client not found'. Nothing removed. | v1.1.9 (21 Dec 2026, overnight tidy-up): teal buttons and chips have dark navy text instead of white (easier to read); on iPhones, boxes no longer make the page zoom in when tapped; saving says '✓ Saved' the same way as other pages. Nothing removed. | v1.1.6: Bookings list labels unfinished online bookings, enquiries, requests, group requests, waitlist and time requests by name instead of "upcoming" (only confirmed bookings still to come are upcoming). Saving says "Not saved" if you're not allowed to change this client, instead of an error. Others at this company ignores capitals and spacing, the same as the Clients page. | v1.1.5: Grey text darkened for easier reading (light grey #9ca3af / #6b7280 is now #4b5563). | v1.1.4: new Voucher button in the top bar — opens Vouchers in POS with this client filled in as the purchaser. | v1.1.3: back arrow works when the profile was opened in a new tab from Clients (closes this tab and refreshes the client there), and otherwise goes back or opens this client on the Clients page.
-// Previous build: 1.1.2 — // v1.1.2: page access check (btb_access.js): opening this page by link now also needs the right tick/role in Settings > Logins & Roles — otherwise a 'No access' screen shows (admins always get in; does nothing if the internet/Supabase is down). | v1.1.1: no longer signs you out when the internet drops or Supabase is down (only when Supabase says the login is no good); login renewed before requests if it has run out, and a 'JWT expired' answer is renewed and retried once. | v1.1.0: Invoices card (admin / manager) — this customer's invoices with status, overdue and amount owing; tap one to open it.
-
-// Previous build: 1.0.9 — // v1.0.9: Bookings card — every booking for this client with totals, games played and amount booked; tap one to open that day in BtB App.
-
-// Previous build: 1.0.8 — // v1.0.8: New "Package" button next to Book — opens the hire package builder in btb_app.html for this client.
-// Previous build: 1.0.7 — // v1.0.7: Error logging. Uncaught errors and failed background tasks on this page are now saved to the Supabase error_logs table so they show up in the app under Settings > Errors (page name, build version, time, device; at most 20 per page load, duplicates skipped). Nothing visible changes for staff. Nothing existing was changed or removed. | v1.0.6: Added a "Book" button to the top bar — opens btb_app.html's booking form pre-filled with this client's name, phone and email, and links the booking to their profile (needs btb_app.html v16.4.52+). // v1.0.5: Suite-wide mobile viewport fix — body now uses 100dvh instead of 100vh so it doesn't get clipped behind the browser's address bar on phones.
-// v1.0.2 — Single sign-on: switched from its own separate sessionStorage
-//          session ('btb_profile_user') to the shared localStorage session
-//          ('btb_staff_session') used by every other staff app, so a staff
-//          member already logged in elsewhere isn't asked to log in again
-//          just to open this page.
-// v1.0.1 — Updated links to point to the renamed clients.html (was
-//          client_overview.html).
-// v1.0.0 — initial build. Editable client detail page (name, email, phone,
-//          company, notes), usable on both mobile and desktop. Shows other
-//          clients sharing the same company text, and quick links across to
-//          the communications inbox/overview.
+const BUILD_VERSION = '1.1.15'; // What changed in each build: VERSIONS.md (older notes: manuals/page-history.md). Keep notes out of here: every phone downloads them.
 console.log(`%cClient Profile — build v${BUILD_VERSION}`, 'color:#07b4c5;font-weight:bold;font-size:13px');
 
 const SB_URL='https://dcksohetvlonijtcbjwe.supabase.co';
@@ -543,10 +526,10 @@ window.addEventListener('DOMContentLoaded',async()=>{
   }
 });
 </script>
-<script>window.BTB_ACCESS={tab:'leads'};</script><script src="btb_access.js?v=1.0.0"></script>
+<script>window.BTB_ACCESS={tab:'leads'};</script><script src="btb_access.js?v=1.0.1"></script>
 <script src="btb_password.js?v=1.1.0"></script>
 <script src="btb_past_lock.js?v=1.0.0"></script>
-<script src="btb_help.js?v=1.1.0"></script>
+<script src="btb_help.js?v=1.2.4"></script>
 <script>
 // changes not saved: what is on this page (btb_unsaved.js asks before you leave)
 window.BTB_UNSAVED = {
