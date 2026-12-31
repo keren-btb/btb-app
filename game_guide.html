@@ -155,10 +155,27 @@ footer{padding-bottom:90px}
 .devs svg{width:150px;height:150px;display:block}
 #msg{max-width:560px;margin:14vh auto;padding:0 20px;display:grid;gap:14px;font-size:18px}
 @media(min-width:1360px){.cols{grid-template:"box next scr" 1fr/minmax(0,1.15fr) minmax(0,1fr) minmax(0,.95fr)}}
-/* phone: name, then the buttons in even rows, then a small view of their screen, the clock and Back, which stay at the top as you scroll (stick() sets how far) */
-@media(max-width:560px){.bar{display:grid;grid-template-columns:46% minmax(0,1fr);grid-template-areas:"n n" "c c" "m t" "m b";gap:6px 12px}.bar>div:nth-child(2){grid-area:n}.bar .ctl{grid-area:c;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#back{grid-area:b;justify-self:end}.bar .tl{grid-area:t}
-.bar #mini{display:block;grid-area:m;align-self:center;width:100%;min-height:0;aspect-ratio:16/9;padding:0;margin:0;border:2px solid #fff;border-radius:8px;background:#120a26}.sub{font-size:13px}#now{font-size:26px}
-.bar .ctl button{grid-column:span 2;min-width:0;min-height:46px;padding:5px 6px;font-size:16px;line-height:1.2;text-align:center}.bar #run,.bar #undo{grid-column:span 3}.bar #undo{order:1}.bar #run{order:0}.bar #add1,.bar #less1,.bar #sos{order:2}.bar #rst{order:3;grid-column:1/-1}.lg{display:none}}
+/* phone: four buttons, then their screen, the clock and Back, which stay at the top as you scroll (stick() sets how far). More shows the rest.
+   Then the sides in one row, the picture, what they can do now, and everything else below. .lg = only on a wider screen, .sm = only on a phone */
+.sm,#more,#pracM,#usm{display:none}
+@media(max-width:560px){.lg{display:none}.sm{display:inline}
+.bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"c c c" "n n n" "m t b";gap:6px 10px;padding-block:8px}
+.bar>.nm{grid-area:n;display:none}.bar .ctl{grid-area:c;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#back{grid-area:b;padding-inline:12px}.bar .tl{grid-area:t;margin:0;text-align:left}
+.bar .clock{font-size:clamp(23px,7.8vw,32px)}.bar .tl p{line-height:1.25}
+.bar #mini{display:block;grid-area:m;width:100px;min-height:0;aspect-ratio:16/9;padding:0;margin:0;border:2px solid #fff;border-radius:8px;background:#120a26}
+.bar .ctl button{min-width:0;min-height:44px;padding:3px 1px;font-size:14px;line-height:1.15;text-align:center}
+#more{display:block;order:3}.bar #run{order:0}.bar #undo{order:1}.bar #sos{order:2}
+.bar #add1,.bar #less1,.bar #rst,.bar #pracM{display:none;order:4}.bar.open #add1,.bar.open #less1,.bar.open #rst:not([hidden]){display:block}.bar.open #rst{grid-column:span 2}
+.bar.open>.nm,.bar.open #usm{display:block}
+.sub{font-size:13px;line-height:1.3}.sub .wrap{padding-block:3px}#sub{gap:0 12px}#now{font-size:24px}
+.play{display:grid;grid-template-columns:minmax(0,1fr)}.cols,.boxcol,.nextcol{display:contents}
+.play>*,.boxcol>*,.nextcol>*{order:5}#tabs{order:1}#pic{order:2}#next{order:3}.boxcol>.key{order:4}#items{order:5}.play .miles{order:6;margin-top:18px}.boxcol>.lab,#ins{order:7}#scr{order:8;margin-block:24px}
+.boxcol>.lab{margin-top:18px}
+.tabs{flex-wrap:nowrap;overflow-x:auto;margin:6px -16px;padding:2px 16px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:none;white-space:nowrap;min-height:40px;padding:2px 9px}
+.pic:not(.inn){margin-inline:auto;width:min(100%,calc(max(165px,34vh)*var(--ar,1.3)));width:min(100%,calc(max(165px,34svh)*var(--ar,1.3)))}
+.key{font-size:13px;gap:2px 12px;padding-block:5px}#next h2{font-size:18px}.step:not(.open) .op{display:none}.step{margin-top:8px}.step>button{padding:8px 12px;font-size:17px;line-height:1.25}
+.prac{margin-top:6px;padding:1px 10px;font-size:14px;line-height:1.35;text-align:center}.prac button{display:none}
+.bar.open #pracM:not([hidden]){display:block;grid-column:span 4}}
 main.rv>:not(#reset){display:none}
 .rb{position:sticky;top:8px;z-index:3;margin-top:8px;padding:4px 12px;font-size:15px}.rsg{display:grid;gap:14px;padding-block:12px 24px}.rsg .step{margin:0}.rsg .step h3{margin:0;padding:12px 14px;background:var(--now);color:var(--navy);font-size:20px}
 .rsg .step.ok{border-color:var(--ok)}.rsg .step.ok h3{background:var(--ok);color:#fff}
@@ -178,24 +195,24 @@ main{padding-bottom:90px}
 </style>
 </head>
 <body>
-<!-- game_guide.html v1.4.0 (31 Dec 2026, Keren: to train game masters): opens with no booking from Control Room's Practise with a game guide. Nothing in practice is saved to a game or sent to a real players' screen. Nothing removed | v1.3.0 (31 Dec 2026, Keren's eight changes): the players' background and pictures go out as small copies, or no background on other devices; the actual time on the teal bar; on a phone a small view of their screen stays at the top; Clear msg, Hide timer and Full screen on one line; quick messages and nudges can have a short name only staff see; click a timer to swap up and down; a QR code, full screen, for players' own phones (this game only). Nothing removed | v1.2.0 (31 Dec 2026, Keren: Joolz can edit): owners, admins and managers can change a step's words, answer and Please check note, and the reset list (words, photo, order, add, take off), and the puzzles' order and what each needs first. Changes are kept beside the guide (game_guide_edits), so the first words can always come back. Nothing removed | v1.1.2 (31 Dec 2026: the reset list hides the timer, buttons and teal bar, with a small Back button) | v1.1.1 (31 Dec 2026: the top buttons fit on a phone) | v1.1.0 (31 Dec 2026: Reset the box after the game, a picture list kept in the private guide) | v1.0.1 (31 Dec 2026: Quick messages says they go straight to the players' screen, and your own nudges show their words on the button) | v1.0.0 (30 Dec 2026, Keren): the game master's guide. Opens inside Control Room, on top of the booking, and uses Control Room's login and timer.
+<!-- game_guide.html v1.5.0 (31 Dec 2026, Keren: "Phone view. Can't see enough."): on a phone the top is two rows (Start, Undo, Ask for help, More; then their screen, the clock and Back), the teal bar is two short lines, the sides are one row you swipe, and what they can do now comes straight after the picture. The rest is under More. The computer view is the same. Nothing removed | v1.4.0 (31 Dec 2026, Keren: to train game masters): opens with no booking from Control Room's Practise with a game guide. Nothing in practice is saved to a game or sent to a real players' screen. Nothing removed | v1.3.0 (31 Dec 2026, Keren's eight changes): the players' background and pictures go out as small copies, or no background on other devices; the actual time on the teal bar; on a phone a small view of their screen stays at the top; Clear msg, Hide timer and Full screen on one line; quick messages and nudges can have a short name only staff see; click a timer to swap up and down; a QR code, full screen, for players' own phones (this game only). Nothing removed | v1.2.0 (31 Dec 2026, Keren: Joolz can edit): owners, admins and managers can change a step's words, answer and Please check note, and the reset list (words, photo, order, add, take off), and the puzzles' order and what each needs first. Changes are kept beside the guide (game_guide_edits), so the first words can always come back. Nothing removed | v1.1.2 (31 Dec 2026: the reset list hides the timer, buttons and teal bar, with a small Back button) | v1.1.1 (31 Dec 2026: the top buttons fit on a phone) | v1.1.0 (31 Dec 2026: Reset the box after the game, a picture list kept in the private guide) | v1.0.1 (31 Dec 2026: Quick messages says they go straight to the players' screen, and your own nudges show their words on the button) | v1.0.0 (30 Dec 2026, Keren): the game master's guide. Opens inside Control Room, on top of the booking, and uses Control Room's login and timer.
      No answers or photos are in this file: they are loaded from the private game guide for that game. -->
 <div id="msg"><p>Opening the guide…</p></div>
 <div id="app" hidden>
 <header>
- <div class="wrap bar"><button id="back" aria-label="Back to Control Room">Back<span class="lg"> to Control Room</span></button><div><h1 id="gname"></h1><p id="who"></p></div>
+ <div class="wrap bar"><button id="back" aria-label="Back to Control Room">Back<span class="lg"> to Control Room</span></button><div class="nm"><h1 id="gname"></h1><p id="who"></p><p id="usm"></p></div>
  <button class="tv" id="mini" data-full aria-label="Their screen. Click to see it full screen"></button><div class="tl"><button class="clock" id="clk" title="Click to swap between time left and time played">0:00</button><p id="sofar"></p></div>
- <div class="ctl"><button id="run"></button><button id="add1" title="One more minute">+1 min</button><button id="less1" title="One minute less">−1 min</button><button id="undo">Undo last click</button><button id="rst" hidden>Reset the box after the game</button><button id="sos">Ask for help</button></div></div>
+ <div class="ctl"><button id="run"></button><button id="add1" title="One more minute">+1 min</button><button id="less1" title="One minute less">−1 min</button><button id="undo" title="Undo last click">Undo<span class="lg"> last click</span></button><button id="rst" hidden>Reset the box after the game</button><button id="sos">Ask for help</button><button id="pracM" hidden>Start the practice again</button><button id="more" aria-expanded="false">More buttons</button></div></div>
  <div class="sub"><div class="wrap"><div id="sub"></div><time id="now" aria-label="The time now"></time></div></div>
 </header>
 <main>
 <div class="wrap" id="reset" hidden></div>
-<div class="wrap" id="prac" hidden><div class="prac"><p id="pracT"></p><button id="pracR">Start the practice again</button></div></div>
-<div class="wrap">
+<div class="wrap" id="prac" hidden><div class="prac"><p><b class="sm">Practice, not a real game.</b><span class="lg" id="pracT"></span></p><button id="pracR">Start the practice again</button></div></div>
+<div class="wrap play">
  <ol class="miles" id="miles" aria-label="How far they are"></ol>
  <div class="cols">
   <section class="boxcol"><div class="tabs" id="tabs"></div><div class="pic" id="pic"></div>
-   <p class="key"><span><i style="border:4px solid var(--now);background:#ff9f1c50"></i>They can do this now. Click it when they do</span><span><i style="background:var(--ok)"></i>Done</span><span><i style="border:2px dashed var(--navy)"></i>Not yet</span></p>
+   <p class="key"><span><i style="border:4px solid var(--now);background:#ff9f1c50"></i><span class="lg">They can do this now. Click it when they do</span><span class="sm">Click when they do it</span></span><span><i style="background:var(--ok)"></i>Done</span><span><i style="border:2px dashed var(--navy)"></i>Not yet</span></p>
    <p class="lab">Look inside (only you see this)</p><div class="ins" id="ins"></div></section>
   <section class="nextcol"><div id="next"></div><div id="items" class="sec"></div></section>
   <section id="scr"><h2>Their screen</h2><p>This is what the players see on the screen in their room.</p><p class="seen" id="seen"></p><p class="stop" id="sbad" hidden>The last message may not have reached a screen on another device. Trying again.</p>
@@ -221,7 +238,7 @@ main{padding-bottom:90px}
 <div id="qrb" hidden role="dialog" aria-label="QR code"><h2 id="qrt"></h2><div id="qrs"></div><button class="big" id="qrx" style="max-width:420px">Close</button></div>
 <div id="toast" role="status" hidden></div>
 <script>
-const BUILD_VERSION='1.4.0';
+const BUILD_VERSION='1.5.0';
 // BtB error logger v1.0.0 — sends uncaught errors to the Supabase error_logs table (see Settings > Errors).
 // Never throws, ignores browser-extension noise, de-duplicates, and sends at most 20 per page load.
 (function(){
@@ -323,7 +340,7 @@ function lay(e){E=e||{};for(const[kind,all]of[['N',M],['GR',GR]])for(const id in
  // the order of the puzzles and what each needs first. What's already done in a game stays done, whatever moves
  const p=GE.play(B0.L,E),at=Object.fromEntries(p.order.map((id,i)=>[id,i]));for(const x of N)x.need=p.need[x.id];N.sort((a,b)=>at[a.id]-at[b.id]);for(const l of[MS,INS])l.sort((a,b)=>at[a[0]]-at[b[0]])}
 lay(E);
-const NM={},ownN={};let qd={},draftN=null,upMe=false;try{upMe=localStorage.getItem('btb_guide_up')==='1'}catch(e){} // NM: short button names, kept beside the words they belong to
+const NM={},ownN={};let tabS='',qd={},draftN=null,upMe=false;try{upMe=localStorage.getItem('btb_guide_up')==='1'}catch(e){} // NM: short button names, kept beside the words they belong to
 let S=null,U=[],W={},C={},own={},P={},look=cleanLook(row.look),lk='w',pf=null,rm=false,ans={},edit=null,draft=null,hi=null,tt=0;
 const el=()=>B.elapsed();
 const push=()=>{U.push(JSON.stringify({done:S.done,items:S.items,given:S.given,lv:S.lv,ended:S.ended,log:S.log}));if(U.length>80)U.shift()};
@@ -455,18 +472,19 @@ function editClick(D){
 const drawQ=()=>{$('qs').innerHTML=[...N.filter(x=>x.q).map(x=>[x.id,x]),...Object.entries(GR).filter(([k,x])=>x.q)].map(([k,x])=>`<li><b>${esc(x.t)}:</b> ${esc(x.q)}${canEdit?`<div class="row"><button class="txt" data-cn="${k}">It’s sorted. Clear this note</button><button class="txt" data-ee="${k}">Edit this step</button></div>`:''}</li>`).join('');$('qbox').hidden=!$('qs').innerHTML};
 function draw(){drawR();drawQ();save();
  const t=el(),L=list();
- $('run').textContent=S.ended?'Finished':B.running()?'Pause the timer':t?'Restart the timer':'Start the timer';$('run').disabled=S.ended;$('undo').disabled=!U.length;
+ $('run').innerHTML=S.ended?'Finished':(B.running()?'Pause':t?'Restart':'Start')+' <span class="lg">the </span>timer';$('run').disabled=S.ended;$('undo').disabled=!U.length;
  let nx=0;$('miles').innerHTML=MS.map(([i,n])=>{const d=S.done[i],c=d?'d':nx++?'':'n';return `<li class="${c}">${n}<span>${d?f(d.t):c?'next':''}</span></li>`}).join('');
  const cnt=k=>new Set(Object.keys(SP[k].s).map(i=>AL[i]||i).filter(i=>can(M[i]))).size;
  $('tabs').innerHTML=SIDES.filter(s=>!s[2]||is(s[2])).map(([k,n])=>`<button data-side="${k}" aria-pressed="${!S.inn&&S.side===k}">${n}${cnt(k)?`<b aria-label="${cnt(k)} to do">${cnt(k)}</b>`:''}</button>`).join('');
+ if(small()&&tabS!==S.side){tabS=S.side;const p=$('tabs').querySelector('[aria-pressed=true]');if(p)$('tabs').scrollLeft=p.offsetLeft-$('tabs').offsetLeft-60}
  $('ins').innerHTML=INS.map(([i,n])=>`<button data-in="${i}" class="${is(i)?'d':''}" aria-pressed="${S.inn===i}">${is(i)?'✓ ':''}${esc(n)}</button>`).join('');
  const v=SP[S.side],nm=SIDES.find(s=>s[0]===S.side)[1];
  $('pic').innerHTML=`<img src="${img(S.side)}" width="${v.ar[0]}" height="${v.ar[1]}" alt="${esc(nm)}">`+Object.entries(v.s).sort((a,b)=>b[1][2]*b[1][3]-a[1][2]*a[1][3]).map(([sid,r])=>{const x=M[AL[sid]||sid],c=is(x.id)?'d':can(x)?'n':'',lb=x.s3?.[sid]||x.s2?.[S.side]||x.s;return `<button class="spot ${c} ${hi&&(hi===x.id||hi===x.g)?'hi':''}" data-n="${x.id}" style="left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%" title="${esc(c==='d'?'Done: '+x.t:c?x.b:'Not yet: '+x.t)}" aria-label="${esc(c==='d'?'Done: '+x.t:c?x.b:'Not yet: '+x.t)}">${c?`<span>${c==='d'?'✓ ':''}${esc(lb)}${c==='d'&&INS.some(z=>z[0]===x.id)&&!x.small?': look inside':''}</span>`:''}</button>`}).join('');
- $('pic').className='pic'+(S.inn?' inn':'');
+ $('pic').className='pic'+(S.inn?' inn':'');if(SP[S.side]?.ar)$('pic').style.setProperty('--ar',SP[S.side].ar[0]/SP[S.side].ar[1]); // on a phone a tall photo is made smaller, so what they can do now still shows
  if(S.inn){const[i,n,fx]=INS.find(x=>x[0]===S.inn),its=IT.filter(x=>x[1]===i);
   $('pic').innerHTML=`<img src="${img(M[i].p)}" alt="Inside: ${esc(n)}"><div><h3>Inside: ${esc(n)}</h3>${is(i)?'':'<p class="ask">They haven’t opened this yet.</p>'}${fx?`<p><b>Stays there:</b> ${esc(fx)}.</p>`:''}${its.length?is(i)?`<p><b>They take out:</b> click each one when they find it.</p><div class="items" style="margin:0">${its.map(x=>`<button data-it="${esc(x[0])}" aria-pressed="${x[0] in S.items}"><i class="tk">${x[0] in S.items?'✓':'○'}</i>${esc(x[0])}</button>`).join('')}</div>`:`<p><b>They take out:</b> ${esc(its.map(x=>x[0]).join(', '))}.</p>`:''}<div class="row"><button class="say" data-inx>Back to the outside of the box</button></div></div>`}
- if(!L.some(x=>x.k===S.open)&&S.open!=='')S.open=L[0]?.k??null;
- $('next').innerHTML=S.ended?`<h2>They did it in ${f(endT())}</h2><p>The times are below.</p>`:`<h2>What they can do now</h2>${(G.warn||[]).filter(w=>is(w.after)&&!w.until.every(is)).map(w=>`<p class="stop">${esc(w.t)}</p>`).join('')}`+L.map(x=>`<article class="step ${x.k===S.open?'open':''}"><button data-op="${x.k}" aria-expanded="${x.k===S.open}"><span>${esc(x.g.h||x.t)}${x.left&&x.left.length<3?` (${3-x.left.length} of 3 done)`:''}<small>${esc(x.w)}. Open to them for <time data-at="${x.at}">${mins(t-x.at)}</time></small></span><em aria-hidden="true">${x.k===S.open?'−':'+'}</em></button>${x.k===S.open?`<div class="in">${body(x.k)}${x.left?`<div class="row">${x.left.map(i=>`<button class="go" data-mk="${i}">${esc(M[i].b)}</button>`).join('')}</div>`:`<button class="go big" data-mk="${x.k}">${esc(x.g.b)}</button>`}<button class="txt" data-sh="${x.k}">Show where it is on the box</button></div>`:''}</article>`).join('');
+ if(!L.some(x=>x.k===S.open)&&S.open!=='')S.open=small()&&L.length>1?null:L[0]?.k??null; // on a phone they start closed, so every puzzle open to them shows
+ $('next').innerHTML=S.ended?`<h2>They did it in ${f(endT())}</h2><p>The times are below.</p>`:`<h2>What they can do now</h2>${(G.warn||[]).filter(w=>is(w.after)&&!w.until.every(is)).map(w=>`<p class="stop">${esc(w.t)}</p>`).join('')}`+L.map(x=>`<article class="step ${x.k===S.open?'open':''}"><button data-op="${x.k}" aria-expanded="${x.k===S.open}"><span>${esc(x.g.h||x.t)}${x.left&&x.left.length<3?` (${3-x.left.length} of 3 done)`:''}<small>${esc(x.w)}<span class="op">. Open to them for <time data-at="${x.at}">${mins(t-x.at)}</time></span></small></span><em aria-hidden="true">${x.k===S.open?'−':'+'}</em></button>${x.k===S.open?`<div class="in">${body(x.k)}${x.left?`<div class="row">${x.left.map(i=>`<button class="go" data-mk="${i}">${esc(M[i].b)}</button>`).join('')}</div>`:`<button class="go big" data-mk="${x.k}">${esc(x.g.b)}</button>`}<button class="txt" data-sh="${x.k}">Show where it is on the box</button></div>`:''}</article>`).join('');
  const I=IT.filter(x=>is(x[1])&&!x.slice(2).every(is));
  $('items').innerHTML=I.length?`<h2>Items they should have</h2><p>Click each one when they find it. It turns green.</p>${N.filter(n=>I.some(x=>x[1]===n.id)).map(n=>`<p class="from">${esc(FR[n.id]||n.t)}</p><div class="items">${I.filter(x=>x[1]===n.id).map(x=>`<button data-it="${esc(x[0])}" aria-pressed="${x[0] in S.items}"><i class="tk">${x[0] in S.items?'✓':'○'}</i>${esc(x[0])}</button>`).join('')}</div>`).join('')}`:'';
  const seq=[...S.log].filter(is).map((i,n)=>[i,S.done[i],n]).sort((a,b)=>a[1].t-b[1].t||a[2]-b[2]);let p=0;
@@ -502,7 +520,7 @@ async function sync(){const st=scrNow();BC?.postMessage({game:ROOM,booking:bk.id
 let sendBad=false,lastDur=0;
 function tick(){const t=el(),left=B.dur()*60-t,lf=(left<0?'-':'')+f(Math.abs(left));paintMe(t);$('clk').textContent=upMe?f(t):lf;$('now').textContent=new Date().toLocaleTimeString('en-NZ',{timeZone:'Pacific/Auckland',hour:'numeric',minute:'2-digit',hour12:true}).toLowerCase();$('clk').className='clock'+(left<0?' over':'');$('sofar').textContent=S.ended?'Finished in '+f(endT()):upMe?lf+' left':f(t)+' played';BC?.postMessage({game:ROOM,booking:bk.id,sec:t,run:B.running()});if($('tt'))$('tt').textContent=f(t);document.querySelectorAll('[data-at]').forEach(e=>e.textContent=mins(t-e.dataset.at));
  const last=Math.max(0,...Object.values(S.done).map(d=>d.t)),g=t-last;
- $('sub').innerHTML=S.ended?`<span>Finished in ${f(endT())}</span><span>${S.given.length} nudges given</span>`:`<span class="${g>480?'slow':''}">Last step ${mins(g)} ago</span><span>${S.given.length} nudge${S.given.length===1?'':'s'} given</span>${G.usual?`<span>${esc(G.usual)}</span>`:''}<span class="${saveBad?'slow':''}">${saveBad?'Not saved yet, trying again':''}</span>`}
+ $('sub').innerHTML=S.ended?`<span>Finished in ${f(endT())}</span><span>${S.given.length} nudges given</span>`:`<span class="${g>480?'slow':''}">Last step ${mins(g).replace('under ','<span class="lg">under </span>')} ago</span><span>${S.given.length} nudge${S.given.length===1?'':'s'} given</span>${G.usual?`<span class="lg">${esc(G.usual)}</span>`:''}<span class="${saveBad?'slow':''}">${saveBad?'Not saved yet, trying again':''}</span>`}
 function sheet(id){const x=M[id],d=S.done[id],k=x.g||id;
  dlg.innerHTML=`<div class="hd"><h2 id="dT">${esc(x.t)}</h2><button data-x>Close</button></div><div class="bd">${d?`<div class="row"><b>Done at ${f(d.t)}</b><button data-tm="${id}:-60">1 min earlier</button><button data-tm="${id}:60">1 min later</button></div>`:can(x)?`<button class="go big" data-mk="${id}">${esc(x.b)}</button>`:`<p><b>Not yet.</b> First they need: ${esc(x.need.filter(i=>!is(i)).map(i=>M[i].t).join(', '))}.</p>`}
  ${d&&x.p?`<img src="${img(x.p)}" alt="Inside: ${esc(x.t)}">`:''}${d&&IT.some(i=>i[1]===id)?`<div><h3>Found here</h3><div class="items">${IT.filter(i=>i[1]===id).map(i=>`<button data-it="${esc(i[0])}" aria-pressed="${i[0] in S.items}">${i[0] in S.items?'✓ ':''}${esc(i[0])}</button>`).join('')}</div></div>`:''}
@@ -548,7 +566,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){
  else if('linkit' in D)linkCode();
  else if(D.offscr)takeOff(D.offscr);
  else if(b.id==='back')B.close();
- else if(b.id==='pracR'){B.reset();location.reload()}
+ else if(b.id==='more'){const o=document.querySelector('.bar').classList.toggle('open');b.setAttribute('aria-expanded',o);b.textContent=o?'Fewer buttons':'More buttons'}
+ else if(b.id==='pracR'||b.id==='pracM'){B.reset();location.reload()}
  else if(b.id==='sos'){b.disabled=true;B.help().then(ok=>{toast(ok==='practice'?'In a real game this calls for help. This is practice, so nobody was told.':ok?'Help is on its way: the team has been told.':'The call for help didn’t go through. Please phone or shout.');b.disabled=false})}
  else if(b.id==='add1'||b.id==='less1'){B.plus(b.id==='add1'?1:-1);draw()}
  else if(D.an){ans[D.an]=!ans[D.an];re()}
@@ -613,7 +632,8 @@ S=blank();let mine=null;if(!PR)try{mine=JSON.parse(localStorage.getItem(LK))}cat
 const mineNewer=mine&&(+mine.at||0)>(+(saved||{}).at||0);
 take(mineNewer?mine:saved);if(mineNewer){dirty=true;put()}lastJ=JSON.stringify(shared());
 B.cluesAtLeast(S.given.length);
-if(PR){$('prac').hidden=false;$('pracT').textContent=boss?'Practice. Nothing here touches a real game. Changes you make to the guide itself (words, pictures, order, how their screen looks) are kept for everyone.':'Practice. Nothing here touches a real game, and nothing you change is kept.';$('others').hidden=true;$('othersP').hidden=false}
+if(PR){$('prac').hidden=$('pracM').hidden=false;$('pracT').textContent=boss?'Practice. Nothing here touches a real game. Changes you make to the guide itself (words, pictures, order, how their screen looks) are kept for everyone.':'Practice. Nothing here touches a real game, and nothing you change is kept.';$('others').hidden=true;$('othersP').hidden=false}
+$('usm').textContent=[G.usual&&G.usual+'.',PR&&$('pracT').textContent].filter(Boolean).join(' ');
 $('gname').textContent=row.name;$('who').textContent=B.who();
 addEventListener('resize',()=>{fit($('tv'));if(small())fit($('mini'))});
 // a click on the timer on their screen swaps it between counting down and up

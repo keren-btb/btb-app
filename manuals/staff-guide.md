@@ -326,6 +326,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 ### The game guide (from 30 Dec 2026: The Cube, and Pirate Chest from 31 Dec 2026)
 - In Control Room, open the booking and press **Open the game guide**. It opens over the booking and uses the same timer, so nothing you've typed is lost. **Back to Control Room** closes it.
 - It's laid out for a computer. It works on a phone too, and a phone and the computer can have the same game open together. On a phone, a small view of their screen stays at the top as you scroll. Tap it to see it full size.
+- On a phone the top has **Start timer**, **Undo**, **Ask for help** and **More buttons**. More buttons shows +1 min, -1 min, Reset the box after the game, the customer's name and the usual game time. Swipe the row of sides to see the rest of them. Every puzzle open to them is listed under the picture: tap one for its nudges and its button. Items, how far they are, Look inside and their screen are further down.
 - The actual time is on the teal bar. The big clock is the game: click it to swap between time left and time played. That's only on your screen.
 - The box: orange parts are what they can do now, green is done, a dashed line is not yet. Click a part when they do it. The time is recorded by itself.
 - **What they can do now** lists every puzzle open to them, each with an orange title. Click the button when they've done it. If you missed one, click a later step and the earlier ones are ticked for you, marked as not timed.
