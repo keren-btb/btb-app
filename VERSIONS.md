@@ -6,9 +6,9 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
-## Game guide: tick to mark done, click the clock to start and pause (1 Jan 2027): NOT live until Keren says "Put it live"
+## Game guide: tick to mark done, click the clock to start and pause (1 Jan 2027): live on Keren's "Yes"
 game_guide 1.7.0, help.html, both manuals
-- Keren's five: the first of three bolts keeps its box open; Look inside scrolls to the photo; a tick box on each orange line marks it done; one click on the timer starts or pauses, a double click swaps counting down and up; Undo is beside Back.
+- Keren's five: the first of three bolts keeps its box open; Look inside scrolls to the photo; a tick box on each orange line marks it done; one click on the timer starts or pauses, a double click swaps counting down and up; Undo is beside Back. The tick boxes are small (Keren: "Smaller").
 - The start and pause button is gone, on Keren's word: "Then can remove buttons to start and pause timer". +1 min and -1 min took its place on the phone. No database change.
 
 ## Old demo copy of the booking page deleted (1 Jan 2027, Keren: "I think we could delete the old copy of booking page code")
