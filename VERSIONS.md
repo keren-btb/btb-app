@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Game guide: small gaps between paragraphs in a clue (1 Jan 2027): NOT live until Keren says "Put it live"
+game_guide 1.10.1, btb_room_screen.js 1.4.0, room_screen 1.3.1, help.html, both manuals. No database change
+- Keren: "When i put a line space in a clue, can it automatically be a half line as I want little spaces inbetween each paragraph". An empty line now shows as half a line, on the players' screen, the preview, and the hint lists. The saved words don't change
+
 ## Game guide: a hint can have its own text box (1 Jan 2027): live on Keren's "Put it live"
 game_guide 1.10.0, help.html, both manuals. No database change, and the players' screen page stays as it is
 - Keren: "when i edit a slide and customise look, is it possible to edit/change the text box so i can make it reflow". Change the text box, in a hint's own look: drag it and size it on the preview. Nothing removed
