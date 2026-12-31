@@ -6,7 +6,7 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
-## Game guide: hint slides, hints in Excel, photos and boxes you can edit (1 Jan 2027): NOT live until Keren says "Put it live"
+## Game guide: hint slides, hints in Excel, photos and boxes you can edit (1 Jan 2027): live on Keren's "Put it live"
 game_guide 1.8.0, room_screen 1.2.0, btb_room_screen.js 1.2.0, btb_guide_edits.js 1.1.0, btb_hint_file.js 1.0.0 (new), task_hub 2.31.2, help.html, both manuals
 - Keren: "we are used to ppt & having hints as slides", "Can you add a hint to tell them how much time they have left", "hints downloaded to excel/sheets and edited like my checklists", "edit title and text of every hint including the gentle, clearer ones".
 - "there is nowhere to add new photo": reset steps can have more photos. "how do the hotspots get on there", "Can I edit the name", "Can I add a new photo to the top list": a page for the photos of the box, where boxes are drawn, moved and named.
