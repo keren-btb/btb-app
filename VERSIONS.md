@@ -6,8 +6,8 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
-## Game guide: quick buttons with sounds, and editing kept apart from running a game (1 Jan 2027): NOT live until Keren says "Put it live"
-game_guide 1.9.0, room_screen 1.3.0, btb_room_screen.js 1.3.0, control_room 41, help.html, both manuals. Database: sql/2027-01-01_game_guide_hints.sql first (undo file beside it)
+## Game guide: quick buttons with sounds, and editing kept apart from running a game (1 Jan 2027): live on Keren's "Put it live"
+game_guide 1.9.0, room_screen 1.3.0, btb_room_screen.js 1.3.0, control_room 41, help.html, both manuals. Database: sql/2027-01-01_game_guide_hints.sql, run 1 Jan 2027 (undo file beside it)
 - Keren: "there needs to be a difference between running a game, and editing. All gamemasters can add clues & save to list. Only owners/managers can delete clue - others can mark as wanting to delete." The edit buttons are behind Edit the guide.
 - "a small button be put in teal border saying any time", with Yes, No, Well done! and STOP, each with a sound: "these sounds need to be very quick to access".
 - "send, and send & keep as small buttons to right of words type your own nudge", on a computer.

@@ -22,7 +22,9 @@ begin
       if jsonb_array_length(a) >= 200 then raise exception 'That list is full'; end if;
       g.own := g.own || jsonb_build_object(p_k, a || jsonb_build_array(p_text));
       g.own := g.own || jsonb_build_object('w:' || p_k, coalesce(g.own->('w:' || p_k), '{}'::jsonb) || jsonb_build_object(p_text, jsonb_build_object('u', auth.uid(), 'n', coalesce(who, 'Staff'))));
+    elsif not boss then p_name := ''; p_look := null; -- already there: its title and look stay as they are
     end if;
+    if not boss and g.words->'~look' ? p_text then p_look := null; end if;
     if coalesce(p_name, '') <> '' then
       g.own := g.own || jsonb_build_object('b:' || p_k, coalesce(g.own->('b:' || p_k), '{}'::jsonb) || jsonb_build_object(p_text, p_name));
     end if;
