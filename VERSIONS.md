@@ -6,6 +6,12 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Game guide: smaller words on a phone, answers showing, nudges reviewed at the end (1 Jan 2027): NOT live until Keren says "Put it live"
+game_guide 1.6.0, help.html, both manuals
+- Keren: "it needs to be smaller again. Text is large on my phone. Keep size of box pics". Words are about a quarter smaller on Keren's phone. The big copy of their screen is lower down on a phone, after the quick messages, and a puzzle's Click when button sits right under its answer there.
+- The answer always shows, in purple (Keren: it "doesn't need to be hidden"). It replaces the Show the answer button.
+- Nudges typed in a game stay with that game, can be sent again, and at the end the guide asks which to keep. No database change.
+
 ## Game guide: a phone view that shows more (31 Dec 2026): live on Keren's "Put it live"
 game_guide 1.5.0, help.html, both manuals
 - Keren, with a screenshot: "Phone view. Can't see enough." On a phone the top is about half the height it was, and the box picture and every puzzle open to them come straight after it. The less used buttons are under More buttons. The computer view is the same. Nothing removed, no database change.
