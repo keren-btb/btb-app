@@ -6,9 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
-## Game guide: small gaps between paragraphs in a clue, and Save at the top (1 Jan 2027): NOT live until Keren says "Put it live"
-game_guide 1.10.1, btb_room_screen.js 1.4.0, room_screen 1.3.1, help.html, both manuals. No database change
+## Game guide: small gaps between paragraphs in a clue, smaller words, and Save at the top (1 Jan 2027): NOT live until Keren says "Put it live"
+game_guide 1.11.0, btb_hint_file.js 1.0.1 (one more line of help), btb_room_screen.js 1.4.0, room_screen 1.3.1, help.html, both manuals. No database change
 - Keren: "When i put a line space in a clue, can it automatically be a half line as I want little spaces inbetween each paragraph". An empty line now shows as half a line, on the players' screen, the preview, and the hint lists. The saved words don't change
+- Keren: "I also want to be able to have some text smaller than others, eg the hint is larger, and the which padlock it opens is smaller". Choose the words, press Make chosen words smaller
 - Keren: "when i'm editing a hint it has cancel in bar at top, could save go there too". Save is in both places, and the note that something isn't saved shows at the top too
 
 ## Game guide: a hint can have its own text box (1 Jan 2027): live on Keren's "Put it live"

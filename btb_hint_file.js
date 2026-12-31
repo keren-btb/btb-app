@@ -1,4 +1,4 @@
-// btb_hint_file.js v1.0.0 (1 Jan 2027, Keren: "Is it possible to have the hints downloaded to excel/sheets and edited like my checklists?")
+// btb_hint_file.js v1.0.1 (1 Jan 2027: help for smaller words) | v1.0.0 (1 Jan 2027, Keren: "Is it possible to have the hints downloaded to excel/sheets and edited like my checklists?")
 // Game guide > Hint slides: one game's hints in one Excel file, edited there (or in Google Sheets) and brought back in.
 //   build(ExcelJS, live, when) -> workbook    read(XLSX, workbook) -> what the file holds    compare(file, live) -> what would change
 // live = {game, name, parts: [{k, title, note, fixed: [{o, t, n, n0}], own: [{t, n}]}]}. k: puzzle, or 'all' for the quick messages.
@@ -22,6 +22,7 @@
     const say = (text, head, big) => { const r = h.addRow([text]), c = r.getCell(1); c.font = font({ bold: !!(head || big), size: big ? 16 : 12, color: { argb: head || big ? NAVY : INK } }); c.alignment = { wrapText: true, vertical: 'middle' }; if (head) c.fill = fill(TEAL); r.height = big ? 26 : Math.max(20, Math.ceil(text.length / 105) * 17 + 4) };
     say(`${live.name}: hints`, false, true); say(`Downloaded ${when}. The hints are on the next tab, under a teal bar for each puzzle. They show in the guide in the same order.`);
     [['Change a hint or its title', 'Type over it. For a new line inside a box, press Alt and Enter (Ctrl and Enter in Google Sheets).'],
+     ['Smaller words', 'Type [small] before them and [/small] after them. The players don’t see those two marks.'],
      ['Add a hint', 'Type it in an empty row under the right teal bar, or insert a row there. Leave the ID empty. The title can be empty too.'],
      ['Move a hint', 'Cut the whole row, then insert it where you want it. It can go under a different teal bar.'],
      ['Take a hint out', 'Delete its row. You will be asked about it before anything is taken out. The first three for each puzzle, and the first quick messages, come with the guide: they can be changed but not taken out. Empty their words to go back to how they came.'],

@@ -1,4 +1,4 @@
-// btb_room_screen.js v1.4.0 (1 Jan 2027, Keren: "i want little spaces inbetween each paragraph"): para, an empty line shows as half a line | v1.3.0 (1 Jan 2027: play, hush, soundOn: the sounds that go with a message, made by the browser, so there are no files to load) | v1.2.0 (1 Jan 2027: leftText, the time left message, which keeps itself right; look.w.a, the area the words sit in, and wide, one message that uses the whole screen instead; pic.z, a picture clue that fills the screen) | v1.1.0 (31 Dec 2026: a small copy of the background, and the choice to leave it off on other devices) | v1.0.0 (30 Dec 2026): draws the players' screen. Used by room_screen.html (the screen itself)
+// btb_room_screen.js v1.4.0 (1 Jan 2027, Keren: "i want little spaces inbetween each paragraph"): para, an empty line shows as half a line, and [small]words[/small] are smaller; plain takes those marks off | v1.3.0 (1 Jan 2027: play, hush, soundOn: the sounds that go with a message, made by the browser, so there are no files to load) | v1.2.0 (1 Jan 2027: leftText, the time left message, which keeps itself right; look.w.a, the area the words sit in, and wide, one message that uses the whole screen instead; pic.z, a picture clue that fills the screen) | v1.1.0 (31 Dec 2026: a small copy of the background, and the choice to leave it off on other devices) | v1.0.0 (30 Dec 2026): draws the players' screen. Used by room_screen.html (the screen itself)
 // and game_guide.html (the small copy the game master sees), so both always look the same.
 window.BTBScreen=(()=>{
 const SB='https://dcksohetvlonijtcbjwe.supabase.co';
@@ -10,15 +10,19 @@ const st=document.createElement('style');st.textContent=`
 .tv .pc>img,.tv .pc>svg{flex:1 1 0;min-height:0;width:100%;object-fit:contain}
 .tv p,.tv time{font-weight:800;line-height:1.2;overflow-wrap:anywhere;white-space:pre-wrap;max-width:100%}
 .tv time{font-variant-numeric:tabular-nums;white-space:nowrap}
-.gap{display:block;height:.6em}
+.gap{display:block;height:.6em}.smw{font-size:.6em}.smw.bl{display:block}
 .tv .dark,.tv .lite{padding:.12em .4em;border-radius:.2em}
 .tv .fp{position:absolute;inset:0;background:#000;overflow:hidden}.tv .fp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.tv .fp img.bl{object-fit:cover;filter:blur(1.5cqw) brightness(.5);transform:scale(1.08)}.tv .fp img.fi{object-fit:cover}
 .tv .wd{position:absolute;inset:0;background:#000b}.tv .wd.li{background:#ffffffd9}
 .tv .dark{background:#0009}.tv .lite{background:#fffd}
 `;document.head.append(st);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-// words as they show: an empty line between two paragraphs is half a line high
-const para=s=>esc(String(s).replace(/\r\n?/g,'\n')).replace(/\n((?:[^\S\n]*\n)+)/g,(m,a)=>'<span class="gap"></span>'.repeat(a.split('\n').length-1));
+// words as they show: an empty line between two paragraphs is half a line high, and [small]these[/small] are smaller than the rest.
+// Smaller words on lines of their own get their own block, so the lines sit close together
+const SM=/\[small\]([\s\S]*?)(?:\[\/small\]|$)/gi,plain=s=>String(s).replace(/\[\/?small\]/gi,'');
+const para=s=>esc(String(s).replace(/[\u0001-\u0005]/g,'').replace(/\r\n?/g,'\n').replace(/\n((?:[^\S\n]*\n)+)/g,(m,a)=>'\u0001'.repeat(a.split('\n').length-1))
+ .replace(SM,(m,w,at,all)=>{const a=all[at-1],b=all[at+m.length],e=c=>c===undefined||c==='\n'||c==='\u0001';return !w?'':e(a)&&e(b)?'\u0002'+w+'\u0003':'\u0004'+w+'\u0005'}).replace(/\[\/small\]/gi,'').replace(/\n?\u0002/g,'\u0002').replace(/\u0003\n?/g,'\u0003'))
+ .replace(/\u0001/g,'<span class="gap"></span>').replace(/\u0002/g,'<span class="smw bl">').replace(/\u0004/g,'<span class="smw">').replace(/[\u0003\u0005]/g,'</span>');
 const FT={plain:['Plain',"Manrope,sans-serif"],type:['Typewriter',"'Special Elite',monospace"],hand:['Handwriting',"Caveat,cursive"],old:['Carved',"Cinzel,serif"],poster:['Poster',"'Bebas Neue',sans-serif"],digi:['Digital',"Orbitron,sans-serif"]};
 const SZ={w:[['Small',4.5],['Medium',6],['Large',7.5],['Huge',10]],t:[['Small',4],['Medium',5.5],['Large',9],['Huge',15]]};
 const CO=[['White','#ffffff'],['Yellow','#ffe14d'],['Orange','#ffa94d'],['Teal','#7fe3ee'],['Green','#7cf29a'],['Red','#ff6b6b'],['Black','#111827']];
@@ -64,5 +68,5 @@ function play(k){if(!Object.hasOwn(SN,k))return;soundOn();if(!ac)return;hush();c
  else if(k==='well')[523,659,784,1047].forEach((f,i)=>note(f,i*.13,i>2?.7:.2,'triangle'));
  else if(k==='bell'){note(988,0,1.4);note(1976,0,.7,'sine',.35)}
  else{const o=note(600,0,3.6,'sawtooth',.6);for(let i=0;i<6;i++){o.frequency.linearRampToValueAtTime(1250,t0+i*.6+.3);o.frequency.linearRampToValueAtTime(600,t0+i*.6+.6)}}}
-return {para,SN,play,hush,soundOn,okArea,leftText,FT,SZ,CO,PO,look0,cleanLook,okId,okUrl,paint,fit,esc,f,clock};
+return {para,plain,SN,play,hush,soundOn,okArea,leftText,FT,SZ,CO,PO,look0,cleanLook,okId,okUrl,paint,fit,esc,f,clock};
 })();
