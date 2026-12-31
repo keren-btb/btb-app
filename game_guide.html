@@ -132,6 +132,7 @@ footer{padding-bottom:90px}
 .bar .tl{margin-inline-start:auto;text-align:right}
 .bar .clock{margin:0;border:0;padding:0;min-height:0}
 .bar #mini{display:none}
+.prac{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px;padding:10px 14px;border:3px solid var(--now2);border-radius:12px;background:#fff3e0;color:var(--navy);font-weight:700;font-size:16px}.prac p{flex:1 1 240px}
 #tv time,#btv time{pointer-events:auto;cursor:pointer}
 .r3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.r3 button{padding:6px 2px;font-size:16px;line-height:1.15}
 .own input,.qe input{width:100%;min-height:44px;border:2px solid var(--navy);border-radius:8px;padding:6px 8px;font-size:16px;font-weight:600;background:#fff}
@@ -177,7 +178,7 @@ main{padding-bottom:90px}
 </style>
 </head>
 <body>
-<!-- game_guide.html v1.3.0 (31 Dec 2026, Keren's eight changes): the players' background and pictures go out as small copies, or no background on other devices; the actual time on the teal bar; on a phone a small view of their screen stays at the top; Clear msg, Hide timer and Full screen on one line; quick messages and nudges can have a short name only staff see; click a timer to swap up and down; a QR code, full screen, for players' own phones (this game only). Nothing removed | v1.2.0 (31 Dec 2026, Keren: Joolz can edit): owners, admins and managers can change a step's words, answer and Please check note, and the reset list (words, photo, order, add, take off), and the puzzles' order and what each needs first. Changes are kept beside the guide (game_guide_edits), so the first words can always come back. Nothing removed | v1.1.2 (31 Dec 2026: the reset list hides the timer, buttons and teal bar, with a small Back button) | v1.1.1 (31 Dec 2026: the top buttons fit on a phone) | v1.1.0 (31 Dec 2026: Reset the box after the game, a picture list kept in the private guide) | v1.0.1 (31 Dec 2026: Quick messages says they go straight to the players' screen, and your own nudges show their words on the button) | v1.0.0 (30 Dec 2026, Keren): the game master's guide. Opens inside Control Room, on top of the booking, and uses Control Room's login and timer.
+<!-- game_guide.html v1.4.0 (31 Dec 2026, Keren: to train game masters): opens with no booking from Control Room's Practise with a game guide. Nothing in practice is saved to a game or sent to a real players' screen. Nothing removed | v1.3.0 (31 Dec 2026, Keren's eight changes): the players' background and pictures go out as small copies, or no background on other devices; the actual time on the teal bar; on a phone a small view of their screen stays at the top; Clear msg, Hide timer and Full screen on one line; quick messages and nudges can have a short name only staff see; click a timer to swap up and down; a QR code, full screen, for players' own phones (this game only). Nothing removed | v1.2.0 (31 Dec 2026, Keren: Joolz can edit): owners, admins and managers can change a step's words, answer and Please check note, and the reset list (words, photo, order, add, take off), and the puzzles' order and what each needs first. Changes are kept beside the guide (game_guide_edits), so the first words can always come back. Nothing removed | v1.1.2 (31 Dec 2026: the reset list hides the timer, buttons and teal bar, with a small Back button) | v1.1.1 (31 Dec 2026: the top buttons fit on a phone) | v1.1.0 (31 Dec 2026: Reset the box after the game, a picture list kept in the private guide) | v1.0.1 (31 Dec 2026: Quick messages says they go straight to the players' screen, and your own nudges show their words on the button) | v1.0.0 (30 Dec 2026, Keren): the game master's guide. Opens inside Control Room, on top of the booking, and uses Control Room's login and timer.
      No answers or photos are in this file: they are loaded from the private game guide for that game. -->
 <div id="msg"><p>Opening the guide…</p></div>
 <div id="app" hidden>
@@ -189,6 +190,7 @@ main{padding-bottom:90px}
 </header>
 <main>
 <div class="wrap" id="reset" hidden></div>
+<div class="wrap" id="prac" hidden><div class="prac"><p id="pracT"></p><button id="pracR">Start the practice again</button></div></div>
 <div class="wrap">
  <ol class="miles" id="miles" aria-label="How far they are"></ol>
  <div class="cols">
@@ -199,7 +201,7 @@ main{padding-bottom:90px}
   <section id="scr"><h2>Their screen</h2><p>This is what the players see on the screen in their room.</p><p class="seen" id="seen"></p><p class="stop" id="sbad" hidden>The last message may not have reached a screen on another device. Trying again.</p>
    <div class="tv" id="tv"></div><div id="scrB"></div>
    <div class="devs"><button data-win>Open their screen in a new window on this computer</button>
-    <details><summary>Use a tablet or another device as their screen</summary><div><p>1. On that device, open <b id="addr"></b></p><div id="qr" aria-hidden="true"></div><button data-qr2>Show this QR code full screen</button><p>2. Type the 6 numbers it shows here:</p><div class="row"><input id="code" inputmode="numeric" maxlength="7" autocomplete="off" aria-label="The 6 numbers on the screen"><button class="say" data-linkit>Connect it</button></div><p id="codeM" class="stop" style="margin:0"></p><p>It stays connected for the next games too.</p></div></details>
+    <p id="othersP" hidden>In a real game you can also use a tablet, or players' own phones with a QR code.</p><details id="others"><summary>Use a tablet or another device as their screen</summary><div><p>1. On that device, open <b id="addr"></b></p><div id="qr" aria-hidden="true"></div><button data-qr2>Show this QR code full screen</button><p>2. Type the 6 numbers it shows here:</p><div class="row"><input id="code" inputmode="numeric" maxlength="7" autocomplete="off" aria-label="The 6 numbers on the screen"><button class="say" data-linkit>Connect it</button></div><p id="codeM" class="stop" style="margin:0"></p><p>It stays connected for the next games too.</p></div></details>
     <button data-qr>Show the QR code for players’ phones</button><p>Players scan it and see this screen on their own phones. It works for this game only, and nothing else in the app can be opened from it.</p>
     <ul id="slist"></ul></div>
    <details id="look"><summary>Change how their screen looks</summary><div id="lookB"></div></details><input type="file" id="pick" hidden></section>
@@ -219,7 +221,7 @@ main{padding-bottom:90px}
 <div id="qrb" hidden role="dialog" aria-label="QR code"><h2 id="qrt"></h2><div id="qrs"></div><button class="big" id="qrx" style="max-width:420px">Close</button></div>
 <div id="toast" role="status" hidden></div>
 <script>
-const BUILD_VERSION='1.3.0';
+const BUILD_VERSION='1.4.0';
 // BtB error logger v1.0.0 — sends uncaught errors to the Supabase error_logs table (see Settings > Errors).
 // Never throws, ignores browser-extension noise, de-duplicates, and sends at most 20 per page load.
 (function(){
@@ -268,7 +270,7 @@ const BUILD_VERSION='1.3.0';
 {
 const $id=i=>document.getElementById(i);
 let B=null;try{B=window.parent!==window?window.parent.BTB_GUIDE:null}catch(e){}
-const bk=B&&B.booking();
+const bk=B&&B.booking(),PR=!!(B&&B.practice); // PR: practice, with no real game behind it (Control Room answers for everything a game would save)
 const {FT,SZ,CO,PO,cleanLook,okId,paint,fit,esc,f,clock}=window.BTBScreen;
 const say=(h,b='')=>{$id('msg').innerHTML=h+b;$id('msg').hidden=false;$id('app').hidden=true};
 const api=async(p,o={})=>{const r=await B.api(p,o);if(!r.ok){const e=new Error((await r.text()).slice(0,300));e.status=r.status;throw e}const t=await r.text();return t?JSON.parse(t):null};
@@ -305,11 +307,12 @@ $id('gfile').addEventListener('change',e=>{if(e.target.files[0])loadFile(e.targe
   const run=(await api('/rest/v1/game_guide_runs?booking_id=eq.'+bk.id+'&select=state'))[0];
   const G=g.guide,ph=[...G.SIDES.map(s=>s[0]),...G.N.map(x=>x.p).filter(Boolean),...GE.steps(G.R,ed).map(x=>x.p)].map(GE.photo).filter(Boolean).map(x=>g.game_id+'/'+x);
   await sign([...ph,...Object.values(g.pics||{}).flat(),g.look&&g.look.bg,g.look&&g.look.sm]).catch(e=>console.error('Game guide photos:',e.message));
-  $id('msg').hidden=true;$id('app').hidden=false;$id('newer').hidden=!boss;start(g,run&&run.state,ed,boss&&!!ed);
+  $id('msg').hidden=true;$id('app').hidden=false;$id('newer').hidden=!boss;start(g,run&&run.state,ed,boss&&!!ed,boss);
  }catch(e){console.error('Game guide:',e.message);say('<h2>The guide couldn’t open</h2><p>Check the internet, then try again. The timer in Control Room still works.</p>','<button class="go" onclick="location.reload()">Try again</button> <button data-out>Back to Control Room</button>')}
 })();
 
-function start(row,saved,E,canEdit){const G=row.guide,img=n=>url(row.game_id+'/'+GE.photo(n));
+function start(row,saved,E,canEdit,boss){const ROOM=(PR?'practice-':'')+row.game_id; // which players' window on this computer to talk to
+const G=row.guide,img=n=>url(row.game_id+'/'+GE.photo(n));
 const {SP,SIDES,N,GR,IT,FR,MS,AL,INS,QM}=G;
 const M=Object.fromEntries(N.map(x=>[x.id,x])),$=i=>document.getElementById(i),dlg=$('dlg');
 const mins=s=>{const m=Math.floor(s/60);return m<1?'under a minute':m+' min'};
@@ -489,15 +492,15 @@ function setLook(){drawLook();paintMe(el());clearTimeout(setLook.t);setLook.t=se
 const keepPics=k=>part('pics',k,P[k]||[]);
 const shrink=async(x,max=1600,ty='image/webp',over=2.5e5)=>{if(!/^image\/(jpeg|png|webp)$/.test(x.type)||x.size<over)return x;try{const b=await createImageBitmap(x),q=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*q;c.height=b.height*q;c.getContext('2d').drawImage(b,0,0,c.width,c.height);const mk=t=>new Promise(z=>c.toBlob(z,t,.8));let n=await mk(ty);if(n&&n.type!==ty&&x.type==='image/jpeg')n=await mk('image/jpeg'); // some Apple browsers can't make webp
 return n&&n.size<x.size?n:x}catch(e){return x}};
-async function addFile(x,k){const vid=x.type.startsWith('video/');
+async function addFile(x,k){if(PR&&!boss)return toast('Adding pictures is switched off in practice.');const vid=x.type.startsWith('video/');
  if(k==='bg'?!/^(image\/(jpeg|png|gif|webp|svg\+xml)|video\/(mp4|webm))$/.test(x.type):!/^image\/(jpeg|png|gif|webp|svg\+xml)$/.test(x.type))return toast(k==='bg'?'That kind of file won’t work. Use a JPG or PNG picture, or an MP4 video.':'That kind of file won’t work. Use a JPG or PNG picture.');
  toast('Adding '+x.name+'…');try{const id=await upload(await shrink(x));await sign([id]);if(k==='bg'){look.bg=id;look.sm='';look.vid=vid;if(!vid)lighten();if(look.w.b==='none')look.w.b='dark';if(look.t.b==='none')look.t.b='dark';setLook();toast('Background added.')}else{P[k]=[...(P[k]||[]),id];keepPics(k);re();toast('Picture added. It’s kept for next time.')}}catch(e){toast(x.size>33554432||e?.status===413?'That file is too big. The limit is 32 MB.':'That didn’t upload. '+'Please try again.')}}
 function send(m,pic=null){S.scr.m=m;S.scr.pic=pic;sync();draw()}
 // what goes to the players' screen: straight to a window on this computer, and through the database to any other device
 let sending=false,more=false,tryT=0;
-async function sync(){const st=scrNow();BC?.postMessage({game:row.game_id,booking:bk.id,state:st});if(sending){more=true;return}sending=true;do{more=false;try{await rpc('room_screen_send',{p_game:row.game_id,p_booking:bk.id,p_state:scrNow(true)});sendBad=false}catch(e){sendBad=true}}while(more);sending=false;linkDraw();clearTimeout(tryT);if(sendBad)tryT=setTimeout(sync,8000)}
+async function sync(){const st=scrNow();BC?.postMessage({game:ROOM,booking:bk.id,state:st});if(sending){more=true;return}sending=true;do{more=false;try{await rpc('room_screen_send',{p_game:row.game_id,p_booking:bk.id,p_state:scrNow(true)});sendBad=false}catch(e){sendBad=true}}while(more);sending=false;linkDraw();clearTimeout(tryT);if(sendBad)tryT=setTimeout(sync,8000)}
 let sendBad=false,lastDur=0;
-function tick(){const t=el(),left=B.dur()*60-t,lf=(left<0?'-':'')+f(Math.abs(left));paintMe(t);$('clk').textContent=upMe?f(t):lf;$('now').textContent=new Date().toLocaleTimeString('en-NZ',{timeZone:'Pacific/Auckland',hour:'numeric',minute:'2-digit',hour12:true}).toLowerCase();$('clk').className='clock'+(left<0?' over':'');$('sofar').textContent=S.ended?'Finished in '+f(endT()):upMe?lf+' left':f(t)+' played';BC?.postMessage({game:row.game_id,booking:bk.id,sec:t,run:B.running()});if($('tt'))$('tt').textContent=f(t);document.querySelectorAll('[data-at]').forEach(e=>e.textContent=mins(t-e.dataset.at));
+function tick(){const t=el(),left=B.dur()*60-t,lf=(left<0?'-':'')+f(Math.abs(left));paintMe(t);$('clk').textContent=upMe?f(t):lf;$('now').textContent=new Date().toLocaleTimeString('en-NZ',{timeZone:'Pacific/Auckland',hour:'numeric',minute:'2-digit',hour12:true}).toLowerCase();$('clk').className='clock'+(left<0?' over':'');$('sofar').textContent=S.ended?'Finished in '+f(endT()):upMe?lf+' left':f(t)+' played';BC?.postMessage({game:ROOM,booking:bk.id,sec:t,run:B.running()});if($('tt'))$('tt').textContent=f(t);document.querySelectorAll('[data-at]').forEach(e=>e.textContent=mins(t-e.dataset.at));
  const last=Math.max(0,...Object.values(S.done).map(d=>d.t)),g=t-last;
  $('sub').innerHTML=S.ended?`<span>Finished in ${f(endT())}</span><span>${S.given.length} nudges given</span>`:`<span class="${g>480?'slow':''}">Last step ${mins(g)} ago</span><span>${S.given.length} nudge${S.given.length===1?'':'s'} given</span>${G.usual?`<span>${esc(G.usual)}</span>`:''}<span class="${saveBad?'slow':''}">${saveBad?'Not saved yet, trying again':''}</span>`}
 function sheet(id){const x=M[id],d=S.done[id],k=x.g||id;
@@ -522,7 +525,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){
  else if(D.dm){const[k,l]=two(D.dm);const m=words(k,+l);S.lv[k]=0;chg(k,(a,n)=>{const i=a.indexOf(m);if(i>-1)a.splice(i,1);delete n[m]});re();toast('Removed.')}
  else if(D.qm){send(QM[+D.qm])}
  else if(D.qa){send(C.all[+D.qa])}
- else if(D.qs||D.qx){const m=C.all[+(D.qs||D.qx)],d=qd[m]||{b:NM.all?.[m]||'',t:m},t=d.t.trim(),nm=d.b.trim();if(D.qs&&!t){toast('Type what they see first.');return}delete qd[m];chg('all',(a,n)=>{const i=a.indexOf(m);delete n[m];if(D.qx){if(i>-1)a.splice(i,1);return}if(i>-1)a[i]=t;else a.push(t);if(nm)n[t]=nm});if(!C.all.length)rm=false;draw();toast(D.qx?'Removed.':'Saved for next time.')}
+ else if(D.qs||D.qx){const m=C.all[+(D.qs||D.qx)],d=qd[m]||{b:NM.all?.[m]||'',t:m},t=d.t.trim(),nm=d.b.trim();if(D.qs&&!t){toast('Type what they see first.');return}delete qd[m];chg('all',(a,n)=>{const i=a.indexOf(m);delete n[m];if(D.qx){if(i>-1)a.splice(i,1);return}if(i>-1)a[i]=t;else a.push(t);if(nm)n[t]=nm});if(!C.all.length)rm=false;draw();toast(D.qx?'Removed.':PR&&!boss?'Changed for this practice only.':'Saved for next time.')}
  else if(D.in){S.inn=S.inn===D.in?null:D.in;draw()}
  else if('inx' in D){S.inn=null;draw()}
  else if(D.lk){if(D.lk==='tab'){lk=D.v;drawLook()}else{look[lk][D.lk]=D.lk==='s'||D.lk==='p'?+D.v:D.lk==='up'?!!D.v:D.v;setLook()}}
@@ -541,11 +544,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){
  else if('ck' in D){S.scr.ck=!S.scr.ck;sync();draw()}
  else if('full' in D){$('big').hidden=false;paint($('btv'),scrNow(),clock(look,el(),B.dur()))}
  else if(b.id==='bigx')$('big').hidden=true;
- else if('win' in D){const w=open('room_screen.html?game='+encodeURIComponent(row.game_id),'btbRoom_'+row.game_id,'popup,width=1280,height=720');toast(w?'Drag that window onto their screen, then press Fill the whole screen in it.':'The browser blocked the new window. Allow pop-ups for this site and try again.');}
+ else if('win' in D){const w=open('room_screen.html?game='+encodeURIComponent(ROOM),'btbRoom_'+ROOM,'popup,width=1280,height=720');toast(w?'Drag that window onto their screen, then press Fill the whole screen in it.':'The browser blocked the new window. Allow pop-ups for this site and try again.');}
  else if('linkit' in D)linkCode();
  else if(D.offscr)takeOff(D.offscr);
  else if(b.id==='back')B.close();
- else if(b.id==='sos'){b.disabled=true;B.help().then(ok=>{toast(ok?'Help is on its way: the team has been told.':'The call for help didn’t go through. Please phone or shout.');b.disabled=false})}
+ else if(b.id==='pracR'){B.reset();location.reload()}
+ else if(b.id==='sos'){b.disabled=true;B.help().then(ok=>{toast(ok==='practice'?'In a real game this calls for help. This is practice, so nobody was told.':ok?'Help is on its way: the team has been told.':'The call for help didn’t go through. Please phone or shout.');b.disabled=false})}
  else if(b.id==='add1'||b.id==='less1'){B.plus(b.id==='add1'?1:-1);draw()}
  else if(D.an){ans[D.an]=!ans[D.an];re()}
  else if(D.ed){edit=two(D.ed).join('');draft=draftN=null;re();(dlg.open?dlg:$('next')).querySelector('.ed')?.focus()}
@@ -571,7 +575,7 @@ const names=o=>o&&typeof o==='object'&&!Array.isArray(o)?Object.fromEntries(Obje
 const LK='btb_guide_'+bk.id,SHARED=['done','items','given','lv','log','ended','scr','rs'];
 const shared=()=>Object.fromEntries(SHARED.map(k=>[k,S[k]]));
 let lastJ='',saveBad=false,dirty=false,saveT=0,putting=false;
-function save(){const j=JSON.stringify(shared());if(j===lastJ)return;lastJ=j;S.at=Date.now();dirty=true;try{localStorage.setItem(LK,JSON.stringify({...shared(),at:S.at}))}catch(e){}clearTimeout(saveT);saveT=setTimeout(put,500)}
+function save(){const j=JSON.stringify(shared());if(j===lastJ)return;lastJ=j;if(PR)return;S.at=Date.now();dirty=true;try{localStorage.setItem(LK,JSON.stringify({...shared(),at:S.at}))}catch(e){}clearTimeout(saveT);saveT=setTimeout(put,500)}
 async function put(){if(putting||!dirty)return;putting=true;dirty=false;try{await api('/rest/v1/game_guide_runs?on_conflict=booking_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({booking_id:bk.id,game_id:row.game_id,state:{...shared(),at:S.at},updated_at:new Date().toISOString()})});saveBad=false}catch(e){dirty=true;saveBad=true;console.warn('Game guide save:',e.message)}putting=false;if(dirty){clearTimeout(saveT);saveT=setTimeout(put,saveBad?5000:300)}}
 addEventListener('pagehide',()=>{if(dirty)put()});
 async function part(p,k,v){try{await rpc('game_guide_save',{p_game:row.game_id,p_part:p,p_key:k,p_value:v})}catch(e){console.warn('Game guide:',e.message);toast('That didn’t save for next time. Check the internet and try again.')}}
@@ -598,17 +602,18 @@ async function lighten(){const light=async(id,max)=>{const r=await fetch(url(id)
  const big=x=>/\.(png|jpe?g)$/i.test(x)&&url(x);
  try{const id=look.bg;if(id&&!look.vid&&!look.sm&&big(id)){const s=await light(id,1600);if(look.bg===id){look.sm=s;setLook()}}
  for(const k in P)for(const id of [...P[k]])if(big(id)){const s=await light(id,1400);if(s!==id&&P[k].includes(id)){P[k]=P[k].map(x=>x===id?s:x);await part('pics',k,P[k])}}}catch(e){console.warn('Small pictures:',e.message)}}
-if(BC)BC.onmessage=e=>{const d=e.data||{};if(d.hello&&d.game===row.game_id){const was=Date.now()-hereAt<6000;hereAt=Date.now();if(/^\d{6}$/.test(d.code||''))link(d.code,true);if(!was)sync();linkDraw()}};
+if(BC)BC.onmessage=e=>{const d=e.data||{};if(d.hello&&d.game===ROOM){const was=Date.now()-hereAt<6000;hereAt=Date.now();if(/^\d{6}$/.test(d.code||''))link(d.code,true);if(!was)sync();linkDraw()}};
 {const u=scrUrl();$('addr').textContent=u.replace(/^https?:\/\/(www\.)?/,'');try{$('qr').innerHTML=qrSvg(u,{margin:2})}catch(e){}}
 // ---- open
 for(const[k,v]of Object.entries(row.words||{}))if((GR[k]||M[k])&&Array.isArray(v))W[k]=v.map(String);
 for(const[k,v]of Object.entries(row.own||{}))if((k==='all'||GR[k]||M[k])&&Array.isArray(v))C[k]=v.map(String);
 for(const k in C)NM[k]=names(row.own['b:'+k]);
 for(const[k,v]of Object.entries(row.pics||{}))if((k==='all'||GR[k]||M[k])&&Array.isArray(v))P[k]=v.filter(okId);
-S=blank();let mine=null;try{mine=JSON.parse(localStorage.getItem(LK))}catch(e){}
+S=blank();let mine=null;if(!PR)try{mine=JSON.parse(localStorage.getItem(LK))}catch(e){}
 const mineNewer=mine&&(+mine.at||0)>(+(saved||{}).at||0);
 take(mineNewer?mine:saved);if(mineNewer){dirty=true;put()}lastJ=JSON.stringify(shared());
 B.cluesAtLeast(S.given.length);
+if(PR){$('prac').hidden=false;$('pracT').textContent=boss?'Practice. Nothing here touches a real game. Changes you make to the guide itself (words, pictures, order, how their screen looks) are kept for everyone.':'Practice. Nothing here touches a real game, and nothing you change is kept.';$('others').hidden=true;$('othersP').hidden=false}
 $('gname').textContent=row.name;$('who').textContent=B.who();
 addEventListener('resize',()=>{fit($('tv'));if(small())fit($('mini'))});
 // a click on the timer on their screen swaps it between counting down and up
@@ -616,7 +621,7 @@ for(const i of['tv','btv'])$(i).addEventListener('click',e=>{if(!e.target.closes
 // changes someone else makes to the words show here too, within half a minute. Never while something is being typed
 if(E)setInterval(async()=>{if(fm||busy)return;try{const e=await loadE();if(!fm&&!busy&&!same(e,E)&&!edit&&!document.activeElement?.matches?.('textarea,input')){lay(e);re()}}catch(e){}},30000);
 {const h=document.querySelector('header'),stick=()=>{h.style.top=window.matchMedia?.('(max-width:560px)').matches?Math.min(0,8-Math.min($('mini').offsetTop,h.querySelector('.tl').offsetTop))+'px':''};stick();if(window.ResizeObserver)new ResizeObserver(stick).observe(h)}document.fonts?.addEventListener?.('loadingdone',()=>fit($('tv')));
-drawLook();draw();look4();setInterval(tick,1000);setTimeout(lighten,1500);
+drawLook();draw();look4();setInterval(tick,1000);if(!PR||boss)setTimeout(lighten,1500);
 // the last game's message is cleared off the screen when a different game's guide opens; this game's own message is sent again
 // (only for a game that's on today, so looking back at an old game never changes the screen)
 if(B.live())sync();

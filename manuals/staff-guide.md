@@ -347,6 +347,13 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - The times for a game stay with its booking: open the booking again to see them.
 - If the internet drops, keep going. Everything is kept on that device and saved when it comes back.
 
+### Practising with a game guide (from 31 Dec 2026)
+- For training, or just to look: open Control Room and, under the bookings, press **Practise The Cube** or **Practise Pirate Chest**. No booking is needed.
+- Everything works as it does in a game: the timer, ticking off puzzles, nudges, their screen and the reset list. An orange box at the top says it's practice. **Start the practice again** clears it.
+- Nothing you do touches a real game. Times and clues aren't saved, a real players' screen never shows it, and Ask for help tells nobody.
+- To see what players see, press **Open their screen in a new window on this computer**. Tablets and players' phones are only for real games.
+- Owners, admins and managers can also change the guide from here, and those changes are kept for everyone. What anyone else changes is gone when they close it.
+
 ### The players' screen
 - It replaces the PowerPoint. It shows your message or picture, and the timer.
 - On the same computer: in the guide press **Open their screen in a new window on this computer**, drag it onto their screen, then press Fill the whole screen. It connects by itself, and messages still show if the internet is down.

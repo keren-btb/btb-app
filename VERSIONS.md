@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Practise with a game guide, no booking needed (31 Dec 2026): NOT live until Keren says "Put it live"
+control_room 39, game_guide 1.4.0, help.html, both manuals
+- Keren: "I think i need a way to open these and look at them without being in a game, I will need this for training gamemasters". Control Room has a Practise button for each guide, under the bookings.
+- Nothing in practice reaches a real game, a real players' screen or the help alert. Owners, admins and managers can still change the guide itself from there. Nothing removed, no database change.
+
 ## Game guide: Keren's eight changes (31 Dec 2026): live on Keren's "Put it live"
 game_guide 1.3.0, room_screen 1.1.0, btb_room_screen.js 1.1.0, deploy.sh, .cpanel.yml, sql/2026-12-31_players_phones.sql (run first), help.html, both manuals
 - Small copies of the background and picture clues, or no background on other devices. The actual time on the teal bar. On a phone, a small view of their screen stays at the top. Clear msg, Hide timer and Full screen on one line. Quick messages and nudges can have a short name only staff see. Click a timer to swap it between counting down and up.
