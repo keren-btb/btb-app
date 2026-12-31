@@ -1,4 +1,4 @@
-// btb_room_screen.js v1.0.0 (30 Dec 2026): draws the players' screen. Used by room_screen.html (the screen itself)
+// btb_room_screen.js v1.1.0 (31 Dec 2026: a small copy of the background, and the choice to leave it off on other devices) | v1.0.0 (30 Dec 2026): draws the players' screen. Used by room_screen.html (the screen itself)
 // and game_guide.html (the small copy the game master sees), so both always look the same.
 window.BTBScreen=(()=>{
 const SB='https://dcksohetvlonijtcbjwe.supabase.co';
@@ -18,9 +18,9 @@ const FT={plain:['Plain',"Manrope,sans-serif"],type:['Typewriter',"'Special Elit
 const SZ={w:[['Small',4.5],['Medium',6],['Large',7.5],['Huge',10]],t:[['Small',4],['Medium',5.5],['Large',9],['Huge',15]]};
 const CO=[['White','#ffffff'],['Yellow','#ffe14d'],['Orange','#ffa94d'],['Teal','#7fe3ee'],['Green','#7cf29a'],['Red','#ff6b6b'],['Black','#111827']];
 const PO=['Top left','Top centre','Top right','Middle left','Middle','Middle right','Bottom left','Bottom centre','Bottom right'],FX=['flex-start','center','flex-end'];
-const look0=()=>({bg:'',vid:false,w:{f:'plain',s:2,c:'#ffffff',p:4,b:'none'},t:{f:'plain',s:1,c:'#7fe3ee',p:2,b:'none',up:false}});
+const look0=()=>({bg:'',sm:'',ob:'pic',vid:false,w:{f:'plain',s:2,c:'#ffffff',p:4,b:'none'},t:{f:'plain',s:1,c:'#7fe3ee',p:2,b:'none',up:false}});
 const okId=x=>typeof x==='string'&&/^[\w-]+\/[\w.-]{3,120}$/.test(x)&&!x.includes('..');
-function cleanLook(d){const o=look0();if(!d||typeof d!=='object')return o;if(okId(d.bg)){o.bg=d.bg;o.vid=!!d.vid}for(const k of['w','t']){const a=d[k]||{},b=o[k];if(Object.hasOwn(FT,a.f))b.f=a.f;if([0,1,2,3].includes(a.s))b.s=a.s;if(/^#[0-9a-f]{6}$/i.test(a.c))b.c=a.c;if(Number.isInteger(a.p)&&a.p>=0&&a.p<9)b.p=a.p;if(['none','dark','lite'].includes(a.b))b.b=a.b;if(k==='t')b.up=!!a.up}return o}
+function cleanLook(d){const o=look0();if(!d||typeof d!=='object')return o;if(okId(d.bg)){o.bg=d.bg;o.vid=!!d.vid;if(!o.vid&&okId(d.sm))o.sm=d.sm}if(d.ob==='off')o.ob='off';for(const k of['w','t']){const a=d[k]||{},b=o[k];if(Object.hasOwn(FT,a.f))b.f=a.f;if([0,1,2,3].includes(a.s))b.s=a.s;if(/^#[0-9a-f]{6}$/i.test(a.c))b.c=a.c;if(Number.isInteger(a.p)&&a.p>=0&&a.p<9)b.p=a.p;if(['none','dark','lite'].includes(a.b))b.b=a.b;if(k==='t')b.up=!!a.up}return o}
 const okUrl=u=>typeof u==='string'&&(u.startsWith(SB+'/storage/v1/object/sign/game-guides/')||u.startsWith('blob:'));
 function picH(p){if(!p.r)return `<img src="${esc(p.url)}" alt="Picture clue">`;const n=(p.ar||[]).map(Number),q=p.r.map(Number);if([...n,...q].some(z=>!Number.isFinite(z)))return '';const W=n[0],H=n[1],x=q[0]*W/100,y=q[1]*H/100,w=q[2]*W/100,h=q[3]*H/100,m=W*.012;
  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Where to look"><image href="${esc(p.url)}" width="${W}" height="${H}"/><path fill-rule="evenodd" fill="#000" fill-opacity=".62" d="M0 0H${W}V${H}H0ZM${x-m} ${y-m}h${w+2*m}v${h+2*m}h${-w-2*m}Z"/><rect x="${x-m}" y="${y-m}" width="${w+2*m}" height="${h+2*m}" rx="${m}" fill="none" stroke="#ffd84a" stroke-width="${W*.011}"/></svg>`}

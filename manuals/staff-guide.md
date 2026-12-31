@@ -325,13 +325,14 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 
 ### The game guide (from 30 Dec 2026: The Cube, and Pirate Chest from 31 Dec 2026)
 - In Control Room, open the booking and press **Open the game guide**. It opens over the booking and uses the same timer, so nothing you've typed is lost. **Back to Control Room** closes it.
-- It's laid out for a computer. It works on a phone too, and a phone and the computer can have the same game open together.
+- It's laid out for a computer. It works on a phone too, and a phone and the computer can have the same game open together. On a phone, a small view of their screen stays at the top as you scroll. Tap it to see it full size.
+- The actual time is on the teal bar. The big clock is the game: click it to swap between time left and time played. That's only on your screen.
 - The box: orange parts are what they can do now, green is done, a dashed line is not yet. Click a part when they do it. The time is recorded by itself.
 - **What they can do now** lists every puzzle open to them, each with an orange title. Click the button when they've done it. If you missed one, click a later step and the earlier ones are ticked for you, marked as not timed.
 - **Undo last click** takes back a wrong click.
 - **Look inside** shows a photo of what's behind each door and drawer, what stays there and what they take out.
 - **Items they should have**: click each one when they find it.
-- Nudges: each puzzle has a gentle one, a clearer one and one that nearly gives it away. Send it to their screen, or press I said it out loud. You can edit them, type your own, and keep your own for next time: they show as extra buttons with the first few words on them. Every nudge adds one to Clues Given.
+- Nudges: each puzzle has a gentle one, a clearer one and one that nearly gives it away. Send it to their screen, or press I said it out loud. You can edit them, type your own, and keep your own for next time: they show as extra buttons. Give one a short name if you like: you see the short name, players see the full words. Without a name the button shows the first few words. Every nudge adds one to Clues Given.
 - Picture clues: add a photo to any puzzle and send it, or press Show them where to look, which lights up the right spot on a photo of the box.
 - **Show the answer** is only on your screen. Players never see answers unless you send them.
 - Finishing the last step stops the timer and fills in Time Taken. Still press Save & Complete Session in Control Room afterwards.
@@ -349,9 +350,13 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 ### The players' screen
 - It replaces the PowerPoint. It shows your message or picture, and the timer.
 - On the same computer: in the guide press **Open their screen in a new window on this computer**, drag it onto their screen, then press Fill the whole screen. It connects by itself, and messages still show if the internet is down.
-- On a tablet or another device: open the address shown under Use a tablet or another device as their screen. It shows 6 numbers. Type them in the guide and press Connect it. It needs no staff login, and stays connected for the next games. Disconnect it takes it off.
-- Change how their screen looks: one background (a picture, or a video that loops with no sound), and the font, size, colour and position of the words and the timer. The timer can count down or up. These stay for every game.
-- Quick messages, like Well done and Keep going, go straight to the players' screen when you click them. You can type any message too.
+- On a tablet or another device: open the address shown under Use a tablet or another device as their screen. It shows 6 numbers. Type them in the guide and press Connect it. It needs no staff login, and stays connected for the next games. Disconnect it takes it off. **Show this QR code full screen** makes the address easy to scan.
+- On players' own phones: open Use a tablet or another device as their screen and press **Show the QR code for players' phones**. They scan it and see the same screen, for their game only. It stops when another game's guide is opened on that game, and after 12 hours. That page has no login, no menu and no links into the app.
+- If a tablet is signed in to the BtB app, the players' screen says so first and offers to sign out, because players could otherwise open the app on that tablet. Don't sign in to the app on a tablet that players hold.
+- Under their screen: **Clear msg**, **Hide timer** (or Show timer) and **Full screen**.
+- Change how their screen looks: one background (a picture, or a video that loops with no sound), and the font, size, colour and position of the words and the timer. The timer can count down or up: change it here, or click the timer on the picture of their screen. These stay for every game.
+- A big background picture or picture clue is sent as a small copy, so it loads quickly when you're not at BtB. Your first background picture is kept. **No background (fastest)** leaves it off tablets and phones only. A video has no small copy, so choose No background if it's slow.
+- Quick messages, like Well done and Keep going, go straight to the players' screen when you click them. You can type any message too, and keep it with a short name for your button. **Change or remove your saved messages** lets you change the short name or the words players see.
 - Owners, admins and managers add a game's guide from its file: Add the game guide in Control Room, on a booking for that game. The Cube and Pirate Chest have one.
 
 ## Task Hub

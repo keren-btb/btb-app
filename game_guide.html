@@ -31,7 +31,9 @@ header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
 .bar .ctl{display:flex;gap:8px}
 .bar button{background:none;border-color:#fff;color:#fff}
 .sub{background:var(--teal);color:var(--navy);font-weight:700;font-size:15px}
-.sub .wrap{display:flex;flex-wrap:wrap;gap:2px 20px;padding-block:7px}
+.sub .wrap{display:flex;align-items:center;gap:14px;padding-block:5px}
+#sub{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:2px 20px}
+#now{font-size:30px;line-height:1.1;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sub .slow{background:var(--yel);padding:0 8px;border-radius:6px}
 .miles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:14px 0 6px;list-style:none;margin:0}
 .miles li{border-top:8px solid #c3cad4;padding-top:5px;font-size:14px;font-weight:700;line-height:1.2}
@@ -128,7 +130,13 @@ footer{padding-bottom:90px}
 @media(max-width:560px){.clock{font-size:32px}.miles{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:10px}.spot span{font-size:13px;padding:0 3px}}
 .clock.over{color:#ff9c9c}
 .bar .tl{margin-inline-start:auto;text-align:right}
-.bar .clock{margin:0}
+.bar .clock{margin:0;border:0;padding:0;min-height:0}
+.bar #mini{display:none}
+#tv time,#btv time{pointer-events:auto;cursor:pointer}
+.r3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.r3 button{padding:6px 2px;font-size:16px;line-height:1.15}
+.own input,.qe input{width:100%;min-height:44px;border:2px solid var(--navy);border-radius:8px;padding:6px 8px;font-size:16px;font-weight:600;background:#fff}
+.qe{display:grid;gap:12px;margin-top:10px}.qe>div{border:2px solid var(--navy);border-radius:10px;padding:10px;display:grid;gap:8px}.qe label{font-weight:800}.qe textarea{width:100%;border:2px solid var(--navy);border-radius:8px;padding:8px;font-size:16px;background:#fff}
+#qrb{position:fixed;inset:0;z-index:21;background:#fff;color:var(--navy);display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:12px;padding:16px;text-align:center}#qrb[hidden]{display:none}#qrb h2{font-size:clamp(22px,4vw,44px)}#qrb svg{height:100%;width:100%;max-width:92vw}#qrb>div{min-height:0;width:100%;display:grid;place-items:center}
 .bar .tl p{font-weight:700}
 .bar .ctl{flex-wrap:wrap}
 .bar #sos{background:#c81e1e;border-color:#fff;font-weight:800}
@@ -146,8 +154,9 @@ footer{padding-bottom:90px}
 .devs svg{width:150px;height:150px;display:block}
 #msg{max-width:560px;margin:14vh auto;padding:0 20px;display:grid;gap:14px;font-size:18px}
 @media(min-width:1360px){.cols{grid-template:"box next scr" 1fr/minmax(0,1.15fr) minmax(0,1fr) minmax(0,.95fr)}}
-/* phone: name, then the buttons in even rows, then Back and the clock, which stay at the top as you scroll (stick() sets how far) */
-@media(max-width:560px){.bar>div:nth-child(2){order:1;width:100%}.bar .ctl{order:2;width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#back{order:3}.bar .tl{order:4}
+/* phone: name, then the buttons in even rows, then a small view of their screen, the clock and Back, which stay at the top as you scroll (stick() sets how far) */
+@media(max-width:560px){.bar{display:grid;grid-template-columns:46% minmax(0,1fr);grid-template-areas:"n n" "c c" "m t" "m b";gap:6px 12px}.bar>div:nth-child(2){grid-area:n}.bar .ctl{grid-area:c;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#back{grid-area:b;justify-self:end}.bar .tl{grid-area:t}
+.bar #mini{display:block;grid-area:m;align-self:center;width:100%;min-height:0;aspect-ratio:16/9;padding:0;margin:0;border:2px solid #fff;border-radius:8px;background:#120a26}.sub{font-size:13px}#now{font-size:26px}
 .bar .ctl button{grid-column:span 2;min-width:0;min-height:46px;padding:5px 6px;font-size:16px;line-height:1.2;text-align:center}.bar #run,.bar #undo{grid-column:span 3}.bar #undo{order:1}.bar #run{order:0}.bar #add1,.bar #less1,.bar #sos{order:2}.bar #rst{order:3;grid-column:1/-1}.lg{display:none}}
 main.rv>:not(#reset){display:none}
 .rb{position:sticky;top:8px;z-index:3;margin-top:8px;padding:4px 12px;font-size:15px}.rsg{display:grid;gap:14px;padding-block:12px 24px}.rsg .step{margin:0}.rsg .step h3{margin:0;padding:12px 14px;background:var(--now);color:var(--navy);font-size:20px}
@@ -168,15 +177,15 @@ main{padding-bottom:90px}
 </style>
 </head>
 <body>
-<!-- game_guide.html v1.2.0 (31 Dec 2026, Keren: Joolz can edit): owners, admins and managers can change a step's words, answer and Please check note, and the reset list (words, photo, order, add, take off), and the puzzles' order and what each needs first. Changes are kept beside the guide (game_guide_edits), so the first words can always come back. Nothing removed | v1.1.2 (31 Dec 2026: the reset list hides the timer, buttons and teal bar, with a small Back button) | v1.1.1 (31 Dec 2026: the top buttons fit on a phone) | v1.1.0 (31 Dec 2026: Reset the box after the game, a picture list kept in the private guide) | v1.0.1 (31 Dec 2026: Quick messages says they go straight to the players' screen, and your own nudges show their words on the button) | v1.0.0 (30 Dec 2026, Keren): the game master's guide. Opens inside Control Room, on top of the booking, and uses Control Room's login and timer.
+<!-- game_guide.html v1.3.0 (31 Dec 2026, Keren's eight changes): the players' background and pictures go out as small copies, or no background on other devices; the actual time on the teal bar; on a phone a small view of their screen stays at the top; Clear msg, Hide timer and Full screen on one line; quick messages and nudges can have a short name only staff see; click a timer to swap up and down; a QR code, full screen, for players' own phones (this game only). Nothing removed | v1.2.0 (31 Dec 2026, Keren: Joolz can edit): owners, admins and managers can change a step's words, answer and Please check note, and the reset list (words, photo, order, add, take off), and the puzzles' order and what each needs first. Changes are kept beside the guide (game_guide_edits), so the first words can always come back. Nothing removed | v1.1.2 (31 Dec 2026: the reset list hides the timer, buttons and teal bar, with a small Back button) | v1.1.1 (31 Dec 2026: the top buttons fit on a phone) | v1.1.0 (31 Dec 2026: Reset the box after the game, a picture list kept in the private guide) | v1.0.1 (31 Dec 2026: Quick messages says they go straight to the players' screen, and your own nudges show their words on the button) | v1.0.0 (30 Dec 2026, Keren): the game master's guide. Opens inside Control Room, on top of the booking, and uses Control Room's login and timer.
      No answers or photos are in this file: they are loaded from the private game guide for that game. -->
 <div id="msg"><p>Opening the guide…</p></div>
 <div id="app" hidden>
 <header>
  <div class="wrap bar"><button id="back" aria-label="Back to Control Room">Back<span class="lg"> to Control Room</span></button><div><h1 id="gname"></h1><p id="who"></p></div>
- <div class="tl"><div class="clock" id="clk" role="timer">0:00</div><p id="sofar"></p></div>
+ <button class="tv" id="mini" data-full aria-label="Their screen. Click to see it full screen"></button><div class="tl"><button class="clock" id="clk" title="Click to swap between time left and time played">0:00</button><p id="sofar"></p></div>
  <div class="ctl"><button id="run"></button><button id="add1" title="One more minute">+1 min</button><button id="less1" title="One minute less">−1 min</button><button id="undo">Undo last click</button><button id="rst" hidden>Reset the box after the game</button><button id="sos">Ask for help</button></div></div>
- <div class="sub"><div class="wrap" id="sub"></div></div>
+ <div class="sub"><div class="wrap"><div id="sub"></div><time id="now" aria-label="The time now"></time></div></div>
 </header>
 <main>
 <div class="wrap" id="reset" hidden></div>
@@ -190,7 +199,8 @@ main{padding-bottom:90px}
   <section id="scr"><h2>Their screen</h2><p>This is what the players see on the screen in their room.</p><p class="seen" id="seen"></p><p class="stop" id="sbad" hidden>The last message may not have reached a screen on another device. Trying again.</p>
    <div class="tv" id="tv"></div><div id="scrB"></div>
    <div class="devs"><button data-win>Open their screen in a new window on this computer</button>
-    <details><summary>Use a tablet or another device as their screen</summary><div><p>1. On that device, open <b id="addr"></b></p><div id="qr" aria-hidden="true"></div><p>2. Type the 6 numbers it shows here:</p><div class="row"><input id="code" inputmode="numeric" maxlength="7" autocomplete="off" aria-label="The 6 numbers on the screen"><button class="say" data-linkit>Connect it</button></div><p id="codeM" class="stop" style="margin:0"></p><p>It stays connected for the next games too.</p></div></details>
+    <details><summary>Use a tablet or another device as their screen</summary><div><p>1. On that device, open <b id="addr"></b></p><div id="qr" aria-hidden="true"></div><button data-qr2>Show this QR code full screen</button><p>2. Type the 6 numbers it shows here:</p><div class="row"><input id="code" inputmode="numeric" maxlength="7" autocomplete="off" aria-label="The 6 numbers on the screen"><button class="say" data-linkit>Connect it</button></div><p id="codeM" class="stop" style="margin:0"></p><p>It stays connected for the next games too.</p></div></details>
+    <button data-qr>Show the QR code for players’ phones</button><p>Players scan it and see this screen on their own phones. It works for this game only, and nothing else in the app can be opened from it.</p>
     <ul id="slist"></ul></div>
    <details id="look"><summary>Change how their screen looks</summary><div id="lookB"></div></details><input type="file" id="pick" hidden></section>
  </div>
@@ -206,9 +216,10 @@ main{padding-bottom:90px}
 <input type="file" id="gfile" accept=".json,application/json" hidden>
 <dialog id="dlg" aria-labelledby="dT"></dialog>
 <div id="big" hidden><div class="tv" id="btv"></div><button id="bigx">Go back</button></div>
+<div id="qrb" hidden role="dialog" aria-label="QR code"><h2 id="qrt"></h2><div id="qrs"></div><button class="big" id="qrx" style="max-width:420px">Close</button></div>
 <div id="toast" role="status" hidden></div>
 <script>
-const BUILD_VERSION='1.2.0';
+const BUILD_VERSION='1.3.0';
 // BtB error logger v1.0.0 — sends uncaught errors to the Supabase error_logs table (see Settings > Errors).
 // Never throws, ignores browser-extension noise, de-duplicates, and sends at most 20 per page load.
 (function(){
@@ -251,7 +262,7 @@ const BUILD_VERSION='1.2.0';
 
 </script>
 <script src="btb_qr.js"></script>
-<script src="btb_room_screen.js?v=1.0.0"></script>
+<script src="btb_room_screen.js?v=1.1.0"></script>
 <script src="btb_guide_edits.js?v=1.0.0"></script>
 <script>
 {
@@ -293,7 +304,7 @@ $id('gfile').addEventListener('change',e=>{if(e.target.files[0])loadFile(e.targe
   if(!g)return say(`<h2>${esc(bk.game_name)} has no guide yet</h2>`,boss?'<p>Choose the game’s guide file to add it.</p>'+LOADB:'<p>Ask Keren or Joolz to add one.</p><button data-out>Back to Control Room</button>');
   const run=(await api('/rest/v1/game_guide_runs?booking_id=eq.'+bk.id+'&select=state'))[0];
   const G=g.guide,ph=[...G.SIDES.map(s=>s[0]),...G.N.map(x=>x.p).filter(Boolean),...GE.steps(G.R,ed).map(x=>x.p)].map(GE.photo).filter(Boolean).map(x=>g.game_id+'/'+x);
-  await sign([...ph,...Object.values(g.pics||{}).flat(),g.look&&g.look.bg]).catch(e=>console.error('Game guide photos:',e.message));
+  await sign([...ph,...Object.values(g.pics||{}).flat(),g.look&&g.look.bg,g.look&&g.look.sm]).catch(e=>console.error('Game guide photos:',e.message));
   $id('msg').hidden=true;$id('app').hidden=false;$id('newer').hidden=!boss;start(g,run&&run.state,ed,boss&&!!ed);
  }catch(e){console.error('Game guide:',e.message);say('<h2>The guide couldn’t open</h2><p>Check the internet, then try again. The timer in Control Room still works.</p>','<button class="go" onclick="location.reload()">Try again</button> <button data-out>Back to Control Room</button>')}
 })();
@@ -309,6 +320,7 @@ function lay(e){E=e||{};for(const[kind,all]of[['N',M],['GR',GR]])for(const id in
  // the order of the puzzles and what each needs first. What's already done in a game stays done, whatever moves
  const p=GE.play(B0.L,E),at=Object.fromEntries(p.order.map((id,i)=>[id,i]));for(const x of N)x.need=p.need[x.id];N.sort((a,b)=>at[a.id]-at[b.id]);for(const l of[MS,INS])l.sort((a,b)=>at[a[0]]-at[b[0]])}
 lay(E);
+const NM={},ownN={};let qd={},draftN=null,upMe=false;try{upMe=localStorage.getItem('btb_guide_up')==='1'}catch(e){} // NM: short button names, kept beside the words they belong to
 let S=null,U=[],W={},C={},own={},P={},look=cleanLook(row.look),lk='w',pf=null,rm=false,ans={},edit=null,draft=null,hi=null,tt=0;
 const el=()=>B.elapsed();
 const push=()=>{U.push(JSON.stringify({done:S.done,items:S.items,given:S.given,lv:S.lv,ended:S.ended,log:S.log}));if(U.length>80)U.shift()};
@@ -335,9 +347,9 @@ function unmark(id){push();delete S.done[id];S.log=S.log.filter(i=>i!==id);for(c
 const list=()=>{const o=[],seen={};for(const x of N){if(!can(x))continue;if(x.g){if(!seen[x.g]){seen[x.g]=1;const g=GR[x.g];o.push({k:x.g,t:g.t,w:g.w,g,left:g.ids.filter(i=>!is(i)),at:since(x)})}}else o.push({k:x.id,t:x.t,w:x.w,g:x,at:since(x)})}return o};
 function body(k){const g=GR[k]||M[k],mine=C[k]||[],l=Math.min(S.lv[k]??0,2+mine.length),n=S.given.filter(x=>x.k===k).length,e=edit===k+l;
  return `<p>${esc(g.d)}</p>${g.pre?`<img src="${img(g.p)}" alt="${esc(g.t)}">`:''}${g.x?`<p class="stop" style="margin:0">${esc(g.x)}</p>`:''}
- <div class="nud"><p class="lab">Next nudge</p><div class="lv" role="group" aria-label="Which nudge">${['Gentle','Clearer','Nearly there',...mine.map(x=>{const y=x.replace(/\s+/g,' ').trim();return esc(y.length>34?y.slice(0,33).trim()+'…':y)})].map((x,i)=>`<button data-lv="${k}:${i}" aria-pressed="${i===l}">${x}${S.given.some(y=>y.k===k&&y.l===i+1)?' ✓':''}</button>`).join('')}</div>
- ${e?`<textarea class="ed" rows="4" aria-label="Nudge words">${esc(draft??words(k,l))}</textarea><div class="row"><button class="say" data-sv="${k}:${l}">Save these words</button><button data-cx>Cancel</button></div>`:`<q>${esc(words(k,l))}</q><div class="row"><button class="say" data-sc="${k}:${l}">Send to their screen</button><button data-gv="${k}:${l}">I said it out loud</button></div><div class="row"><button class="txt" data-ed="${k}:${l}">Edit this nudge</button>${l>2?`<button class="txt" data-dm="${k}:${l}">Remove this one</button>`:''}</div>`}
- <div class="own"><label>Type your own nudge<textarea data-own="${k}" rows="2">${esc(own[k]||'')}</textarea></label><div class="row"><button class="say" data-os="${k}">Send mine to their screen</button><button data-ok="${k}">Send it and keep it for next time</button></div></div>
+ <div class="nud"><p class="lab">Next nudge</p><div class="lv" role="group" aria-label="Which nudge">${['Gentle','Clearer','Nearly there',...mine.map(x=>{if(NM[k]?.[x])return esc(NM[k][x]);const y=x.replace(/\s+/g,' ').trim();return esc(y.length>34?y.slice(0,33).trim()+'…':y)})].map((x,i)=>`<button data-lv="${k}:${i}" aria-pressed="${i===l}">${x}${S.given.some(y=>y.k===k&&y.l===i+1)?' ✓':''}</button>`).join('')}</div>
+ ${e?`<textarea class="ed" rows="4" aria-label="Nudge words">${esc(draft??words(k,l))}</textarea>${l>2?`<label class="own">Short name for the button (only you see it)<input class="edn" maxlength="40" value="${esc(draftN??NM[k]?.[words(k,l)]??'')}"></label>`:''}<div class="row"><button class="say" data-sv="${k}:${l}">Save these words</button><button data-cx>Cancel</button></div>`:`<q>${esc(words(k,l))}</q><div class="row"><button class="say" data-sc="${k}:${l}">Send to their screen</button><button data-gv="${k}:${l}">I said it out loud</button></div><div class="row"><button class="txt" data-ed="${k}:${l}">Edit this nudge</button>${l>2?`<button class="txt" data-dm="${k}:${l}">Remove this one</button>`:''}</div>`}
+ <div class="own"><label>Type your own nudge<textarea data-own="${k}" rows="2">${esc(own[k]||'')}</textarea></label><label>Short name for your button, if you keep it<input data-nm="${k}" maxlength="40" value="${esc(ownN[k]||'')}" placeholder="Only you see this"></label><div class="row"><button class="say" data-os="${k}">Send mine to their screen</button><button data-ok="${k}">Send it and keep it for next time</button></div></div>
  <div class="own"><p class="lab">Picture clues</p>${thumbs(k,l)}<div class="row">${spot(k)?`<button data-wh="${k}">Show them where to look</button>`:''}<button data-add="${k}">Add a picture</button></div></div>
  ${n?`<p>${n} nudge${n>1?'s':''} given for this so far.</p>`:''}</div>
  <div class="row"><button data-an="${k}" aria-expanded="${!!ans[k]}">${ans[k]?'Hide the answer':'Show the answer (only you see it)'}</button>${ans[k]?`<span class="ans">${esc(g.a)}</span>`:''}</div>
@@ -457,15 +469,16 @@ function draw(){drawR();drawQ();save();
  const seq=[...S.log].filter(is).map((i,n)=>[i,S.done[i],n]).sort((a,b)=>a[1].t-b[1].t||a[2]-b[2]);let p=0;
  $('times').innerHTML=`<h2>Times for this game</h2><div class="big3"><span><b id="tt">${f(t)}</b>${S.ended?'to finish':'so far'}</span><span><b>${seq.length} of ${N.length}</b>steps done</span><span><b>${S.given.length}</b>nudge${S.given.length===1?'':'s'} given</span></div>`+(seq.length?`<table><thead><tr><th>Step</th><th>At</th><th>Since the last</th></tr></thead><tbody>${seq.map(([i,d])=>{const g=d.t-p;p=d.t;const c=S.given.filter(x=>x.k===i||(M[i].g===x.k&&i===GR[x.k].ids.filter(is).at(-1))).length;return `<tr><td>${esc(M[i].t)}${c?` (${c} nudge${c>1?'s':''})`:''}</td><td>${f(d.t)}</td><td>${d.late?'not timed':f(g)}</td></tr>`}).join('')}</tbody></table>`:'<p>Each step shows here with its time as you click it.</p>');
  drawScr();tick()}
-const scrNow=()=>({m:S.scr.m,pic:S.scr.pic?S.scr.pic.file?{url:img(S.scr.pic.file.replace('.jpg','')),ar:S.scr.pic.ar,r:S.scr.pic.r}:{url:url(S.scr.pic.id)}:null,ck:S.scr.ck,look,bg:look.bg?url(look.bg):'',dur:B.dur()});
-const paintMe=t=>paint($('tv'),scrNow(),clock(look,t,B.dur()));
+const scrNow=far=>({m:S.scr.m,pic:S.scr.pic?S.scr.pic.file?{url:img(S.scr.pic.file.replace('.jpg','')),ar:S.scr.pic.ar,r:S.scr.pic.r}:{url:url(S.scr.pic.id)}:null,ck:S.scr.ck,look,bg:look.bg&&!(far&&look.ob==='off')?url(look.sm)||url(look.bg):'',dur:B.dur()});
+const small=()=>!!window.matchMedia?.('(max-width:560px)').matches,paintMe=t=>{const s=scrNow(),c=clock(look,t,B.dur());paint($('tv'),s,c);if(small())paint($('mini'),s,c);if(!$('big').hidden)paint($('btv'),s,c)};
 function drawScr(){paintMe(el());const a=C.all||[];
- $('scrB').innerHTML=`<div class="row"><button data-clr ${S.scr.m||S.scr.pic?'':'disabled'}>Clear the message</button><button data-ck>${S.scr.ck?'Hide the timer from them':'Show them the timer'}</button><button data-full>See it full size</button></div>
- <p class="lab" style="margin-top:14px">Quick messages: these go straight to the players’ screen when you click them</p><div class="items">${QM.map((q,i)=>`<button data-qm="${i}">${esc(q)}</button>`).join('')}${a.map((q,i)=>`<button data-qa="${i}">${rm?'Remove: ':''}${esc(q)}</button>`).join('')}</div>${a.length?`<button class="txt" data-rm>${rm?'Finished removing':'Remove a saved message'}</button>`:''}
- <div class="own" style="margin-top:14px"><label>Type any message<textarea data-own="all" rows="2">${esc(own.all||'')}</textarea></label><div class="row"><button class="say" data-os="all">Send mine to their screen</button><button data-ok="all">Send it and keep it for next time</button></div></div>
+ $('scrB').innerHTML=`<div class="r3"><button data-clr aria-label="Clear the message" ${S.scr.m||S.scr.pic?'':'disabled'}>Clear msg</button><button data-ck aria-label="${S.scr.ck?'Hide the timer from the players':'Show the players the timer'}">${S.scr.ck?'Hide timer':'Show timer'}</button><button data-full aria-label="See their screen full screen">Full screen</button></div>
+ <p style="margin-top:6px;font-size:14px">Click the timer on their screen to swap it between counting down and up.</p>
+ <p class="lab" style="margin-top:14px">Quick messages: these go straight to the players’ screen when you click them</p><div class="items">${QM.map((q,i)=>`<button data-qm="${i}">${esc(q)}</button>`).join('')}${rm?'':a.map((q,i)=>`<button data-qa="${i}" title="${esc(q)}">${esc(NM.all?.[q]||q)}</button>`).join('')}</div>${a.length?`<button class="txt" data-rm>${rm?'Finished changing them':'Change or remove your saved messages'}</button>`:''}${rm?`<div class="qe">${a.map((q,i)=>{const d=qd[q]||{b:NM.all?.[q]||'',t:q};return `<div><label>What you see on the button<input data-qf="${i}:b" maxlength="40" value="${esc(d.b)}" placeholder="Short name"></label><label>What they see on their screen<textarea data-qf="${i}:t" rows="2">${esc(d.t)}</textarea></label><div class="row"><button class="say" data-qs="${i}">Save this one</button><button data-qx="${i}">Remove it</button></div></div>`}).join('')}</div>`:''}
+ <div class="own" style="margin-top:14px"><label>Type any message<textarea data-own="all" rows="2">${esc(own.all||'')}</textarea></label><label>Short name for your button, if you keep it<input data-nm="all" maxlength="40" value="${esc(ownN.all||'')}" placeholder="Only you see this"></label><div class="row"><button class="say" data-os="all">Send mine to their screen</button><button data-ok="all">Send it and keep it for next time</button></div></div>
  <div class="own" style="margin-top:14px"><p class="lab">Other pictures</p>${thumbs('all')}<div class="row"><button data-add="all">Add a picture</button></div></div>`}
 function drawLook(){const o=look[lk],b=(a,v,on,x,c='')=>`<button data-lk="${a}" data-v="${esc(v)}" aria-pressed="${on}" ${c}>${esc(x)}</button>`;
- $('lookB').innerHTML=`<div><p class="lab">Background, stays on all the time</p><div class="row" style="margin-top:6px"><button data-add="bg">${look.bg?'Change the background':'Choose a picture or video'}</button>${look.bg?'<button data-nobg>Take the background off</button>':''}</div><p style="margin-top:6px">The background and these styles are kept for every ${esc(row.name)} game. Videos need to be MP4 or WebM, up to 32 MB. They loop with no sound.</p></div>
+ $('lookB').innerHTML=`<div><p class="lab">Background, stays on all the time</p><div class="row" style="margin-top:6px"><button data-add="bg">${look.bg?'Change the background':'Choose a picture or video'}</button>${look.bg?'<button data-nobg>Take the background off</button>':''}</div><p style="margin-top:6px">The background and these styles are kept for every ${esc(row.name)} game. Videos need to be MP4 or WebM, up to 32 MB. They loop with no sound.</p>${look.bg?`<p class="lab" style="margin-top:10px">On tablets and phones</p><div class="opt"><button data-ob="pic" aria-pressed="${look.ob!=='off'}">${look.vid?'Show the video (slow to load)':'Show a small copy'}</button><button data-ob="off" aria-pressed="${look.ob==='off'}">No background (fastest)</button></div>`:''}</div>
  <div class="opt" role="group" aria-label="What to change">${b('tab','w',lk==='w','Change the words')}${b('tab','t',lk==='t','Change the timer')}</div>
  <div><p class="lab">Font</p><div class="opt">${Object.entries(FT).map(([k,[n,c]])=>b('f',k,o.f===k,n,`style="font-family:${esc(c)}"`)).join('')}</div></div>
  <div><p class="lab">Size</p><div class="opt">${SZ[lk].map(([n],i)=>b('s',i,o.s===i,n)).join('')}</div></div>
@@ -474,16 +487,17 @@ function drawLook(){const o=look[lk],b=(a,v,on,x,c='')=>`<button data-lk="${a}" 
  <div><p class="lab">Panel behind ${lk==='w'?'the words':'the timer'}</p><div class="opt">${b('b','none',o.b==='none','None')}${b('b','dark',o.b==='dark','Dark')}${b('b','lite',o.b==='lite','Light')}</div></div>${lk==='t'?`<div><p class="lab">The players’ timer</p><div class="opt">${b('up','',!o.up,'Counts down')}${b('up','1',o.up,'Counts up')}</div></div>`:''}`}
 function setLook(){drawLook();paintMe(el());clearTimeout(setLook.t);setLook.t=setTimeout(()=>{part('look','',look);sync()},400)}
 const keepPics=k=>part('pics',k,P[k]||[]);
-const shrink=async x=>{if(!/^image\/(jpeg|png|webp)$/.test(x.type)||x.size<1.5e6)return x;try{const b=await createImageBitmap(x),q=Math.min(1,1920/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*q;c.height=b.height*q;c.getContext('2d').drawImage(b,0,0,c.width,c.height);const n=await new Promise(z=>c.toBlob(z,x.type,.88));return n&&n.size<x.size?n:x}catch(e){return x}};
+const shrink=async(x,max=1600,ty='image/webp',over=2.5e5)=>{if(!/^image\/(jpeg|png|webp)$/.test(x.type)||x.size<over)return x;try{const b=await createImageBitmap(x),q=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*q;c.height=b.height*q;c.getContext('2d').drawImage(b,0,0,c.width,c.height);const mk=t=>new Promise(z=>c.toBlob(z,t,.8));let n=await mk(ty);if(n&&n.type!==ty&&x.type==='image/jpeg')n=await mk('image/jpeg'); // some Apple browsers can't make webp
+return n&&n.size<x.size?n:x}catch(e){return x}};
 async function addFile(x,k){const vid=x.type.startsWith('video/');
  if(k==='bg'?!/^(image\/(jpeg|png|gif|webp|svg\+xml)|video\/(mp4|webm))$/.test(x.type):!/^image\/(jpeg|png|gif|webp|svg\+xml)$/.test(x.type))return toast(k==='bg'?'That kind of file won’t work. Use a JPG or PNG picture, or an MP4 video.':'That kind of file won’t work. Use a JPG or PNG picture.');
- toast('Adding '+x.name+'…');try{const id=await upload(await shrink(x));await sign([id]);if(k==='bg'){look.bg=id;look.vid=vid;if(look.w.b==='none')look.w.b='dark';if(look.t.b==='none')look.t.b='dark';setLook();toast('Background added.')}else{P[k]=[...(P[k]||[]),id];keepPics(k);re();toast('Picture added. It’s kept for next time.')}}catch(e){toast(x.size>33554432||e?.status===413?'That file is too big. The limit is 32 MB.':'That didn’t upload. '+'Please try again.')}}
+ toast('Adding '+x.name+'…');try{const id=await upload(await shrink(x));await sign([id]);if(k==='bg'){look.bg=id;look.sm='';look.vid=vid;if(!vid)lighten();if(look.w.b==='none')look.w.b='dark';if(look.t.b==='none')look.t.b='dark';setLook();toast('Background added.')}else{P[k]=[...(P[k]||[]),id];keepPics(k);re();toast('Picture added. It’s kept for next time.')}}catch(e){toast(x.size>33554432||e?.status===413?'That file is too big. The limit is 32 MB.':'That didn’t upload. '+'Please try again.')}}
 function send(m,pic=null){S.scr.m=m;S.scr.pic=pic;sync();draw()}
 // what goes to the players' screen: straight to a window on this computer, and through the database to any other device
 let sending=false,more=false,tryT=0;
-async function sync(){const st=scrNow();BC?.postMessage({game:row.game_id,booking:bk.id,state:st});if(sending){more=true;return}sending=true;do{more=false;try{await rpc('room_screen_send',{p_game:row.game_id,p_booking:bk.id,p_state:scrNow()});sendBad=false}catch(e){sendBad=true}}while(more);sending=false;linkDraw();clearTimeout(tryT);if(sendBad)tryT=setTimeout(sync,8000)}
+async function sync(){const st=scrNow();BC?.postMessage({game:row.game_id,booking:bk.id,state:st});if(sending){more=true;return}sending=true;do{more=false;try{await rpc('room_screen_send',{p_game:row.game_id,p_booking:bk.id,p_state:scrNow(true)});sendBad=false}catch(e){sendBad=true}}while(more);sending=false;linkDraw();clearTimeout(tryT);if(sendBad)tryT=setTimeout(sync,8000)}
 let sendBad=false,lastDur=0;
-function tick(){const t=el(),left=B.dur()*60-t;paintMe(t);$('clk').textContent=(left<0?'-':'')+f(Math.abs(left));$('clk').className='clock'+(left<0?' over':'');$('sofar').textContent=S.ended?'Finished in '+f(endT()):f(t)+' played';BC?.postMessage({game:row.game_id,booking:bk.id,sec:t,run:B.running()});if($('tt'))$('tt').textContent=f(t);document.querySelectorAll('[data-at]').forEach(e=>e.textContent=mins(t-e.dataset.at));
+function tick(){const t=el(),left=B.dur()*60-t,lf=(left<0?'-':'')+f(Math.abs(left));paintMe(t);$('clk').textContent=upMe?f(t):lf;$('now').textContent=new Date().toLocaleTimeString('en-NZ',{timeZone:'Pacific/Auckland',hour:'numeric',minute:'2-digit',hour12:true}).toLowerCase();$('clk').className='clock'+(left<0?' over':'');$('sofar').textContent=S.ended?'Finished in '+f(endT()):upMe?lf+' left':f(t)+' played';BC?.postMessage({game:row.game_id,booking:bk.id,sec:t,run:B.running()});if($('tt'))$('tt').textContent=f(t);document.querySelectorAll('[data-at]').forEach(e=>e.textContent=mins(t-e.dataset.at));
  const last=Math.max(0,...Object.values(S.done).map(d=>d.t)),g=t-last;
  $('sub').innerHTML=S.ended?`<span>Finished in ${f(endT())}</span><span>${S.given.length} nudges given</span>`:`<span class="${g>480?'slow':''}">Last step ${mins(g)} ago</span><span>${S.given.length} nudge${S.given.length===1?'':'s'} given</span>${G.usual?`<span>${esc(G.usual)}</span>`:''}<span class="${saveBad?'slow':''}">${saveBad?'Not saved yet, trying again':''}</span>`}
 function sheet(id){const x=M[id],d=S.done[id],k=x.g||id;
@@ -504,19 +518,25 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){
  else if('x' in D){edit=null;dlg.close();draw()}
  else if(D.lv){const[k,l]=two(D.lv);edit=null;S.lv[k]=+l;re()}
  else if(D.gv||D.sc){const[k,l]=two(D.gv||D.sc),m=words(k,+l);push();give({k,l:+l+1,t:el()});if(+l<2)S.lv[k]=+l+1;if(D.sc)send(m);re();toast((D.sc?'On their screen now. ':'')+'Nudge noted at '+f(el())+'.',true)}
- else if(D.os||D.ok){const k=D.os||D.ok,m=(own[k]||'').trim();if(!m){toast('Type your message in the box first.');return}push();if(D.ok){C[k]=[...(C[k]||[]),m];keepMine(k)}if(k!=='all')give({k,l:D.ok?C[k].length+3:0,t:el()});own[k]='';send(m);re();toast('On their screen now.'+(D.ok?' Kept for next time.':''))}
- else if(D.dm){const[k,l]=two(D.dm);C[k]=C[k].filter((x,i)=>i!==+l-3);S.lv[k]=0;keepMine(k);re();toast('Removed.')}
+ else if(D.os||D.ok){const k=D.os||D.ok,m=(own[k]||'').trim();if(!m){toast('Type your message in the box first.');return}push();if(D.ok){const nm=(ownN[k]||'').trim();ownN[k]='';chg(k,(a,n)=>{if(!a.includes(m))a.push(m);if(nm)n[m]=nm})}if(k!=='all')give({k,l:D.ok?C[k].indexOf(m)+4:0,t:el()});own[k]='';send(m);re();toast('On their screen now.'+(D.ok?' Kept for next time.':''))}
+ else if(D.dm){const[k,l]=two(D.dm);const m=words(k,+l);S.lv[k]=0;chg(k,(a,n)=>{const i=a.indexOf(m);if(i>-1)a.splice(i,1);delete n[m]});re();toast('Removed.')}
  else if(D.qm){send(QM[+D.qm])}
- else if(D.qa){if(rm){C.all=C.all.filter((x,i)=>i!==+D.qa);if(!C.all.length)rm=false;keepMine('all');draw()}else send(C.all[+D.qa])}
+ else if(D.qa){send(C.all[+D.qa])}
+ else if(D.qs||D.qx){const m=C.all[+(D.qs||D.qx)],d=qd[m]||{b:NM.all?.[m]||'',t:m},t=d.t.trim(),nm=d.b.trim();if(D.qs&&!t){toast('Type what they see first.');return}delete qd[m];chg('all',(a,n)=>{const i=a.indexOf(m);delete n[m];if(D.qx){if(i>-1)a.splice(i,1);return}if(i>-1)a[i]=t;else a.push(t);if(nm)n[t]=nm});if(!C.all.length)rm=false;draw();toast(D.qx?'Removed.':'Saved for next time.')}
  else if(D.in){S.inn=S.inn===D.in?null:D.in;draw()}
  else if('inx' in D){S.inn=null;draw()}
  else if(D.lk){if(D.lk==='tab'){lk=D.v;drawLook()}else{look[lk][D.lk]=D.lk==='s'||D.lk==='p'?+D.v:D.lk==='up'?!!D.v:D.v;setLook()}}
- else if('nobg' in D){look.bg='';look.vid=false;setLook()}
+ else if(D.ob){look.ob=D.ob;setLook()}
+ else if('nobg' in D){look.bg=look.sm='';look.vid=false;setLook()}
  else if(D.add){pf=D.add;$('pick').accept=pf==='bg'?'image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm':'image/jpeg,image/png,image/webp,image/gif';$('pick').value='';$('pick').click()}
  else if(D.wh){const k=D.wh;push();give({k,l:0,t:el()});send('Have a look here',spot(k));re();toast('On their screen now. Nudge noted at '+f(el())+'.',true)}
  else if(D.ps||D.pw){const[k,i,l]=two(D.ps||D.pw);if(k!=='all'){push();give({k,l:l?+l+1:0,t:el()})}send(l?words(k,+l):'',{id:P[k][+i]});re();toast('On their screen now.')}
  else if(D.pd){const[k,i]=two(D.pd);P[k]=P[k].filter((x,j)=>j!==+i);keepPics(k);re();toast('Taken off the list.')}
- else if('rm' in D){rm=!rm;draw()}
+ else if('rm' in D){rm=!rm;qd={};draw()}
+ else if('qr' in D)phoneQr(b);
+ else if('qr2' in D)bigQr('Open this on our own tablet',scrUrl());
+ else if(b.id==='qrx'){$('qrb').hidden=true;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+ else if(b.id==='clk'){upMe=!upMe;try{localStorage.setItem('btb_guide_up',upMe?'1':'0')}catch(e){}tick();toast(upMe?'Your clock now shows time played.':'Your clock now shows time left.')}
  else if('clr' in D)send('');
  else if('ck' in D){S.scr.ck=!S.scr.ck;sync();draw()}
  else if('full' in D){$('big').hidden=false;paint($('btv'),scrNow(),clock(look,el(),B.dur()))}
@@ -528,9 +548,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){
  else if(b.id==='sos'){b.disabled=true;B.help().then(ok=>{toast(ok?'Help is on its way: the team has been told.':'The call for help didn’t go through. Please phone or shout.');b.disabled=false})}
  else if(b.id==='add1'||b.id==='less1'){B.plus(b.id==='add1'?1:-1);draw()}
  else if(D.an){ans[D.an]=!ans[D.an];re()}
- else if(D.ed){edit=two(D.ed).join('');draft=null;re();(dlg.open?dlg:$('next')).querySelector('.ed')?.focus()}
+ else if(D.ed){edit=two(D.ed).join('');draft=draftN=null;re();(dlg.open?dlg:$('next')).querySelector('.ed')?.focus()}
  else if('cx' in D){edit=null;re()}
- else if(D.sv){const[k,l]=two(D.sv),v=b.closest('.nud').querySelector('.ed').value.trim();edit=null;if(+l>2){if(v)C[k][+l-3]=v;re();keepMine(k)}else{const w=[0,1,2].map(i=>words(k,i));if(v)w[+l]=v;W[k]=w;re();part('words',k,w)}}
+ else if(D.sv){const[k,l]=two(D.sv),v=b.closest('.nud').querySelector('.ed').value.trim();edit=null;if(+l>2){const o=words(k,+l),nm=(b.closest('.nud').querySelector('.edn')?.value||'').trim();if(v)chg(k,(a,n)=>{const i=a.indexOf(o);delete n[o];if(i>-1)a[i]=v;else a.push(v);if(nm)n[v]=nm});re()}else{const w=[0,1,2].map(i=>words(k,i));if(v)w[+l]=v;W[k]=w;re();part('words',k,w)}}
  else if(D.it){push();if(D.it in S.items)delete S.items[D.it];else S.items[D.it]=el();re()}
  else if(D.tm){const[k,s]=two(D.tm);push();S.done[k]={t:Math.min(el(),Math.max(0,S.done[k].t+ +s))};re()}
  else if(D.sh){const k=D.sh,g=GR[k],i=g?g.ids.find(j=>!is(j)):k,x=M[i];if(x.show){S.side=x.show[0];hi=x.show[1]}else{S.side=(SIDES.find(z=>(!z[2]||is(z[2]))&&SP[z[0]].s[i])||[S.side])[0];hi=k}S.inn=null;draw();$('tabs').scrollIntoView({block:'center'})}
@@ -539,11 +559,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){
 });
 $('pick').addEventListener('change',e=>{const x=e.target.files[0];if(!x||!pf)return;if(pf==='~photo')photoEd(x);else addFile(x,pf)});
 document.addEventListener('change',e=>{if(fm?.need&&e.target.dataset.fn){const u=e.target.dataset.fn;fm.need=e.target.checked?[...fm.need,u]:fm.need.filter(x=>x!==u);return}if(e.target.id==='anyc'){look[lk].c=e.target.value;setLook()}});
-document.addEventListener('input',e=>{if(e.target.matches('.ed'))draft=e.target.value;if(fm&&e.target.dataset.f){fm.fs[+e.target.dataset.f].v=e.target.value;tall(e.target)}if(e.target.dataset.own)own[e.target.dataset.own]=e.target.value});
+document.addEventListener('input',e=>{if(e.target.matches('.ed'))draft=e.target.value;if(e.target.matches('.edn'))draftN=e.target.value;if(e.target.dataset.nm)ownN[e.target.dataset.nm]=e.target.value;if(e.target.dataset.qf){const[i,p]=e.target.dataset.qf.split(':'),m=C.all[+i];qd[m]={...(qd[m]||{b:NM.all?.[m]||'',t:m}),[p]:e.target.value}}if(fm&&e.target.dataset.f){fm.fs[+e.target.dataset.f].v=e.target.value;tall(e.target)}if(e.target.dataset.own)own[e.target.dataset.own]=e.target.value});
 dlg.addEventListener('close',()=>{delete dlg.dataset.id;edit=null;fm=null;draw()});
 dlg.addEventListener('cancel',e=>{if(fm){e.preventDefault();leaveEd()}});
 addEventListener('beforeunload',e=>{if(dirtyEd())e.preventDefault()});
-const keepMine=k=>part('own',k,C[k]||[]);
+// staff's own words for puzzle k: the change goes on top of the newest list, so two people adding at once both keep theirs
+const chg=async(k,fn)=>{const now=(a,n)=>{fn(a,n);for(const x in n)if(!a.includes(x))delete n[x];C[k]=a;NM[k]=n};now([...(C[k]||[])],{...(NM[k]||{})});
+ chg.q=(chg.q||Promise.resolve()).then(async()=>{try{const o=(await api('/rest/v1/game_guides?game_id=eq.'+encodeURIComponent(row.game_id)+'&select=own'))[0]?.own||{},a=(Array.isArray(o[k])?o[k]:[]).map(String),n={...(names(o['b:'+k]))};fn(a,n);for(const x in n)if(!a.includes(x))delete n[x];await rpc('game_guide_save',{p_game:row.game_id,p_part:'own',p_key:k,p_value:a});await rpc('game_guide_save',{p_game:row.game_id,p_part:'own',p_key:'b:'+k,p_value:n});C[k]=a;NM[k]=n;if(!document.activeElement?.matches?.('textarea,input'))re()}catch(e){console.warn('Game guide:',e.message);toast('That didn’t save for next time. Check the internet and try again.')}});return chg.q};
+const names=o=>o&&typeof o==='object'&&!Array.isArray(o)?Object.fromEntries(Object.entries(o).filter(([,v])=>typeof v==='string'&&v)):{};
 // ---- saving: on this device at once, and in the database a moment later. Tries again if the internet drops.
 const LK='btb_guide_'+bk.id,SHARED=['done','items','given','lv','log','ended','scr','rs'];
 const shared=()=>Object.fromEntries(SHARED.map(k=>[k,S[k]]));
@@ -561,27 +584,39 @@ const link=async(c,quiet)=>{try{const ok=await rpc('room_screen_link',{p_code:c,
 const linkCode=()=>{const c=$('code').value.replace(/\D/g,'');if(c.length!==6){codeMsg='The code has 6 numbers.';return linkDraw()}link(c)};
 async function takeOff(id){try{await rpc('room_screen_unlink',{p_id:id});toast('Screen disconnected.')}catch(e){toast('That didn’t work. Please try again.')}look4()}
 async function look4(){try{screens=await rpc('room_screen_list',{p_game:row.game_id})||[]}catch(e){}linkDraw()}
-function linkDraw(){const on=screens.filter(s=>s.on).length,here=Date.now()-hereAt<6000,n=Math.max(on,here?1:0);
- $('seen').className='seen'+(n?' on':'');$('seen').textContent=n?(n>1?`✓ ${n} players’ screens are connected`:'✓ A players’ screen is connected'):'No players’ screen is connected yet';
+function linkDraw(){const ph=screens.filter(s=>s.booking&&s.booking===bk.id&&s.on).length,own=screens.filter(s=>!s.booking),on=own.filter(s=>s.on).length,here=Date.now()-hereAt<6000,n=Math.max(on,here?1:0);
+ $('seen').className='seen'+(n?' on':'');$('seen').textContent=n?(n>1?`✓ ${n} players’ screens are connected`:'✓ A players’ screen is connected'):ph?'':'No players’ screen is connected yet';if(ph){$('seen').className='seen on';$('seen').textContent+=(n?'. ':'✓ ')+(ph>1?ph+' players’ phones are connected':'A player’s phone is connected')}
  $('sbad').hidden=!sendBad;
- $('slist').innerHTML=screens.map((s,i)=>`<li>${s.on?'✓':'○'} Screen ${i+1}${s.on?'':': not open right now'} <button class="txt" data-offscr="${esc(s.id)}">Disconnect it</button></li>`).join('');
+ $('slist').innerHTML=own.map((s,i)=>`<li>${s.on?'✓':'○'} Screen ${i+1}${s.on?'':': not open right now'} <button class="txt" data-offscr="${esc(s.id)}">Disconnect it</button></li>`).join('');
  $('codeM').textContent=codeMsg}
+// ---- QR codes. A player's phone gets this game only (its key belongs to this booking). The page is the one in /book/, away from the staff pages
+const scrUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,'').replace(/\/app\/$/,'/book/')+'room_screen.html',qrSvg=(u,o)=>{const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({margin:4,scalable:true,cellSize:4,...o})};
+function bigQr(t,u){$('qrt').textContent=t;$('qrs').innerHTML=qrSvg(u);$('qrb').hidden=false;$('qrx').focus();try{$('qrb').requestFullscreen?.()?.catch?.(()=>{})}catch(e){}}
+async function phoneQr(b){if(b.disabled)return;b.disabled=true;try{const k=await rpc('room_join_key',{p_game:row.game_id,p_booking:bk.id});if(!/^[0-9a-f]{32}$/.test(k))throw new Error('no key');bigQr('Scan this to see your clues on your phone',scrUrl()+'?j='+k);sync()}catch(e){console.warn('QR code:',e.message);toast('The QR code didn’t load. Check the internet and try again.')}b.disabled=false}
+// small copies of a big background and picture clues, so they load fast on phones and tablets. The first files stay where they are
+async function lighten(){const light=async(id,max)=>{const r=await fetch(url(id));if(!r.ok)throw new Error('picture '+r.status);const x=await r.blob(),n=await shrink(x,max);if(n===x)return id;const s=await upload(n);await sign([s]);return s};
+ const big=x=>/\.(png|jpe?g)$/i.test(x)&&url(x);
+ try{const id=look.bg;if(id&&!look.vid&&!look.sm&&big(id)){const s=await light(id,1600);if(look.bg===id){look.sm=s;setLook()}}
+ for(const k in P)for(const id of [...P[k]])if(big(id)){const s=await light(id,1400);if(s!==id&&P[k].includes(id)){P[k]=P[k].map(x=>x===id?s:x);await part('pics',k,P[k])}}}catch(e){console.warn('Small pictures:',e.message)}}
 if(BC)BC.onmessage=e=>{const d=e.data||{};if(d.hello&&d.game===row.game_id){const was=Date.now()-hereAt<6000;hereAt=Date.now();if(/^\d{6}$/.test(d.code||''))link(d.code,true);if(!was)sync();linkDraw()}};
-{const u=location.origin+location.pathname.replace(/[^/]*$/,'room_screen.html');$('addr').textContent=u.replace(/^https?:\/\/(www\.)?/,'');try{const q=qrcode(0,'M');q.addData(u);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}}
+{const u=scrUrl();$('addr').textContent=u.replace(/^https?:\/\/(www\.)?/,'');try{$('qr').innerHTML=qrSvg(u,{margin:2})}catch(e){}}
 // ---- open
 for(const[k,v]of Object.entries(row.words||{}))if((GR[k]||M[k])&&Array.isArray(v))W[k]=v.map(String);
 for(const[k,v]of Object.entries(row.own||{}))if((k==='all'||GR[k]||M[k])&&Array.isArray(v))C[k]=v.map(String);
+for(const k in C)NM[k]=names(row.own['b:'+k]);
 for(const[k,v]of Object.entries(row.pics||{}))if((k==='all'||GR[k]||M[k])&&Array.isArray(v))P[k]=v.filter(okId);
 S=blank();let mine=null;try{mine=JSON.parse(localStorage.getItem(LK))}catch(e){}
 const mineNewer=mine&&(+mine.at||0)>(+(saved||{}).at||0);
 take(mineNewer?mine:saved);if(mineNewer){dirty=true;put()}lastJ=JSON.stringify(shared());
 B.cluesAtLeast(S.given.length);
 $('gname').textContent=row.name;$('who').textContent=B.who();
-addEventListener('resize',()=>fit($('tv')));
+addEventListener('resize',()=>{fit($('tv'));if(small())fit($('mini'))});
+// a click on the timer on their screen swaps it between counting down and up
+for(const i of['tv','btv'])$(i).addEventListener('click',e=>{if(!e.target.closest('time'))return;look.t.up=!look.t.up;setLook();toast(look.t.up?'Their timer now counts up.':'Their timer now counts down.')});
 // changes someone else makes to the words show here too, within half a minute. Never while something is being typed
 if(E)setInterval(async()=>{if(fm||busy)return;try{const e=await loadE();if(!fm&&!busy&&!same(e,E)&&!edit&&!document.activeElement?.matches?.('textarea,input')){lay(e);re()}}catch(e){}},30000);
-{const h=document.querySelector('header'),stick=()=>{h.style.top=window.matchMedia?.('(max-width:560px)').matches?Math.min(0,8-Math.min($('back').offsetTop,h.querySelector('.tl').offsetTop))+'px':''};stick();if(window.ResizeObserver)new ResizeObserver(stick).observe(h)}document.fonts?.addEventListener?.('loadingdone',()=>fit($('tv')));
-drawLook();draw();look4();setInterval(tick,1000);
+{const h=document.querySelector('header'),stick=()=>{h.style.top=window.matchMedia?.('(max-width:560px)').matches?Math.min(0,8-Math.min($('mini').offsetTop,h.querySelector('.tl').offsetTop))+'px':''};stick();if(window.ResizeObserver)new ResizeObserver(stick).observe(h)}document.fonts?.addEventListener?.('loadingdone',()=>fit($('tv')));
+drawLook();draw();look4();setInterval(tick,1000);setTimeout(lighten,1500);
 // the last game's message is cleared off the screen when a different game's guide opens; this game's own message is sent again
 // (only for a game that's on today, so looking back at an old game never changes the screen)
 if(B.live())sync();

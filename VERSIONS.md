@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Game guide: Keren's eight changes (31 Dec 2026): NOT live until Keren says "Put it live"
+game_guide 1.3.0, room_screen 1.1.0, btb_room_screen.js 1.1.0, deploy.sh, .cpanel.yml, sql/2026-12-31_players_phones.sql (run first), help.html, both manuals
+- Small copies of the background and picture clues, or no background on other devices. The actual time on the teal bar. On a phone, a small view of their screen stays at the top. Clear msg, Hide timer and Full screen on one line. Quick messages and nudges can have a short name only staff see. Click a timer to swap it between counting down and up.
+- A QR code players can scan, full screen. A player's phone shows its own game only, with nothing else to open. Nothing removed.
+
 ## Edit button in the game guide (31 Dec 2026): live on Keren's "Put it live"
 game_guide 1.2.0, task_hub 2.31.0, activity_log 1.0.8, btb_guide_edits.js 1.0.0, sql/2026-12-31_game_guide_edits.sql (run first), help.html, both manuals
 - Keren: "Joolz is doing this play and reset lists. How does she edit?" / "Yes, build it". Owners, admins and managers can change the words, answers and Please check notes of a game's steps, the puzzles' order and what each needs first (Keren: "Can Joolz change the order"), and its reset list (words, photo, order, add, take off).
