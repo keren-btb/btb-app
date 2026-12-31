@@ -15,7 +15,7 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 
 ### How a change goes live
 - Changes are pushed to GitHub; Keren pulls in GitHub Desktop; the server pulls, and its post-merge hook runs deploy.sh.
-- deploy.sh copies staff pages and every .css .js .json .png .svg .otf into public_html/app/, and customer pages into public_html/book/. It only adds or replaces files, never deletes.
+- deploy.sh copies staff pages and every .css .js .json .png .svg .otf into public_html/app/, and customer pages into public_html/book/. It only adds or replaces files, never deletes. From 1 Jan 2027 its put() copies only the files that are new or different, so an unchanged file keeps its date and phones and computers keep the copy they have; before, every pull made everyone download the whole app again.
 - With TEST_REDIRECTS=on, deploy.sh writes public_html/test/.htaccess so old /test/ page links forward (302) to /app/ or /book/.
 - Customer pages (in /book/): booking_widget.html, booking_widget_classic.html, booking_widget_demo.html (forwards), waiver.html, invoice_view.html, invoice_request.html, game_wishlist_form.html, gift_voucher_request.html (source book/gift_voucher_request.html).
 - Edge functions and SQL are applied in Supabase separately; a file in GitHub does not change Supabase by itself.
@@ -31,10 +31,11 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - Why Keren's widget stopped on 29 Dec 2026: its requests stopped reaching the database after 10:22am while the login and database were fine, so the phone was not letting the app run or go online. Which phone setting did it is not proven. Two things gave the same result on an Android 15 emulator, and 1.6.0 recovers from both with one tap: the app's background internet blocked, and the app stopped by the phone then opened again (the old arrow stays dead).
 
 ### Version numbers
-- Every page has a BUILD_VERSION constant whose comment holds its change history.
+- Every page has a BUILD_VERSION constant. Keep notes about changes out of the page, because every phone downloads them: they go in VERSIONS.md. The older notes that used to sit inside 20 pages are in manuals/page-history.md, word for word (1 Jan 2027).
 - VERSIONS.md is the version log for every file, newest first.
 - btb_app.css is versioned by the ?v= on its link in btb_app.html; bump it when the CSS changes.
-- btb_update_check.js (used by Clients) shows a Reload bar when the live BUILD_VERSION differs.
+- btb_update_check.js shows a Reload bar when the live BUILD_VERSION differs. From 1.1.0 (1 Jan 2027) it asks the website whether the page has changed since this device's copy, instead of downloading the whole page a second time at every opening.
+- Use the same ?v= number for a shared script on every page. A different number is a different file to the browser, so it is downloaded again.
 
 ## Pages
 
@@ -50,6 +51,15 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - clients.html (computer), clients_mobile.html (phone, "Client Inbox"), client_profile.html: client records, history, to-dos, emails. clients.html?client=ID opens one client.
 - reports.html, invoices.html, receipt_capture.html (own manifest_receipts.json; from v1.3.0, 24 Dec 2026, Keren's Option D look, Big and simple: Nunito font, cream page, the New form is five steps held in formStep/editMode with finished steps folded; no GST boxes, but receipts.gst_* are still saved as before and filled from the last receipt at the same shop; v1.3.1 made it smaller with a one-line top bar and moved category onto each item, v1.3.2 made New / Receipts / Check plain underlined tabs: chips are LINE_TYPES plus receipt_categories, + New adds one, saved on receipt_lines.category), activity_log.html (?who=Name), smart_devices.html, site_rooms.html, site_faqs.html, site_reviews.html, shift_offer.html, help.html (this guide).
 - Opening speed (btb_app 16.17.0): a small script at the top of btb_app.html (window.btbEarly) asks for the bookings, settings, games, staff, shift times, meetings, group requests and invoices while the page is still loading, and renews the login first if it has under 5 minutes left. window.fetch hands each answer over once (takeEarly) when the page asks for the same address with the same login within 30 seconds; anything else is asked for normally. If you change one of those addresses in the page, change it at the top as well (if not, it still works but asks twice). loadCalendarExtras() loads the room tags and Played before after the calendar shows. Training and products load last (lateLoaded); Settings panels wait for them. The new look's styles (btb_calendar_new.css) are preloaded in the same script, and build() in btb_calendar_new.js covers the calendar until they are in, for 5 seconds at most (v1.1.2); keep the ?v= there the same as VERSION in btb_calendar_new.js.
+
+### Quicker to open (1 Jan 2027, btb_role.js 1.0.0, btb_update_check.js 1.1.0, control_room 40, clients 1.5.48, clients_mobile 1.3.41)
+Nothing on any page was taken away, and the rules on who may see what are the same.
+- btb_role.js is the first script on every staff page and on Help. The page, btb_access.js, btb_nav.js and btb_help.js each asked btb-admin "who is this login?" (get_my_role), 3 to 5 times an opening at about half a second each. It catches that one request in window.fetch, asks once, and shares the answer for 20 seconds with the same login only. An answer that isn't OK is never shared. A new staff page should load it too, before any other script.
+- It asks the database function my_login() first (sql/2027-01-01_my_login.sql), and btb-admin if that isn't there, refuses, or takes over 2.5 seconds. my_login() takes nothing in and gives back only the caller's own user_roles row, and nothing for a login that has been signed out or archived. The pages work with or without it.
+- Clients and Client Inbox show the list without waiting for the email templates, and Clients only loads everything a second time when it really tidied up an unfinished booking.
+- Control Room's Tailwind styles are ready-made in control_room_tw.css. The page used to load a script from cdn.tailwindcss.com that worked them out on the device every time. **After adding or changing a class="..." in control_room.html or a script it loads, run `sh tools/control-room-styles.sh` and raise ?v= on its link**, or the new class does nothing. `--check` says whether it is up to date. It needs npx (Tailwind 3.4.17).
+- Fonts for booking_widget, gift voucher request, waiver, game wishlist and receipts are our own files, font-*.woff2 (licences in font-licences.txt), copied to /app/ and /book/ by deploy.sh. If one is missing the browser gets Google's. booking_widget_classic still uses Google's.
+- Measured with made-up data of the real size, on a phone-like connection (9 Mbps) and a slow phone: opening again took Clients 1.1 to 0.4 seconds, Client Inbox 0.9 to 0.4, Reports 1.2 to 0.5, Staff Portal 1.7 to 1.2, Front desk 0.9 to 0.6. The calendar, POS and Task Hub show at about the same moment but download about a tenth as much (calendar 171 to 20 KB). Reports, Staff Portal and Front desk need my_login() for all of that gain.
 
 ### Customer pages (/book/)
 - booking_widget.html v1.8.15: the booking page. ?check=1 is the staff Slot checker; ?game=&date=&time=&locked=1 is a locked booking link.
@@ -211,6 +221,7 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - allowed_tabs holds the BtB page ticks (calendar, pos, waiver, leads, task_hub, control_room, staff_portal, reports, settings, front_desk) and Staff Portal ticks (sp_custom + sp_* keys).
 
 ### Database rules (RLS)
+- Speed (sql/2027-01-01_faster_rules.sql and its _undo): in a rule, write a question about the login as `(select public.is_owner())`, not `public.is_owner()`. With the select, Postgres works it out once for each request; without it, once for every row. The answer is the same. It only suits functions with nothing from the row in them, so my_client(id, ...) stays bare. The file changes 19 rules this way and no others.
 - Every table has row-level security on.
 - Helper functions: is_staff(), is_owner(), is_admin_or_manager(), current_user_role(), my_staff_id(), sees_all_bookings(), my_booking(), my_client(), can_edit_task_config().
 - Gamemaster Own logins only read bookings they run, made or were asked to run, and those clients, emails, notes and waivers. staff_booking_slots(from,to) gives everyone booking times without customer details.
@@ -468,7 +479,7 @@ The code of every function is kept in edge-functions/ in this repo. On 22 Dec 20
 
 ### Making a change
 - Pull first; another session may have pushed.
-- Bump BUILD_VERSION, add its note, and add an entry to VERSIONS.md.
+- Bump BUILD_VERSION and add an entry to VERSIONS.md (no long notes in the page itself).
 - Database changes go in sql/ as a dated file and are applied in Supabase only with Keren's OK.
 - Edge function changes: deploy in Supabase and save the source in edge-functions/.
 - Never remove a feature without Keren's yes; replacing it with one that does more is fine.

@@ -6,6 +6,17 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Quicker to open (1 Jan 2027): built overnight on Keren's ask, NOT LIVE until her yes
+Keren: "Overnight you need to see what you can do to make my app faster and more efficient in coding. Do not remove any features." and "Make sure I am still cyber safe"
+btb_role.js 1.0.0 (new), btb_update_check.js 1.1.0, control_room_tw.css (new), font-*.woff2 (new), deploy.sh, manuals/page-history.md (new), tools/control-room-styles.sh (new), help.html, both manuals
+btb_app 16.26.1, staff_portal 2.19.1, pos 1.14.1, task_hub 2.31.1, front_desk 1.18.2, clients 1.5.48, clients_mobile 1.3.41, client_profile 1.1.15, reports 1.3.1, invoices 1.8.12, receipt_capture 1.3.5, control_room 40, activity_log 1.0.9, shift_offer 1.1.4, site_faqs 1.0.11, site_reviews 1.0.10, site_rooms 1.0.10, smart_devices 1.0.5, booking_widget 1.8.21, booking_widget_classic 1.7.86, book/gift_voucher_request 1.1.17, waiver 1.0.12, game_wishlist_form 1.1.4
+Database, not run: sql/2027-01-01_my_login.sql and sql/2027-01-01_faster_rules.sql, each with an _undo file
+- Pages no longer download themselves twice at every opening, and a pull no longer makes every phone download the whole app again.
+- "Who is this login?" is asked once per opening instead of 3 to 5 times, and of the database first when my_login is there.
+- Clients shows its list without waiting for email templates. Control Room has ready-made styles. Customer pages and Receipts use our own copies of their fonts.
+- Old build notes moved from inside 20 pages to manuals/page-history.md, word for word. Shared scripts have one ?v= number everywhere on these pages.
+- No feature removed. Every login sees and can change the same things as before.
+
 ## Game guide: smaller words on a phone, answers showing, nudges reviewed at the end (1 Jan 2027): live on Keren's "Put it live"
 game_guide 1.6.0, help.html, both manuals
 - Keren: "it needs to be smaller again. Text is large on my phone. Keep size of box pics". Words are about a quarter smaller on Keren's phone. The big copy of their screen is lower down on a phone, after the quick messages, and a puzzle's Click when button sits right under its answer there.

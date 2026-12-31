@@ -63,7 +63,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Some times are still chosen from a list: the Roster week plan and My week From / To, and slot buttons such as Quick book's game times.
 
 ### The app keeps itself up to date
-- The calendar, POS, front desk, Task Hub, Staff Portal and Clients show a Reload bar at the bottom when a newer version is live. Tap Reload when you're ready; it never reloads by itself.
+- The calendar, POS, front desk, Task Hub, Staff Portal and Clients show a Reload bar at the bottom when a newer version is live. Tap Reload when you're ready; it never reloads by itself. Pages open quicker since January 2027 because a phone or computer now only downloads what has changed.
 - Times show the same way on every page, like 2:30 PM, and saving shows "✓ Saved".
 - On iPhones, tapping a box no longer makes the page zoom in.
 
