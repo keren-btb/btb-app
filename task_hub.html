@@ -410,7 +410,7 @@ table.ans td{padding:7px 6px;border-top:1px solid var(--border);vertical-align:t
 })();
 </script>
 <script>
-const BUILD_VERSION = '2.31.1'; // What changed in each build: VERSIONS.md (older notes: manuals/page-history.md). Keep notes out of here: every phone downloads them.
+const BUILD_VERSION = '2.31.2'; // What changed in each build: VERSIONS.md (older notes: manuals/page-history.md). Keep notes out of here: every phone downloads them.
 console.log(`%cTask Hub — build v${BUILD_VERSION}`, 'color:#07b4c5;font-weight:bold;font-size:13px');
 
 const SB_URL='https://dcksohetvlonijtcbjwe.supabase.co';
@@ -1213,7 +1213,7 @@ async function guideList(run){
       const R=(await api(`game_guides?game_id=eq.${encodeURIComponent(gid)}&select=R:guide->R`)||[])[0]?.R;if(!R?.s?.length)return null;
       // what has been changed in the guide. 404 means the database part isn't there yet: the list as it was loaded
       const E=BTBGuideEdits.map(await api(`game_guide_edits?game_id=eq.${encodeURIComponent(gid)}&select=key,value`).catch(e=>{if(e.status!==404)throw e})),L=BTBGuideEdits.steps(R,E).filter(x=>!x.off);
-      const ps=[...new Set(L.map(x=>BTBGuideEdits.photo(x.p)).filter(Boolean).map(x=>`${gid}/${x}`))],urls={};
+      const ps=[...new Set(L.flatMap(BTBGuideEdits.pics).map(x=>`${gid}/${x}`))],urls={};
       try{const r=await fetch(`${SB_URL}/storage/v1/object/sign/game-guides`,{method:'POST',headers:H(),body:JSON.stringify({expiresIn:86400,paths:ps})});
         for(const x of await r.json())if(x.signedURL)urls[x.path]=`${SB_URL}/storage/v1${x.signedURL}`}catch(e){console.warn('Reset photos:',e.message)}
       guideLists[gid]={L,w:BTBGuideEdits.top(R,E),urls};
@@ -1225,8 +1225,8 @@ async function guideList(run){
   }catch(e){console.warn('Reset list:',e.message);return null}
 }
 function guideHtml(g){
-  return`<h3 id="grCount" style="margin:6px 0">${guideCount(g)}</h3><div style="font-size:14px;margin-bottom:10px">Orange still needs doing. Green is done.</div>${g.w?`<div class="gr-warn">${escapeHtml(g.w)}</div>`:''}`+g.L.map(({id,t,p,l,c},i)=>{const u=g.urls[`${g.gid}/${BTBGuideEdits.photo(p)}`],on=!!g.rs[id];
-    return`<div class="gr ${on?'ok':''}" id="gr-${i}"><h4>${on?'✓ ':''}${i+1}. ${escapeHtml(t)}</h4><div class="gr-in">${u?`<img src="${u}" alt="${escapeHtml(t)}">`:''}<div><ul>${l.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>${(c||[]).map(x=>`<p><b>Please check:</b> ${escapeHtml(x)}</p>`).join('')}<button class="btn ${on?'btn-secondary':'btn-green'}" onclick="guideTick('${id}')">${on?'Undo, this isn’t done yet':'Click when this is done'}</button></div></div></div>`}).join('')+`<h3 style="margin:18px 0 8px">Before you finish</h3>`;
+  return`<h3 id="grCount" style="margin:6px 0">${guideCount(g)}</h3><div style="font-size:14px;margin-bottom:10px">Orange still needs doing. Green is done.</div>${g.w?`<div class="gr-warn">${escapeHtml(g.w)}</div>`:''}`+g.L.map((s,i)=>{const{id,t,l,c}=s,us=BTBGuideEdits.pics(s).map(x=>g.urls[`${g.gid}/${x}`]).filter(Boolean),on=!!g.rs[id];
+    return`<div class="gr ${on?'ok':''}" id="gr-${i}"><h4>${on?'✓ ':''}${i+1}. ${escapeHtml(t)}</h4><div class="gr-in">${us.length?`<div>${us.map((u,n)=>`<img src="${u}" alt="${escapeHtml(t)}${n?', photo '+(n+1):''}"${n?' style="margin-top:8px"':''}>`).join('')}</div>`:''}<div><ul>${l.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>${(c||[]).map(x=>`<p><b>Please check:</b> ${escapeHtml(x)}</p>`).join('')}<button class="btn ${on?'btn-secondary':'btn-green'}" onclick="guideTick('${id}')">${on?'Undo, this isn’t done yet':'Click when this is done'}</button></div></div></div>`}).join('')+`<h3 style="margin:18px 0 8px">Before you finish</h3>`;
 }
 const guideLeft=g=>g.L.filter(x=>!g.rs[x.id]).length,guideCount=g=>`${g.L.length-guideLeft(g)} of ${g.L.length} done`;
 function guideShow(g,id){const i=g.L.findIndex(x=>x.id===id),el=document.getElementById('gr-'+i);if(!el||cur?.guide!==g)return;const on=!!g.rs[id],b=el.querySelector('button');
@@ -2575,7 +2575,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
 setInterval(()=>{if(currentUser&&isLiveTab()&&document.visibilityState==='visible'&&!document.getElementById('overlay').classList.contains('show'))refreshToday()},120000);
 </script>
 <script>window.BTB_ACCESS={tab:'task_hub'};</script><script src="btb_access.js?v=1.0.1"></script><script src="btb_stepper.js?v=1.0.0"></script><script src="btb_timepicker.js?v=1.0.0"></script>
-<script src="btb_guide_edits.js?v=1.0.0"></script>
+<script src="btb_guide_edits.js?v=1.1.0"></script>
 <script src="btb_checklist_file.js?v=1.1.0"></script>
 <script src="btb_password.js?v=1.1.0"></script>
 <script src="btb_help.js?v=1.2.4"></script>

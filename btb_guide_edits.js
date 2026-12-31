@@ -1,4 +1,4 @@
-// btb_guide_edits.js v1.0.0 (31 Dec 2026, Keren: Joolz can edit the guides in the app): puts a game's reset list together from its
+// btb_guide_edits.js v1.1.0 (1 Jan 2027: a reset step can have more than one photo, ps) | v1.0.0 (31 Dec 2026, Keren: Joolz can edit the guides in the app): puts a game's reset list together from its
 // guide (guide.R) and what an owner, admin or manager has changed (game_guide_edits). Used by game_guide.html and task_hub.html,
 // so both always show the same list. Each step has an id that never changes, so ticks stay with their step when the list moves.
 // The puzzles' order (N.order) and what each one needs first (need) are worked out here too, so the list always makes sense:
@@ -21,10 +21,12 @@ function play(N,E){E=obj(E);const ids=N.map(x=>x.id),of=Object.fromEntries(N.map
 function steps(R,E){E=obj(E);const base=first(R),by={};
  for(const s of base)by[s.id]=s;
  for(const k of Object.keys(E))if(/^R\.n\w+$/.test(k)&&!has(by,k.slice(2))&&Object.keys(obj(E[k])).length)by[k.slice(2)]={id:k.slice(2),t:'',p:'',l:[],c:[],added:true};
- for(const id in by){const e=obj(E['R.'+id]),s=by[id]={...by[id]};if(txt(e.t).trim())s.t=e.t;if(has(e,'p'))s.p=txt(e.p);if(has(e,'l'))s.l=list(e.l);if(has(e,'c'))s.c=list(e.c);s.off=e.off===true}
+ for(const id in by){const e=obj(E['R.'+id]),s=by[id]={...by[id]};if(txt(e.t).trim())s.t=e.t;if(has(e,'p'))s.p=txt(e.p);if(has(e,'l'))s.l=list(e.l);if(has(e,'c'))s.c=list(e.c);s.ps=list(e.ps).filter(photo);s.off=e.off===true}
  const o=place(E['R.order'],base.map(s=>s.id),id=>has(by,id)); // an added one with no place goes last
  for(const id in by)if(!o.includes(id))o.push(id);
  return o.map(id=>by[id])}
 const top=(R,E)=>{const e=obj(obj(E)['R.w']);return has(e,'w')?txt(e.w):txt(R&&R.w)};
 const map=rows=>Object.fromEntries((rows||[]).map(r=>[r.key,r.value]));
-return{steps,play,first,top,photo,map}})();
+// every photo of a step, the first one first
+const pics=s=>[s.p,...(s.ps||[])].map(photo).filter(Boolean);
+return{steps,play,place,first,top,photo,pics,map}})();

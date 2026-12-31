@@ -28,7 +28,7 @@ html,body{margin:0;height:100%;background:#120a26;color:#fff;font-family:Manrope
 <button id="fill">Fill the whole screen</button>
 <p id="slow" hidden>Reconnecting…</p>
 <script>
-const BUILD_VERSION='1.1.0';
+const BUILD_VERSION='1.2.0';
 // BtB error logger v1.0.0 — sends uncaught errors to the Supabase error_logs table (see Settings > Errors).
 // Never throws, ignores browser-extension noise, de-duplicates, and sends at most 20 per page load.
 (function(){
@@ -70,20 +70,20 @@ const BUILD_VERSION='1.1.0';
 })();
 
 </script>
-<script src="btb_room_screen.js?v=1.1.0"></script>
+<script src="btb_room_screen.js?v=1.2.0"></script>
 <script>
 {
 const SB='https://dcksohetvlonijtcbjwe.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRja3NvaGV0dmxvbmlqdGNiandlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NTQ1NzgsImV4cCI6MjA5NjQzMDU3OH0.M_oDB2e0upZUYZijNmigsmXtcKaAFx8iF-nn5FZUkzk';
-const $=i=>document.getElementById(i),{paint,fit,cleanLook,clock,esc}=window.BTBScreen,Q=new URLSearchParams(location.search),GAME=Q.get('game')||'',JOIN=GAME?'':(Q.get('j')||'').replace(/[^0-9a-f]/g,'').slice(0,40),LS='btb_room_screen'+(GAME?':'+GAME:JOIN?':j'+JOIN.slice(0,12):'');
+const $=i=>document.getElementById(i),{paint,fit,cleanLook,clock,esc,leftText}=window.BTBScreen,Q=new URLSearchParams(location.search),GAME=Q.get('game')||'',JOIN=GAME?'':(Q.get('j')||'').replace(/[^0-9a-f]/g,'').slice(0,40),LS='btb_room_screen'+(GAME?':'+GAME:JOIN?':j'+JOIN.slice(0,12):'');
 let me=null,v=-1,st=null,base={sec:0,run:false,at:0},code='',held=false,okAt=Date.now(),here=0,hereGame='';
 try{me=JSON.parse(localStorage.getItem(LS))}catch(e){}
 const rpc=async(n,a)=>{const r=await fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify(a||{})});if(!r.ok)throw new Error('Screen: '+r.status);return r.json()};
 let BC=null;if(GAME)try{BC=new BroadcastChannel('btb_room')}catch(e){}
-const clean=s=>({m:String(s.m||'').slice(0,2000),pic:s.pic&&typeof s.pic==='object'?s.pic:null,ck:!!s.ck,look:cleanLook(s.look),bg:s.bg||'',dur:Number(s.dur)||60});
+const clean=s=>({m:String(s.m||'').slice(0,2000),tl:!!s.tl,wide:!!s.wide,pic:s.pic&&typeof s.pic==='object'?s.pic:null,ck:!!s.ck,look:cleanLook(s.look),bg:s.bg||'',dur:Number(s.dur)||60});
 const wait=h=>{const w=$('wait');if(w._h!==h){w._h=h;w.innerHTML=h}w.hidden=false};
 const setT=t=>{base={sec:Number(t.sec)||0,run:!!t.run,at:Date.now()}};
 function show(){
- if(st){$('wait').hidden=true;paint($('tv'),st,clock(st.look,base.sec+(base.run?(Date.now()-base.at)/1000:0),st.dur))}
+ if(st){$('wait').hidden=true;const sec=base.sec+(base.run?(Date.now()-base.at)/1000:0);paint($('tv'),st.tl?{...st,m:leftText(sec,st.dur)}:st,clock(st.look,sec,st.dur))}
  else if(code)wait(`<p>Type these numbers in the game guide</p><b>${esc(code.slice(0,3)+' '+code.slice(3))}</b><p>Under Their screen, open Use a tablet or another device as their screen</p>`);
  $('slow').hidden=held||Date.now()-okAt<15000||Date.now()-here<5000;
 }

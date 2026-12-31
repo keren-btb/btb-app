@@ -6,6 +6,13 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Game guide: hint slides, hints in Excel, photos and boxes you can edit (1 Jan 2027): NOT live until Keren says "Put it live"
+game_guide 1.8.0, room_screen 1.2.0, btb_room_screen.js 1.2.0, btb_guide_edits.js 1.1.0, btb_hint_file.js 1.0.0 (new), task_hub 2.31.2, help.html, both manuals
+- Keren: "we are used to ppt & having hints as slides", "Can you add a hint to tell them how much time they have left", "hints downloaded to excel/sheets and edited like my checklists", "edit title and text of every hint including the gentle, clearer ones".
+- "there is nowhere to add new photo": reset steps can have more photos. "how do the hotspots get on there", "Can I edit the name", "Can I add a new photo to the top list": a page for the photos of the box, where boxes are drawn, moved and named.
+- "an area where text can go", "size to fit if too big", "a tickbox ... fill the screen", full screen picture clues, and a hint's own font, size, colour and position.
+- "double click on the item on image in order to have it completed": one click still opens the details. Nothing removed, no database change.
+
 ## Game photos made smaller when you upload them (1 Jan 2027): live on Keren's "Put it live"
 btb_app 16.26.2, help.html, both manuals
 - Keren: "if you mean photos of the games themselves, yes they can be shrunk", and "I need photos taken of groups to be usual jpg or png so customers can have them". Settings > Games, Photo and Thumbnail save as webp, much smaller. Photos sent to customers and voucher pictures are unchanged. Pictures already uploaded are not touched. No database change.
