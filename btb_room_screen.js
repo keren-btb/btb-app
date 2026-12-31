@@ -1,4 +1,4 @@
-// btb_room_screen.js v1.2.0 (1 Jan 2027: leftText, the time left message, which keeps itself right; look.w.a, the area the words sit in, and wide, one message that uses the whole screen instead; pic.z, a picture clue that fills the screen) | v1.1.0 (31 Dec 2026: a small copy of the background, and the choice to leave it off on other devices) | v1.0.0 (30 Dec 2026): draws the players' screen. Used by room_screen.html (the screen itself)
+// btb_room_screen.js v1.3.0 (1 Jan 2027: play, hush, soundOn: the sounds that go with a message, made by the browser, so there are no files to load) | v1.2.0 (1 Jan 2027: leftText, the time left message, which keeps itself right; look.w.a, the area the words sit in, and wide, one message that uses the whole screen instead; pic.z, a picture clue that fills the screen) | v1.1.0 (31 Dec 2026: a small copy of the background, and the choice to leave it off on other devices) | v1.0.0 (30 Dec 2026): draws the players' screen. Used by room_screen.html (the screen itself)
 // and game_guide.html (the small copy the game master sees), so both always look the same.
 window.BTBScreen=(()=>{
 const SB='https://dcksohetvlonijtcbjwe.supabase.co';
@@ -50,5 +50,16 @@ const f=s=>{s=Math.max(0,Math.round(s));const h=s/3600|0,m=(s/60|0)%60;return (h
 const clock=(look,sec,dur)=>f(look.t.up?sec:dur*60-sec);
 // the time left hint. The screen works it out from the timer each time, so it's never out of date
 const leftText=(sec,dur)=>{const l=dur*60-sec;if(l<=0)return 'Your time is up';if(l<59.5)return 'Less than a minute left';const m=Math.floor(Math.round(l)/60);return `You have ${m} minute${m>1?'s':''} left`};
-return {okArea,leftText,FT,SZ,CO,PO,look0,cleanLook,okId,okUrl,paint,fit,esc,f,clock};
+// ---- sounds. Only one plays at a time: a new one cuts the last one off. A browser lets a page make sound only after a click on it (soundOn)
+const SN={yes:'Correct',no:'Wrong',well:'Well done',bell:'Bell',siren:'Siren'};let ac=null,last=null;
+const soundOn=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume?.()?.catch?.(()=>{})}catch(e){}return !!ac&&ac.state==='running'};
+const hush=()=>{if(!last)return;try{const t=ac.currentTime;last.gain.cancelScheduledValues(t);last.gain.setTargetAtTime(0,t,.02);const l=last;setTimeout(()=>l.disconnect(),200)}catch(e){}last=null};
+function play(k){if(!Object.hasOwn(SN,k))return;soundOn();if(!ac)return;hush();const out=last=ac.createGain(),t0=ac.currentTime+.02;out.gain.value=.5;out.connect(ac.destination);
+ const note=(f,at,len,type='sine',v=1)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t0+at);g.gain.linearRampToValueAtTime(v,t0+at+.01);g.gain.setValueAtTime(v,t0+at+len*.4);g.gain.exponentialRampToValueAtTime(.001,t0+at+len);o.connect(g);g.connect(out);o.start(t0+at);o.stop(t0+at+len+.05);return o};
+ if(k==='yes'){note(784,0,.16);note(1175,.13,.4)}
+ else if(k==='no'){note(165,0,.22,'square',.5);note(117,.24,.5,'square',.5)}
+ else if(k==='well')[523,659,784,1047].forEach((f,i)=>note(f,i*.13,i>2?.7:.2,'triangle'));
+ else if(k==='bell'){note(988,0,1.4);note(1976,0,.7,'sine',.35)}
+ else{const o=note(600,0,3.6,'sawtooth',.6);for(let i=0;i<6;i++){o.frequency.linearRampToValueAtTime(1250,t0+i*.6+.3);o.frequency.linearRampToValueAtTime(600,t0+i*.6+.6)}}}
+return {SN,play,hush,soundOn,okArea,leftText,FT,SZ,CO,PO,look0,cleanLook,okId,okUrl,paint,fit,esc,f,clock};
 })();

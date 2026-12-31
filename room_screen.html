@@ -16,19 +16,20 @@ html,body{margin:0;height:100%;background:#120a26;color:#fff;font-family:Manrope
 #fill{position:fixed;left:12px;bottom:12px;min-height:44px;padding:6px 16px;border-radius:10px;border:2px solid #fff;background:#120a26;color:#fff;font:700 16px/1.2 Manrope,system-ui,sans-serif;cursor:pointer}
 #wait button{min-height:56px;padding:10px 22px;border-radius:12px;border:3px solid #fff;background:#fff;color:#120a26;font:800 20px/1.2 Manrope,system-ui,sans-serif;cursor:pointer}#wait #ok{background:none;color:#fff}
 #slow{position:fixed;right:12px;bottom:12px;margin:0;font-weight:700;font-size:16px;background:#120a26;padding:4px 10px;border-radius:8px}
+#snd{position:fixed;right:12px;bottom:12px;min-height:44px;padding:6px 16px;border-radius:10px;border:2px solid #ffe14d;background:#120a26;color:#ffe14d;font:700 16px/1.2 Manrope,system-ui,sans-serif;cursor:pointer}#snd[hidden]{display:none}
 :fullscreen #fill{display:none}
 @media (display-mode:fullscreen){#fill{display:none}}
 </style>
 </head>
 <body>
-<!-- room_screen.html v1.1.0 (31 Dec 2026, Keren: players scan a QR code to see it on their own phones, for their game only; nothing else can be opened from here; it also lives in /book/, away from the staff pages) | v1.0.0 (30 Dec 2026, Keren): what the players see in their room, in place of the PowerPoint.
+<!-- room_screen.html v1.3.0 (1 Jan 2027: sounds, a text area, full screen pictures, a time left message) | v1.1.0 (31 Dec 2026, Keren: players scan a QR code to see it on their own phones, for their game only; nothing else can be opened from here; it also lives in /book/, away from the staff pages) | v1.0.0 (30 Dec 2026, Keren): what the players see in their room, in place of the PowerPoint.
      No login. It can only show what the game master sends to it. See game_guide.html. -->
 <div class="tv" id="tv"></div>
 <div id="wait"><p>Starting…</p></div>
-<button id="fill">Fill the whole screen</button>
+<button id="fill">Fill the whole screen</button><button id="snd" hidden>Turn the sound on</button>
 <p id="slow" hidden>Reconnecting…</p>
 <script>
-const BUILD_VERSION='1.2.0';
+const BUILD_VERSION='1.3.0';
 // BtB error logger v1.0.0 — sends uncaught errors to the Supabase error_logs table (see Settings > Errors).
 // Never throws, ignores browser-extension noise, de-duplicates, and sends at most 20 per page load.
 (function(){
@@ -70,16 +71,18 @@ const BUILD_VERSION='1.2.0';
 })();
 
 </script>
-<script src="btb_room_screen.js?v=1.2.0"></script>
+<script src="btb_room_screen.js?v=1.3.0"></script>
 <script>
 {
 const SB='https://dcksohetvlonijtcbjwe.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRja3NvaGV0dmxvbmlqdGNiandlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NTQ1NzgsImV4cCI6MjA5NjQzMDU3OH0.M_oDB2e0upZUYZijNmigsmXtcKaAFx8iF-nn5FZUkzk';
-const $=i=>document.getElementById(i),{paint,fit,cleanLook,clock,esc,leftText}=window.BTBScreen,Q=new URLSearchParams(location.search),GAME=Q.get('game')||'',JOIN=GAME?'':(Q.get('j')||'').replace(/[^0-9a-f]/g,'').slice(0,40),LS='btb_room_screen'+(GAME?':'+GAME:JOIN?':j'+JOIN.slice(0,12):'');
+const $=i=>document.getElementById(i),{paint,fit,cleanLook,clock,esc,leftText,play,hush,soundOn}=window.BTBScreen,Q=new URLSearchParams(location.search),GAME=Q.get('game')||'',JOIN=GAME?'':(Q.get('j')||'').replace(/[^0-9a-f]/g,'').slice(0,40),LS='btb_room_screen'+(GAME?':'+GAME:JOIN?':j'+JOIN.slice(0,12):'');
 let me=null,v=-1,st=null,base={sec:0,run:false,at:0},code='',held=false,okAt=Date.now(),here=0,hereGame='';
 try{me=JSON.parse(localStorage.getItem(LS))}catch(e){}
 const rpc=async(n,a)=>{const r=await fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify(a||{})});if(!r.ok)throw new Error('Screen: '+r.status);return r.json()};
 let BC=null;if(GAME)try{BC=new BroadcastChannel('btb_room')}catch(e){}
-const clean=s=>({m:String(s.m||'').slice(0,2000),tl:!!s.tl,wide:!!s.wide,pic:s.pic&&typeof s.pic==='object'?s.pic:null,ck:!!s.ck,look:cleanLook(s.look),bg:s.bg||'',dur:Number(s.dur)||60});
+const clean=s=>({m:String(s.m||'').slice(0,2000),tl:!!s.tl,wide:!!s.wide,pic:s.pic&&typeof s.pic==='object'?s.pic:null,ck:!!s.ck,look:cleanLook(s.look),sn:s.sn&&typeof s.sn==='object'?{k:String(s.sn.k),n:Number(s.sn.n)||0}:null,bg:s.bg||'',dur:Number(s.dur)||60});
+// a sound plays once, when it's new. Not in a window that the guide on this same computer looks after, because the guide plays it there, and never on players' phones
+let heard=null,on=false;const sound=()=>{if(JOIN)return;const n=st?.sn?.n||0;if(heard===null){heard=n;return}if(n===heard)return;const was=heard;heard=n;if(n)play(st.sn.k);else if(was)hush()};
 const wait=h=>{const w=$('wait');if(w._h!==h){w._h=h;w.innerHTML=h}w.hidden=false};
 const setT=t=>{base={sec:Number(t.sec)||0,run:!!t.run,at:Date.now()}};
 function show(){
@@ -88,7 +91,7 @@ function show(){
  $('slow').hidden=held||Date.now()-okAt<15000||Date.now()-here<5000;
 }
 // a guide open on this same computer talks to this window directly, so messages show at once, even with no internet
-if(BC)BC.onmessage=e=>{const d=e.data||{};if(d.hello||d.game!==GAME)return;here=Date.now();if(d.state){st=clean(d.state);hereGame=d.booking}if('sec' in d&&d.booking===hereGame)setT(d);show()};
+if(BC)BC.onmessage=e=>{const d=e.data||{};if(d.hello||d.game!==GAME)return;here=Date.now();if(d.state){st=clean(d.state);heard=st.sn?.n||0;hereGame=d.booking}if('sec' in d&&d.booking===hereGame)setT(d);show()};
 const hello=()=>BC?.postMessage({hello:1,game:GAME,code});
 async function poll(){
  try{
@@ -98,13 +101,14 @@ async function poll(){
   if(d.gone){me=null;v=-1;st=null;try{localStorage.removeItem(LS)}catch(e){}$('tv').innerHTML='';delete $('tv').dataset.bg}
   else if(d.over){v=-1;st=null;$('tv').innerHTML='';delete $('tv').dataset.bg;wait('<p>Waiting for the game master.</p><p>If your game has finished, you can close this page.</p>')}
   else if(d.code){code=d.code;if(Date.now()-here>5000)st=null}
-  else{code='';if(Date.now()-here>5000){if(d.state){st=clean(d.state);v=d.v}if(d.t)setT(d.t)}if(!st)wait('<p>Connected. Waiting for the game master.</p>')}
+  else{code='';if(Date.now()-here>5000){if(d.state){st=clean(d.state);v=d.v;sound()}if(d.t)setT(d.t)}if(!st)wait('<p>Connected. Waiting for the game master.</p>')}
  }catch(e){if(!st&&!code)wait('<p>Can’t connect yet. Trying again…</p>')}
  show();setTimeout(poll,document.hidden?4000:JOIN?2500:1500)}
 setInterval(hello,2000);setInterval(show,500);
 addEventListener('resize',()=>fit($('tv')));document.fonts?.addEventListener?.('loadingdone',()=>fit($('tv')));
 let lock=null;const awake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)awake()});awake();
+const sndB=()=>{$('snd').hidden=!!JOIN||on||Date.now()-here<5000};setInterval(sndB,1000);const sndOn=()=>{soundOn();setTimeout(()=>{if(soundOn()){on=true;sndB()}},150)};if(!JOIN)addEventListener('pointerdown',sndOn);$('snd').onclick=sndOn;
 $('fill').onclick=()=>{awake();try{const q=document.documentElement.requestFullscreen?.();q?.catch(()=>{})}catch(e){}};
 // one of our own tablets that is still signed in to the app: players could open the app on it, so sort that out first
 let staff=null;try{staff=JSON.parse(localStorage.getItem('btb_staff_session'))}catch(e){}
