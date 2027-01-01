@@ -1,4 +1,4 @@
-// btb_room_screen.js v1.4.0 (1 Jan 2027, Keren: "i want little spaces inbetween each paragraph"): para, an empty line shows as half a line, and [small]words[/small] are smaller; plain takes those marks off | v1.3.0 (1 Jan 2027: play, hush, soundOn: the sounds that go with a message, made by the browser, so there are no files to load) | v1.2.0 (1 Jan 2027: leftText, the time left message, which keeps itself right; look.w.a, the area the words sit in, and wide, one message that uses the whole screen instead; pic.z, a picture clue that fills the screen) | v1.1.0 (31 Dec 2026: a small copy of the background, and the choice to leave it off on other devices) | v1.0.0 (30 Dec 2026): draws the players' screen. Used by room_screen.html (the screen itself)
+// btb_room_screen.js v1.5.0 (1 Jan 2027, Keren: "can i also align highlighted text"): [left], [centre] and [right] line up some lines of a message | v1.4.0 (1 Jan 2027, Keren: "i want little spaces inbetween each paragraph"): para, an empty line shows as half a line, and [small]words[/small] are smaller; plain takes those marks off | v1.3.0 (1 Jan 2027: play, hush, soundOn: the sounds that go with a message, made by the browser, so there are no files to load) | v1.2.0 (1 Jan 2027: leftText, the time left message, which keeps itself right; look.w.a, the area the words sit in, and wide, one message that uses the whole screen instead; pic.z, a picture clue that fills the screen) | v1.1.0 (31 Dec 2026: a small copy of the background, and the choice to leave it off on other devices) | v1.0.0 (30 Dec 2026): draws the players' screen. Used by room_screen.html (the screen itself)
 // and game_guide.html (the small copy the game master sees), so both always look the same.
 window.BTBScreen=(()=>{
 const SB='https://dcksohetvlonijtcbjwe.supabase.co';
@@ -10,19 +10,21 @@ const st=document.createElement('style');st.textContent=`
 .tv .pc>img,.tv .pc>svg{flex:1 1 0;min-height:0;width:100%;object-fit:contain}
 .tv p,.tv time{font-weight:800;line-height:1.2;overflow-wrap:anywhere;white-space:pre-wrap;max-width:100%}
 .tv time{font-variant-numeric:tabular-nums;white-space:nowrap}
-.gap{display:block;height:.6em}.smw{font-size:.6em}.smw.bl{display:block}
+.gap{display:block;height:.6em}.smw{font-size:.6em}.bl{display:block}.al.l{text-align:left}.al.c{text-align:center}.al.r{text-align:right}.fw{width:100%}
 .tv .dark,.tv .lite{padding:.12em .4em;border-radius:.2em}
 .tv .fp{position:absolute;inset:0;background:#000;overflow:hidden}.tv .fp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.tv .fp img.bl{object-fit:cover;filter:blur(1.5cqw) brightness(.5);transform:scale(1.08)}.tv .fp img.fi{object-fit:cover}
 .tv .wd{position:absolute;inset:0;background:#000b}.tv .wd.li{background:#ffffffd9}
 .tv .dark{background:#0009}.tv .lite{background:#fffd}
 `;document.head.append(st);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-// words as they show: an empty line between two paragraphs is half a line high, and [small]these[/small] are smaller than the rest.
-// Smaller words on lines of their own get their own block, so the lines sit close together
-const SM=/\[small\]([\s\S]*?)(?:\[\/small\]|$)/gi,plain=s=>String(s).replace(/\[\/?small\]/gi,'');
-const para=s=>esc(String(s).replace(/[\u0001-\u0005]/g,'').replace(/\r\n?/g,'\n').replace(/\n((?:[^\S\n]*\n)+)/g,(m,a)=>'\u0001'.repeat(a.split('\n').length-1))
- .replace(SM,(m,w,at,all)=>{const a=all[at-1],b=all[at+m.length],e=c=>c===undefined||c==='\n'||c==='\u0001';return !w?'':e(a)&&e(b)?'\u0002'+w+'\u0003':'\u0004'+w+'\u0005'}).replace(/\[\/small\]/gi,'').replace(/\n?\u0002/g,'\u0002').replace(/\u0003\n?/g,'\u0003'))
- .replace(/\u0001/g,'<span class="gap"></span>').replace(/\u0002/g,'<span class="smw bl">').replace(/\u0004/g,'<span class="smw">').replace(/[\u0003\u0005]/g,'</span>');
+// words as they show, line by line. An empty line is half a line high. Marks in the words, which players never see: [small]these[/small] are smaller,
+// and lines between [left], [centre] or [right] and its end mark are lined up that way. A mark holds until it is ended, so marks can overlap
+const MK=/\[(\/?)(small|left|centre|center|right)\]/gi,plain=s=>String(s).replace(MK,'');
+const para=s=>{let sm=false,al='',o='',was=null;for(const l of String(s).replace(/\r\n?/g,'\n').split('\n')){const runs=[];let at=0,mk=false,la='';const put=t=>{if(!t)return;la=la||al;const r=runs.at(-1);if(r&&r[1]===sm)r[0]+=t;else runs.push([t,sm])};
+  for(const m of l.matchAll(MK)){put(l.slice(at,m.index));at=m.index+m[0].length;mk=true;const k=m[2].toLowerCase(),on=!m[1];if(k==='small')sm=on;else al=on?k[0]:''}put(l.slice(at));
+  if(!runs.some(r=>r[0].trim())){if(!mk){o+='<span class="gap"></span>';was='b'}continue} // a line with only marks on it isn't a line
+  const all=runs.every(r=>r[1]||!r[0].trim()),b=all||la,h=runs.map(r=>r[1]&&!all?`<span class="smw">${esc(r[0])}</span>`:esc(r[0])).join('');
+  o+=(was==='t'&&!b?'\n':'')+(b?`<span class="${all?'smw ':''}bl${la?' al '+la:''}">${h}</span>`:h);was=b?'b':'t'}return o};
 const FT={plain:['Plain',"Manrope,sans-serif"],type:['Typewriter',"'Special Elite',monospace"],hand:['Handwriting',"Caveat,cursive"],old:['Carved',"Cinzel,serif"],poster:['Poster',"'Bebas Neue',sans-serif"],digi:['Digital',"Orbitron,sans-serif"]};
 const SZ={w:[['Small',4.5],['Medium',6],['Large',7.5],['Huge',10]],t:[['Small',4],['Medium',5.5],['Large',9],['Huge',15]]};
 const CO=[['White','#ffffff'],['Yellow','#ffe14d'],['Orange','#ffa94d'],['Teal','#7fe3ee'],['Green','#7cf29a'],['Red','#ff6b6b'],['Black','#111827']];
@@ -45,7 +47,7 @@ function paint(r,o,t){const look=o.look,bg=okUrl(o.bg)?o.bg:'',pic=o.pic&&okUrl(
  const w=look.w,c=look.t,ts=SZ.t[c.s][1],row=c.p/3|0,full=big(pic),ar=!pic&&!o.wide&&w.a,cover=!pic&&o.wide&&w.a,wr=pic?(w.p<3?0:2):w.p/3|0;
  const pad=!o.ck||ar?'':(pic&&!full?row!==1:row===wr)?row===2?`padding-bottom:${ts*1.35}cqw`:`padding-top:${ts*(row?2.9:1.35)}cqw`:'';
  const bk1=(k,on)=>look[k].b==='none'&&on?light(look[k].c)?'dark':'lite':look[k].b; // over a picture or a covered background the words always get something behind them
- const p=o.m?`<p class="${bk1('w',full)}" style="text-align:${pic?'center':['left','center','right'][w.p%3]};${sty(look,'w',SZ.w[w.s][1]*(pic?.6:1))}">${para(o.m)}</p>`:'';
+ const mh=o.m?para(o.m):'',p=o.m?`<p class="${bk1('w',full)}${mh.includes(' al ')?' fw':''}" style="text-align:${pic?'center':['left','center','right'][w.p%3]};${sty(look,'w',SZ.w[w.s][1]*(pic?.6:1))}">${mh}</p>`:'';
  const at=ar?`inset:auto;left:${ar[0]}%;top:${ar[1]}%;width:${ar[2]}%;height:${ar[3]}%;`:'';
  const h=(full?picH(pic)+(p?`<div class="cell pt" style="align-items:${FX[wr]};justify-content:center;${pad}">${p}</div>`:''):pic?`<div class="cell pc" style="${pad}">${wr===0?p:''}${picH(pic)}${wr===0?'':p}</div>`:p?(cover?`<div class="wd${light(w.c)?'':' li'}"></div>`:'')+`<div class="cell" style="${at}align-items:${FX[wr]};justify-content:${FX[w.p%3]};${pad}">${p}</div>`:'')+(o.ck?`<div class="cell" style="align-items:${FX[row]};justify-content:${FX[c.p%3]}"><time class="${bk1('t',full)}" style="${sty(look,'t',ts)}"></time></div>`:'');
  if(g._h!==h){g._h=h;g.innerHTML=h;fit(r)}
@@ -68,5 +70,5 @@ function play(k){if(!Object.hasOwn(SN,k))return;soundOn();if(!ac)return;hush();c
  else if(k==='well')[523,659,784,1047].forEach((f,i)=>note(f,i*.13,i>2?.7:.2,'triangle'));
  else if(k==='bell'){note(988,0,1.4);note(1976,0,.7,'sine',.35)}
  else{const o=note(600,0,3.6,'sawtooth',.6);for(let i=0;i<6;i++){o.frequency.linearRampToValueAtTime(1250,t0+i*.6+.3);o.frequency.linearRampToValueAtTime(600,t0+i*.6+.6)}}}
-return {para,plain,SN,play,hush,soundOn,okArea,leftText,FT,SZ,CO,PO,look0,cleanLook,okId,okUrl,paint,fit,esc,f,clock};
+return {para,plain,MK,SN,play,hush,soundOn,okArea,leftText,FT,SZ,CO,PO,look0,cleanLook,okId,okUrl,paint,fit,esc,f,clock};
 })();
