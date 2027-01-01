@@ -6,7 +6,7 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
-## Game guide: the players' QR code works in Practise (1 Jan 2027): NOT live until Keren says "Put it live"
+## Game guide: the players' QR code works in Practise (1 Jan 2027): live on Keren's "Put it live"
 game_guide 1.17.0, room_screen 1.5.0, control_room 42, help.html, both manuals. Database: sql/2027-01-01_practice_phones.sql first (undo file beside it)
 - Keren: "In game guide the qr code doesn't work". It showed "The QR code didn't load. Check the internet and try again". The code is made from the booking, and Practise has none, so it could never work there. Real games weren't affected
 - A practice now gets its own code. The phone sees that practice's screen only, for up to 12 hours or until the practice is closed. It's kept apart from real games
