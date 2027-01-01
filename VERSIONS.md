@@ -6,7 +6,7 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
-## Game guide: the Time left button just says Time left (1 Jan 2027): NOT live until Keren says "Put it live"
+## Game guide: the Time left button just says Time left (1 Jan 2027): live on Keren's "Put it live"
 game_guide 1.15.1, help.html, both manuals. No database change
 - Keren: "I want to edit the quick messages so a shorter message (like Time left: you have 71 minutes left) can show for me as just time left". The players still see the minutes
 - Keren: "where is it that i download the excel file to edit nudges?" The staff guide now says where: Edit the guide, Hint slides, Download to Excel
