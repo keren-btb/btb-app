@@ -389,7 +389,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - For a long message, tick **Fill the whole screen, not just my text area**. It's under each box you type in, and in Edit for a hint, once you've chosen a text area.
 - Picture clues can show in the middle, full screen with the whole picture, or full screen edge to edge, which cuts the sides if the shape is different. Choose under the picture. It's kept for next time.
 - A big background picture or picture clue is sent as a small copy, so it loads quickly when you're not at BtB. Your first background picture is kept. **No background (fastest)** leaves it off tablets and phones only. A video has no small copy, so choose No background if it's slow.
-- Quick messages, like Well done and Keep going, go straight to the players' screen when you click them. You can type any message too, and keep it with a short name for your button. Owners, admins and managers can press Edit the guide, then **Change the quick messages**, to change the short name or the words players see.
+- Quick messages, like Well done and Keep going, go straight to the players' screen when you click them. You can type any message too, and keep it with a short name for your button. Hold the mouse over a button to read the whole message above it. Owners, admins and managers can press Edit the guide, then **Change the quick messages**, to change the short name or the words players see.
 - Owners, admins and managers add a game's guide from its file: Add the game guide in Control Room, on a booking for that game. The Cube and Pirate Chest have one.
 
 ## Task Hub
