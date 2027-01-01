@@ -1,4 +1,5 @@
-/* btb_role.js v1.0.0 (1 Jan 2027) - "who is this login?", asked once per page opening instead of 3 to 5 times.
+/* btb_role.js v1.1.0 (2 Jan 2027: also asks for the page's own information early, see BTB_EARLY below)
+   v1.0.0 (1 Jan 2027) - "who is this login?", asked once per page opening instead of 3 to 5 times.
    The page, btb_access.js, btb_nav.js and btb_help.js each asked the btb-admin function the same question (get_my_role)
    when a page opened, and that function takes about half a second (a second or more at times). Some pages (Staff Portal,
    Reports, Front desk, Task Hub) can't show anything until they have the answer.
@@ -8,7 +9,15 @@
    3. asks the database itself first (function my_login, sql/2027-01-01_my_login.sql), which is much quicker. If that
       isn't there, refuses, or is slow, it asks btb-admin exactly as before.
    Nothing about who may see what changes: the page still asks every time it opens, and the database rules do the guarding.
-   The callers are untouched: this catches their request in window.fetch. An answer that isn't OK is never shared. */
+   The callers are untouched: this catches their request in window.fetch. An answer that isn't OK is never shared.
+   v1.1.0, BTB_EARLY: a page can list what it always asks the database for when it opens, just before this file is loaded:
+     <script>window.BTB_EARLY=function(s,day){return ['settings','staff?user_role_id=eq.'+s.id]}</script>
+   (s = the saved login, day(n) = the New Zealand date n days from today; 'rpc/name|{json}' for a database function that only reads.)
+   Those questions go off straight away instead of waiting for the whole page to load, with the same login and the same
+   database rules. When the page asks for exactly the same address, it is given that answer, once. Anything else is asked
+   for normally, and so is an answer that failed. Only ever for reading. If an address is changed in the page and not in the
+   list, nothing breaks: it is just asked for twice. Answers nobody collected are thrown away after 15 seconds, or as soon as
+   the page saves anything, so an old answer can't be shown after a save. */
 (function () {
   if (window.btbRole) return;
   var SB = 'https://dcksohetvlonijtcbjwe.supabase.co';
@@ -44,7 +53,50 @@
   }
   window.btbRole = role;
 
+  // ---- v1.1.0: the page's own information, asked for early ----
+  var REST = SB + '/rest/v1/', early = null; // early = { token, at, got }
+  function nzDay(n) {
+    var d = new Intl.DateTimeFormat('en-CA', { timeZone: 'Pacific/Auckland', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    return new Date(Date.parse(d + 'T00:00:00Z') + (n || 0) * 864e5).toISOString().slice(0, 10);
+  }
+  function askEarly(s) {
+    var list = typeof window.BTB_EARLY === 'function' ? window.BTB_EARLY(s, nzDay) : null;
+    if (!list || !list.length) return;
+    early = { token: s.token, at: Date.now(), got: {} };
+    list.forEach(function (key) {
+      var cut = key.indexOf('|'), o = { headers: { apikey: ANON, Authorization: 'Bearer ' + s.token, 'Content-Type': 'application/json' } };
+      if (cut > 0) { o.method = 'POST'; o.body = key.slice(cut + 1); }
+      early.got[key] = real(REST + (cut > 0 ? key.slice(0, cut) : key), o).catch(function () { return null; });
+    });
+  }
+  function header(init, name) {
+    var h = init.headers || {};
+    if (typeof h.get === 'function') return h.get(name) || '';
+    for (var k in h) if (k.toLowerCase() === name) return String(h[k]);
+    return '';
+  }
+  // The answer already asked for, or null when the page should ask for itself
+  function takeEarly(input, init) {
+    if (!early || typeof input !== 'string' || input.indexOf(SB + '/') !== 0) return null;
+    init = init || {};
+    var m = String(init.method || 'GET').toUpperCase(), rest = input.indexOf(REST) === 0, key = rest ? input.slice(REST.length) : '';
+    if (m === 'POST' && key.indexOf('rpc/') === 0) key += '|' + (init.body || '');
+    else if (m !== 'GET') { if (rest && m !== 'HEAD' && key.indexOf('error_logs') !== 0) early = null; return null; } // something is being saved
+    var p = early.got[key];
+    if (Date.now() - early.at > 15000) { early = null; return null; }
+    if (!p || header(init, 'authorization') !== 'Bearer ' + early.token || header(init, 'range') || /count|representation=|object/.test(header(init, 'prefer') + header(init, 'accept'))) return null;
+    delete early.got[key];
+    p = p.then(function (r) { return r && r.ok ? r : real(input, init); });
+    if (!init.signal) return p;
+    return Promise.race([p, new Promise(function (ok, no) {
+      var stop = function () { no(new DOMException('The operation was aborted.', 'AbortError')); };
+      if (init.signal.aborted) stop(); else init.signal.addEventListener('abort', stop, { once: true });
+    })]);
+  }
+
   window.fetch = function (input, init) {
+    var ready = takeEarly(input, init);
+    if (ready) return ready;
     if (input === EDGE && init && init.body === BODY && !init.signal) {
       var h = init.headers || {}, a = String((typeof h.get === 'function' ? h.get('Authorization') : h.Authorization) || '');
       if (/^Bearer ./.test(a) && a.slice(7) !== ANON) return role(a.slice(7));
@@ -54,6 +106,6 @@
 
   try {
     var s = JSON.parse(localStorage.getItem('btb_staff_session') || 'null');
-    if (s && s.token && s.refreshToken && (s.expiresAt || 0) - Date.now() > 5 * 60 * 1000) role(s.token).catch(function () {});
+    if (s && s.token && s.refreshToken && (s.expiresAt || 0) - Date.now() > 5 * 60 * 1000) { role(s.token).catch(function () {}); askEarly(s); }
   } catch (e) {}
 })();

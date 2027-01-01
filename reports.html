@@ -9,7 +9,30 @@
 <meta name="theme-color" content="#07b4c5">
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(e){console.error('SW registration failed:',e);});}</script>
 <link rel="stylesheet" href="btb_icons.css?v=1.0.0">
-<script src="btb_icons.js?v=1.0.0"></script><script src="btb_role.js?v=1.0.0"></script>
+<!-- What this page always asks the database for when it opens, asked for early by btb_role.js (see BTB_EARLY there). Change an address here as well when you change it in the page. -->
+<script>function nzLocalToUtcISO(dateStr, timeStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const [hh, mm, ss] = timeStr.split(':').map(Number);
+  // Anchor instant just to look up which offset (NZST/NZDT) applies on this date
+  const anchor = new Date(Date.UTC(y, m - 1, d, 0, 0, 0));
+  const offsetPart = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Pacific/Auckland', timeZoneName: 'shortOffset'
+  }).formatToParts(anchor).find(p => p.type === 'timeZoneName').value; // e.g. "GMT+12" / "GMT+13"
+  const offsetHours = parseInt(offsetPart.replace('GMT', ''), 10) || 12;
+  const wallClockAsUtcMs = Date.UTC(y, m - 1, d, hh, mm, ss);
+  const realUtcMs = wallClockAsUtcMs - offsetHours * 60 * 60 * 1000;
+  return new Date(realUtcMs).toISOString();
+}
+window.BTB_EARLY=function(s,day){
+  var to=day(0),from=to.slice(0,8)+'01'; // the page opens on This month
+  return ['staff?user_role_id=eq.'+s.id+'&select=is_owner','game_bookings?booking_date=gte.'+from+'&booking_date=lte.'+to+'&order=booking_date.desc,slot_time.asc&select=*,clients(first_name,last_name,email,phone,source,company)','clients?order=created_at.desc','staff?active=eq.true&order=name','vouchers?order=issued_at.desc',
+  'quick_sales?sold_at=gte.'+nzLocalToUtcISO(from,'00:00:00')+'&sold_at=lte.'+nzLocalToUtcISO(to,'23:59:59')+'&order=sold_at.desc','settings?key=in.(btb_booking_config,btb_tags)&select=key,value',
+  'invoices?status=neq.draft&select=id,invoice_number,kind,status,booking_ids,group_booking_id,bill_to,contact_name,client_id,total,paid_amount,sent_at,due_date','invoice_requests?select=booking_id,group_booking_id,org_name',
+  'game_bookings?booking_date=gte.'+day(-365)+'&status=in.(confirmed,completed)&total_amount=gt.0&order=booking_date.desc,slot_time.desc&select=id,client_id,game_id,game_name,booking_date,slot_time,status,no_show,done,players_booked,total_amount,deposit_amount,deposit_paid,deposit_method,payments,addons,staff_notes,notes_when_booked,group_booking_id,created_at,clients(first_name,last_name,email,phone,source,company)',
+  'game_bookings?or=(status.eq.cancelled,no_show.is.true)&select=id,client_id,booking_date,status,no_show,group_booking_id,notes_when_booked',
+  'activity_log?table_name=eq.game_bookings&action=eq.changed&changes=cs.'+encodeURIComponent('{"status":["cancelled"]}')+'&order=at.asc&select=row_id,at,who,changes','products?select=id,name,category&limit=5000',
+  'kept_deposits?status=in.(waiting,used,lost)&order=kept_at&select=*']};</script>
+<script src="btb_icons.js?v=1.0.0"></script><script src="btb_role.js?v=1.1.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -543,19 +566,7 @@ function nzNow() {
 // Needed because timestamptz columns (like quick_sales.sold_at) are stored in
 // UTC — filtering them with a raw local date string silently shifts the
 // window by NZ's UTC offset (12 or 13 hours) and can drop same-day sales.
-function nzLocalToUtcISO(dateStr, timeStr) {
-  const [y, m, d] = dateStr.split('-').map(Number);
-  const [hh, mm, ss] = timeStr.split(':').map(Number);
-  // Anchor instant just to look up which offset (NZST/NZDT) applies on this date
-  const anchor = new Date(Date.UTC(y, m - 1, d, 0, 0, 0));
-  const offsetPart = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Pacific/Auckland', timeZoneName: 'shortOffset'
-  }).formatToParts(anchor).find(p => p.type === 'timeZoneName').value; // e.g. "GMT+12" / "GMT+13"
-  const offsetHours = parseInt(offsetPart.replace('GMT', ''), 10) || 12;
-  const wallClockAsUtcMs = Date.UTC(y, m - 1, d, hh, mm, ss);
-  const realUtcMs = wallClockAsUtcMs - offsetHours * 60 * 60 * 1000;
-  return new Date(realUtcMs).toISOString();
-}
+// nzLocalToUtcISO() is at the top of the page, with the early look-ups (BTB_EARLY)
 
 // Converts a UTC timestamp (e.g. quick_sales.sold_at) into its NZ local
 // calendar date "YYYY-MM-DD", for grouping/display alongside booking_date

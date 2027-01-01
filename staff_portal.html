@@ -9,7 +9,16 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#07b4c5">
 <link rel="stylesheet" href="btb_icons.css?v=1.0.0">
-<script src="btb_icons.js?v=1.0.0"></script><script src="btb_role.js?v=1.0.0"></script>
+<!-- What this page always asks the database for when it opens, asked for early by btb_role.js (see BTB_EARLY there). Change an address here as well when you change it in the page. -->
+<script>window.BTB_EARLY=function(s,day){
+  var t=day(0),z=day(56),me=s.staffId&&s.staffId!==s.id?s.staffId:'',l=['settings','staff_game_training','staff?user_role_id=eq.'+s.id,'staff?user_role_id=eq.'+s.id+'&select=is_owner',
+    'assigned_shifts?shift_date=gte.'+t+'&shift_date=lte.'+z+'&order=shift_date,custom_start_time','hours_requests?order=created_at.desc',
+    (s.role==='admin'||s.role==='manager'?'staff':'staff_directory')+'?order=name',
+    'shift_offers?status=neq.withdrawn&order=created_at.desc&select=id,shift_id,staff_id,status,message,query_text,created_at,responded_at,email_result,created_by,shift_date,start_time,end_time',
+    'game_bookings?booking_date=eq.'+t+'&status=not.in.(cancelled,abandoned)&order=slot_time&select=*'];
+  if(me)l.push('staff_recurring_event_review?staff_id=eq.'+me+'&status=eq.pending&order=created_at','staff_availability?staff_id=eq.'+me+'&specific_date=gte.'+t+'&specific_date=lte.'+z+'&select=specific_date,start_time,available','timesheets?staff_id=eq.'+me+'&order=work_date.desc&limit=50');
+  return l};</script>
+<script src="btb_icons.js?v=1.0.0"></script><script src="btb_role.js?v=1.1.0"></script>
 <script src="btb_email_check.js?v=1.1.0"></script>
 <script src="btb_gm_parts.js?v=1.0.0"></script>
 <style>
@@ -3378,6 +3387,11 @@ async function initApp() {
   await Promise.all([settingsP, loadAllStaff(), trainingP]);
   await findMyStaffRecord(myRowsP);
   applySectionAccess(); // v2.2.0: owners see everything; otherwise the 'Who sees what' ticks (or the usual for their role)
+  // v2.20.0: your name and the date show now (they used to wait for everything below)
+  const todayLong = nzNow().toLocaleDateString('en-NZ',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('headerSub').textContent = `${ROLE_LABELS[currentUser.role] || currentUser.role}${myStaffRecord && myStaffRecord.is_owner ? ' · owner' : ''} · ${todayLong}`;
+  { const hh = document.getElementById('homeHello'); if (hh) hh.textContent = 'Kia ora ' + String((myStaffRecord && myStaffRecord.name) || currentUser.name || '').split(' ')[0]; }
+  { const hd = document.getElementById('homeDate'); if (hd) hd.textContent = todayLong; }
   const calReviewP = loadMyCalendarReview(); // v2.12.5: alongside your shifts and timesheets
   await Promise.all([loadMyShifts(), loadMyTimesheets()]);
   tsxCheckVia(); // v2.8.0
@@ -3406,18 +3420,16 @@ async function initApp() {
     
   if (isAdmin) {
     await loadAdminTimesheets();
-    await rolesP;
+  }
+
+  renderHomeTiles();
+  loadDocs(); // v2.3.0
+  if (isAdmin) {
+    await rolesP; // v2.20.0: only the staff list needs the logins, so Home no longer waits for them
     renderStaffCelebrations();
     renderAdminStaffList();
     loadClockGrid();
   }
-
-  const todayLong = nzNow().toLocaleDateString('en-NZ',{weekday:'long',day:'numeric',month:'long'});
-  document.getElementById('headerSub').textContent = `${ROLE_LABELS[currentUser.role] || currentUser.role}${myStaffRecord && myStaffRecord.is_owner ? ' · owner' : ''} · ${todayLong}`;
-  { const hh = document.getElementById('homeHello'); if (hh) hh.textContent = 'Kia ora ' + String((myStaffRecord && myStaffRecord.name) || currentUser.name || '').split(' ')[0]; }
-  { const hd = document.getElementById('homeDate'); if (hd) hd.textContent = todayLong; }
-  renderHomeTiles();
-  loadDocs(); // v2.3.0
   if (location.hash === '#logins' && currentUser.role === 'admin') { showTab('tabStaff'); showSub('staff', 'logins'); }
 }
 

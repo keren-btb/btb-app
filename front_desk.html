@@ -9,7 +9,26 @@
 <meta name="theme-color" content="#1a1035">
 <script src="btb_icon.js?v=1.0.0"></script>
 <link rel="stylesheet" href="btb_icons.css?v=1.0.0">
-<script src="btb_icons.js?v=1.0.0"></script><script src="btb_role.js?v=1.0.0"></script>
+<!-- What this page always asks the database for when it opens, asked for early by btb_role.js (see BTB_EARLY there). Change an address here as well when you change it in the page. -->
+<script>window.FD_FIELDS='id,client_id,game_id,game_name,booking_date,slot_time,time_tbc,players_booked,players_actual,status,done,timer_running,timer_sec,timer_started_at,assigned_staff_ids,gm_parts,total_amount,deposit_amount,deposit_paid,payments,play_location,venue_address,notes_when_booked,staff_notes,occasion,name_of_special_person,age_of_special_person,group_booking_id,source,tags,clients(first_name,last_name,phone,email)';
+window.BTB_EARLY=function(s,day){
+  var t=day(0),not='&status=not.in.(cancelled,abandoned,group_request,enquiry,waitlist,requested,time_request)';
+  return ['staff?user_role_id=eq.'+s.id+'&active=eq.true&select=id,is_owner','staff?user_role_id=eq.'+s.id+'&select=is_owner',
+  'games?select=id,name,icon,category,duration,show_on_quick_book,active,bookable&order=sort_order','settings?key=in.(btb_booking_config,btb_tags,front_desk_privacy_code)&select=key,value','cl_areas?select=id,name,game_id',
+  'game_bookings?booking_date=eq.'+t+not+'&order=slot_time&select='+FD_FIELDS,
+  'game_bookings?booking_date=gte.'+t+'&status=in.(requested,time_request,group_request,waitlist)&order=booking_date,slot_time&select=id,game_name,booking_date,slot_time,status,players_booked,group_booking_id,client_id,notes_when_booked,created_at,request_deadline,clients(first_name,last_name,phone,email)',
+  'game_bookings?booking_date=gte.'+t+'&booking_date=lte.'+t+'&status=eq.confirmed&deposit_paid=eq.false&order=booking_date,slot_time&select='+FD_FIELDS,
+  'client_interactions?direction=eq.inbound&to_do=eq.true&to_do_done=eq.false&order=created_at.desc&limit=50&select=id,client_id,type,subject,content,from_email,created_at,clients(first_name,last_name)',
+  'cl_issues?status=eq.open&order=reported_at.desc&select=id,title,description,game_id,area_id,reported_at',
+  'cl_runs?status=in.(todo,in_progress)&owners_only=eq.false&run_date=lte.'+t+'&order=due_by.asc.nullslast,run_date&select=id,template_id,template_name,kind,game_id,area_id,booking_id,run_date,due_by,assigned_staff_id,assigned_role,status,started_by,started_at,created_at',
+  'cl_todos?status=eq.open&owners_only=eq.false&order=due_date.asc.nullslast,created_at&select=*',
+  'game_bookings?booking_date=eq.'+day(1)+'&status=eq.confirmed&select=id',
+  'assigned_shifts?shift_date=eq.'+t+'&status=neq.open&staff_id=not.is.null&order=custom_start_time&select=staff_id,custom_start_time,custom_end_time,is_standby',
+  'game_bookings?booking_date=gte.'+day(1)+'&booking_date=lte.'+day(21)+not+'&order=booking_date,slot_time&select='+FD_FIELDS,
+  'cl_templates?kind=eq.reset&active=eq.true&select=id,area_id','cl_items?active=eq.true&select=template_id',
+  'cl_runs?kind=eq.reset&status=in.(done,skipped)&or=(run_date.eq.'+t+',completed_at.gte.'+day(-1)+')&select=id,game_id,booking_id,status,completed_at,note',
+  'rpc/booking_invoices|'+JSON.stringify({p_from:t,p_to:day(21)})]};</script>
+<script src="btb_icons.js?v=1.0.0"></script><script src="btb_role.js?v=1.1.0"></script>
 <script src="btb_gm_parts.js?v=1.0.0"></script>
 <script src="btb_fd_offline.js?v=1.0.0"></script>
 <style>
@@ -709,7 +728,7 @@ let games=[],staff=[],areas=[],bookingConfig={},todays=[],requests=[],depositsOw
 let lastTodayStr=null,loading=false;
 let ahead=[],aheadDays=[],gameDay=null,gameDayTimer=null,fdConfigLoaded=false; // v1.7.0: next working days' games
 let fdInvoices={}; // v1.9.4: booking id → sent/paid invoices it is on (booking_invoices())
-const BOOKING_FIELDS='id,client_id,game_id,game_name,booking_date,slot_time,time_tbc,players_booked,players_actual,status,done,timer_running,timer_sec,timer_started_at,assigned_staff_ids,gm_parts,total_amount,deposit_amount,deposit_paid,payments,play_location,venue_address,notes_when_booked,staff_notes,occasion,name_of_special_person,age_of_special_person,group_booking_id,source,tags,clients(first_name,last_name,phone,email)';
+const BOOKING_FIELDS=window.FD_FIELDS; // at the top of the page, with the early look-ups
 async function loadAll(manual,ready){
   if(!currentUser||loading)return;loading=true;
   const icon=document.getElementById('refreshIcon');if(manual&&icon)icon.style.animation='spin .7s linear infinite';

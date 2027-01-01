@@ -9,7 +9,15 @@
 <meta name="theme-color" content="#07b4c5">
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(e){console.error('SW registration failed:',e);});}</script>
 <link rel="stylesheet" href="btb_icons.css?v=1.0.0">
-<script src="btb_icons.js?v=1.0.0"></script><script src="btb_role.js?v=1.0.0"></script>
+<!-- What this page always asks the database for when it opens, asked for early by btb_role.js (see BTB_EARLY there). Change an address here as well when you change it in the page. -->
+<script>window.BTB_EARLY=function(s,day){return [
+  'staff?id=eq.'+s.staffId+'&select=is_owner,can_edit_task_templates','staff?user_role_id=eq.'+s.id+'&select=is_owner','staff?active=eq.true&select=id,name,is_owner&order=name',
+  'games?select=id,name,category,duration,buffer_minutes,active,bookable&order=sort_order','cl_areas?select=*&order=sort_order,name','cl_templates?select=*&order=sort_order,name',
+  'settings?key=eq.btb_booking_config&select=value','cl_todos?source_template_id=not.is.null&select=source_template_id','cl_items?select=*&order=sort_order',
+  'cl_issues?status=neq.fixed&select=*&order=reported_at.desc','cl_hazards?status=eq.active&select=*&order=next_review.nullslast','cl_todos?status=eq.open&select=*&order=due_date.asc.nullslast,created_at',
+  'game_bookings?booking_date=eq.'+day(0)+'&status=in.(confirmed,completed)&play_location=eq.in_house&select=id,game_id,game_name,slot_time,status,assigned_staff_ids,timer_running,timer_started_at&order=slot_time',
+  'cl_runs?or=(run_date.eq.'+day(0)+',status.in.(todo,in_progress))&select=*&order=run_date,created_at']};</script>
+<script src="btb_icons.js?v=1.0.0"></script><script src="btb_role.js?v=1.1.0"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{
@@ -618,11 +626,12 @@ function isOpenDay(){
 // Creates today's due checklists from each template's "when" setting. Safe to run on every load:
 // the database refuses duplicates, which are simply ignored.
 let lookedBackOn='';
-async function ensureRuns(){
+async function ensureRuns(){ // v2.33.0: says whether it made or changed anything
   const today=todayStr(),now=nowMins();
   const active=templates.filter(t=>t.active&&itemsOf(t.id).length);
   if(!active.length)return;
   const ids=active.map(t=>t.id).join(',');
+  const lookBack=lookedBackOn!==today?roomSlots(addToDate(today,-3,'day'),addToDate(today,-1,'day')):null;if(lookBack)lookBack.catch(()=>{}); // v2.33.0: asked for now, used further down
   const recent=await api(`cl_runs?template_id=in.(${ids})&select=id,template_id,booking_id,run_date,status,auto,note,created_at,completed_at&order=run_date.desc&limit=2000`);
   const todo=[],staleIds=[],setupStaleIds=[],shutStaleIds=[],presume=new Map(); // v2.23.0: run id -> the game that started without it ticked
   const runBase=(t,extra={})=>({template_id:t.id,template_name:t.name,kind:t.kind,owners_only:t.kind==='owners',area_id:t.area_id,game_id:areas.find(a=>a.id===t.area_id)?.game_id||null,
@@ -696,9 +705,9 @@ async function ensureRuns(){
   }
   // v2.32.0: if nobody opened Task Hub after a room's last game, its reset and shut down were never made. Once a day, look at each
   // room's latest game in the 3 days before today and make the ones it's missing, unless the room has been done since.
-  if(lookedBackOn!==today){
+  if(lookBack){
     lookedBackOn=today;
-    const old=await roomSlots(addToDate(today,-3,'day'),addToDate(today,-1,'day'));
+    const old=await lookBack;
     for(const t of active.filter(t=>t.trigger==='after_booking')){
       const gid=areas.find(a=>a.id===t.area_id)?.game_id;
       const b=gid&&old.filter(x=>x.game_id===gid).sort((x,y)=>(y.booking_date+y.slot_time).localeCompare(x.booking_date+x.slot_time))[0];
@@ -733,6 +742,7 @@ async function ensureRuns(){
       else if(body.assigned_staff_id&&body.assigned_staff_id!==me())notify({staffIds:[body.assigned_staff_id]},'Job for you',`${body.template_name} — ${areaName(body.area_id)||'today'}`);
     }catch(e){if(e.status!==409)console.error('Create run:',e)}
   }
+  return !!(presume.size||staleIds.length||setupStaleIds.length||shutStaleIds.length||todo.length);
 }
 
 // v2.1.0: phone notifications (staff choose "Jobs & problems" in Staff Portal > My Profile). Never blocks anything.
@@ -746,8 +756,9 @@ function notify(target,title,body,url='task_hub.html'){
 let whoNeeded=[]; // v2.23.0: room checklists taken as done that still need a name (last 7 days)
 async function loadRuns(){
   const d=todayStr();
+  const who=api(`cl_runs?status=eq.done&completed_by=is.null&note=ilike.*Taken%20as%20done*&completed_at=gte.${new Date(Date.now()-7*864e5).toISOString()}&select=*&order=completed_at`);who.catch(()=>{}); // v2.33.0: both at once
   runs=await api(`cl_runs?or=(run_date.eq.${d},status.in.(todo,in_progress))&select=*&order=run_date,created_at`)||[];
-  try{whoNeeded=(await api(`cl_runs?status=eq.done&completed_by=is.null&note=ilike.*Taken%20as%20done*&completed_at=gte.${new Date(Date.now()-7*864e5).toISOString()}&select=*&order=completed_at`)||[]).filter(isPresumed)}catch(e){whoNeeded=[]}
+  try{whoNeeded=(await who||[]).filter(isPresumed)}catch(e){whoNeeded=[]}
   // v2.17.0: how far each started room checklist got (answers saved, last tick and who), for 'Partly reset'
   runProg={};
   const ids=runs.filter(r=>r.status==='in_progress'&&ROOM_KINDS.includes(r.kind)).map(r=>r.id);
@@ -782,11 +793,13 @@ async function refreshToday(first,base,ready){
   try{
     // v2.11.6: open issues, hazards and to-dos load alongside today's games; only the checklists wait for the games
     const others=Promise.all([loadOpenIssues(),loadHazards(),loadTodos()]);others.catch(()=>{});
+    // v2.33.0: when the page opens, today's jobs are read at the same time. They're read again only if ensureRuns changed any.
+    const early=first?loadRuns():null;if(early)early.catch(()=>{});
     const bk=loadBookingsToday();
     if(base){try{await base}catch(e){return}} // first load: checklists and templates must be in first (if they fail, nothing is drawn, as before)
     await bk;
-    await ensureRuns();
-    await Promise.all([loadRuns(),others]);
+    const changed=await ensureRuns();
+    await Promise.all([!early?loadRuns():changed?early.catch(()=>{}).then(loadRuns):early,others]);
     remindTodos();
   }catch(e){console.error('Load today:',e);btbLogError('refreshToday',e)}
   if(ready)await ready.catch(()=>{}); // first load: wait for who you are before drawing
