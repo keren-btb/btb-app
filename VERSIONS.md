@@ -6,7 +6,7 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
-## Game guide: Sherlock, with two rooms (2 Jan 2027): NOT LIVE, waiting for Keren's yes
+## Game guide: Sherlock, with two rooms (1 Jan 2027): live on Keren's "Put it live"
 game_guide 1.18.0, control_room 44, help.html, both manuals. No database change. The guide's own file (answers, hints, photos) isn't in GitHub: Keren loads it from a Sherlock booking
 - Keren: "Yes, start the guide"
 - Two big buttons over the photos switch between the first and second room, each saying what can be done there now. The photos and Look inside buttons follow. Marking the step that lets them in moves to the second room by itself
