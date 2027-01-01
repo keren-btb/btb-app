@@ -6,7 +6,7 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
-## Game guide: upload a font, pale purple page while editing, and a clearer text box (1 Jan 2027): NOT live until Keren says "Put it live"
+## Game guide: upload a font, pale purple page while editing, and a clearer text box (1 Jan 2027): live on Keren's "Put it live"
 game_guide 1.15.0, btb_room_screen.js 1.7.0, room_screen 1.4.0, help.html, both manuals. Database: sql/2027-01-01_game_guide_fonts.sql first (undo file beside it)
 - Keren: "i like the fonts you have already, but i want to be able to upload a new font". Owners, admins and managers can add one, for both games
 - Keren: "doesn't quite seem right with editing text box. it doesn't seem to save and clicking taking the text box off does what?" Saving worked (one box was in the database), but Take the text box off looked like the way to finish and threw the box away. Now there is Done moving it, the other button says what it does and can be undone, and Not saved yet shows at the top
