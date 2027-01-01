@@ -6,6 +6,13 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Game guide: pale purple page while editing, and a clearer text box (1 Jan 2027): NOT live until Keren says "Put it live"
+game_guide 1.14.0, help.html, both manuals. No database change
+- Keren: "doesn't quite seem right with editing text box. it doesn't seem to save and clicking taking the text box off does what?" Saving worked (one box was in the database), but Take the text box off looked like the way to finish and threw the box away. Now there is Done moving it, the other button says what it does and can be undone, and Not saved yet shows at the top
+- Keren: "maybe when i'm in editing mode, the page background changes from white". It's pale purple
+- Keren: "and the preview isn't quite right". The background stopped partway down: the height limit for photos in a window cut it off
+- Found on the way: short messages came up behind an open window, so they were hard to see. Now they're in front
+
 ## Game guide: a colour or font for some words in a hint (1 Jan 2027): live on Keren's "Put it live"
 game_guide 1.13.0, btb_room_screen.js 1.6.0, room_screen 1.3.3, btb_hint_file.js 1.0.3, help.html, both manuals. No database change
 - Keren, asked which marks to add: "diff colour, diff font". Highlight words, pick a colour or a font. Changing only part of a marked piece works too, for size as well
