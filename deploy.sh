@@ -32,23 +32,64 @@ put() {
   done
 }
 
+# ---- scripts and styles the phone can keep (added 2 Jan 2027) ----
+# A page used to check with the website for each of its 8 to 20 scripts and styles every time it opened, only to hear
+# "not changed". Now each one is also saved under a name made from what's in it, like btb_nav.1a2b3c4d.js, and the copied
+# pages ask for that name, so the phone keeps it without checking (the .htaccess files allow that for these names only).
+# When a script changes, its name changes, and the page (still checked every time) asks for the new one straight away, so
+# nobody can be left on an old copy. The plain names are still there, for anything that asks for them.
+# If any step fails, or a page doesn't come out right, that page is copied as it is, exactly as before.
+keep() {                         # keep FOLDER files...: saves them under those names, and writes FOLDER/.btb_names for put_pages
+  into=$1; shift
+  : > "$into.btb_names" || return 1
+  for src do
+    case "$src" in *sw.js) continue ;; esac
+    sum=$(cksum < "$src") && sum=$(printf '%08x' "${sum%% *}") || continue
+    case "$sum" in ????????) ;; *) continue ;; esac
+    name="${src%.*}.$sum.${src##*.}"
+    cmp -s "$src" "$into$name" 2>/dev/null || cp "$src" "$into$name"
+    cmp -s "$src" "$into$name" 2>/dev/null || continue
+    word=src; [ "${src##*.}" = css ] && word=href
+    printf 's|%s="%s\\.%s\\(?v=[^"]*\\)*"|%s="%s"|g\n' "$word" "${src%.*}" "${src##*.}" "$word" "$name" >> "$into.btb_names"
+  done
+}
+put_pages() {                    # like put, with those names written into each page
+  for last do :; done
+  for src do
+    [ "$src" = "$last" ] && continue
+    new="$last.btb_page"
+    if [ -s "$last.btb_names" ] && sed -f "$last.btb_names" "$src" > "$new" 2>/dev/null \
+       && [ "$(wc -l < "$new")" = "$(wc -l < "$src")" ] && [ "$(tail -c 8 "$new")" = "$(tail -c 8 "$src")" ]; then
+      cmp -s "$new" "$last${src##*/}" 2>/dev/null || cp "$new" "$last${src##*/}" || put "$src" "$last"
+    else
+      put "$src" "$last"
+    fi
+  done
+  rm -f "$last.btb_page"
+}
+
 # ---- /book/: customer pages and what they load ----
-put book/gift_voucher_request.html $CUSTOMER_PAGES "$BOOK/"
 put btb_stepper.js btb_timepicker.js btb_icon.js btb_email_check.js btb_slide_times.js invoice_render.js manifest.json sw.js \
    apple-touch-icon.png icon-32.png invoice_letterhead.png "$BOOK/"
+keep "$BOOK/" btb_stepper.js btb_timepicker.js btb_icon.js btb_email_check.js btb_slide_times.js invoice_render.js btb_room_screen.js
 # The customer pages' own fonts (1 Jan 2027), so they don't wait for Google's
 put font-*.woff2 "$BOOK/"
 # The players' screen for the game guides (31 Dec 2026): no login. It's in /app/ too, for the window on the game master's computer.
-put room_screen.html btb_room_screen.js "$BOOK/"
+put btb_room_screen.js "$BOOK/"
+# The pages last, so everything they ask for is already there
+put_pages book/gift_voucher_request.html $CUSTOMER_PAGES room_screen.html "$BOOK/"
+rm -f "$BOOK/.btb_names"         # its own notes, not needed any more
 
-# ---- /app/: staff pages and everything they load ----
+# ---- /app/: everything the staff pages load, then the pages ----
+put *.css *.js *.json *.png *.svg *.otf *.woff2 "$APP/"
+keep "$APP/" *.css *.js
 for f in *.html; do
   case " $CUSTOMER_PAGES gift_voucher_request.html " in
     *" $f "*) ;;                 # customer page (or the old voucher forwarder): not in /app/
-    *) put "$f" "$APP/" ;;
+    *) put_pages "$f" "$APP/" ;;
   esac
 done
-put *.css *.js *.json *.png *.svg *.otf *.woff2 "$APP/"
+rm -f "$APP/.btb_names"
 
 # ---- /app/.htaccess: compression and caching, so the app opens faster (added 19 Dec 2026) ----
 # Comes from app.htaccess in GitHub. Only written when /app/ has no .htaccess yet, or when the one there is

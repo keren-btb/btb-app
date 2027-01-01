@@ -20,6 +20,11 @@ FileETag None
   <FilesMatch "\.(html|css|js|json)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
+  # Scripts and styles whose name holds a code made from what's in them (deploy.sh makes them, like btb_nav.1a2b3c4d.js):
+  # kept for good without checking. A changed file gets a new name, so an old copy is never used.
+  <FilesMatch "\.[0-9a-f]{8}\.(js|css)$">
+    Header set Cache-Control "max-age=31536000, immutable"
+  </FilesMatch>
   # Pictures and fonts: kept for one day without checking.
   <FilesMatch "\.(png|jpg|jpeg|gif|svg|ico|otf|woff|woff2)$">
     Header set Cache-Control "max-age=86400"
