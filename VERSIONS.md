@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Game guide: a colour or font for some words in a hint (1 Jan 2027): NOT live until Keren says "Put it live"
+game_guide 1.13.0, btb_room_screen.js 1.6.0, room_screen 1.3.3, btb_hint_file.js 1.0.3, help.html, both manuals. No database change
+- Keren, asked which marks to add: "diff colour, diff font". Highlight words, pick a colour or a font. Changing only part of a marked piece works too, for size as well
+
 ## Game guide: see a hint live while you edit it, and line up chosen lines (1 Jan 2027): live on Keren's "Put it live"
 game_guide 1.12.0, btb_room_screen.js 1.5.0, room_screen 1.3.2, btb_hint_file.js 1.0.2, help.html, both manuals. No database change
 - Keren: "when i'm editing a hint, i need to see the live results". The preview was at the bottom, in a part that could be closed. Now it's beside the words on a computer and above them on a phone, and stays in view

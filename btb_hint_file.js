@@ -1,4 +1,4 @@
-// btb_hint_file.js v1.0.2 (1 Jan 2027: help for lining up) | v1.0.1 (1 Jan 2027: help for smaller words) | v1.0.0 (1 Jan 2027, Keren: "Is it possible to have the hints downloaded to excel/sheets and edited like my checklists?")
+// btb_hint_file.js v1.0.3 (1 Jan 2027: help for colours and fonts) | v1.0.2 (1 Jan 2027: help for lining up) | v1.0.1 (1 Jan 2027: help for smaller words) | v1.0.0 (1 Jan 2027, Keren: "Is it possible to have the hints downloaded to excel/sheets and edited like my checklists?")
 // Game guide > Hint slides: one game's hints in one Excel file, edited there (or in Google Sheets) and brought back in.
 //   build(ExcelJS, live, when) -> workbook    read(XLSX, workbook) -> what the file holds    compare(file, live) -> what would change
 // live = {game, name, parts: [{k, title, note, fixed: [{o, t, n, n0}], own: [{t, n}]}]}. k: puzzle, or 'all' for the quick messages.
@@ -23,6 +23,7 @@
     say(`${live.name}: hints`, false, true); say(`Downloaded ${when}. The hints are on the next tab, under a teal bar for each puzzle. They show in the guide in the same order.`);
     [['Change a hint or its title', 'Type over it. For a new line inside a box, press Alt and Enter (Ctrl and Enter in Google Sheets).'],
      ['Smaller words', 'Type [small] before them and [/small] after them. The players don’t see those two marks.'],
+     ['A colour or font for some words', 'The same way, with white, yellow, orange, teal, green, red or black, or plain, typewriter, handwriting, carved, poster or digital. For example [red]Stop[/red].'],
      ['Line up some lines', 'Type [left], [centre] or [right] before them, and [/left], [/centre] or [/right] after them.'],
      ['Add a hint', 'Type it in an empty row under the right teal bar, or insert a row there. Leave the ID empty. The title can be empty too.'],
      ['Move a hint', 'Cut the whole row, then insert it where you want it. It can go under a different teal bar.'],
