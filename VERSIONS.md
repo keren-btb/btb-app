@@ -6,7 +6,7 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
-## Game guide: pop-up words wrap and sit above the mouse (1 Jan 2027): NOT live until Keren says "Put it live"
+## Game guide: pop-up words wrap and sit above the mouse (1 Jan 2027): live on Keren's "Yes"
 game_guide 1.16.0, help.html, both manuals. No database change
 - Keren: "on quick messages, the tooltip that appears is one line which is hard when it is long. Could it wrap, and also be above the mouse instead of under?" Every button in the guide that has pop-up words now does this. Right at the top of the window there's no room above, so they go under the button there
 
