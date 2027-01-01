@@ -6,7 +6,7 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
-## Set up, reset and shut down: the right game gets the tick (1 Jan 2027): NOT live until Keren says
+## Set up, reset and shut down: the right game gets the tick (1 Jan 2027): live on Keren's "Put it live"
 btb_app 16.27.0, btb_calendar_new.js 1.2.3, task_hub 2.32.0, front_desk 1.19.0, control_room 43, help.html, both manuals. No database change
 - Keren: "setup stays marked as not done even when room started (impossible) and then if I set it to setup during the game, it marks the next hand as setup too. Check thoroughly if these work properly, when being ticked off on calendar view or task hub", "Check all three"
 - Not set up now goes when the game starts, also when its timer is started early or the calendar was left open
