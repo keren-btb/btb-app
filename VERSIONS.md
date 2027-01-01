@@ -6,6 +6,16 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Quicker to open, second round (2 Jan 2027): live on Keren's "Happy for both to go live"
+Keren: "see if you can make app faster again overnight". Her rules for it: "Do not remove any features", "Make sure I am still cyber safe"
+btb_role.js 1.1.0, deploy.sh, app.htaccess, book.htaccess, help.html, technical guide. No database change
+booking_widget 1.8.22, staff_portal 2.20.0, task_hub 2.33.0, pos 1.14.2, front_desk 1.19.1, reports 1.3.2, clients 1.5.49, clients_mobile 1.3.42, invoices 1.8.13, control_room 46 (the other staff pages only ask for the new btb_role.js)
+- Pages ask for their information as they start to open, not after they have loaded. Same login, same rules, and the same questions
+- Staff Portal shows your name and the date sooner, and Task Hub reads today's jobs at the same time as it makes any that are missing
+- Phones and computers keep scripts and styles without checking each one at every opening. An update still shows as soon as it's pulled
+- Task Hub opens in about 0.7 seconds instead of 1.1, Client Inbox 0.5 instead of 0.8, Staff Portal, POS, Clients and Reports 0.1 to 0.2 quicker (made-up data of the real size, slow phone)
+- Nothing removed. booking_widget_classic is unchanged
+
 ## Game guide: Sherlock's reset, with photos (1 Jan 2027): live on Keren's "Happy for both to go live"
 game_guide 1.19.0, control_room 45, help.html, both manuals. No change to tables. The photo list (RL) is added to Sherlock's guide in the database, and isn't in GitHub
 - Keren: "Have you done a reset?", "Using my reset checklist in app as well as what you have now"

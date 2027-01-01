@@ -24,6 +24,7 @@
   return new Date(realUtcMs).toISOString();
 }
 window.BTB_EARLY=function(s,day){
+  if(s.role!=='admin'&&!(s.allowedTabs||[]).includes('reports'))return[]; // no Reports for this login: nothing is asked for, as before
   var to=day(0),from=to.slice(0,8)+'01'; // the page opens on This month
   return ['staff?user_role_id=eq.'+s.id+'&select=is_owner','game_bookings?booking_date=gte.'+from+'&booking_date=lte.'+to+'&order=booking_date.desc,slot_time.asc&select=*,clients(first_name,last_name,email,phone,source,company)','clients?order=created_at.desc','staff?active=eq.true&order=name','vouchers?order=issued_at.desc',
   'quick_sales?sold_at=gte.'+nzLocalToUtcISO(from,'00:00:00')+'&sold_at=lte.'+nzLocalToUtcISO(to,'23:59:59')+'&order=sold_at.desc','settings?key=in.(btb_booking_config,btb_tags)&select=key,value',
@@ -545,7 +546,7 @@ const H = (k) => {
 // v1.0.25: time requests (asked-for times not yet confirmed) are left out too
 function isRealBooking(b){return !['cancelled','enquiry','abandoned','waitlist','requested','group_request','time_request'].includes(b.status)}
 function isNoShow(b){return !!b.no_show||b.status==='no_show'}
-const BUILD_VERSION = '1.3.1'; // What changed in each build: VERSIONS.md (older notes: manuals/page-history.md). Keep notes out of here: every phone downloads them.
+const BUILD_VERSION = '1.3.2'; // What changed in each build: VERSIONS.md (older notes: manuals/page-history.md). Keep notes out of here: every phone downloads them.
 console.log(`%cReports — build v${BUILD_VERSION}`, 'color:#07b4c5;font-weight:bold;font-size:13px');
 
 // ============================================================
