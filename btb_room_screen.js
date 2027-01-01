@@ -1,4 +1,4 @@
-// btb_room_screen.js v1.6.0 (1 Jan 2027, Keren: "diff colour, diff font"): some words of a message can have their own colour or font, by the names in CO and FT | v1.5.0 (1 Jan 2027, Keren: "can i also align highlighted text"): [left], [centre] and [right] line up some lines of a message | v1.4.0 (1 Jan 2027, Keren: "i want little spaces inbetween each paragraph"): para, an empty line shows as half a line, and [small]words[/small] are smaller; plain takes those marks off | v1.3.0 (1 Jan 2027: play, hush, soundOn: the sounds that go with a message, made by the browser, so there are no files to load) | v1.2.0 (1 Jan 2027: leftText, the time left message, which keeps itself right; look.w.a, the area the words sit in, and wide, one message that uses the whole screen instead; pic.z, a picture clue that fills the screen) | v1.1.0 (31 Dec 2026: a small copy of the background, and the choice to leave it off on other devices) | v1.0.0 (30 Dec 2026): draws the players' screen. Used by room_screen.html (the screen itself)
+// btb_room_screen.js v1.7.0 (1 Jan 2027, Keren: "i want to be able to upload a new font"): addFonts, fonts staff uploaded | v1.6.0 (1 Jan 2027, Keren: "diff colour, diff font"): some words of a message can have their own colour or font, by the names in CO and FT | v1.5.0 (1 Jan 2027, Keren: "can i also align highlighted text"): [left], [centre] and [right] line up some lines of a message | v1.4.0 (1 Jan 2027, Keren: "i want little spaces inbetween each paragraph"): para, an empty line shows as half a line, and [small]words[/small] are smaller; plain takes those marks off | v1.3.0 (1 Jan 2027: play, hush, soundOn: the sounds that go with a message, made by the browser, so there are no files to load) | v1.2.0 (1 Jan 2027: leftText, the time left message, which keeps itself right; look.w.a, the area the words sit in, and wide, one message that uses the whole screen instead; pic.z, a picture clue that fills the screen) | v1.1.0 (31 Dec 2026: a small copy of the background, and the choice to leave it off on other devices) | v1.0.0 (30 Dec 2026): draws the players' screen. Used by room_screen.html (the screen itself)
 // and game_guide.html (the small copy the game master sees), so both always look the same.
 window.BTBScreen=(()=>{
 const SB='https://dcksohetvlonijtcbjwe.supabase.co';
@@ -24,10 +24,15 @@ const CO=[['White','#ffffff'],['Yellow','#ffe14d'],['Orange','#ffa94d'],['Teal',
 // [red]these[/red] have a colour (the names in CO), [handwriting]these[/handwriting] a font (the names in FT), and lines between [left], [centre] or [right]
 // and its end mark are lined up that way. A mark holds until it is ended, so marks can overlap
 const MC=Object.fromEntries(CO.map(([n,c])=>[n.toLowerCase(),c])),MF=Object.fromEntries(Object.entries(FT).map(([k,[n]])=>[n.toLowerCase(),k]));
-const MK=new RegExp('\\[(\\/?)('+['small','left','centre','center','right',...Object.keys(MC),...Object.keys(MF)].join('|')+')\\]','gi'),plain=s=>String(s).replace(MK,'');
+const BM=['small','left','centre','center','right'],isMk=n=>BM.includes(n)||Object.hasOwn(MC,n)||Object.hasOwn(MF,n),MR=/\[(\/?)([\p{L}0-9][\p{L}0-9 -]{0,29})\]/giu;
+const marks=s=>[...String(s).matchAll(MR)].filter(m=>isMk(m[2].toLowerCase())),plain=s=>String(s).replace(MR,(m,e,n)=>isMk(n.toLowerCase())?'':m);
+// fonts staff uploaded: {key: [name, link]}. The name works as a mark too. It can be given without its link first, and a link loads the font once
+const FL={},okFn=n=>typeof n==='string'&&/^[\p{L}0-9][\p{L}0-9 -]{0,29}$/u.test(n);
+function addFonts(l){for(const[k,v]of Object.entries(l&&typeof l==='object'?l:{})){if(!/^u[a-z0-9]{6,16}$/.test(k)||!Array.isArray(v)||!okFn(v[0]))continue;const n=v[0].toLowerCase();if(!Object.hasOwn(FT,k)){if(isMk(n))continue;FT[k]=[v[0],`${k},Manrope,sans-serif`];MF[n]=k}
+ if(!FL[k]&&okUrl(v[1])&&!/["\\\s]/.test(v[1])&&window.FontFace){FL[k]=1;const f=new FontFace(k,`url("${v[1]}")`);f.load().then(()=>{document.fonts.add(f);document.querySelectorAll('.tv').forEach(fit)}).catch(()=>{FL[k]=0})}}}
 const para=s=>{let sm=false,al='',co='',fo='',o='',was=null;for(const l of String(s).replace(/\r\n?/g,'\n').split('\n')){const runs=[];let at=0,mk=false,la='';
   const put=t=>{if(!t)return;la=la||al;const r=runs.at(-1),y=(co?`color:${co};`:'')+(fo?`font-family:${esc(FT[fo][1])};`:'');if(r&&r[1]===sm&&r[2]===y)r[0]+=t;else runs.push([t,sm,y])};
-  for(const m of l.matchAll(MK)){put(l.slice(at,m.index));at=m.index+m[0].length;mk=true;const k=m[2].toLowerCase(),on=!m[1];if(k==='small')sm=on;else if(Object.hasOwn(MC,k))co=on?MC[k]:'';else if(Object.hasOwn(MF,k))fo=on?MF[k]:'';else al=on?k[0]:''}put(l.slice(at));
+  for(const m of marks(l)){put(l.slice(at,m.index));at=m.index+m[0].length;mk=true;const k=m[2].toLowerCase(),on=!m[1];if(k==='small')sm=on;else if(Object.hasOwn(MC,k))co=on?MC[k]:'';else if(Object.hasOwn(MF,k))fo=on?MF[k]:'';else al=on?k[0]:''}put(l.slice(at));
   if(!runs.some(r=>r[0].trim())){if(!mk){o+='<span class="gap"></span>';was='b'}continue} // a line with only marks on it isn't a line
   const all=runs.every(r=>r[1]||!r[0].trim()),b=all||la,h=runs.map(r=>{const c=r[1]&&!all?' class="smw"':'',y=r[2]?` style="${r[2]}"`:'';return c||y?`<span${c}${y}>${esc(r[0])}</span>`:esc(r[0])}).join('');
   o+=(was==='t'&&!b?'\n':'')+(b?`<span class="${all?'smw ':''}bl${la?' al '+la:''}">${h}</span>`:h);was=b?'b':'t'}return o};
@@ -73,5 +78,5 @@ function play(k){if(!Object.hasOwn(SN,k))return;soundOn();if(!ac)return;hush();c
  else if(k==='well')[523,659,784,1047].forEach((f,i)=>note(f,i*.13,i>2?.7:.2,'triangle'));
  else if(k==='bell'){note(988,0,1.4);note(1976,0,.7,'sine',.35)}
  else{const o=note(600,0,3.6,'sawtooth',.6);for(let i=0;i<6;i++){o.frequency.linearRampToValueAtTime(1250,t0+i*.6+.3);o.frequency.linearRampToValueAtTime(600,t0+i*.6+.6)}}}
-return {para,plain,MK,MC,MF,SN,play,hush,soundOn,okArea,leftText,FT,SZ,CO,PO,look0,cleanLook,okId,okUrl,paint,fit,esc,f,clock};
+return {para,plain,marks,isMk,addFonts,okFn,MC,MF,SN,play,hush,soundOn,okArea,leftText,FT,SZ,CO,PO,look0,cleanLook,okId,okUrl,paint,fit,esc,f,clock};
 })();
