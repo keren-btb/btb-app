@@ -6,6 +6,11 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Game guide: the players' QR code works in Practise (1 Jan 2027): NOT live until Keren says "Put it live"
+game_guide 1.17.0, room_screen 1.5.0, control_room 42, help.html, both manuals. Database: sql/2027-01-01_practice_phones.sql first (undo file beside it)
+- Keren: "In game guide the qr code doesn't work". It showed "The QR code didn't load. Check the internet and try again". The code is made from the booking, and Practise has none, so it could never work there. Real games weren't affected
+- A practice now gets its own code. The phone sees that practice's screen only, for up to 12 hours or until the practice is closed. It's kept apart from real games
+
 ## Game guide: pop-up words wrap and sit above the mouse (1 Jan 2027): live on Keren's "Yes"
 game_guide 1.16.0, help.html, both manuals. No database change
 - Keren: "on quick messages, the tooltip that appears is one line which is hard when it is long. Could it wrap, and also be above the mouse instead of under?" Every button in the guide that has pop-up words now does this. Right at the top of the window there's no room above, so they go under the button there
