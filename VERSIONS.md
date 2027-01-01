@@ -6,6 +6,14 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Game guide: Sherlock's reset, with photos (1 Jan 2027): live on Keren's "Happy for both to go live"
+game_guide 1.19.0, control_room 45, help.html, both manuals. No change to tables. The photo list (RL) is added to Sherlock's guide in the database, and isn't in GitHub
+- Keren: "Have you done a reset?", "Using my reset checklist in app as well as what you have now"
+- Reset the room after the game, in Sherlock's guide: the room's own reset list from Task Hub, with a photo beside each group of jobs. One list, so there is nothing to keep in step: words, order and jobs switched on or off come from Task Hub each time, and a tick in either place is the same tick
+- Finishing stays in Task Hub, one button away
+- Owners, admins and managers can change the photos, titles and Please check notes
+- Nothing removed. Sherlock's checklists and Task Hub are unchanged. The Cube and Pirate Chest work the same as before
+
 ## Game guide: Sherlock, with two rooms (1 Jan 2027): live on Keren's "Put it live"
 game_guide 1.18.0, control_room 44, help.html, both manuals. No database change. The guide's own file (answers, hints, photos) isn't in GitHub: Keren loads it from a Sherlock booking
 - Keren: "Yes, start the guide"
