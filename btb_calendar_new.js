@@ -1,4 +1,5 @@
-// btb_calendar_new.js v1.2.2 (29 Dec 2026): Cancel booking starts its deposit choice afresh each time (btb_deposits.js).
+// btb_calendar_new.js v1.2.3 (1 Jan 2027, Keren): 'Mark as not set up' reopens the set-up that made the game show as set up.
+// v1.2.2 (29 Dec 2026): Cancel booking starts its deposit choice afresh each time (btb_deposits.js).
 // v1.2.1 (29 Dec 2026): search finds a client by their second email address too.
 // btb_calendar_new.js v1.1.5 (29 Dec 2026, Keren): Rooms today says when a room is really free for another game. A room that
 // needs a reset with a game coming up before there's room for another reads 'Free after 12' (that game's end plus its reset),
@@ -605,7 +606,7 @@ async function sendBack(k,id,why,to){
     await J(await fetch(`${SB_URL}/rest/v1/cl_runs`,{method:'POST',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify({template_id:t.id,template_name:t.name,kind:'reset',owners_only:false,area_id:t.area_id,game_id:id,run_date:nzToday(),auto:false,assigned_staff_id:to||null,created_by:me,note})}));
   }else for(let i=0;i<6;i++){ // the set up is opened again, the way Task Hub's "Edit answers" does it
     flush();const n=flat(TODAY).filter(b=>b.room===id).find(b=>uc(b)),c=n&&uc(n);if(!c||!c.ok)break;
-    const run=(r=>r?.status==='done'?r:null)((setupInfo.runsByBooking||{})[n.id])||((setupInfo.doneByGame||{})[id]||[])[0];if(!run)break;
+    const run=setupDoneFor(n.raw);if(!run)break;
     await J(await fetch(`${SB_URL}/rest/v1/cl_runs?id=eq.${run.id}`,{method:'PATCH',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify({status:'in_progress',completed_by:null,completed_at:null,assigned_staff_id:to||null,note})}));
     await loadResetInfo();
   }

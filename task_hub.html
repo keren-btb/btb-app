@@ -410,7 +410,7 @@ table.ans td{padding:7px 6px;border-top:1px solid var(--border);vertical-align:t
 })();
 </script>
 <script>
-const BUILD_VERSION = '2.31.2'; // What changed in each build: VERSIONS.md (older notes: manuals/page-history.md). Keep notes out of here: every phone downloads them.
+const BUILD_VERSION = '2.32.0'; // What changed in each build: VERSIONS.md (older notes: manuals/page-history.md). Keep notes out of here: every phone downloads them.
 console.log(`%cTask Hub — build v${BUILD_VERSION}`, 'color:#07b4c5;font-weight:bold;font-size:13px');
 
 const SB_URL='https://dcksohetvlonijtcbjwe.supabase.co';
@@ -561,10 +561,10 @@ function lastGameToday(b,list){return !list.some(n=>n.id!==b.id&&n.game_id===b.g
 // 30 minutes after this one ends, and always after its last game of the day. Fixed at 30 minutes.
 const SHUTDOWN_GAP_MIN=30;
 // v2.23.0 (Keren, 29 Dec 2026): a game has started once its timer is started in Control Room or its start time has passed
-// (the 'done' flag isn't used: most games are never marked done). Once the room's next game starts, an unticked reset or that
+// (or it's marked done, v2.32.0; most games never are). Once the room's next game starts, an unticked reset or that
 // game's set-up is taken as done, because the game couldn't start without it, and Task Hub asks who did it and anything to
 // mention. A shut down is never taken as done: it stays open until someone ticks it.
-function gameStarted(b,now){return!!(b.timer_running||b.timer_started_at)||hm(b.slot_time)<=now}
+function gameStarted(b,now){return b.status==='completed'||!!(b.timer_running||b.timer_started_at)||hm(b.slot_time)<=now}
 const PRESUMED='⏩ Taken as done';
 const isPresumed=r=>r&&r.status==='done'&&!r.completed_by&&String(r.note||'').includes(PRESUMED);
 function needsShutdown(b,list){
@@ -596,9 +596,19 @@ async function loadItems(){
   items=ids.length?await api(`cl_items?template_id=in.(${ids.join(',')})&select=*&order=sort_order`):[];
 }
 function itemsOf(tid,includeInactive=false){return items.filter(i=>i.template_id===tid&&(includeInactive||i.active))}
+async function roomSlots(from,to){
+  const l=await api('rpc/staff_booking_slots',{method:'POST',body:JSON.stringify({p_from:from,p_to:to})}).catch(()=>[])||[];
+  return l.filter(b=>['confirmed','completed'].includes(b.status)&&(b.play_location||'in_house')==='in_house');
+}
 async function loadBookingsToday(){
   const d=todayStr();
   bookingsToday=await api(`game_bookings?booking_date=eq.${d}&status=in.(confirmed,completed)&play_location=eq.in_house&select=id,game_id,game_name,slot_time,status,assigned_staff_ids,timer_running,timer_started_at&order=slot_time`).catch(()=>[])||[];
+  // v2.32.0: a casual game master's login only sees their own games, but a room's reset, set-up and shut down depend on everyone's.
+  // The booking times list (no customer details) fills in the rest, the same as the calendar does.
+  if(currentUser&&currentUser.role==='gamemaster_own'){
+    const l=await roomSlots(d,d);
+    bookingsToday=bookingsToday.concat(l.filter(x=>!bookingsToday.some(b=>b.id===x.id))).sort((a,b)=>String(a.slot_time).localeCompare(String(b.slot_time)));
+  }
 }
 function isOpenDay(){
   const oh=openingHours.find(o=>o.day===dowOf(todayStr()));
@@ -607,12 +617,13 @@ function isOpenDay(){
 
 // Creates today's due checklists from each template's "when" setting. Safe to run on every load:
 // the database refuses duplicates, which are simply ignored.
+let lookedBackOn='';
 async function ensureRuns(){
   const today=todayStr(),now=nowMins();
   const active=templates.filter(t=>t.active&&itemsOf(t.id).length);
   if(!active.length)return;
   const ids=active.map(t=>t.id).join(',');
-  const recent=await api(`cl_runs?template_id=in.(${ids})&select=id,template_id,booking_id,run_date,status,auto,note,created_at&order=run_date.desc&limit=2000`);
+  const recent=await api(`cl_runs?template_id=in.(${ids})&select=id,template_id,booking_id,run_date,status,auto,note,created_at,completed_at&order=run_date.desc&limit=2000`);
   const todo=[],staleIds=[],setupStaleIds=[],shutStaleIds=[],presume=new Map(); // v2.23.0: run id -> the game that started without it ticked
   const runBase=(t,extra={})=>({template_id:t.id,template_name:t.name,kind:t.kind,owners_only:t.kind==='owners',area_id:t.area_id,game_id:areas.find(a=>a.id===t.area_id)?.game_id||null,
     run_date:today,auto:true,assigned_staff_id:t.assign_mode==='staff'?t.assign_staff_id:null,assigned_role:t.assign_mode==='role'?t.assign_role:null,created_by:me(),...extra});
@@ -641,7 +652,11 @@ async function ensureRuns(){
       const gb=bookingsToday.filter(b=>b.game_id===gid);
       const isDone=b=>b.status==='completed'||hm(b.slot_time)+gameLen(gid)<=now;
       const next=gb.find(b=>!isDone(b));
-      if(next&&!mine.some(r=>r.booking_id===next.id))todo.push(runBase(t,{booking_id:next.id}));
+      if(next&&!gameStarted(next,now)&&!mine.some(r=>r.booking_id===next.id))todo.push(runBase(t,{booking_id:next.id}));
+      // v2.32.0: a game that started before anyone opened Task Hub never got a set-up job, so nobody was asked who did it.
+      // It's made now, already taken as done.
+      if(String(t.created_at||'')<new Date(`${today}T00:00:00`).toISOString())gb.filter(b=>gameStarted(b,now)&&!mine.some(r=>r.booking_id===b.id))
+        .forEach(b=>todo.push(runBase(t,{booking_id:b.id,status:'done',completed_at:new Date().toISOString(),note:`${PRESUMED}: the ${fmt12(b.slot_time)} game started before it was ticked`})));
       // v2.23.0: a set-up not ticked by the time its game starts is taken as done (was: closed as 'Not done' when the game ended)
       mine.filter(r=>r.booking_id&&(r.status==='todo'||r.status==='in_progress')).forEach(r=>{
         const g=gb.find(b=>b.id===r.booking_id);
@@ -677,6 +692,19 @@ async function ensureRuns(){
           if(r.run_date<today||(g&&hm(g.slot_time)<st)||(!r.booking_id&&String(r.created_at||'')<startedIso))presume.set(r.id,started);
         });
       }
+    }
+  }
+  // v2.32.0: if nobody opened Task Hub after a room's last game, its reset and shut down were never made. Once a day, look at each
+  // room's latest game in the 3 days before today and make the ones it's missing, unless the room has been done since.
+  if(lookedBackOn!==today){
+    lookedBackOn=today;
+    const old=await roomSlots(addToDate(today,-3,'day'),addToDate(today,-1,'day'));
+    for(const t of active.filter(t=>t.trigger==='after_booking')){
+      const gid=areas.find(a=>a.id===t.area_id)?.game_id;
+      const b=gid&&old.filter(x=>x.game_id===gid).sort((x,y)=>(y.booking_date+y.slot_time).localeCompare(x.booking_date+x.slot_time))[0];
+      if(!b||new Date(`${b.booking_date}T${b.slot_time}`)<new Date(t.created_at||0))continue;
+      const over=new Date(new Date(`${b.booking_date}T${b.slot_time}`).getTime()+gameLen(gid)*6e4);
+      if(!recent.some(r=>r.template_id===t.id&&(r.booking_id===b.id||(r.status==='done'&&!String(r.note||'').includes(PRESUMED)&&new Date(r.completed_at)>=over))))todo.push(runBase(t,{booking_id:b.id,run_date:b.booking_date}));
     }
   }
   // v2.23.0: taken as done: marked done with no name, and a note line, so Task Hub asks who did it
@@ -929,9 +957,10 @@ function roomList(){
     }
     // v2.17.1: a set-up goes by how soon its game is, the same as a reset (Keren, 20 Dec 2026); not-urgent resets come after
     if(setup)rank.push([a.id,next?Math.max(0,hm(next.slot_time)-now):150000]);else rank.push([a.id,300000]);
-    if(setup){a._sq={cls:'s-setup',icon:'ti-layout-grid',status:'Set-up needed',lv:runPartly(setup)?'PARTLY SET UP':'SET-UP NEEDED',ring:ringPct,who:onIt(setup),left:runPartly(setup)?.left||'',main:{label:runPartly(setup)?'Carry on':'Set up',cls:'p-teal',js:`openRun('${setup.id}')`},info:[next?`Next game ${fmt12(next.slot_time)}`:nextTxt],
+    const setupFor=setup&&bookingOf(setup)?` for ${fmt12(bookingOf(setup).slot_time)}`:''; // v2.32.0: which game it's for
+    if(setup){a._sq={cls:'s-setup',icon:'ti-layout-grid',status:'Set-up needed'+setupFor,lv:runPartly(setup)?'PARTLY SET UP':'SET-UP NEEDED',ring:ringPct,who:onIt(setup),left:runPartly(setup)?.left||'',main:{label:runPartly(setup)?'Carry on':'Set up',cls:'p-teal',js:`openRun('${setup.id}')`},info:[next?`Next game ${fmt12(next.slot_time)}`:nextTxt],
       btns:`<button class="btn btn-primary" onclick="closeRoomSheet();openRun('${setup.id}')"><i class="ti ti-layout-grid"></i> Set up</button>`};
-      return`<div class="room-card need" data-room="${a.id}"><div class="room-name">${escapeHtml(a.name)}</div><div class="room-status" style="color:var(--amber)">Set-up needed</div><div class="room-sub">${nextTxt}</div>
+      return`<div class="room-card need" data-room="${a.id}"><div class="room-name">${escapeHtml(a.name)}</div><div class="room-status" style="color:var(--amber)">Set-up needed${setupFor}</div><div class="room-sub">${nextTxt}</div>
       <div class="room-btns"><button class="btn btn-primary btn-sm" onclick="openRun('${setup.id}')">Set up</button></div></div>`}
     const btns=resetT?`<div class="room-btns">${lastDone?`<button class="btn btn-secondary btn-sm" onclick="openRecord('${lastDone.id}')">See checklist</button>`:''}<button class="btn btn-secondary btn-sm" style="color:var(--red)" onclick="sendBackRoom('${a.id}')"><i class="ti ti-arrow-back-up"></i> Mark as not reset</button></div>`
       :canEdit?`<div class="room-btns"><button class="btn btn-secondary btn-sm" onclick="createResetChecklist('${a.id}')"><i class="ti ti-plus"></i> Add reset checklist</button></div>`:'';
@@ -1145,7 +1174,18 @@ async function startManualRun(tid){
     const open=await api(`cl_runs?template_id=eq.${t.id}&status=in.(todo,in_progress)&run_date=lte.${todayStr()}&select=*&order=started_at.desc.nullslast,created_at.desc`).catch(()=>[])||[];
     const best=open.find(r=>r.status==='in_progress')||open[0];
     if(best){if(!runs.some(r=>r.id===best.id))runs.push(best);openRun(best.id);return}
-    const rows=await post('cl_runs',{template_id:t.id,template_name:t.name,kind:t.kind,owners_only:t.kind==='owners',area_id:t.area_id,game_id:areas.find(a=>a.id===t.area_id)?.game_id||null,run_date:todayStr(),auto:false,assigned_staff_id:me(),created_by:me()});
+    // v2.32.0: a set-up started by hand belongs to the room's game that's on now, or else its next one. Before, it belonged to no
+    // game, so one ticked late for this game could count for the next. If that game's set-up was taken as done, it asks who did it.
+    let bid=null;
+    if(t.kind==='setup'){
+      await loadBookingsToday();
+      const gid=areas.find(a=>a.id===t.area_id)?.game_id,now=nowMins(),b=bookingsToday.find(x=>x.game_id===gid&&x.status!=='completed'&&hm(x.slot_time)+gameLen(gid)>now);
+      if(b){
+        const has=(await api(`cl_runs?template_id=eq.${t.id}&booking_id=eq.${b.id}&select=*`)||[])[0];
+        if(!has)bid=b.id;else if(isPresumed(has)){openConfirm(has.id);return}
+      }
+    }
+    const rows=await post('cl_runs',{template_id:t.id,template_name:t.name,booking_id:bid,kind:t.kind,owners_only:t.kind==='owners',area_id:t.area_id,game_id:areas.find(a=>a.id===t.area_id)?.game_id||null,run_date:todayStr(),auto:false,assigned_staff_id:me(),created_by:me()});
     runs.push(rows[0]);openRun(rows[0].id);
   }catch(e){alert('Could not start it: '+e.message)}
 }
@@ -1178,6 +1218,7 @@ async function openRun(runId,mode){
     let run=runs.find(r=>r.id===runId);
     if(!run){const rows=await api(`cl_runs?id=eq.${runId}&select=*`);run=rows&&rows[0]}
     if(!run){alert('That checklist could not be found.');return}
+    if(isPresumed(run)){openConfirm(runId);return} // v2.32.0: taken as done, so it asks who did it
     if(run.status==='done'){openRecord(runId);return}
     const template=templates.find(t=>t.id===run.template_id);
     const ans=await api(`cl_answers?run_id=eq.${runId}&select=*`);
@@ -1298,7 +1339,7 @@ function renderRun(){
   // v2.8.1: answering an item redraws the checklist — stay where you were instead of jumping to the top
   const ov=document.getElementById('overlay');
   const keep=ov.classList.contains('show')&&ov.dataset.run===String(r.id)?ov.scrollTop:0;
-  const head=`<div style="font-size:13px;color:var(--muted);margin-bottom:10px">${escapeHtml(areaName(r.area_id))}${b?` · after the ${fmt12(b.slot_time)} game`:''}${cur.mode==='quick'?' · <span class="badge b-green">QUICK RESET</span>':''}${cur.template?.description?`<div style="margin-top:4px;white-space:pre-wrap">${escapeHtml(cur.template.description)}</div>`:''}</div>`;
+  const head=`<div style="font-size:13px;color:var(--muted);margin-bottom:10px">${escapeHtml(areaName(r.area_id))}${b?` · ${r.kind==='setup'?'for':'after'} the <b style="color:var(--text)">${fmt12(b.slot_time)}</b> game`:''}${cur.mode==='quick'?' · <span class="badge b-green">QUICK RESET</span>':''}${cur.template?.description?`<div style="margin-top:4px;white-space:pre-wrap">${escapeHtml(cur.template.description)}</div>`:''}</div>`;
   const quickSwitch=cur.presumed?'':`<div style="margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap">${cur.mode!=='full'?`<span class="btn btn-secondary btn-sm" onclick="openRun('${r.id}','full')">Show full checklist</span>`:''}${cur.mode!=='quick'&&cur.items.some(i=>i.in_quick)?`<span class="btn btn-secondary btn-sm" onclick="openRun('${r.id}','quick')">Switch to quick reset</span>`:''}${cur.mode!=='confirm'&&ROOM_KINDS.includes(r.kind)?`<span class="btn btn-secondary btn-sm" onclick="openRun('${r.id}','confirm')">Skip questions &amp; confirm done</span>`:''}</div>`;
   // v2.23.0: who did it (a shared login such as the front desk can pick the person)
   // v2.25.0 (Keren): Skip questions takes who did it from the login, with a box to write a name if someone else did it.

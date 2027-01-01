@@ -816,13 +816,15 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshTod
 function onTodayView(){return selectedDate===TODAY&&viewMonth===TODAY_M&&viewYear===TODAY_Y}
 document.addEventListener('visibilitychange',async()=>{if(document.hidden||!currentUser||!onTodayView())return;try{await loadResetInfo();renderActiveView()}catch(e){}});
 let _roomTimeSig='';
-function roomTimeSig(){try{return bookings.filter(isTodayBk).map(b=>b.id+(gameOverBk(b)?'1':'0')+(shutdownBtnHtml(b)?'1':'0')).join(',')}catch(e){return''}}
+function roomTimeSig(){try{return bookings.filter(isTodayBk).map(b=>b.id+(gameStartedBk(b)?'1':'0')+(gameOverBk(b)?'1':'0')+(shutdownBtnHtml(b)?'1':'0')).join(',')}catch(e){return''}}
 setInterval(()=>{
   if(document.hidden||!currentUser||!onTodayView())return;
   const sig=roomTimeSig();if(sig===_roomTimeSig)return;
   const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
   const first=!_roomTimeSig;_roomTimeSig=sig;if(!first)renderActiveView();
 },60000);
+// v16.27.0: and every 2 minutes (as Task Hub does), so a room ticked off on another phone or computer shows here too
+setInterval(async()=>{if(document.hidden||!currentUser||!onTodayView())return;try{await loadResetInfo();redrawWhenNotTyping()}catch(e){}},120000);
 let activeTagFilter=null,activeEnqStatus=null,calView='cal';
 let selectedColorIdx=0,walkinOpen=false,enqOpen=false,walkinGMs=[];
 let pkOpen=false,pkGMs=[],pkClientId=null,pkClientOrig=null,pkExtras=[];
@@ -3141,7 +3143,7 @@ async function loadResetInfo(){
   // missed on an earlier day still shows on the room's next game — same rule as Control Room v23
   const back=new Date(TODAY_Y,TODAY_M-1,TODAY-60),back60=ymd(back.getFullYear(),back.getMonth()+1,back.getDate());
   const get=(p)=>fetch(`${SB_URL}/rest/v1/${p}`,{headers:H()}).then(r=>r.json()).catch(e=>{console.error('Room status look-up:',e);return null});
-  const [allTs0,itemTids,as,setupRs,shutRs,shutOpen,resetRs,slots]=await Promise.all([
+  const [allTs0,itemTids,as,setupRs,shutRs,shutOpen,resetRs,slots,live]=await Promise.all([
     get(`cl_templates?kind=in.(setup,shutdown,reset)&active=eq.true&select=id,name,area_id,kind,created_at`),
     // v16.8.0: which checklists have items — a checklist with no items yet (e.g. just made for a room) shows no tags
     get(`cl_items?active=eq.true&select=template_id`),
@@ -3156,7 +3158,12 @@ async function loadResetInfo(){
     get(`cl_runs?kind=eq.reset&or=(run_date.gte.${back60},completed_at.gte.${back60})&run_date=lte.${today}&select=id,booking_id,game_id,status,completed_by,completed_at,mode,note,created_at,run_date&order=run_date.desc`),
     // v16.5.0: from the booking times list so Gamemaster Own logins (who only see their own bookings) still see the room's
     // earlier games; also covers today and the next 60 days so a GM's game knows about someone else's game before it
-    fetch(`${SB_URL}/rest/v1/rpc/staff_booking_slots`,{method:'POST',headers:{...H(),'Content-Type':'application/json'},body:JSON.stringify({p_from:back60,p_to:new Date(Date.now()+60*864e5).toLocaleDateString('en-CA',{timeZone:'Pacific/Auckland'})})}).then(r=>r.json()).catch(e=>{console.error('Room status look-up:',e);return null})]);
+    fetch(`${SB_URL}/rest/v1/rpc/staff_booking_slots`,{method:'POST',headers:{...H(),'Content-Type':'application/json'},body:JSON.stringify({p_from:back60,p_to:new Date(Date.now()+60*864e5).toLocaleDateString('en-CA',{timeZone:'Pacific/Auckland'})})}).then(r=>r.json()).catch(e=>{console.error('Room status look-up:',e);return null}),
+    // v16.27.0: today's timers and finished games, so a game started or ended in Control Room while this page was asleep counts
+    get(`game_bookings?booking_date=eq.${today}&status=in.(confirmed,completed)&select=id,status,timer_running,timer_sec,timer_started_at`)]);
+  if(Array.isArray(live))live.forEach(x=>{const b=bookings.find(y=>y.id===x.id);if(!b)return;
+    if(['confirmed','completed'].includes(b.status))b.status=x.status;
+    b.timerSec=x.timer_sec||0;b.timerRunning=!!x.timer_running;b.timerStartedAt=x.timer_started_at?new Date(x.timer_started_at).getTime():null});
   const withItems=Array.isArray(itemTids)?new Set(itemTids.map(x=>x.template_id)):null;
   const allTs=Array.isArray(allTs0)?(withItems?allTs0.filter(t=>withItems.has(t.id)):allTs0):null;
   const byKind=k=>Array.isArray(allTs)?allTs.filter(t=>t.kind===k):null;
@@ -3165,7 +3172,7 @@ async function loadResetInfo(){
     const ts=byKind('setup'),rs=setupRs;
     if(Array.isArray(ts)&&Array.isArray(as)&&Array.isArray(rs)){
       const tbg={};ts.forEach(t=>{const a=as.find(x=>x.id===t.area_id);if(a&&!tbg[a.game_id])tbg[a.game_id]=t});
-      const rbb={},db={};rs.forEach(r=>{if(r.booking_id&&!rbb[r.booking_id])rbb[r.booking_id]=r;if(r.status==='done'&&r.completed_at&&r.game_id)(db[r.game_id]=db[r.game_id]||[]).push(r)});
+      const rbb={},db={};rs.forEach(r=>{if(r.booking_id&&!rbb[r.booking_id])rbb[r.booking_id]=r;if(r.status==='done'&&r.completed_at&&r.game_id&&!ckPresumed(r))(db[r.game_id]=db[r.game_id]||[]).push(r)});
       setupInfo={templateByGame:tbg,runsByBooking:rbb,doneByGame:db};
     }
   }catch(e){console.error('Set-up status load:',e)}
@@ -3196,7 +3203,7 @@ async function loadResetInfo(){
       .map(g=>{const[y,m,d]=g.booking_date.split('-').map(Number);return{id:g.id,game_id:g.game_id,year:y,month:m,date:d,time:String(g.slot_time||'').slice(0,5),status:g.status,playLocation:'in_house'}});
     // v16.4.99: every finished reset per room (newest first). Task Hub's "one reset makes the room ready" closes the
     // other jobs as skipped, so the calendar must count ANY reset of the room finished after the previous game started.
-    const db={};rs.forEach(r=>{if(r.status==='done'&&r.completed_at&&r.game_id)(db[r.game_id]=db[r.game_id]||[]).push(r)});
+    const db={};rs.forEach(r=>{if(r.status==='done'&&r.completed_at&&r.game_id&&!ckPresumed(r))(db[r.game_id]=db[r.game_id]||[]).push(r)});
     Object.values(db).forEach(a=>a.sort((x,y)=>String(y.completed_at).localeCompare(String(x.completed_at))));
     resetInfo={templateByGame:tbg,runsByBooking:rbb,sentBackByGame:sb,pastGames,doneByGame:db};
   }catch(e){console.error('Reset status load:',e)}
@@ -3276,9 +3283,12 @@ function resetAfterChipHtml(b){
   const tap=sbk?`window.open('task_hub.html?run=${sbk.id}','_blank')`:`openResetFor('${b.id}')`;
   return`<span onclick="${tap}" title="Room not reset since this game finished — tap to open the reset checklist" style="cursor:pointer;font-size:11px;font-weight:800;color:#fff;background:#dc2626;padding:3px 9px;border-radius:99px">Not reset</span>`;
 }
+// v16.27.0: a checklist Task Hub took as done because the next game had started. Its time is when Task Hub noticed, which can be
+// after that game ended, so it never counts as the room being reset or set up again.
+function ckPresumed(r){return String(r&&r.note||'').includes('⏩ Taken as done')}
 // v16.20.0 (Keren, 29 Dec 2026): once today's game has started (its timer is on, or its start time has passed), the reset
 // before it and its set-up are taken as done, because the game couldn't start without them. Task Hub asks who did them.
-function gameStartedBk(b){if(!isTodayBk(b))return false;if(b.timerRunning||b.timerStartedAt)return true;const n=nzNow(),[h,m]=String(b.time||'0:0').split(':').map(Number);return h*60+m<=n.getHours()*60+n.getMinutes()}
+function gameStartedBk(b){if(!isTodayBk(b))return false;if(b.timerRunning||b.timerStartedAt||b.status==='completed')return true;const n=nzNow(),[h,m]=String(b.time||'0:0').split(':').map(Number);return h*60+m<=n.getHours()*60+n.getMinutes()}
 // v16.20.2 (Keren, 29 Dec 2026): who finished a room checklist: a name written in Task Hub ('Someone else did it') first, else the login's name
 function ckWho(r){const m=String(r&&r.note||'').match(/👤 Done by ([^\n(]+)/);return m?m[1].trim():(staff.find(s=>s.id===(r&&r.completed_by))?.name||'')}
 function resetChipHtml(b){
@@ -3296,8 +3306,9 @@ function resetChipHtml(b){
   // v16.4.99: the room also counts as reset if ANY reset of it was finished after the previous game started
   // (e.g. done from Task Hub's room board, which marks this game's own job 'skipped — covered by reset')
   if(!(run&&run.status==='done')){// v16.5.8: a reset ticked while the previous game was still on doesn't count. If that game's own job is still open,
-  // only a reset finished after the job was made counts; with no job yet, at least 30 minutes after the game started
-  const open=run&&(run.status==='todo'||run.status==='in_progress');const pk=open?nzKeyOf(run.created_at):addMinsKey(bkKey(prev),30);const later=((resetInfo.doneByGame||{})[b.game_id]||[]).find(r=>nzKeyOf(r.completed_at)>=pk);if(later)run=later}
+  // only a reset finished after the job was made counts; with no job yet, one finished after the game's end (v16.27.0, was 30 minutes
+  // after its start, so a reset ticked late during a game counted for the next one), or from 30 minutes in if it was marked done early
+  const open=run&&(run.status==='todo'||run.status==='in_progress');const pk=open?nzKeyOf(run.created_at):addMinsKey(bkKey(prev),prev.status==='completed'?30:bkLen(prev));const later=((resetInfo.doneByGame||{})[b.game_id]||[]).find(r=>nzKeyOf(r.completed_at)>=pk);if(later)run=later}
   if(run&&run.status==='done'){
     if(!isTodayBk(b))return''; // v16.4.87: green 'Room ready' only on today's games
     const who=ckWho(run);
@@ -3307,19 +3318,20 @@ function resetChipHtml(b){
   return`<span onclick="openResetFor('${prev.id}')" title="Room not reset since the ${fmt12(prev.time||'00:00')}${(prev.date!==b.date||prev.month!==b.month||prev.year!==b.year)?' ('+new Date(prev.year,prev.month-1,prev.date).toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short'})+')':''} game — tap to open the reset checklist" style="cursor:pointer;font-size:11px;font-weight:800;color:#fff;background:#dc2626;padding:3px 9px;border-radius:99px">Not reset</span>`;
 }
 // v16.5.9: 'Not set up' / '✓ Set up' on the room's next game today (rooms with a set-up checklist in Task Hub).
-// Set up = that game's own set-up job is done, or any set-up of the room finished after the game before it ended.
+// Set up = that game's own set-up job is done, or one started by hand (not for any one game) finished after the game before it ended.
+// v16.27.0 (Keren, 1 Jan 2027): another game's set-up never counts, however late it was ticked. Before, ticking a game's set-up
+// after its booked end, or Task Hub taking it as done then, marked the next game as set up too.
+function setupDoneFor(b){
+  const own=(setupInfo.runsByBooking||{})[b.id];
+  if(own&&own.status==='done'&&!ckPresumed(own))return own;
+  const k=bkKey(b),prev=roomGamesOn(b).filter(x=>x.id!==b.id&&bkKey(x)<k).sort((x,y)=>bkKey(y).localeCompare(bkKey(x)))[0];
+  const fromKey=prev?addMinsKey(bkKey(prev),bkLen(prev)):ymd(TODAY_Y,TODAY_M,TODAY)+' 00:00';
+  return((setupInfo.doneByGame||{})[b.game_id]||[]).find(r=>!r.booking_id&&nzKeyOf(r.completed_at)>=fromKey)||null;
+}
 function setupChipHtml(b){
   const t=(setupInfo.templateByGame||{})[b.game_id];
   if(!t||b.playLocation==='hire'||b.status==='completed'||!isTodayBk(b)||!isNextForRoom(b)||gameStartedBk(b))return''; // v16.20.0: started = set up
-  const own=(setupInfo.runsByBooking||{})[b.id];
-  let done=own&&own.status==='done'?own:null;
-  if(!done){
-    const n=nzNow(),toM=x=>{const[h,m]=String(x||'0:0').split(':').map(Number);return h*60+m};
-    const prevToday=bookings.filter(x=>x.id!==b.id&&x.game_id===b.game_id&&isTodayBk(x)&&x.playLocation!=='hire'&&!x.isEnquiry&&!x.isWaitlist&&!x.isRequest&&!x.isTimeReq&&x.status!=='cancelled'&&bkKey(x)<bkKey(b))
-      .sort((x,y)=>bkKey(y).localeCompare(bkKey(x)))[0];
-    const fromKey=prevToday?addMinsKey(bkKey(prevToday),prevToday.duration||60):ymd(TODAY_Y,TODAY_M,TODAY)+' 00:00';
-    done=((setupInfo.doneByGame||{})[b.game_id]||[]).find(r=>nzKeyOf(r.completed_at)>=fromKey)||null;
-  }
+  const done=setupDoneFor(b);
   if(done){
     const who=ckWho(done);
     const at=done.completed_at?new Date(done.completed_at).toLocaleTimeString('en-NZ',{timeZone:'Pacific/Auckland',hour:'numeric',minute:'2-digit'}):'';
@@ -5505,6 +5517,7 @@ function setupRealtime(){
         const b=bookings.find(x=>x.id===rec.id);
         if(b){
           if(rec.tags)b.tags=JSON.parse(rec.tags||'[]');if(rec.staff_notes)b.notes=JSON.parse(rec.staff_notes||'[]');if(rec.assigned_staff_ids)b.gms=JSON.parse(rec.assigned_staff_ids||'[]');if(rec.gm_parts!==undefined)b.parts=rec.gm_parts;
+          if(['confirmed','completed'].includes(rec.status)&&['confirmed','completed'].includes(b.status))b.status=rec.status; // v16.27.0: marked done in Control Room
           if(rec.timer_sec!==undefined)b.timerSec=rec.timer_sec;b.timerStartedAt=rec.timer_started_at?new Date(rec.timer_started_at).getTime():null;
           if(rec.timer_running!==undefined){const was=b.timerRunning;b.timerRunning=rec.timer_running;if(!was&&b.timerRunning&&b.timerStartedAt){clearInterval(b.timerInterval);b.timerInterval=setInterval(()=>{const rem=b.duration*60-getElapsed(b);const bel=document.getElementById('banner-timer-'+b.id);if(bel){bel.textContent=fmtTimer(rem);bel.className='timer-countdown '+(rem<0?'over':rem<TIMER_WARNING_THRESHOLD_SEC?'warning':'')}},1000)}else if(was&&!b.timerRunning)clearInterval(b.timerInterval)}
           renderTimerBanner();const ae=document.activeElement;if(!ae||(ae.tagName!=='INPUT'&&ae.tagName!=='TEXTAREA'))renderActiveView();
@@ -6113,7 +6126,7 @@ async function saveShiftTimes() {
   } catch(e) { console.error('Error saving shift times:', e); alert('Shift times not saved: ' + e.message); return false; } // v16.6.22: say so if it didn't save
 }
 
-const BUILD_VERSION = '16.26.2'; // What changed in each build: VERSIONS.md (older notes: manuals/page-history.md). Keep notes out of here: every phone downloads them.
+const BUILD_VERSION = '16.27.0'; // What changed in each build: VERSIONS.md (older notes: manuals/page-history.md). Keep notes out of here: every phone downloads them.
 console.log(`%cBtB App — build v${BUILD_VERSION}`, 'color:#07b4c5;font-weight:bold;font-size:13px');
 
   window.addEventListener('DOMContentLoaded',async()=>{
@@ -6267,7 +6280,7 @@ window.BTB_UNSAVED = {
 <script src="btb_gm_parts.js?v=1.0.0"></script>
 <script src="btb_todo_jobs.js?v=1.0.0"></script><!-- v16.23.0: staff to-do jobs at the top of the calendar -->
 <script src="btb_deposits.js?v=1.0.0"></script>
-<script src="btb_calendar_new.js?v=1.2.2"></script><!-- v16.13.0: the new calendar look, switched on per person with the "New look" button. Take this line out to turn it off for everyone -->
+<script src="btb_calendar_new.js?v=1.2.3"></script><!-- v16.13.0: the new calendar look, switched on per person with the "New look" button. Take this line out to turn it off for everyone -->
 <script src="btb_update_check.js?v=1.1.0"></script>
 </body>
 </html>

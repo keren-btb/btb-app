@@ -6,6 +6,15 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Set up, reset and shut down: the right game gets the tick (1 Jan 2027): NOT live until Keren says
+btb_app 16.27.0, btb_calendar_new.js 1.2.3, task_hub 2.32.0, front_desk 1.19.0, control_room 43, help.html, both manuals. No database change
+- Keren: "setup stays marked as not done even when room started (impossible) and then if I set it to setup during the game, it marks the next hand as setup too. Check thoroughly if these work properly, when being ticked off on calendar view or task hub", "Check all three"
+- Not set up now goes when the game starts, also when its timer is started early or the calendar was left open
+- A set-up ticked late, or taken as done late, no longer marks the next game as set up. The same fault made rooms show as reset when they weren't, on the calendar and in Control Room
+- Task Hub's checklist said a set-up was "after" a game. It now says which game it's for, and opening one that was taken as done asks who did it
+- Found on the way: front desk said Room ready before the reset job was made, and Not set up on finished games; a casual game master's Task Hub couldn't see other people's games, so it could make a shut down that wasn't needed; jobs were missed if nobody opened Task Hub
+- Nothing removed
+
 ## Game guide: the players' QR code works in Practise (1 Jan 2027): live on Keren's "Put it live"
 game_guide 1.17.0, room_screen 1.5.0, control_room 42, help.html, both manuals. Database: sql/2027-01-01_practice_phones.sql first (undo file beside it)
 - Keren: "In game guide the qr code doesn't work". It showed "The QR code didn't load. Check the internet and try again". The code is made from the booking, and Practise has none, so it could never work there. Real games weren't affected
