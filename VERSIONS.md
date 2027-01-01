@@ -6,6 +6,15 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Game guide: Sherlock, with two rooms (2 Jan 2027): NOT LIVE, waiting for Keren's yes
+game_guide 1.18.0, control_room 44, help.html, both manuals. No database change. The guide's own file (answers, hints, photos) isn't in GitHub: Keren loads it from a Sherlock booking
+- Keren: "Yes, start the guide"
+- Two big buttons over the photos switch between the first and second room, each saying what can be done there now. The photos and Look inside buttons follow. Marking the step that lets them in moves to the second room by itself
+- A guide file can bring hint slides with it, added only to puzzles that have never had any. Sherlock's has hers from Hints 2026 new
+- Add a photo asks which room it's in, for a game with rooms
+- Found on the way: on the page with all the photos, the boxes on a tall photo were drawn in the wrong place. The boxes themselves were right
+- Nothing removed. The Cube and Pirate Chest look and work the same. Sherlock's set-up, reset and shut down lists are unchanged
+
 ## Set up, reset and shut down: the right game gets the tick (1 Jan 2027): live on Keren's "Put it live"
 btb_app 16.27.0, btb_calendar_new.js 1.2.3, task_hub 2.32.0, front_desk 1.19.0, control_room 43, help.html, both manuals. No database change
 - Keren: "setup stays marked as not done even when room started (impossible) and then if I set it to setup during the game, it marks the next hand as setup too. Check thoroughly if these work properly, when being ticked off on calendar view or task hub", "Check all three"
