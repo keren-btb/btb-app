@@ -1,6 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 
+// v38 (2027-01-02): an admin login that needs its 6-number sign-in code is refused until it has given it (two_step_ok).
 // v37 (2026-12-30): Keren: "Can you make the app able to send photos". 'send_enquiry_template_email' takes photos
 // (up to 8 JPEGs as base64, made smaller on the device). They go as attachments, and are kept in the private
 // 'email-photos' bucket under the message's own id, with their paths on client_interactions.photo_paths. Who may send
@@ -170,8 +171,13 @@ Deno.serve(async (req) => {
       const userClient = createClient(supabaseUrl, anonKey, {
         global: { headers: { Authorization: authHeader } },
       })
+      const codeCheck = userClient.rpc('two_step_ok').then((r) => r) // asked at the same time, so it takes no longer
       const { data: { user: authedUser }, error: authError } = await userClient.auth.getUser()
       if (authError || !authedUser) return json({ error: 'Invalid token' }, 401)
+      // v38: an admin login that hasn't given its sign-in code gets nothing here either (sql/2027-01-02_sign_in_code.sql)
+      const code = await codeCheck
+      if (code.error) return json({ error: 'Could not check this login. Please try again.' }, 503)
+      if (code.data !== true) return json({ error: 'This login needs its 6-number sign-in code. Reload the page and type it.', code: 'btb_sign_in_code' }, 403)
       user = authedUser
     }
 

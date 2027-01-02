@@ -1,5 +1,5 @@
 // shift-offer
-// BUILD VERSION: v1.4.0 — 2026-12-14
+// BUILD VERSION: v1.4.1 — 2027-01-02
 // v1.4.0: a "no" is kept when the shift is offered to someone else or posted as open (the Roster shows it
 //         as 'Said no'); answering the same thing twice doesn't alert the owners again.
 // v1.3.0: shift requests go to the person's personal email; the work email is only used if there isn't one.
@@ -36,7 +36,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 
-const BUILD_VERSION = 'v1.4.0'
+const BUILD_VERSION = 'v1.4.1'
 const FROM = 'Beyond the Box <enquiries@mail.btbescaperooms.co.nz>'
 // Same folder as the other staff pages (see .cpanel.yml: public_html/test/). Change when the app moves.
 const SITE = 'https://www.btbescaperooms.co.nz/app/'
@@ -138,7 +138,12 @@ Deno.serve(async (req) => {
     const authHeader = req.headers.get('Authorization') || ''
     if (authHeader.startsWith('Bearer ') && authHeader.slice(7) !== anonKey) {
       const userClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: authHeader } } })
+      const codeCheck = userClient.rpc('two_step_ok').then((r) => r)
       const { data: { user } } = await userClient.auth.getUser()
+      // an admin login that hasn't given its sign-in code is refused (sql/2027-01-02_sign_in_code.sql)
+      const code = await codeCheck
+      if (user && code.error) return json({ error: 'Could not check this login. Please try again.' }, 503)
+      if (user && code.data !== true) return json({ error: 'This login needs its 6-number sign-in code. Reload the page and type it.', code: 'btb_sign_in_code' }, 403)
       if (user) {
         const { data: st } = await admin.from('staff').select('id, name, is_owner').eq('user_role_id', user.id).maybeSingle()
         const { data: rr } = await admin.from('user_roles').select('role').eq('id', user.id).maybeSingle()

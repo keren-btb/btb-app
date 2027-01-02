@@ -1,4 +1,5 @@
-// btb_nav.js v1.2.1 — 29 Dec 2026 (signing out on any page also clears the front desk's saved bookings, see btb_fd_offline.js)
+// btb_nav.js v1.3.0 — 2 Jan 2027 (More › Sign-in code, for admin logins, once it is in the database; the screen is btb_two_step.js)
+// v1.2.1 — 29 Dec 2026 (signing out on any page also clears the front desk's saved bookings, see btb_fd_offline.js)
 // v1.2.0 — 29 Dec 2026 (on a page with no "?" button, POS for now, More › Help opens at that page's part of the guide)
 // v1.1.0 — 27 Dec 2026 (v1.1.0: signing out also ends the login on the server; Keren: 2A)
 // v1.0.1 — 20 Dec 2026 (More › Help only for owners while btb_help.js has OWNERS_ONLY = true)
@@ -131,7 +132,7 @@ html.btbnav-on.bn-receipt_capture .savebar{bottom:var(--bn)!important;padding-bo
         body: JSON.stringify({ action: 'get_my_role' }) });
       if (r.ok) {
         const j = await r.json();
-        role = j && j.role ? { role: j.role, tabs: parseTabs(j.allowed_tabs) } : null; roleFor = token;
+        role = j && j.role ? { role: j.role, tabs: parseTabs(j.allowed_tabs), code: typeof j.sign_in_code === 'boolean' } : null; roleFor = token;
         try { sessionStorage.setItem('btbnav_role', JSON.stringify({ token, role })); } catch (e) {}
         draw();
       }
@@ -141,6 +142,7 @@ html.btbnav-on.bn-receipt_capture .savebar{bottom:var(--bn)!important;padding-bo
   // Which tabs this login can use. Unknown login (not checked yet): show everything.
   function can(what) {
     if (what === 'help') return window.BTB_HELP_OWNERS_ONLY === false || window.__btbOwner === true;
+    if (what === 'code') return !!(role && role.code && window.btbCodeBox);
     if (!role) return true;
     if (role.role === 'admin') return true;
     const t = role.tabs || [], mgr = role.role === 'manager';
@@ -170,6 +172,7 @@ html.btbnav-on.bn-receipt_capture .savebar{bottom:var(--bn)!important;padding-bo
     ['smart_devices.html', '🔌', 'Plugs & cameras', 'mgr', ['smart_devices.html']],
     ['site_rooms.html', '🌐', 'Website', 'mgr', ['site_rooms.html', 'site_faqs.html', 'site_reviews.html']],
     ['activity_log.html', '📜', 'Activity log', 'admin', ['activity_log.html']],
+    ['#sign-in-code', '🔑', 'Sign-in code', 'code', []],
     ['help.html', '❓', 'Help', 'help', ['help.html']], // owners only while btb_help.js has OWNERS_ONLY = true
   ];
 
@@ -209,13 +212,23 @@ html.btbnav-on.bn-receipt_capture .savebar{bottom:var(--bn)!important;padding-bo
       + `</div><button type="button" class="bm-x">Close</button></div>`;
     sheet.classList.add('open');
   }
+  // v1.3.0: the Sign-in code screen opens over the page you're on
+  function openCode() { window.btbCodeBox().then(b => b.open()).catch(() => alert('Could not open it. Check the internet and try again.')); }
   document.addEventListener('click', e => {
+    if (e.target.closest && e.target.closest('#btbNavMore a[href="#sign-in-code"]')) { e.preventDefault(); sheet.classList.remove('open'); openCode(); return; }
     const a = e.target.closest && e.target.closest('#btbNav [data-bn]'); if (!a) return;
     if (a.dataset.bn === 'more') { e.preventDefault(); openMore(); return; }
     if (a.dataset.bn === 'cal') a.href = calHref(); // the day may have changed since the bar was drawn
     if (a.dataset.bn === active && a.dataset.bn !== 'cal') { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet && sheet.classList.contains('open')) sheet.classList.remove('open'); });
-  function start() { draw(); setInterval(draw, 3000); window.addEventListener('storage', e => { if (e.key === 'btb_staff_session' || e.key === 'btb_cal_day') draw(); }); }
+  // straight to it: a link ending in #sign-in-code, or a set-up the phone interrupted by opening its Passwords app
+  function codeWanted() {
+    if (!session() || !window.btbCodeBox) return;
+    let p = null; try { p = JSON.parse(sessionStorage.getItem('btb_code_setup') || 'null'); } catch (e) {}
+    if (location.hash === '#sign-in-code') { history.replaceState(null, '', location.pathname + location.search); openCode(); }
+    else if (p && p.u === session().id && Date.now() - p.at < 55 * 60000) openCode();
+  }
+  function start() { draw(); codeWanted(); setInterval(draw, 3000); window.addEventListener('storage', e => { if (e.key === 'btb_staff_session' || e.key === 'btb_cal_day') draw(); }); }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();

@@ -1,5 +1,5 @@
 // btb-smart-devices
-// BUILD VERSION: v1.0.0 — 2026-12-14
+// BUILD VERSION: v1.0.1 — 2027-01-02
 // Lets the BtB App see and switch the Grid Connect smart plugs and watch the Grid Connect cameras,
 // instead of using the Grid Connect phone app. Grid Connect devices run on Tuya's platform, so this
 // talks to Tuya's cloud API (Tuya Developer Platform cloud project, "Smart Home" method).
@@ -20,7 +20,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
-const BUILD_VERSION = 'v1.0.0'
+const BUILD_VERSION = 'v1.0.1'
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' }
 const json = (d: unknown, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } })
 
@@ -130,8 +130,13 @@ Deno.serve(async (req) => {
     const authHeader = req.headers.get('Authorization')
     if (!authHeader) return json({ error: 'Unauthorized' }, 401)
     const userClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: authHeader } } })
+    const codeCheck = userClient.rpc('two_step_ok').then((r) => r)
     const { data: { user }, error: authError } = await userClient.auth.getUser()
     if (authError || !user) return json({ error: 'Invalid token' }, 401)
+    // an admin login that hasn't given its sign-in code is refused (sql/2027-01-02_sign_in_code.sql)
+    const code = await codeCheck
+    if (code.error) return json({ error: 'Could not check this login. Please try again.' }, 503)
+    if (code.data !== true) return json({ error: 'This login needs its 6-number sign-in code. Reload the page and type it.', code: 'btb_sign_in_code' }, 403)
 
     // Owners, admins and managers only.
     const admin = createClient(supabaseUrl, serviceKey)

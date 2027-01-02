@@ -1,5 +1,5 @@
 // today-request
-// BUILD VERSION: v1.0.2 — 2026-12-16
+// BUILD VERSION: v1.0.3 — 2027-01-02
 // v1.0.2: the 'can't fit you in today' and 'how about another time' emails are now saved on the customer's
 //   Emails list (client_interactions), with their wording, like every other email the app sends a customer.
 // v1.0.1: the phone notification and the owners' email link open BtB App straight on that request.
@@ -17,7 +17,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 
-const BUILD_VERSION = 'v1.0.2'
+const BUILD_VERSION = 'v1.0.3'
 const FROM = 'Beyond the Box <enquiries@mail.btbescaperooms.co.nz>'
 const APP_URL = 'https://www.btbescaperooms.co.nz/app/btb_app.html'
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' }
@@ -111,8 +111,13 @@ Deno.serve(async (req) => {
     // ---------- reply from BtB App ----------
     if (action === 'reply') {
       const userClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: auth } } })
+      const codeCheck = userClient.rpc('two_step_ok').then((r) => r)
       const { data: { user } } = await userClient.auth.getUser()
       if (!user) return json({ error: 'Please log in again' }, 401)
+      // an admin login that hasn't given its sign-in code is refused (sql/2027-01-02_sign_in_code.sql)
+      const code = await codeCheck
+      if (code.error) return json({ error: 'Could not check this login. Please try again.' }, 503)
+      if (code.data !== true) return json({ error: 'This login needs its 6-number sign-in code. Reload the page and type it.', code: 'btb_sign_in_code' }, 403)
       const { data: role } = await admin.from('user_roles').select('role, name').eq('id', user.id).maybeSingle()
       if (!role || !['admin', 'manager'].includes(role.role)) return json({ error: 'Only owners and managers can answer time requests' }, 403)
       const by = role.name || user.email || 'staff'

@@ -1,5 +1,5 @@
 // weekly-availability-email
-// BUILD VERSION: v1.2.0 — 2026-12-07
+// BUILD VERSION: v1.2.1 — 2027-01-02
 //
 // v1.2.0: RESEND WITH UPDATED INFO from the staff portal (My Week › 'Resend availability email', owners/managers).
 //   A logged-in admin/manager can call with { resend: true, staff_ids?: [...] } any day; it sends the current
@@ -33,7 +33,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
-const BUILD_VERSION = 'v1.2.0'
+const BUILD_VERSION = 'v1.2.1'
 const NZ_TZ = 'Pacific/Auckland'
 const SEND_HOUR = 8
 const PORTAL_URL = 'https://www.btbescaperooms.co.nz/app/staff_portal.html'
@@ -269,8 +269,13 @@ Deno.serve(async (req) => {
       if (!resend || !authHeader) return json({ error: 'Unauthorized' }, 401)
       const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!
       const userClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: authHeader } } })
+      const codeCheck = userClient.rpc('two_step_ok').then((r) => r)
       const { data: { user }, error: uErr } = await userClient.auth.getUser()
       if (uErr || !user) return json({ error: 'Please log in again' }, 401)
+      // an admin login that hasn't given its sign-in code is refused (sql/2027-01-02_sign_in_code.sql)
+      const code = await codeCheck
+      if (code.error) return json({ error: 'Could not check this login. Please try again.' }, 503)
+      if (code.data !== true) return json({ error: 'This login needs its 6-number sign-in code. Reload the page and type it.', code: 'btb_sign_in_code' }, 403)
       const a0 = createClient(supabaseUrl, serviceKey)
       const { data: roleRow } = await a0.from('user_roles').select('role').eq('id', user.id).maybeSingle()
       if (!roleRow || !['admin', 'manager'].includes(roleRow.role)) return json({ error: 'Only owners and managers can resend this email' }, 403)
