@@ -94,7 +94,9 @@ rm -f "$APP/.btb_names"
 
 # ---- /add/: the Add a job page (staff login), with its own icon ----
 put add_job_sw.js manifest_add_job.json add_icon_*.png btb_add_job.js btb_password.js "$ADD/"
-keep "$ADD/" btb_add_job.js btb_password.js
+put btb_role.js "$ADD/"
+if [ -f btb_two_step.js ]; then put btb_two_step.js btb_qr.js "$ADD/"; fi   # the sign-in code box for admins, once that is live
+keep "$ADD/" btb_add_job.js btb_password.js btb_role.js
 put_pages add_job.html "$ADD/"
 rm -f "$ADD/.btb_names"
 
