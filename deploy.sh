@@ -85,17 +85,17 @@ rm -f "$BOOK/.btb_names"         # its own notes, not needed any more
 put *.css *.js *.json *.png *.svg *.otf *.woff2 "$APP/"
 keep "$APP/" *.css *.js
 for f in *.html; do
-  case " $CUSTOMER_PAGES gift_voucher_request.html " in
-    *" $f "*) ;;                 # customer page (or the old voucher forwarder): not in /app/
+  case " $CUSTOMER_PAGES gift_voucher_request.html add_job.html " in
+    *" $f "*) ;;                 # customer page (or the old voucher forwarder), or Add a job (in /add/): not in /app/
     *) put_pages "$f" "$APP/" ;;
   esac
 done
 rm -f "$APP/.btb_names"
 
 # ---- /add/: the Add a job page (staff login), with its own icon ----
-put add/*.js add/*.json add/*.png btb_add_job.js btb_password.js "$ADD/"
+put add_job_sw.js manifest_add_job.json add_icon_*.png btb_add_job.js btb_password.js "$ADD/"
 keep "$ADD/" btb_add_job.js btb_password.js
-put_pages add/add_job.html "$ADD/"
+put_pages add_job.html "$ADD/"
 rm -f "$ADD/.btb_names"
 
 # ---- /app/.htaccess: compression and caching, so the app opens faster (added 19 Dec 2026) ----
@@ -125,6 +125,7 @@ if [ "$TEST_REDIRECTS" = "on" ]; then
 # Old links forward to the new home, with anything after the ? kept. Not in GitHub on purpose.
 RedirectMatch 302 ^/test/?$ /app/btb_app.html
 RedirectMatch 302 ^/test/(booking_widget|booking_widget_demo|booking_widget_classic|waiver|invoice_view|invoice_request|game_wishlist_form|gift_voucher_request)\.html$ /book/$1.html
+RedirectMatch 302 ^/test/add_job\.html$ /add/add_job.html
 RedirectMatch 302 ^/test/([A-Za-z0-9_]+\.html)$ /app/$1
 # Code and notes in /test/ are not for the public (added 20 Dec 2026, full app test #43). Pages above still forward.
 <FilesMatch "\.(ts|md|sh|yml|yaml|zip|kt|kts|py|gradle|properties|jar|bat|sql|txt)$">
