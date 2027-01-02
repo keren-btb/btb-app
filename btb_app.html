@@ -1076,7 +1076,11 @@ function playedBeforeHtml(id){
   return h?`<div style="margin:4px 0;padding:6px 9px;background:#ecfeff;border:1px solid #0e7490;border-radius:8px;font-size:13px;line-height:1.4;color:#111827;overflow-wrap:anywhere">${h}</div>`:'';
 }
 // BOOKINGS
+// v16.29.0: SPEED: in the first and last days of a month the calendar shows two months, so it loads two. The room checklists
+// don't depend on the month, so the second month no longer asks for them all over again.
+let todayMonthBusy=0,roomInfoBusy=null,roomInfoAt=0;
 async function loadBookings(month,year,gamesReady){
+  const isToday=month===TODAY_M&&year===TODAY_Y;if(isToday)todayMonthBusy++;
   try{
     const first=`${year}-${String(month).padStart(2,'0')}-01`;
     const last=`${year}-${String(month).padStart(2,'0')}-${new Date(year,month,0).getDate()}`;
@@ -1144,15 +1148,18 @@ async function loadBookings(month,year,gamesReady){
     });
     console.log(`✓ ${rows.length} bookings for ${month}/${year}`);
     await Promise.all([...sameTime,loadBookingInvoices(month,year,first,last,invFetch)]); // v16.4.69, v16.6.6
-    loadCalendarExtras(rows); // v16.17.0: not waited for
+    loadCalendarExtras(rows,isToday?0:todayMonthBusy?Infinity:60000); // v16.17.0: not waited for. v16.29.0: today's month, when it's loading too, asks for both
     if(Date.now()-badgeAt>20000)refreshClientsBadge(); // v16.6.7, v16.28.0: once, not once for each month that loads
   }catch(e){console.error('Bookings load:',e)}
+  finally{if(isToday)todayMonthBusy--}
 }
 // v16.17.0: the room tags (reset, set up, shut down) and 'Played before' fill in just after the calendar shows, instead of
 // holding it up. If someone is typing, the redraw waits until they have finished.
-async function loadCalendarExtras(rows){
+// fresh: room checklists looked up less than this many ms ago are new enough (0 = always ask)
+async function loadCalendarExtras(rows,fresh=0){
   try{
-    await Promise.all([loadResetInfo(),loadPlayedBefore(rows)]);
+    const room=!fresh?loadResetInfo():roomInfoBusy||(fresh===Infinity||Date.now()-roomInfoAt<fresh?null:loadResetInfo());
+    await Promise.all([room,loadPlayedBefore(rows)]);
     redrawWhenNotTyping();
   }catch(e){console.error('Calendar extras:',e)}
 }
@@ -3139,7 +3146,11 @@ async function cancelMeeting(id){
 }
 
 // ───────── v16.4.69: ROOM RESET STATUS ON TODAY'S BOOKING CARDS (Task Hub checklists) ─────────
-async function loadResetInfo(){
+function loadResetInfo(){
+  const ask=loadRoomInfo().then(()=>{roomInfoAt=Date.now()}).finally(()=>{if(roomInfoBusy===ask)roomInfoBusy=null});
+  return roomInfoBusy=ask;
+}
+async function loadRoomInfo(){
   // v16.7.5: speed — every look-up below starts at the same time (one round to the database instead of five in a row).
   // The room list is fetched once and the set-up, shut-down and reset checklists come back in one call.
   // What each tag shows is unchanged; each part is still handled on its own so a problem in one never stops the others.
