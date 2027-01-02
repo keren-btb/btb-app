@@ -12,6 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#07b4c5">
 <meta name="robots" content="noindex">
+<script src="btb_role.js?v=1.1.0"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{--navy:#1a1035;--teal:#07b4c5;--ink:#111827;--line:#6b7280}
@@ -105,7 +106,7 @@ const lock=(name,fn)=>navigator.locks&&!PRACTICE?navigator.locks.request(name,fn
 
 // ───────────── sign-in: the same login, saved in the same place, as the other staff pages ─────────────
 const session=()=>{const s=keep.json(SES);return s&&s.refreshToken?s:null};
-const net=(path,o={},token)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+const net=(path,o={},token)=>{const c=new AbortController(),t=setTimeout(()=>{if(!$('btbCode'))c.abort()},15000); // not while the sign-in code box is open (btb_role.js, btb_two_step.js)
   return(PRACTICE?practiceNet:fetch)(SB+path,{...o,signal:c.signal,headers:{'Content-Type':'application/json',apikey:ANON,Authorization:'Bearer '+(token||ANON),...(o.headers||{})}}).finally(()=>clearTimeout(t))};
 class SignIn extends Error{}
 // A login that's good for now. Throws SignIn when the person has to sign in again; any other error means no connection.
@@ -134,7 +135,8 @@ async function doLogin(){
     const r=await net('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})}),d=await r.json().catch(()=>({}));
     if(!r.ok){err.textContent=d.error_description||d.msg||'That name or password didn\'t work.';return}
     const get=p=>net('/rest/v1/'+p,p.startsWith('rpc/')?{method:'POST',body:'{}'}:{},d.access_token).then(x=>x.ok?x.json():null).catch(()=>null);
-    const[me,st]=await Promise.all([get('rpc/my_login'),get(`staff?user_role_id=eq.${d.user.id}&active=eq.true&select=id`)]);
+    let[me,st]=await Promise.all([get('rpc/my_login'),get(`staff?user_role_id=eq.${d.user.id}&active=eq.true&select=id`)]);
+    if(me&&!me.role)me=await get('rpc/my_login'); // it was waiting for an admin's sign-in code, which is in now
     keep.set(SES,JSON.stringify({id:d.user.id,staffId:st&&st[0]?st[0].id:d.user.id,email,token:d.access_token,refreshToken:d.refresh_token,expiresAt:Date.now()+(d.expires_in||3600)*1000,name:me&&me.name||email.split('@')[0],role:me&&me.role||'gamemaster_own'}));
     $('loginPass').value='';start();
   }catch(e){err.textContent='No connection. Check the internet and try again.'}
@@ -147,8 +149,9 @@ function signOut(){const s=session();keep.del(SES);keep.del(PEOPLE);people=null;
 let people=null,loading=null; // {login, me, name, isOwner, ok, staff:[{id,name,is_owner}]}
 function loadPeople(){return loading||(loading=(async()=>{
   const s=session();if(!s)throw new SignIn();
-  const[staff,login,mine]=await Promise.all([api('staff?active=eq.true&select=id,name,is_owner&order=name'),api('rpc/my_login',{method:'POST',body:'{}'}).catch(e=>{if(e instanceof SignIn)throw e;return null}),
+  let[staff,login,mine]=await Promise.all([api('staff?active=eq.true&select=id,name,is_owner&order=name'),api('rpc/my_login',{method:'POST',body:'{}'}).catch(e=>{if(e instanceof SignIn)throw e;return null}),
     s.staffId&&s.staffId!==s.id?null:api(`staff?user_role_id=eq.${s.id}&active=eq.true&select=id`)]);
+  if(login&&!login.role)login=await api('rpc/my_login',{method:'POST',body:'{}'}); // as in doLogin
   const me=mine&&mine[0]?mine[0].id:s.staffId||s.id,rec=(staff||[]).find(x=>x.id===me);
   let tabs=login&&login.allowed_tabs;try{tabs=Array.isArray(tabs)?tabs:JSON.parse(tabs||'[]')}catch(e){tabs=[]}
   const was=people&&people.login===s.id?people:null;
