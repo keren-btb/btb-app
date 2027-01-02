@@ -32,6 +32,9 @@ Deno.serve(async (req) => {
       const pw = String(b.password || '')
       if (pw.length < 8) return json({ error: 'Use at least 8 characters.' }, 400)
       if (/welcome|password|12345/i.test(pw)) return json({ error: 'That one is too easy to guess. Choose another.' }, 400)
+      // an admin login's password can only change straight after this (two_step_my_password in the sign-in code file)
+      const may = await userClient.rpc('two_step_my_password')
+      if (may.error || may.data !== true) return json({ error: 'Could not check this login. Please try again.' }, 503)
       const { error } = await admin.auth.admin.updateUserById(user.id, { password: pw, app_metadata: { must_change_password: false } })
       return error ? json({ error: error.message }, 400) : json({ ok: true })
     }

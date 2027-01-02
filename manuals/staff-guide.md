@@ -52,6 +52,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Only remember your own phone or computer. On the shop's shared computer leave it off: it then asks at each sign-in, and once more the next day if you stay signed in.
 - Set it up: More › Sign-in code › Set up my codes. It takes about a minute, and the same codes open past customers too, so you only do this once.
 - On an iPhone: open the app on the iPhone itself, press "Yes, this iPhone", then "Add it to Passwords" and pick the password for btbescaperooms.co.nz. No other app is needed. When a code is asked for, the iPhone may offer it above the keyboard; otherwise open Passwords, then Codes.
+- iPhone owners: BtB's icon on the home screen and Safari each remember separately, so press "Remember this device" in the one you use. The icon is best. Safari forgets a website after about a week of use without opening it, and would then ask for your password and a code again.
 - On an Android phone: press "Open my codes app", or do it on a computer and scan the square with the app you use for your other 2-step logins.
 - Your other phones and computers: sign in on each, open More › Sign-in code and press "Remember this device".
 - Add a second phone or a tablet as well (Add another phone), in case you lose the first one.

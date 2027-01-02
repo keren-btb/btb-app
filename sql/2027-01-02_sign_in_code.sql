@@ -47,8 +47,11 @@ create table if not exists public.two_step_help (                 -- 6 numbers o
   code_hash text not null, until timestamptz not null, tries int not null default 0, used_at timestamptz);
 create index if not exists two_step_help_for on public.two_step_help (for_user, until);
 
+create table if not exists public.two_step_password (             -- this login may change its own password or email, for a minute
+  user_id uuid primary key, until timestamptz not null);
+
 do $$ declare t text; begin
-  foreach t in array array['two_step_settings','two_step_people','two_step_known','two_step_sessions','two_step_tries','two_step_help'] loop
+  foreach t in array array['two_step_settings','two_step_people','two_step_known','two_step_sessions','two_step_tries','two_step_help','two_step_password'] loop
     execute 'alter table public.' || t || ' enable row level security';
     execute 'revoke all on public.' || t || ' from anon, authenticated';
     execute 'grant all on public.' || t || ' to service_role';
@@ -403,6 +406,33 @@ returns json language sql stable security definer set search_path to '' as $$
      and exists (select 1 from auth.users u where u.id = auth.uid() and (u.banned_until is null or u.banned_until < now()))
 $$;
 
+-- ── changing an admin's password or email ───────────────────────────────────────────────────────────────────────────
+-- The sign-in service changes these itself, without going past the guard. So while an admin login needs a code, the change is
+-- refused unless a sign-in that has given its code asked for it in the last minute. The staff-accounts function does that for
+-- the Choose a new password screen. The SQL editor can always change them, which is the way back for a forgotten password.
+create or replace function public.two_step_my_password() returns boolean
+language plpgsql security definer set search_path to '' as $$
+begin
+  if auth.uid() is null or not public.two_step_ok() then return false; end if;
+  if public._two_step_admin(auth.uid()) then
+    insert into public.two_step_password (user_id, until) values (auth.uid(), now() + interval '1 minute')
+      on conflict (user_id) do update set until = excluded.until;
+  end if;
+  return true;
+end $$;
+create or replace function public._two_step_password_check() returns trigger
+language plpgsql security definer set search_path to '' as $$
+begin
+  if session_user = 'postgres' or not public._two_step_required(new.id) then return new; end if;
+  delete from public.two_step_password where user_id = new.id and until > now();
+  if not found then raise exception 'This login needs its 6-number sign-in code first.'; end if;
+  return new;
+end $$;
+drop trigger if exists two_step_password_check on auth.users;
+create trigger two_step_password_check before update of encrypted_password, email on auth.users for each row
+  when (new.encrypted_password is distinct from old.encrypted_password or new.email is distinct from old.email)
+  execute function public._two_step_password_check();
+
 -- ── past customers: new set-ups made from that screen get the same name in the phone app ────────────────────────────
 do $$ declare d text; begin
   d := pg_get_functiondef('public.past_lock_add_device(text)'::regprocedure);
@@ -434,12 +464,12 @@ end $$;
 do $$ declare f text; begin
   foreach f in array array['two_step_ok()','two_step_status()','two_step_known_device(text)','two_step_enter(text,boolean,text)',
     'two_step_add_device(text)','two_step_confirm_device(uuid,text,boolean,text)','two_step_remove_device(uuid)',
-    'two_step_forget(uuid,uuid)','two_step_widgets(uuid,boolean)','two_step_help_code(uuid)','my_login()'] loop
+    'two_step_forget(uuid,uuid)','two_step_widgets(uuid,boolean)','two_step_help_code(uuid)','two_step_my_password()','my_login()'] loop
     execute 'revoke all on function public.' || f || ' from public, anon';
     execute 'grant execute on function public.' || f || ' to authenticated, service_role';
   end loop;
   foreach f in array array['_two_step_admin(uuid)','_two_step_required(uuid)','_two_step_fresh()','_two_step_name(uuid)','_two_step_log(text,uuid)','_two_step_until(int)',
-    '_two_step_pass(text,boolean,text)','two_step_switch(boolean,text)'] loop
+    '_two_step_pass(text,boolean,text)','_two_step_password_check()','two_step_switch(boolean,text)'] loop
     execute 'revoke all on function public.' || f || ' from public, anon, authenticated';
     execute 'grant execute on function public.' || f || ' to service_role';
   end loop;
