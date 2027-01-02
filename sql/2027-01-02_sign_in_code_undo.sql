@@ -24,7 +24,7 @@ notify pgrst, 'reload schema';
 --   public.two_step_enter(text,boolean,text), public.two_step_add_device(text), public.two_step_confirm_device(uuid,text,boolean,text),
 --   public.two_step_remove_device(uuid), public.two_step_forget(uuid,uuid), public.two_step_widgets(uuid,boolean),
 --   public.two_step_help_code(uuid), public.two_step_switch(boolean,text), public._two_step_log(text,uuid),
---   public._two_step_pass(text,boolean,text), public._two_step_fresh(), public._two_step_name(uuid), public.two_step_ok(),
+--   public._two_step_pass(text,boolean,text), public._two_step_fresh(), public._two_step_name(uuid), public._two_step_until(int), public.two_step_ok(),
 --   public._two_step_required(uuid), public._two_step_admin(uuid);
 -- drop table if exists public.two_step_sessions, public.two_step_known, public.two_step_people, public.two_step_settings,
 --   public.two_step_tries, public.two_step_help;

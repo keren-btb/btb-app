@@ -111,9 +111,15 @@ class SettingsActivity : Activity() {
         root.addView(text("Sign in the same way as the BtB app: your first name (or login email) and your password. The widgets then show what your login can see.", 16f, ink))
         val email = field("First name", false)
         val pass = field("Password", true)
+        // only shown when the login needs its 6-number sign-in code
+        val code = field("6 numbers", false).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            visibility = View.GONE
+        }
         val msg = text("", 15f, 0xFF991B1B.toInt(), true).apply { visibility = View.GONE }
         root.addView(email)
         root.addView(pass)
+        root.addView(code)
         root.addView(msg)
         lateinit var go: Button
         go = button("Sign in", true) {
@@ -127,10 +133,15 @@ class SettingsActivity : Activity() {
             go.isEnabled = false
             go.text = "Signing in…"
             scope.launch {
+                val six = code.text.toString().filter { it.isDigit() }
+                var askForCode = false
                 val error = withContext(Dispatchers.IO) {
                     try {
-                        Api.signIn(this@SettingsActivity, e, p)
+                        Api.signIn(this@SettingsActivity, e, p, six)
                         null
+                    } catch (ex: CodeNeeded) {
+                        askForCode = true
+                        ex.message
                     } catch (ex: Exception) {
                         ex.message ?: "Couldn't sign in."
                     }
@@ -144,6 +155,11 @@ class SettingsActivity : Activity() {
                     msg.text = if (error.startsWith("Error") || error.contains("Unable to resolve"))
                         "Couldn't reach BtB. Check the internet and try again." else error
                     msg.visibility = View.VISIBLE
+                    if (askForCode) code.visibility = View.VISIBLE
+                    if (code.visibility == View.VISIBLE) {
+                        code.setText("")
+                        code.requestFocus()
+                    }
                     go.isEnabled = true
                     go.text = "Sign in"
                 }

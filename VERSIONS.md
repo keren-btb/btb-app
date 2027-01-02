@@ -6,6 +6,16 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Sign-in code for admins (2 Jan 2027): NOT LIVE, and switched off until Keren says so
+btb_two_step.js 1.0.0 (new), btb_role.js 1.2.0, btb_nav.js 1.3.0, btb_past_lock.js 1.0.1, activity_log (one label), help.html, both manuals, Android widgets 1.8.0
+Database: sql/2027-01-02_sign_in_code.sql (and its undo). Staff functions: btb-admin v38, staff-accounts 1.0.1, btb-notify 1.0.1, btb-smart-devices 1.0.1, shift-offer 1.4.1, today-request 1.0.3, weekly-availability-email 1.2.1
+- Keren picked Option A: sign in as usual, type 6 numbers from a phone app, and remember that phone or computer for a while. "My sister struggles with having to do extra work to login so want to make it very easy"
+- More > Sign-in code (owners and admins): set up, remember this device, devices that don't ask, lost phone, and help someone sign in
+- An iPhone keeps the code in its own Passwords app, so no extra app
+- One set-up does both signing in and past customers
+- The database itself refuses an admin login with no code. Staff and front desk logins are never asked
+- Nothing removed. Order for going live: database file, staff functions, then pages; then each owner sets up; then the switch
+
 ## Quicker to open, second round (2 Jan 2027): live on Keren's "Happy for both to go live"
 Keren: "see if you can make app faster again overnight". Her rules for it: "Do not remove any features", "Make sure I am still cyber safe"
 btb_role.js 1.1.0, deploy.sh, app.htaccess, book.htaccess, help.html, technical guide. No database change

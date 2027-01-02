@@ -126,7 +126,7 @@
       if (await rpc('two_step_ok') === true) return true; // given on another tab meanwhile
     } catch (e) { /* no internet for a moment: the box says so when it's used */ }
     let st = null; try { st = await rpc('two_step_status'); } catch (e) {}
-    st = st || { days: 90, hours: 12, setup: true, entries: [], helpers: ['another owner'] };
+    st = st || { days: 90, setup: true, entries: [], helpers: ['another owner'] };
     return new Promise((ok) => askBox(st, why, ok));
   }
   function askBox(st, why, ok) {

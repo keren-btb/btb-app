@@ -18,7 +18,6 @@ create table if not exists public.two_step_settings (
   id boolean primary key default true check (id),
   everyone boolean not null default false,
   days int not null default 90 check (days between 1 and 365),     -- how long a remembered phone or computer isn't asked
-  hours int not null default 12 check (hours between 1 and 72),    -- how long a sign-in lasts where it isn't remembered
   changed_at timestamptz not null default now());
 insert into public.two_step_settings (id) values (true) on conflict do nothing;
 
@@ -94,7 +93,7 @@ begin
   if public.two_step_ok() then return; end if;
   -- the few things a sign-in may ask before it has given its code; each one only answers about that login itself
   if coalesce(current_setting('request.path', true), '')
-     ~ '^(/rest/v1)?/rpc/(my_login|two_step_ok|two_step_status|two_step_known_device|two_step_enter)$' then return; end if;
+     ~ '(^|/)rpc/(my_login|two_step_ok|two_step_status|two_step_known_device|two_step_enter)$' then return; end if;
   raise sqlstate 'PT403' using message = 'This login needs its 6-number sign-in code.', hint = 'btb_sign_in_code';
 end $$;
 
@@ -113,13 +112,19 @@ begin
             jsonb_build_object('name', p_what || coalesce(' (' || public._two_step_name(p_for) || ')', '')));
 end $$;
 
+-- When a sign-in's code runs out: always at 4 in the morning NZ time, so the box never comes up in the middle of a game.
+-- 1 = tomorrow morning (a device that isn't remembered), 90 = a remembered one
+create or replace function public._two_step_until(p_days int) returns timestamptz
+language sql stable set search_path to '' as $$
+  select ((now() at time zone 'Pacific/Auckland')::date + p_days + time '04:00') at time zone 'Pacific/Auckland' $$;
+
 -- marks this sign-in as having given its code, and remembers the device when asked to
 create or replace function public._two_step_pass(p_how text, p_remember boolean, p_label text) returns json
 language plpgsql security definer set search_path to '' as $$
-declare uid uuid := auth.uid(); sid uuid := public.past_session_id(); d int; h int; u timestamptz; tok text; kid uuid;
+declare uid uuid := auth.uid(); sid uuid := public.past_session_id(); d int; u timestamptz; tok text; kid uuid;
 begin
   if sid is null then return json_build_object('ok', false, 'msg', 'Please sign out and sign in again, then try once more.'); end if;
-  select days, hours into d, h from public.two_step_settings where id;
+  select days into d from public.two_step_settings where id;
   -- already on a remembered device (a code typed again, say to add a phone): keep that, only note the new code
   select t.known_id, t.until into kid, u from public.two_step_sessions t
     where t.session_id = sid and t.user_id = uid and t.until > now() and t.known_id is not null;
@@ -127,11 +132,11 @@ begin
     if coalesce(p_remember, false) then
       if kid is not null then delete from public.two_step_known where id = kid; end if;   -- remembered afresh, with a new token
       tok := encode(extensions.gen_random_bytes(32), 'hex');
-      u := now() + make_interval(days => d);
+      u := public._two_step_until(d);
       insert into public.two_step_known (user_id, token_hash, label, until)
         values (uid, extensions.digest(tok, 'sha256'), left(coalesce(nullif(btrim(p_label), ''), 'A phone or computer'), 60), u) returning id into kid;
     else
-      u := now() + make_interval(hours => h);
+      u := public._two_step_until(1);
     end if;
   end if;
   insert into public.two_step_sessions (session_id, user_id, until, known_id, code_at, how) values (sid, uid, u, kid, now(), p_how)
@@ -151,8 +156,8 @@ begin
   if uid is null or not public._two_step_admin(uid) then return null; end if;
   own := exists (select 1 from public.staff s where s.user_role_id = uid and s.is_owner);
   req := public._two_step_required(uid); okay := public.two_step_ok();
-  select days, hours into st from public.two_step_settings where id;
-  base := jsonb_build_object('on', req, 'ok', okay, 'days', st.days, 'hours', st.hours,
+  select days into st from public.two_step_settings where id;
+  base := jsonb_build_object('on', req, 'ok', okay, 'days', st.days,
     'setup', exists (select 1 from public.past_lock_devices d where d.user_id = uid and d.confirmed_at is not null),
     'entries', (select coalesce(jsonb_agg(distinct d.entry), '[]') from public.past_lock_devices d where d.user_id = uid and d.confirmed_at is not null),
     -- owners who can read out 6 numbers if the phone is lost
@@ -333,7 +338,7 @@ begin
     return json_build_object('ok', false, 'msg', 'Those widgets were not found.'); end if;
   if coalesce(p_allow, false) then
     select days into d from public.two_step_settings where id;
-    insert into public.two_step_sessions (session_id, user_id, until, how) values (p_session, uid, now() + make_interval(days => d), 'widgets')
+    insert into public.two_step_sessions (session_id, user_id, until, how) values (p_session, uid, public._two_step_until(d), 'widgets')
       on conflict (session_id) do update set user_id = excluded.user_id, until = excluded.until, how = excluded.how, known_id = null;
   else delete from public.two_step_sessions where session_id = p_session and user_id = uid; end if;
   perform public._two_step_log(case when p_allow then 'Let the phone widgets in' else 'Stopped the phone widgets' end);
@@ -433,7 +438,7 @@ do $$ declare f text; begin
     execute 'revoke all on function public.' || f || ' from public, anon';
     execute 'grant execute on function public.' || f || ' to authenticated, service_role';
   end loop;
-  foreach f in array array['_two_step_admin(uuid)','_two_step_required(uuid)','_two_step_fresh()','_two_step_name(uuid)','_two_step_log(text,uuid)',
+  foreach f in array array['_two_step_admin(uuid)','_two_step_required(uuid)','_two_step_fresh()','_two_step_name(uuid)','_two_step_log(text,uuid)','_two_step_until(int)',
     '_two_step_pass(text,boolean,text)','two_step_switch(boolean,text)'] loop
     execute 'revoke all on function public.' || f || ' from public, anon, authenticated';
     execute 'grant execute on function public.' || f || ' to service_role';

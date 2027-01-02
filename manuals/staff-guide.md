@@ -46,6 +46,20 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 ### Phone notifications
 - Allow notifications when asked. You get alerts for help, shifts offered to you, new documents to read, Task Hub jobs handed to you and (owners) customer messages and requests.
 
+### The 6-number sign-in code (owners and admins, Jan 2027)
+- It isn't on until Keren says so. Staff and the front desk login are never asked for a code.
+- Once it's on: sign in with your name and password as usual, then type 6 numbers from your phone. Tick "Remember this iPhone" (or computer) and it doesn't ask there again for 90 days, even if you sign out.
+- Only remember your own phone or computer. On the shop's shared computer leave it off: it then asks at each sign-in, and once more the next day if you stay signed in.
+- Set it up: More › Sign-in code › Set up my codes. It takes about a minute, and the same codes open past customers too, so you only do this once.
+- On an iPhone: open the app on the iPhone itself, press "Yes, this iPhone", then "Add it to Passwords" and pick the password for btbescaperooms.co.nz. No other app is needed. When a code is asked for, the iPhone may offer it above the keyboard; otherwise open Passwords, then Codes.
+- On an Android phone: press "Open my codes app", or do it on a computer and scan the square with the app you use for your other 2-step logins.
+- Your other phones and computers: sign in on each, open More › Sign-in code and press "Remember this device".
+- Add a second phone or a tablet as well (Add another phone), in case you lose the first one.
+- Can't get a code? Ask the other owner to open More › Sign-in code › Help someone sign in, press Get numbers beside your name, and read you the 6 numbers. They work once, for 15 minutes. Owners: make sure it's really them asking before you read them out.
+- Lost a phone or computer: on another one, open More › Sign-in code. Press "Forget all my other devices", and if it made your codes, add a new phone and Remove the lost one. An owner can also press "Forget them" beside someone else's name.
+- 5 wrong codes means a 15 minute wait. If you didn't type them, change your password.
+- The BtB widgets on an Android phone need letting in: More › Sign-in code › BtB widgets › Let in. This lasts 90 days too.
+
 ### The BtB widget on an Android phone (29 Dec 2026)
 - The small BtB app (white icon) puts BtB on your phone's home screen: the next game, what needs you, today's and tomorrow's shifts and bookings, and buttons to open the app's pages.
 - Scroll down past today to see tomorrow. Once today's shifts and games are over, tomorrow moves to the top, and the dark bar shows tomorrow's first game.
@@ -191,11 +205,12 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 ### Past customers and the code lock (from 26 Dec 2026)
 - A past customer is someone with no booking in the last 30 days or coming up, who wasn't added and sent no message in that time, and has no open to-do. Nothing about them is deleted.
 - Once the lock is on, their name, phone, email, messages and old booking notes are hidden. Their old games stay on the calendar and in Reports, with every figure, as "🔒 Past customer".
-- Only Keren and Joolz can open them. Press Unlock at the top of Clients, type the 6 numbers from your authenticator app (the entry is called "BtB past customers"), and they stay open on that device for an hour. "Lock now" closes them sooner.
+- Only Keren and Joolz can open them. Press Unlock at the top of Clients, type the 6 numbers from your authenticator app (the entry is called "BtB app", or "BtB past customers" if you set it up in December), and they stay open on that device for an hour. "Lock now" closes them sooner.
 - They open again by themselves when they book or get in touch. If you're taking the booking, type their exact phone or email: the app finds their record and doesn't make a second client.
 - If you see "This is a past customer, so they are locked", check the phone or email you typed, or ask Keren or Joolz.
 
 ### Setting up your code (Keren and Joolz)
+- This is the same code as the sign-in code (see The 6-number sign-in code). Setting up either one does both.
 - Open Clients and press "Set up my code" at the top. Do it on a computer, so your phone is free to scan the square.
 - In your authenticator app press +, scan the square, then type the 6 numbers it shows. On the same phone, use "Tap here to add it" instead.
 - Then press My devices › Add a device and do the same on a tablet or second phone, in case you lose the first one.
