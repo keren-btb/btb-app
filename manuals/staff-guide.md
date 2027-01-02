@@ -286,7 +286,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Voucher codes only work once paid, and only once.
 
 ### Other POS tiles
-- Waiver, Game Wishlist (QR code for customers, or fill it in on the tablet), Trade Show items.
+- Waiver, Game Wishlist (QR code for customers, or fill it in on the tablet; the app draws the code itself), Trade Show items.
 - Tap the clock for the Sales Snapshot: today, this week, this month or a date range, by category, with or without bookings.
 
 ## Front desk screen (14" touch screen)
