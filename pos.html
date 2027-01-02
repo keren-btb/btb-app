@@ -1219,7 +1219,7 @@ async function callEdgeFunction(action,params={},token=null){
 
 // BUILD VERSION — bump this each time this file is shipped, so you can
 // confirm in the header (and browser console) which copy you're looking at.
-const BUILD_VERSION = '1.14.2'; // What changed in each build: VERSIONS.md (older notes: manuals/page-history.md). Keep notes out of here: every phone downloads them.
+const BUILD_VERSION = '1.14.3'; // What changed in each build: VERSIONS.md (older notes: manuals/page-history.md). Keep notes out of here: every phone downloads them.
 console.log(`%cPOS — build v${BUILD_VERSION}`, 'color:#07b4c5;font-weight:bold;font-size:13px');
 
 // ============================================================
@@ -1694,7 +1694,9 @@ function posBookUrl(page,base){return new URL('../book/'+page,base||window.locat
 function openWishlistPanel(){
   const url=posBookUrl('game_wishlist_form.html');
   const qrImg=document.getElementById('wishlistQrImg');
-  if(qrImg)qrImg.src=`https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(url)}`;
+  // v1.14.3: drawn here on the device (btb_qr.js, as the past customer code set-up does), not by another company's website
+  const draw=()=>{const q=qrcode(0,'M');q.addData(url);q.make();qrImg.src=q.createDataURL(8,16)};
+  if(window.qrcode)draw();else{const s=document.createElement('script');s.src='btb_qr.js?v=1.0.0';s.onload=draw;s.onerror=()=>{qrImg.alt='The QR code could not be drawn. Use the button below to open the form.'};document.head.appendChild(s)}
   document.getElementById('wishlistOverlay').classList.add('open');
 }
 function closeWishlistPanel(){document.getElementById('wishlistOverlay').classList.remove('open')}

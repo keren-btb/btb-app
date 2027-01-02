@@ -6,6 +6,15 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Overnight health check (3 Jan 2027): READY, NOT LIVE. Waiting for Keren's yes
+Keren: "check app again for speed as it seems to be a bit slower", "make an app better, faster, more secure, nicer". Each part below is its own change, so she can say yes to one and not another
+btb_app 16.28.0, btb_calendar_new.js 1.2.4, staff_portal 2.20.1, control_room 47, reports 1.3.3, clients 1.5.50, clients_mobile 1.3.43, pos 1.14.3, smart_devices 1.0.6, waiver 1.0.13, game_wishlist_form 1.1.5, gift_voucher_request 1.1.18, help.html, both manuals. No database change
+- Quicker: the new calendar look had waited for its styles to be fetched a second time since 29 December. Now they're fetched once, early. Its fonts come from our own website. At the start and end of a month, both months are asked for together. Opening asks the database 4 to 5 fewer questions
+- Safer: staff names and payment labels are always shown as plain words. One booking whose saved lists can't be read no longer stops the ones after it from showing. Reports' charts, the camera player and POS's wishlist QR code come from our own website
+- Long lists: Clients, Client Inbox and Reports show everyone once there are more than 1,000
+- Easier to read: teal, orange and grey words on light backgrounds are darker, and white words on teal buttons are now dark. Colours only
+- Nothing removed
+
 ## Quicker to open, second round (2 Jan 2027): live on Keren's "Happy for both to go live"
 Keren: "see if you can make app faster again overnight". Her rules for it: "Do not remove any features", "Make sure I am still cyber safe"
 btb_role.js 1.1.0, deploy.sh, app.htaccess, book.htaccess, help.html, technical guide. No database change

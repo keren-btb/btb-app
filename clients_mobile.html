@@ -10,11 +10,11 @@
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(e){console.error('SW registration failed:',e);});}</script>
 <link rel="stylesheet" href="btb_icons.css?v=1.0.0">
 <!-- What this page always asks the database for when it opens, asked for early by btb_role.js (see BTB_EARLY there). Change an address here as well when you change it in the page. -->
-<script>window.BTB_EARLY=function(s){return ['client_interactions?select=*,clients(id,first_name,last_name,email,email2,phone,status,statuses)&order=created_at.desc',
-  'clients?select=id,first_name,last_name,email,email2,phone,status,statuses,auto_statuses,created_at&order=created_at.desc','settings?key=eq.btb_statuses&select=value','staff?active=eq.true&select=id,name&order=name','staff?user_role_id=eq.'+s.id+'&select=is_owner']};</script>
+<script>window.BTB_EARLY=function(s){return ['client_interactions?select=*,clients(id,first_name,last_name,email,email2,phone,status,statuses)&order=created_at.desc,id',
+  'clients?select=id,first_name,last_name,email,email2,phone,status,statuses,auto_statuses,created_at&order=created_at.desc,id','settings?key=eq.btb_statuses&select=value','staff?active=eq.true&select=id,name&order=name','staff?user_role_id=eq.'+s.id+'&select=is_owner']};</script>
 <script src="btb_icons.js?v=1.0.0"></script><script src="btb_role.js?v=1.1.0"></script>
 <script src="btb_email_check.js?v=1.1.0"></script>
-<link rel="stylesheet" href="btb_app.css?v=16.6.18">
+<link rel="stylesheet" href="btb_app.css?v=16.28.0">
 <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* Inbox-specific additions — everything else reuses btb_app.css */
 /* v1.5.30: several statuses per client, each its own coloured badge */
@@ -40,7 +40,7 @@
 .status-badge.needs-reply{background:#fee2e2;color:#b91c1c}
 .status-badge.awaiting-them{background:#fef3c7;color:#b45309}
 .status-badge.resolved{background:#dcfce7;color:#15803d}
-.thread-back{display:flex;align-items:center;gap:6px;color:#07b4c5;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:12px;background:none;border:none;padding:0}
+.thread-back{display:flex;align-items:center;gap:6px;color:#0e7490;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:12px;background:none;border:none;padding:0}
 .thread-header{margin-bottom:14px}
 .thread-name{font-size:17px;font-weight:700;color:#111827}
 .thread-meta{font-size:12px;color:#4b5563;margin-top:2px}
@@ -110,7 +110,7 @@
 .todo-edit-btn:hover{color:#07b4c5}
 .cp-vouchers .v-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:1px solid #eef0f2;border-radius:8px;margin-bottom:6px;text-decoration:none;color:inherit;background:#fff}
 .cp-vouchers .v-row:hover{border-color:#07b4c5;background:#f0fafb}
-.cp-vouchers .v-code{font-family:monospace;font-size:13px;font-weight:700;color:#07b4c5;background:#e0f7f9;padding:2px 7px;border-radius:6px;letter-spacing:.5px;white-space:nowrap}
+.cp-vouchers .v-code{font-family:monospace;font-size:13px;font-weight:700;color:#0e7490;background:#e0f7f9;padding:2px 7px;border-radius:6px;letter-spacing:.5px;white-space:nowrap}
 .cp-vouchers .v-mid{order:3;flex:1 0 100%;min-width:0;font-size:13px;color:#111827}
 .cp-vouchers .v-sub{font-size:12px;color:#1f2937}
 .cp-vouchers .v-pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
@@ -360,7 +360,7 @@ async function callEdgeFunction(action,params={},token=null){
 // global cross-client To-Dos view here (kept to the desktop hub) and no new
 // client-creation change — this page stays view/reply/log-note only.
 const SOURCE_LABELS_M={online:'Booking',staff:'Staff',walkin:'Walk-in',phone:'Phone',text:'Text',enquiry:'Enquiry',voucher:'Voucher'};
-const BUILD_VERSION = '1.3.42'; // What changed in each build: VERSIONS.md (older notes: manuals/page-history.md). Keep notes out of here: every phone downloads them.
+const BUILD_VERSION = '1.3.43'; // What changed in each build: VERSIONS.md (older notes: manuals/page-history.md). Keep notes out of here: every phone downloads them.
 console.log(`%cClient Inbox — build v${BUILD_VERSION}`, 'color:#07b4c5;font-weight:bold;font-size:13px');
 
 function escapeHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
@@ -505,14 +505,23 @@ function isOverdue(dueDate){
 
 async function loadInteractions(){
   try{
-    const r=await fetch(`${SB_URL}/rest/v1/client_interactions?select=*,clients(id,first_name,last_name,email,email2,phone,status,statuses)&order=created_at.desc`,{headers:H()});
-    rawInteractions=await r.json();
+    const p='client_interactions?select=*,clients(id,first_name,last_name,email,email2,phone,status,statuses)&order=created_at.desc,id',r=await fetch(`${SB_URL}/rest/v1/${p}`,{headers:H()});
+    rawInteractions=await allRows(r,p);
   }catch(e){console.error('Interactions load:',e)}
+}
+// The database hands over at most 1,000 rows at a time: a longer list is fetched in turns (r is the first answer)
+async function allRows(r,path){
+  const rows=await r.json();if(!Array.isArray(rows))return rows;const got=new Set(rows.map(x=>x.id));
+  for(let n=rows.length;n&&n%1000===0;){
+    const x=await fetch(`${SB_URL}/rest/v1/${path}&offset=${n}`,{headers:H()}).catch(()=>null),more=x&&x.ok?await x.json().catch(()=>null):null;
+    if(!Array.isArray(more)){console.error('The rest of the list did not load:',path.split('?')[0],n);break}
+    more.forEach(m=>{if(!got.has(m.id)){got.add(m.id);rows.push(m)}});if(more.length<1000)break;n+=more.length}
+  return rows;
 }
 async function loadClients(){
   try{
-    const r=await fetch(`${SB_URL}/rest/v1/clients?select=id,first_name,last_name,email,email2,phone,status,statuses,auto_statuses,created_at&order=created_at.desc`,{headers:H()});
-    allClients=await r.json();
+    const p='clients?select=id,first_name,last_name,email,email2,phone,status,statuses,auto_statuses,created_at&order=created_at.desc,id',r=await fetch(`${SB_URL}/rest/v1/${p}`,{headers:H()});
+    allClients=await allRows(r,p);
   }catch(e){console.error('Clients load:',e)}
 }
 // v1.3.41: a reply opened before the templates came in gets them now

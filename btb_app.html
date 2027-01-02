@@ -14,8 +14,11 @@
     var U='https://dcksohetvlonijtcbjwe.supabase.co',K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRja3NvaGV0dmxvbmlqdGNiandlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NTQ1NzgsImV4cCI6MjA5NjQzMDU3OH0.M_oDB2e0upZUYZijNmigsmXtcKaAFx8iF-nn5FZUkzk';
     var s=JSON.parse(localStorage.getItem('btb_staff_session')||'null');
     if(!s||!s.token||!s.refreshToken||!s.id)return;
-    // v16.17.1: the new calendar look's styles, fetched early too (keep ?v= the same as VERSION in btb_calendar_new.js)
-    if(localStorage.getItem('btb_look')==='new'){var l=document.createElement('link');l.rel='preload';l.as='style';l.href='btb_calendar_new.css?v=1.2.0';document.head.appendChild(l)}
+    // v16.17.1: the new calendar look's styles, fetched early too. v16.28.0: the look uses this same address (btbLookCss), so the two
+    // can't drift apart. They had since 29 Dec: the styles were fetched twice and the calendar waited for the second copy.
+    // Raise ?v= when btb_calendar_new.css changes. Keep the double quotes: deploy.sh looks for them and puts the kept name in
+    if(localStorage.getItem('btb_look')==='new'){var l=document.createElement('link');l.rel='preload';l.as='style';l.href="btb_calendar_new.css?v=1.2.4";window.btbLookCss=l.getAttribute('href');document.head.appendChild(l);
+      ['big-shoulders','nunito'].forEach(function(n){var p=document.createElement('link');p.rel='preload';p.as='font';p.type='font/woff2';p.crossOrigin='anonymous';p.href='font-'+n+'.woff2';document.head.appendChild(p)})} // and its two fonts
     var tabs=Array.isArray(s.allowedTabs)?s.allowedTabs:null;
     var E=window.btbEarly={token:null,at:0,got:{},renew:null};
     var go=function(t){
@@ -59,7 +62,7 @@
 <link rel="stylesheet" href="btb_icons.css?v=1.0.0">
 <script src="btb_icons.js?v=1.0.0"></script><script src="btb_role.js?v=1.1.0"></script>
 <!-- Bump ?v= whenever btb_app.css changes, or browsers keep showing the old styles -->
-<link rel="stylesheet" href="btb_app.css?v=16.15.0">
+<link rel="stylesheet" href="btb_app.css?v=16.28.0">
 <style>
 /* v16.6.12: front desk login — Quick book shows only the New booking form */
 body.fd-form-only::before{content:'';position:fixed;inset:0;background:#f4f6f8;z-index:940}
@@ -499,9 +502,9 @@ body.fd-form-only #walkinForm{position:fixed;inset:0;z-index:950;margin:0;border
         <div style="display:flex;flex-direction:column;gap:10px">
           <button class="add-btn" onclick="showProdStage('add')"><i class="ti ti-plus"></i> Add product</button>
           <button class="add-btn" style="background:#1d9e75" onclick="exportProductsCSV()"><i class="ti ti-download"></i> Export CSV</button>
-          <button class="add-btn" style="background:#6b7280" onclick="showProdStage('import')"><i class="ti ti-upload"></i> Import CSV</button>
-          <button class="add-btn" style="background:#dc2626" onclick="showProdStage('replace')"><i class="ti ti-replace"></i> Replace entire inventory</button>
-          <button class="add-btn" style="background:#374151" onclick="showProdStage('search')"><i class="ti ti-search"></i> Search products</button>
+          <button class="add-btn" style="background:#4b5563;color:#fff" onclick="showProdStage('import')"><i class="ti ti-upload"></i> Import CSV</button>
+          <button class="add-btn" style="background:#b91c1c;color:#fff" onclick="showProdStage('replace')"><i class="ti ti-replace"></i> Replace entire inventory</button>
+          <button class="add-btn" style="background:#374151;color:#fff" onclick="showProdStage('search')"><i class="ti ti-search"></i> Search products</button>
         </div>
         <div id="prodExportMsg" style="font-size:12px;margin-top:10px;color:#15803d"></div>
       </div>
@@ -572,7 +575,7 @@ body.fd-form-only #walkinForm{position:fixed;inset:0;z-index:950;margin:0;border
         <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:10px">
           <div style="font-size:12px;font-weight:700;color:#374151;margin-bottom:4px">Add a few products</div>
           <p class="hint" style="margin-bottom:8px">Adds every row in the file as a new product. Never touches or deletes what's already there.</p>
-          <label class="add-btn" style="background:#6b7280;cursor:pointer"><i class="ti ti-upload"></i> Import CSV (add only)<input type="file" accept=".csv" id="csvImportInput" style="display:none" onchange="importProductsCSV(this)"></label>
+          <label class="add-btn" style="background:#4b5563;color:#fff;cursor:pointer"><i class="ti ti-upload"></i> Import CSV (add only)<input type="file" accept=".csv" id="csvImportInput" style="display:none" onchange="importProductsCSV(this)"></label>
           <div id="csvMsg" style="font-size:12px;margin-top:8px"></div>
         </div>
       </div>
@@ -583,7 +586,7 @@ body.fd-form-only #walkinForm{position:fixed;inset:0;z-index:950;margin:0;border
         <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px">
           <div style="font-size:12px;font-weight:700;color:#991b1b;margin-bottom:4px"><i class="ti ti-alert-triangle"></i> Replace entire inventory</div>
           <p class="hint" style="margin-bottom:8px">Treats the file as your complete product list. Adds the new products first, then — only if that fully succeeds — deletes every product that existed before this import. Use this when the CSV represents everything you've got, e.g. after editing a full export.</p>
-          <label class="add-btn" style="background:#dc2626;cursor:pointer"><i class="ti ti-replace"></i> Replace entire inventory<input type="file" accept=".csv" id="csvReplaceInput" style="display:none" onchange="replaceProductsCSV(this)"></label>
+          <label class="add-btn" style="background:#b91c1c;color:#fff;cursor:pointer"><i class="ti ti-replace"></i> Replace entire inventory<input type="file" accept=".csv" id="csvReplaceInput" style="display:none" onchange="replaceProductsCSV(this)"></label>
           <div id="csvReplaceMsg" style="font-size:12px;margin-top:8px"></div>
         </div>
       </div>
@@ -717,10 +720,10 @@ async function callEdgeFunction(action,params={},token=null){
 }
 
 const COLORS=[
-  {bg:'#e0f7f9',text:'#07b4c5',border:'#07b4c5',dot:'#07b4c5'},
+  {bg:'#e0f7f9',text:'#0e7490',border:'#07b4c5',dot:'#07b4c5'},
   {bg:'#dcfce7',text:'#15803d',border:'#4ade80',dot:'#1d9e75'},
   {bg:'#fce7f3',text:'#9d174d',border:'#f472b6',dot:'#d4537e'},
-  {bg:'#fef3c7',text:'#d97706',border:'#fbbf24',dot:'#ef9f27'},
+  {bg:'#fef3c7',text:'#92400e',border:'#fbbf24',dot:'#ef9f27'},
   {bg:'#dbeafe',text:'#1d4ed8',border:'#60a5fa',dot:'#378add'},
   {bg:'#fee2e2',text:'#dc2626',border:'#fca5a5',dot:'#e24b4a'},
   {bg:'#f0fdf4',text:'#166534',border:'#86efac',dot:'#639922'},
@@ -831,9 +834,11 @@ let pkOpen=false,pkGMs=[],pkClientId=null,pkClientOrig=null,pkExtras=[];
 let groupRequests=[],pkFromGroupReq=null; // v16.6.6
 // v16.6.7: red number on the Clients tab (and on the installed app's icon) = customer messages still waiting
 // (open to-dos that came in from customers: website forms, email replies, invoice requests…). Checked every 2 minutes.
+let badgeAt=0;
 async function refreshClientsBadge(){
   try{
     if(!currentUser||currentUser.role==='gamemaster_own')return;
+    badgeAt=Date.now();
     const r=await fetch(`${SB_URL}/rest/v1/client_interactions?direction=eq.inbound&to_do=eq.true&to_do_done=eq.false&select=id`,{headers:{...H(),'Prefer':'count=exact','Range':'0-0'}});
     if(!r.ok)return;
     const n=parseInt((r.headers.get('content-range')||'').split('/')[1],10)||0;
@@ -1119,8 +1124,8 @@ async function loadBookings(month,year,gamesReady){
           confirmationSentAt:row.confirmation_email_sent_at||null,
           // v16.6.16: only the tags saved on the booking. The occasion used to add its tag here every time the calendar loaded,
           // so a Birthday tag could never be taken off (it came straight back). The occasion still shows as its own 🎉 line.
-          tags:JSON.parse(row.tags||'[]'),notes:JSON.parse(row.staff_notes||'[]'),
-          gms:JSON.parse(row.assigned_staff_ids||'[]'),parts:row.gm_parts||null, // v16.22.0
+          tags:parseList(row.tags),notes:parseList(row.staff_notes), // v16.28.0: one booking whose lists can't be read no longer stops the month
+          gms:parseList(row.assigned_staff_ids),parts:row.gm_parts||null, // v16.22.0
           status:row.status,
           occasion:row.occasion||'',experience:row.experience||'',played_before:row.played_before,previous_game:row.previous_game||'',
           name_of_special_person:row.name_of_special_person||'',age_of_special_person:row.age_of_special_person||null,
@@ -1140,7 +1145,7 @@ async function loadBookings(month,year,gamesReady){
     console.log(`✓ ${rows.length} bookings for ${month}/${year}`);
     await Promise.all([...sameTime,loadBookingInvoices(month,year,first,last,invFetch)]); // v16.4.69, v16.6.6
     loadCalendarExtras(rows); // v16.17.0: not waited for
-    refreshClientsBadge(); // v16.6.7
+    if(Date.now()-badgeAt>20000)refreshClientsBadge(); // v16.6.7, v16.28.0: once, not once for each month that loads
   }catch(e){console.error('Bookings load:',e)}
 }
 // v16.17.0: the room tags (reset, set up, shut down) and 'Played before' fill in just after the calendar shows, instead of
@@ -2386,7 +2391,7 @@ ${b.isTimeReq?`<div style="margin:2px 0 4px"><span style="font-size:10px;font-we
         ${b.experience&&!pkg?`<div style="font-size:11px;color:#4b5563;display:flex;align-items:center;gap:3px">⭐ ${escapeHtml(b.experience)}</div>`:''}
         ${b.played_before&&!pkg?`<div style="font-size:11px;color:#0e7490;display:flex;align-items:center;gap:3px">👋 ${b.previous_game?'Played: '+escapeHtml(b.previous_game):'Returning'}</div>`:''}
         ${pkg?'':playedBeforeHtml(b.id)}
-        ${gmBoxes?'':`<div class="gm-badge"><i class="ti ti-user"></i> ${gmName}</div>`}
+        ${gmBoxes?'':`<div class="gm-badge"><i class="ti ti-user"></i> ${escapeHtml(gmName)}</div>`}
         ${runGameBtnHtml(b)}
         ${shutdownBtnHtml(b)}
         ${isDone?`<span style="font-size:11px;padding:3px 9px;border-radius:6px;border:1px solid #4ade80;color:#15803d;background:#f0fdf8;display:flex;align-items:center;gap:3px;width:fit-content"><i class="ti ti-check"></i> Done</span>`:''}
@@ -5075,7 +5080,7 @@ async function renderRolesList(){
     if(!rows.length){el.innerHTML='<div class="empty-state">No staff accounts yet.</div>';return}
     el.innerHTML=rows.map(r=>{
       const tabs=parseAllowedTabs(r.allowed_tabs);
-      const roleStyle={admin:'background:#fee2e2;color:#dc2626',manager:'background:#ede9fe;color:#7c3aed',gamemaster:'background:#dcfce7;color:#15803d',gamemaster_own:'background:#e0f7f9;color:#07b4c5'}[r.role]||'background:#f3f4f6;color:#4b5563';
+      const roleStyle={admin:'background:#fee2e2;color:#dc2626',manager:'background:#ede9fe;color:#7c3aed',gamemaster:'background:#dcfce7;color:#15803d',gamemaster_own:'background:#e0f7f9;color:#0e7490'}[r.role]||'background:#f3f4f6;color:#4b5563';
       return`<div class="manage-row" style="flex-direction:column;align-items:flex-start"><div style="display:flex;align-items:center;width:100%;margin-bottom:6px"><div class="person-avatar">${r.name.slice(0,2).toUpperCase()}</div><div style="flex:1;margin-left:8px"><div class="row-label">${r.name}</div><div style="font-size:11px;color:#4b5563">${r.email||''}</div></div><span style="font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600;${roleStyle}">${r.role}</span></div><div class="chip-row">${allTabs.map(t=>`<button class="chip-btn ${tabs.includes(t.id)?'selected':''}" onclick="toggleRoleTab('${r.id}','${t.id}',${tabs.includes(t.id)})">${t.label}</button>`).join('')}</div></div>`;
     }).join('');
   }catch(e){el.innerHTML='<div class="empty-state">Error loading roles.</div>'}
@@ -5367,6 +5372,7 @@ async function loadSignedInData(){
   const gamesFetch=fetch(`${SB_URL}/rest/v1/games?select=*&order=sort_order`,{headers:H()}).catch(()=>null); // null = loadGames tries again itself
   const settingsThenGames=(async()=>{await loadSettings();await loadGames(gamesFetch)})();
   const names=loadStaff(true);
+  try{window.btbNewLook?.early?.(settingsThenGames)}catch(e){console.error('Second month:',e)} // v16.28.0: not waited for
   await Promise.all([loadShiftTimes(),settingsThenGames,names,loadBookings(viewMonth,viewYear,settingsThenGames)]);
   lateIn=false;
   lateLoaded=Promise.all([loadTraining(),loadProducts()]).then(()=>{lateIn=true;renderPersonList();if(pkOpen)renderPkgProducts()});
@@ -5453,13 +5459,16 @@ function showApp(){
   document.getElementById('settingsGroupSetup').style.display=isAdmin?'':'none';
   const canErr=isAdmin||currentUser.role==='manager';
   const gErr=document.getElementById('sqErrors');if(gErr)gErr.style.display=canErr?'':'none';
-  if(canErr)countOpenErrors();
+  // v16.28.0: SPEED: this runs twice as the app opens (at once, then when the login's permissions are checked). The look-ups
+  // for the Settings cards are only asked the second time if the login or its role changed.
+  const cardsFor=currentUser.id+'|'+currentUser.role,askCards=cardsFor!==showApp.cardsFor;showApp.cardsFor=cardsFor;
+  if(canErr&&askCards)countOpenErrors();
   // v16.6.21: Activity log card — owners only (the database only lets owners read the log)
-  (function(){const g=document.getElementById('sqActivity');if(!g)return;g.style.display='none';
+  (function(){const g=document.getElementById('sqActivity');if(!g||!askCards)return;g.style.display='none';
     fetch(`${SB_URL}/rest/v1/staff?user_role_id=eq.${currentUser.id}&select=is_owner`,{headers:{apikey:SB_ANON,Authorization:'Bearer '+currentUser.token}})
-      .then(r=>r.ok?r.json():[]).then(a=>{if(a&&a[0]&&a[0].is_owner)g.style.display=''}).catch(()=>{})})();
+      .then(r=>r.ok?r.json():[]).then(a=>{if(a&&a[0]&&a[0].is_owner)g.style.display=''}).catch(()=>{showApp.cardsFor=null})})(); // didn't load: asked again next time
   const gInv=document.getElementById('sqInvoices');if(gInv)gInv.style.display=canErr?'':'none';
-  if(canErr)countInvoiceTodos();
+  if(canErr&&askCards)countInvoiceTodos();
   const gRec=document.getElementById('sqReceipts');if(gRec)gRec.style.display=canErr?'':'none';
   const gSlc=document.getElementById('sqSlotCheck');if(gSlc)gSlc.style.display=canErr?'':'none'; // v16.4.89
   const gRev=document.getElementById('sqReviews');if(gRev)gRev.style.display=canErr?'':'none'; // v16.4.90
@@ -5516,7 +5525,7 @@ function setupRealtime(){
       if(table==='game_bookings'){
         const b=bookings.find(x=>x.id===rec.id);
         if(b){
-          if(rec.tags)b.tags=JSON.parse(rec.tags||'[]');if(rec.staff_notes)b.notes=JSON.parse(rec.staff_notes||'[]');if(rec.assigned_staff_ids)b.gms=JSON.parse(rec.assigned_staff_ids||'[]');if(rec.gm_parts!==undefined)b.parts=rec.gm_parts;
+          if(rec.tags)b.tags=parseList(rec.tags);if(rec.staff_notes)b.notes=parseList(rec.staff_notes);if(rec.assigned_staff_ids)b.gms=parseList(rec.assigned_staff_ids);if(rec.gm_parts!==undefined)b.parts=rec.gm_parts;
           if(['confirmed','completed'].includes(rec.status)&&['confirmed','completed'].includes(b.status))b.status=rec.status; // v16.27.0: marked done in Control Room
           if(rec.timer_sec!==undefined)b.timerSec=rec.timer_sec;b.timerStartedAt=rec.timer_started_at?new Date(rec.timer_started_at).getTime():null;
           if(rec.timer_running!==undefined){const was=b.timerRunning;b.timerRunning=rec.timer_running;if(!was&&b.timerRunning&&b.timerStartedAt){clearInterval(b.timerInterval);b.timerInterval=setInterval(()=>{const rem=b.duration*60-getElapsed(b);const bel=document.getElementById('banner-timer-'+b.id);if(bel){bel.textContent=fmtTimer(rem);bel.className='timer-countdown '+(rem<0?'over':rem<TIMER_WARNING_THRESHOLD_SEC?'warning':'')}},1000)}else if(was&&!b.timerRunning)clearInterval(b.timerInterval)}
@@ -5599,7 +5608,7 @@ function renderProdList() {
           <div class="row-sub">${escHtml(p.category)}${p.stock_qty!=null?' · Stock: '+p.stock_qty:''}</div>
         </div>
         <div style="text-align:right;flex-shrink:0">
-          <div style="font-size:13px;font-weight:700;color:#07b4c5">$${parseFloat(p.sell_price||0).toFixed(2)}</div>
+          <div style="font-size:13px;font-weight:700;color:#0e7490">$${parseFloat(p.sell_price||0).toFixed(2)}</div>
           ${isBG&&p.purchase_price?`<div style="font-size:10px;color:#4b5563">Cost $${parseFloat(p.purchase_price).toFixed(2)}</div>`:''}
         </div>
         <button class="avail-toggle ${p.active?'on':'off'}" style="margin-left:6px" onclick="event.stopPropagation();toggleProdActive('${p.id}')">${p.active?'On':'Off'}</button>
@@ -6126,7 +6135,7 @@ async function saveShiftTimes() {
   } catch(e) { console.error('Error saving shift times:', e); alert('Shift times not saved: ' + e.message); return false; } // v16.6.22: say so if it didn't save
 }
 
-const BUILD_VERSION = '16.27.0'; // What changed in each build: VERSIONS.md (older notes: manuals/page-history.md). Keep notes out of here: every phone downloads them.
+const BUILD_VERSION = '16.28.0'; // What changed in each build: VERSIONS.md (older notes: manuals/page-history.md). Keep notes out of here: every phone downloads them.
 console.log(`%cBtB App — build v${BUILD_VERSION}`, 'color:#07b4c5;font-weight:bold;font-size:13px');
 
   window.addEventListener('DOMContentLoaded',async()=>{
@@ -6280,7 +6289,7 @@ window.BTB_UNSAVED = {
 <script src="btb_gm_parts.js?v=1.0.0"></script>
 <script src="btb_todo_jobs.js?v=1.0.0"></script><!-- v16.23.0: staff to-do jobs at the top of the calendar -->
 <script src="btb_deposits.js?v=1.0.0"></script>
-<script src="btb_calendar_new.js?v=1.2.3"></script><!-- v16.13.0: the new calendar look, switched on per person with the "New look" button. Take this line out to turn it off for everyone -->
+<script src="btb_calendar_new.js?v=1.2.4"></script><!-- v16.13.0: the new calendar look, switched on per person with the "New look" button. Take this line out to turn it off for everyone -->
 <script src="btb_update_check.js?v=1.1.0"></script>
 </body>
 </html>

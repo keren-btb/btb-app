@@ -1,4 +1,5 @@
-// btb_calendar_new.js v1.2.3 (1 Jan 2027, Keren): 'Mark as not set up' reopens the set-up that made the game show as set up.
+// btb_calendar_new.js v1.2.4 (3 Jan 2027): opens quicker: its styles come from the address btb_app.html asked for early (btbLookCss).
+// v1.2.3 (1 Jan 2027, Keren): 'Mark as not set up' reopens the set-up that made the game show as set up.
 // v1.2.2 (29 Dec 2026): Cancel booking starts its deposit choice afresh each time (btb_deposits.js).
 // v1.2.1 (29 Dec 2026): search finds a client by their second email address too.
 // btb_calendar_new.js v1.1.5 (29 Dec 2026, Keren): Rooms today says when a room is really free for another game. A room that
@@ -26,7 +27,7 @@
 // - My view, the chosen buttons and which new bookings you've seen are kept per login on the device.
 (function(){
 if(window.__btbNew)return;window.__btbNew=true;
-const VERSION='1.2.2',LOOK='btb_look';
+const VERSION='1.2.4',LOOK='btb_look';
 let root=null,host=null,live=false;
 const $=i=>root.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -195,10 +196,12 @@ const count=k=>dayList(k).filter(isReal).length;
 /* ---- months load as you get to them ---- */
 const loaded=new Set(),busyM={};
 const have=k=>loaded.has(k.slice(0,7));
-function ensure(k){
+function ensure(k,wait){ // wait: the games, when they're still on their way
   const m=k.slice(0,7);if(loaded.has(m))return Promise.resolve();if(busyM[m])return busyM[m];const[y,mo]=m.split('-').map(Number);
-  return busyM[m]=loadBookings(mo,y).then(()=>{loaded.add(m)}).catch(e=>console.error('New look, month load:',e)).finally(()=>{delete busyM[m];redraw()});
+  return busyM[m]=loadBookings(mo,y,wait).then(()=>{loaded.add(m)}).catch(e=>console.error('New look, month load:',e)).finally(()=>{delete busyM[m];redraw()});
 }
+// v1.2.4: when the week on screen runs into another month, that month is asked for with the first one, not after it
+function early(wait){if(look()!=='new'||isFrontDeskLogin())return;const k=ymd(viewYear,viewMonth,selectedDate);[mon(k),add(mon(k),6)].forEach(x=>{if(x.slice(0,7)!==k.slice(0,7))ensure(x,wait)})}
 /* closed days: Settings > Closed days, and weekdays with no opening hours unless an owner has free time that day (same rule as the booking page) */
 let FREE=null;
 async function loadFree(){
@@ -715,7 +718,7 @@ function hdr(up){$('top').classList.toggle('up',up);$('scroll').style.setPropert
 function stick(){if(S.mode!=='sched')return;const y=$('scroll').getBoundingClientRect().top+($('top').classList.contains('up')?0:$('top').offsetHeight)+2;let c=null;const H=qa('.dh');for(const h of H)if(h.parentElement.getBoundingClientRect().top<=y)c=h;H.forEach(h=>h.classList.toggle('stuck',h===c))}
 function build(){
   host=document.createElement('div');host.id='ncHost';host.innerHTML='<div slot="past" id="ncPast"></div><div slot="form" id="ncForms"><div id="ncBox"></div></div>';root=host.attachShadow({mode:'open'});
-  root.innerHTML=`<link rel="stylesheet" href="btb_calendar_new.css?v=${VERSION}"><div class="app" id="app"><div class="col" id="col"><div class="scroll" id="scroll">
+  root.innerHTML=`<link rel="stylesheet" href="${window.btbLookCss||'btb_calendar_new.css?v='+VERSION}"><div class="app" id="app"><div class="col" id="col"><div class="scroll" id="scroll">
     <header class="top" id="top"><div class="logo" aria-hidden="true">BtB</div><div class="hi"><b id="hiName"></b><span class="dl" id="hiL"></span><span class="ds" id="hiS"></span></div>
     <button class="srch" id="srchBtn" type="button" data-a="find" aria-label="Search pages, bookings and customers" aria-haspopup="dialog">${ic('find',22)}<span>Search pages, bookings, customers</span></button>
     <button class="round help" type="button" data-a="help" aria-label="Ask for help">${ic('help',28)}</button><button class="round" id="meBtn" type="button" data-a="me" aria-label="Your profile menu"></button></header>
@@ -844,9 +847,13 @@ function giveBack(){
   LENT.forEach(i=>{const e=$f(i);if(!e||!home[i])return;e.removeAttribute('slot');home[i].replaceWith(e);delete home[i]});
   ['bplBar','bduBar'].forEach(i=>{const b=$f(i);if(b)document.querySelector('#mainApp div.header')?.insertAdjacentElement('afterend',b)});$f('ncPast').innerHTML='';
 }
+// v1.2.4: the look's two fonts come from our own website (font-*.woff2), not Google's. One file holds every weight.
+// The -latin-ext files have letters like ā and are only fetched when one is shown
+const FONTS=[['Big Shoulders Display','700','big-shoulders'],['Big Shoulders Display','900','big-shoulders'],['Nunito','600 900','nunito']].map(([f,w,n])=>[['-latin-ext','U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF'],['','U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD']]
+  .map(([x,r])=>`@font-face{font-family:'${f}';font-style:normal;font-weight:${w};font-display:swap;src:url(font-${n}${x}.woff2) format('woff2');unicode-range:${r}}`).join('')).join('');
 function enter(){
   if(live||!currentUser||isFrontDeskLogin())return;
-  if(!document.getElementById('ncFont')){const l=document.createElement('link');l.id='ncFont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Nunito:wght@600;700;800;900&display=swap';document.head.appendChild(l)}
+  if(!document.getElementById('ncFont')){const l=document.createElement('style');l.id='ncFont';l.textContent=FONTS;document.head.appendChild(l)}
   if(!host)build();lend();live=true;document.body.classList.add('nc-on');document.documentElement.classList.add('nc-on');
   flush();const sc=calView==='sched';if(sc){calView='cal'}
   if(S.day===undefined){S=fresh();prefs();loadSeen();loaded.add(`${viewYear}-${String(viewMonth).padStart(2,'0')}`);loadTaskAreas().then(redraw);loadFree()}
@@ -877,5 +884,5 @@ window.showTab=function(id,btn){O.showTab(id,btn);if(id==='calendar'&&look()==='
 /* keep it fresh: the clock and games ending every half minute, new bookings every minute and when you come back to the page */
 let n30=0;setInterval(()=>{if(!live||document.hidden)return;refreshTodayIfChanged();redraw();if(++n30%2===0)poll()},30000);
 document.addEventListener('visibilitychange',()=>{if(live&&!document.hidden){poll();redraw()}});
-window.btbNewLook={on:newLook,off:oldLook,version:VERSION};
+window.btbNewLook={on:newLook,off:oldLook,early,version:VERSION};
 })();
