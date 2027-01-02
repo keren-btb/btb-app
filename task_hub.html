@@ -737,6 +737,12 @@ async function ensureRuns(){ // v2.33.0: says whether it made or changed anythin
         const after=started.find(x=>g?hm(x.slot_time)>hm(g.slot_time):r.run_date<today||new Date(r.created_at)<new Date(`${today}T${x.slot_time}`));
         if(after)presume.set(r.id,after);
       });
+      // v2.34.0: taken as done today for a game that never started (a no-show, moved or cancelled after its time): open again, unless someone
+      // has said who did it. Not in the 10 minutes before a game, as two clocks can differ
+      if(!gb.some(b=>!gameStarted(b,now)&&hm(b.slot_time)-now<=10))mine.filter(r=>isPresumed(r)&&new Date(r.completed_at)>=new Date(`${today}T00:00:00`)).forEach(r=>{
+        const g=r.booking_id&&gb.find(b=>b.id===r.booking_id);
+        if(g?!started.some(x=>hm(x.slot_time)>hm(g.slot_time))&&gameOver(g,now):r.run_date<today&&!started.length)again.push([r,'the game after it was moved or cancelled',true]);
+      });
     }
   }
   // v2.32.0: if nobody opened Task Hub after a room's last game, its reset and shut down were never made. Once a day, look at each
@@ -774,8 +780,8 @@ async function ensureRuns(){ // v2.33.0: says whether it made or changed anythin
     catch(e){console.error('Close old shut-down jobs:',e)}
   }
   const addNote=(r,why)=>(r.note?String(r.note).trim().replace(PRESUMED,'Was taken as done')+'\n':'')+`Needed again: ${why}`;
-  for(const[r,why]of again){
-    try{await patch('cl_runs',`id=eq.${r.id}&status=eq.${r.status}`,{status:'todo',run_date:today,completed_by:null,completed_at:null,note:addNote(r,why)})}
+  for(const[r,why,keepDay]of again){
+    try{await patch('cl_runs',`id=eq.${r.id}&status=eq.${r.status}`,{status:'todo',...(keepDay?{}:{run_date:today}),completed_by:null,completed_at:null,note:addNote(r,why)})}
     catch(e){console.error('Open a job again:',e);btbLogError('openAgain',e)}
   }
   for(const[r,why]of apart){

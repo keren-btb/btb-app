@@ -3270,7 +3270,7 @@ function resetAfterChipHtml(b){
   // v16.28.0: the room's next game has started, so this reset is taken as done here too, even if Task Hub hasn't been opened to say so
   const after=(!own||own.status!=='done'||ckPresumed(own)&&!own.completed_by)&&roomGamesOn(b).filter(x=>bkKey(x)>bkKey(b)&&gameStartedBk(x)).sort((x,y)=>bkKey(x).localeCompare(bkKey(y)))[0];
   if(after)return`<span title="Taken as done: the ${fmt12(after.time||'00:00')} game started before it was ticked" style="font-size:11px;font-weight:700;color:#15803d;background:#dcfce7;padding:3px 9px;border-radius:99px">✓ Reset</span>`;
-  let done=own&&own.status==='done'?own:null;
+  let done=own&&own.status==='done'&&!ckVoid(own)?own:null;
   if(!done){
     // any reset of the room finished after this game ended (e.g. from Task Hub's room board) also counts
     const endKey=addMinsKey(bkKey(b),bkLen(b));
@@ -3289,6 +3289,8 @@ function resetAfterChipHtml(b){
 // v16.27.0: a checklist Task Hub took as done because the next game had started. Its time is when Task Hub noticed, which can be
 // after that game ended, so it never counts as the room being reset or set up again.
 function ckPresumed(r){return String(r&&r.note||'').includes('⏩ Taken as done')}
+// v16.28.0: taken as done, nobody has said who did it, and the game that made it so never started (moved or cancelled): not done after all
+function ckVoid(r){return ckPresumed(r)&&!r.completed_by}
 // v16.20.0 (Keren, 29 Dec 2026): once today's game has started (its timer is on, or its start time has passed), the reset
 // before it and its set-up are taken as done, because the game couldn't start without them. Task Hub asks who did them.
 function gameStartedBk(b){if(!isTodayBk(b))return false;if(b.timerRunning||b.timerStartedAt||b.status==='completed')return true;const n=nzNow(),[h,m]=String(b.time||'0:0').split(':').map(Number);return h*60+m<=n.getHours()*60+n.getMinutes()}
@@ -3305,7 +3307,7 @@ function resetChipHtml(b){
   const prev=previousFinished(b);if(!prev)return'';
   // v16.9.0: the game before always needs a reset before this game, even when it was the last game of its day (was: a
   // shut down instead of a reset for that game, v16.8.0). A shut down not done doesn't hold up the next game.
-  let run=resetInfo.runsByBooking[prev.id];
+  let run=resetInfo.runsByBooking[prev.id];if(run&&run.status==='done'&&ckVoid(run))run=null; // v16.28.0
   // v16.4.99: the room also counts as reset if ANY reset of it was finished after the previous game started
   // (e.g. done from Task Hub's room board, which marks this game's own job 'skipped — covered by reset')
   if(!(run&&run.status==='done')){// v16.5.8: a reset ticked while the previous game was still on doesn't count. If that game's own job is still open,

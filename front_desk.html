@@ -1081,7 +1081,7 @@ function roomTags(b,isNextForRoom,dayList){
     if(open)out.push(afterChip(open));
     // v1.19.0: the game before has finished but its reset job isn't made yet (Task Hub makes it when it's next opened), so the
     // room isn't ready. Pressing it opens Task Hub, which makes the job.
-    else if(prev&&gameState(prev)==='done'&&resetRooms.has(b.game_id)&&!resetsToday.some(r=>r.booking_id===prev.id||(r.game_id===b.game_id&&resetSince(r,prev))))out.push(`<span class="chip red" onclick="event.stopPropagation();openTaskHub()">Not reset</span>`);
+    else if(prev&&gameState(prev)==='done'&&resetRooms.has(b.game_id)&&!resetsToday.some(r=>(r.booking_id===prev.id&&!(/⏩ Taken as done/.test(r.note||'')&&!/\nDone by /.test(r.note)))||(r.game_id===b.game_id&&resetSince(r,prev))))out.push(`<span class="chip red" onclick="event.stopPropagation();openTaskHub()">Not reset</span>`);
     else if(!noSetup)out.push('<span class="chip green">✓ Room ready</span>'); // v1.20.0: not beside Not set up
   }
   return out;
