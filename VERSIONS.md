@@ -6,6 +6,12 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Joined for one pull (3 Jan 2027): READY, NOT LIVE. Waiting for Keren's yes
+The next four entries together, on the branch claude/joined-jan3. Pages changed by more than one of them get a number of their own here
+btb_app 16.29.0, task_hub 2.35.0, control_room 48, help.html (built once from both guides), technical guide. No database change
+- Calendar: when two months are on screen, the room checklists are asked for once, not twice, so the reset and set-up tags come in sooner. What they say is unchanged
+- Nothing removed
+
 ## Overnight health check (3 Jan 2027): READY, NOT LIVE. Waiting for Keren's yes
 Keren: "check app again for speed as it seems to be a bit slower", "make an app better, faster, more secure, nicer". Each part below is its own change, so she can say yes to one and not another
 btb_app 16.28.0, btb_calendar_new.js 1.2.4, staff_portal 2.20.1, control_room 47, reports 1.3.3, clients 1.5.50, clients_mobile 1.3.43, pos 1.14.3, smart_devices 1.0.6, waiver 1.0.13, game_wishlist_form 1.1.5, gift_voucher_request 1.1.18, help.html, both manuals. No database change
