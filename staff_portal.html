@@ -1514,7 +1514,7 @@ const H = (k) => {
 
 // BUILD VERSION — bump this every time this file is shipped, so you can confirm
 // in the header (and browser console) which copy you're actually looking at.
-const BUILD_VERSION = '2.20.0'; // What changed in each build: VERSIONS.md (older notes: manuals/page-history.md). Keep notes out of here: every phone downloads them.
+const BUILD_VERSION = '2.20.1'; // What changed in each build: VERSIONS.md (older notes: manuals/page-history.md). Keep notes out of here: every phone downloads them.
 console.log(`%cStaff Portal — build v${BUILD_VERSION}`, 'color:#07b4c5;font-weight:bold;font-size:13px');
 
 // ============================================================
@@ -4170,7 +4170,7 @@ function renderMyTimesheets() {
     <div class="sheet-meta-grid">
       <div class="meta-box">
         <span class="meta-lbl">Employee Name</span>
-        <span class="meta-val">${myStaffRecord.name}</span>
+        <span class="meta-val">${escapeHtml(myStaffRecord.name)}</span>
       </div>
       <div class="meta-box">
         <span class="meta-lbl">Department / Role</span>
@@ -4714,7 +4714,7 @@ function buildTsCard(ts, isAdmin) {
   return `<div class="timesheet-card" onclick="openTsDetail('${ts.id}',${isAdmin})">
     <div class="timesheet-header">
       <div>
-        <div class="timesheet-date">${isAdmin?staffName+' · ':''}${fmtFriendlyDate(ts.work_date)}</div>
+        <div class="timesheet-date">${isAdmin?escapeHtml(staffName)+' · ':''}${fmtFriendlyDate(ts.work_date)}</div>
       </div>
       <span class="timesheet-status ${statusCls}">${statusLabel}</span>
     </div>
@@ -4841,7 +4841,7 @@ function renderStaffCelebrations() {
     <div class="celebration-title"><i class="ti ti-confetti"></i> Coming up</div>
     ${items.map(i => {
       const when = i.days === 0 ? 'today!' : i.days === 1 ? 'tomorrow' : `on ${fmtFriendlyDate(toDateStr(i.next))}`;
-      return `<div class="celebration-row"><span class="celebration-icon">${i.icon}</span><span>${i.text} — ${when}</span></div>`;
+      return `<div class="celebration-row"><span class="celebration-icon">${i.icon}</span><span>${escapeHtml(i.text)} — ${when}</span></div>`;
     }).join('')}
   </div>`;
 }
@@ -5577,7 +5577,7 @@ function renderClockGrid() {
     }
 
     return `<tr>
-      <td><strong>${s.name}</strong></td>
+      <td><strong>${escapeHtml(s.name)}</strong></td>
       <td><span class="clock-status-pill ${isClockedIn?'in':'out'}">${isClockedIn ? '● In' : '○ Out'}</span></td>
       <td>${inInput}</td>
       <td>${outInput}</td>

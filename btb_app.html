@@ -1124,8 +1124,8 @@ async function loadBookings(month,year,gamesReady){
           confirmationSentAt:row.confirmation_email_sent_at||null,
           // v16.6.16: only the tags saved on the booking. The occasion used to add its tag here every time the calendar loaded,
           // so a Birthday tag could never be taken off (it came straight back). The occasion still shows as its own 🎉 line.
-          tags:JSON.parse(row.tags||'[]'),notes:JSON.parse(row.staff_notes||'[]'),
-          gms:JSON.parse(row.assigned_staff_ids||'[]'),parts:row.gm_parts||null, // v16.22.0
+          tags:parseList(row.tags),notes:parseList(row.staff_notes), // v16.28.0: one booking whose lists can't be read no longer stops the month
+          gms:parseList(row.assigned_staff_ids),parts:row.gm_parts||null, // v16.22.0
           status:row.status,
           occasion:row.occasion||'',experience:row.experience||'',played_before:row.played_before,previous_game:row.previous_game||'',
           name_of_special_person:row.name_of_special_person||'',age_of_special_person:row.age_of_special_person||null,
@@ -2391,7 +2391,7 @@ ${b.isTimeReq?`<div style="margin:2px 0 4px"><span style="font-size:10px;font-we
         ${b.experience&&!pkg?`<div style="font-size:11px;color:#4b5563;display:flex;align-items:center;gap:3px">⭐ ${escapeHtml(b.experience)}</div>`:''}
         ${b.played_before&&!pkg?`<div style="font-size:11px;color:#0e7490;display:flex;align-items:center;gap:3px">👋 ${b.previous_game?'Played: '+escapeHtml(b.previous_game):'Returning'}</div>`:''}
         ${pkg?'':playedBeforeHtml(b.id)}
-        ${gmBoxes?'':`<div class="gm-badge"><i class="ti ti-user"></i> ${gmName}</div>`}
+        ${gmBoxes?'':`<div class="gm-badge"><i class="ti ti-user"></i> ${escapeHtml(gmName)}</div>`}
         ${runGameBtnHtml(b)}
         ${shutdownBtnHtml(b)}
         ${isDone?`<span style="font-size:11px;padding:3px 9px;border-radius:6px;border:1px solid #4ade80;color:#15803d;background:#f0fdf8;display:flex;align-items:center;gap:3px;width:fit-content"><i class="ti ti-check"></i> Done</span>`:''}
@@ -5525,7 +5525,7 @@ function setupRealtime(){
       if(table==='game_bookings'){
         const b=bookings.find(x=>x.id===rec.id);
         if(b){
-          if(rec.tags)b.tags=JSON.parse(rec.tags||'[]');if(rec.staff_notes)b.notes=JSON.parse(rec.staff_notes||'[]');if(rec.assigned_staff_ids)b.gms=JSON.parse(rec.assigned_staff_ids||'[]');if(rec.gm_parts!==undefined)b.parts=rec.gm_parts;
+          if(rec.tags)b.tags=parseList(rec.tags);if(rec.staff_notes)b.notes=parseList(rec.staff_notes);if(rec.assigned_staff_ids)b.gms=parseList(rec.assigned_staff_ids);if(rec.gm_parts!==undefined)b.parts=rec.gm_parts;
           if(['confirmed','completed'].includes(rec.status)&&['confirmed','completed'].includes(b.status))b.status=rec.status; // v16.27.0: marked done in Control Room
           if(rec.timer_sec!==undefined)b.timerSec=rec.timer_sec;b.timerStartedAt=rec.timer_started_at?new Date(rec.timer_started_at).getTime():null;
           if(rec.timer_running!==undefined){const was=b.timerRunning;b.timerRunning=rec.timer_running;if(!was&&b.timerRunning&&b.timerStartedAt){clearInterval(b.timerInterval);b.timerInterval=setInterval(()=>{const rem=b.duration*60-getElapsed(b);const bel=document.getElementById('banner-timer-'+b.id);if(bel){bel.textContent=fmtTimer(rem);bel.className='timer-countdown '+(rem<0?'over':rem<TIMER_WARNING_THRESHOLD_SEC?'warning':'')}},1000)}else if(was&&!b.timerRunning)clearInterval(b.timerInterval)}
