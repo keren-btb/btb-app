@@ -57,6 +57,7 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - Add a second phone or a tablet as well (Add another phone), in case you lose the first one.
 - Can't get a code? Ask the other owner to open More › Sign-in code › Help someone sign in, press Get numbers beside your name, and read you the 6 numbers. They work once, for 15 minutes. Owners: make sure it's really them asking before you read them out.
 - Lost a phone or computer: on another one, open More › Sign-in code. Press "Forget all my other devices", and if it made your codes, add a new phone and Remove the lost one. An owner can also press "Forget them" beside someone else's name.
+- A new admin login, or one with no phone set up, gets in the first time with numbers from Help someone sign in, and is then asked to set up a phone.
 - 5 wrong codes means a 15 minute wait. If you didn't type them, change your password.
 - The BtB widgets on an Android phone need letting in: More › Sign-in code › BtB widgets › Let in. This lasts 90 days too.
 

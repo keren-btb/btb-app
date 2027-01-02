@@ -38,26 +38,26 @@
 
   // ---------- the look ----------
   const css = `.bts{border:0;padding:0;margin:auto;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border-radius:20px;background:#fff;color:#111827;font:17px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left;box-sizing:border-box;overflow:auto;overscroll-behavior:contain}
-.bts::backdrop{background:rgba(17,10,36,.8)}.bts.lock::backdrop{background:#1a1035}
-.bts *{box-sizing:border-box;letter-spacing:normal}.bts .in{padding:20px 18px}
+.bts::backdrop{background:rgba(17,10,36,.8)}.bts.bts-lock::backdrop{background:#1a1035}
+.bts *{box-sizing:border-box;letter-spacing:normal}.bts .bts-in{padding:20px 18px}
 .bts h2{margin:0 0 8px;font-size:24px;line-height:1.2;font-weight:800;color:#1a1035}.bts h3{margin:22px 0 6px;font-size:18px;font-weight:800;color:#1a1035}
 .bts p{margin:0 0 12px;color:#111827;font-size:17px}.bts a{color:#0b5563;font-weight:700}
-.bts .code{display:block;width:100%;height:68px;font:700 34px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:9px;text-align:center;padding:0 6px;border:3px solid #1a1035;border-radius:14px;color:#111827;background:#fff;font-variant-numeric:tabular-nums}
-.bts .code:focus{outline:4px solid #07b4c5;outline-offset:1px}
-.bts .b{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:10px 14px;margin:10px 0 0;border-radius:14px;border:2px solid #1a1035;background:#1a1035;color:#fff;font:800 18px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.bts a.b{color:#fff}.bts .b.lite{background:#fff;color:#111827;border-color:#374151}.bts .b.sm{width:auto;min-height:44px;font-size:16px;margin:0;padding:6px 14px;flex:none}
-.bts .b:disabled{opacity:.55;cursor:default}.bts .b:focus-visible,.bts summary:focus-visible,.bts .tick:focus-within{outline:3px solid #07b4c5;outline-offset:2px}
-.bts .msg{margin:10px 0 0;font-weight:700;color:#a11616}.bts .msg:empty{margin:0}.bts .msg.good{color:#1a1035}
-.bts .tick{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:10px 12px;border:2px solid #374151;border-radius:14px;cursor:pointer;min-height:56px;color:#111827;font-size:17px;line-height:1.3}
-.bts .tick input{width:28px;height:28px;flex:none;margin:0;accent-color:#1a1035}.bts .tick b{display:block}
+.bts .bts-code{display:block;width:100%;height:68px;font:700 34px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:9px;text-align:center;padding:0 6px;border:3px solid #1a1035;border-radius:14px;color:#111827;background:#fff;font-variant-numeric:tabular-nums}
+.bts .bts-code:focus{outline:4px solid #07b4c5;outline-offset:1px}
+.bts .bts-b{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:10px 14px;margin:10px 0 0;border-radius:14px;border:2px solid #1a1035;background:#1a1035;color:#fff;font:800 18px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.bts a.bts-b{color:#fff}.bts .bts-b.bts-lite{background:#fff;color:#111827;border-color:#374151}.bts .bts-b.bts-sm{width:auto;min-height:44px;font-size:16px;margin:0;padding:6px 14px;flex:none}
+.bts .bts-b:disabled{opacity:.55;cursor:default}.bts .bts-b:focus-visible,.bts summary:focus-visible,.bts .bts-tick:focus-within{outline:3px solid #07b4c5;outline-offset:2px}
+.bts .bts-msg{margin:10px 0 0;font-weight:700;color:#a11616}.bts .bts-msg:empty{margin:0}.bts .bts-msg.bts-good{color:#1a1035}
+.bts .bts-tick{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:10px 12px;border:2px solid #374151;border-radius:14px;cursor:pointer;min-height:56px;color:#111827;font-size:17px;line-height:1.3}
+.bts .bts-tick input{background:#fff;width:28px;height:28px;flex:none;margin:0;accent-color:#1a1035}.bts .bts-tick b{display:block}
 .bts details{margin:14px 0 0;border-top:2px solid #d1d5db;padding-top:6px}.bts summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer;color:#111827;list-style-position:inside}
 .bts summary::before{content:'▸';margin-right:8px}.bts details[open]>summary::before{content:'▾'}.bts summary::-webkit-details-marker{display:none}
-.bts .row{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:2px solid #e5e7eb}.bts .row>span{flex:1;min-width:0;overflow-wrap:anywhere}.bts .row small{display:block;font-size:15px;color:#374151}
-.bts .big{font:800 44px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:8px;text-align:center;padding:14px 0 14px 8px;margin:0 0 12px;background:#cdeff3;border-radius:14px;color:#1a1035;font-variant-numeric:tabular-nums}
-.bts .note{background:#cdeff3;border-radius:14px;padding:12px 14px;margin:0 0 14px;color:#111827;font-weight:600}.bts .note.warn{background:#fff3d6;border:2px solid #b45309}
-.bts .qr{display:block;width:230px;height:230px;max-width:100%;margin:6px auto 10px;background:#fff}
-.bts .key{font:700 18px/1.6 ui-monospace,Consolas,monospace;word-break:break-word;background:#f3f4f6;border-radius:10px;padding:10px;text-align:center;-webkit-user-select:all;user-select:all;color:#111827;margin:0 0 12px}
-.bts .st{font-weight:800;margin:16px 0 6px}`;
+.bts .bts-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:2px solid #e5e7eb}.bts .bts-row>span{flex:1;min-width:0;overflow-wrap:anywhere}.bts .bts-row small{display:block;font-size:15px;color:#374151}
+.bts .bts-big{font:800 44px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:8px;text-align:center;padding:14px 0 14px 8px;margin:0 0 12px;background:#cdeff3;border-radius:14px;color:#1a1035;font-variant-numeric:tabular-nums}
+.bts .bts-note{background:#cdeff3;border-radius:14px;padding:12px 14px;margin:0 0 14px;color:#111827;font-weight:600}.bts .bts-note.bts-warn{background:#fff3d6;border:2px solid #b45309}
+.bts .bts-qr{display:block;width:230px;height:230px;max-width:100%;margin:6px auto 10px;background:#fff}
+.bts .bts-key{font:700 18px/1.6 ui-monospace,Consolas,monospace;word-break:break-word;background:#f3f4f6;border-radius:10px;padding:10px;text-align:center;-webkit-user-select:all;user-select:all;color:#111827;margin:0 0 12px}
+.bts .bts-st{font-weight:800;margin:16px 0 6px}`;
 
   // ---------- the pop-up (a <dialog>, so it sits above everything, the "choose a new password" screen too) ----------
   let dlg = null, locked = false, back = null, closed = null;
@@ -69,19 +69,19 @@
       dlg.addEventListener('cancel', (e) => { e.preventDefault(); if (!locked) shut(); });
       (document.body || document.documentElement).appendChild(dlg);
     }
-    locked = !!lock; dlg.classList.toggle('lock', locked);
-    dlg.innerHTML = '<div class="in">' + html + '</div>'; dlg.setAttribute('aria-label', (dlg.querySelector('h2') || {}).textContent || 'Sign-in code');
+    locked = !!lock; dlg.classList.toggle('bts-lock', locked);
+    dlg.innerHTML = '<div class="bts-in">' + html + '</div>'; dlg.setAttribute('aria-label', (dlg.querySelector('h2') || {}).textContent || 'Sign-in code');
     if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else { dlg.setAttribute('open', ''); dlg.style.cssText = 'position:fixed;inset:0;z-index:2147483647'; } }
     dlg.scrollTop = 0; return dlg;
   }
   function shut() { if (!dlg) return; const d = dlg, f = closed; dlg = null; closed = null; locked = false; if (d.open && d.close) d.close(); d.remove(); if (back && back.focus) try { back.focus(); } catch (e) {} back = null; if (f) f(); }
   const $ = (q) => dlg && dlg.querySelector(q), on = (q, f) => { const el = $(q); if (el) el.onclick = f; };
-  const say = (m, good) => { const el = $('.msg'); if (el) { el.textContent = m || ''; el.classList.toggle('good', !!good); } };
-  const btn = (id, t, lite) => '<button type="button" class="b' + (lite ? ' lite' : '') + '" id="' + id + '">' + t + '</button>';
-  const codeBox = '<input class="code" id="btsCode" data-no-unsaved type="text" inputmode="numeric" pattern="[0-9 ]*" maxlength="7" autocomplete="one-time-code" aria-label="6-number code">';
+  const say = (m, good) => { const el = $('.bts-msg'); if (el) { el.textContent = m || ''; el.classList.toggle('bts-good', !!good); } };
+  const btn = (id, t, lite) => '<button type="button" class="bts-b' + (lite ? ' bts-lite' : '') + '" id="' + id + '">' + t + '</button>';
+  const codeBox = '<input class="bts-code" id="btsCode" data-no-unsaved type="text" inputmode="numeric" pattern="[0-9 ]*" maxlength="7" autocomplete="one-time-code" aria-label="6-number code">';
   function tickBox(st) {
     const sh = shared(), pre = HAND && !sh;
-    return '<label class="tick"><input type="checkbox" id="btsKeep" data-no-unsaved' + (pre ? ' checked' : '') + '><span><b>Remember this ' + esc(DEVICE) + ' for ' + esc(st.days) + ' days</b>'
+    return '<label class="bts-tick"><input type="checkbox" id="btsKeep" data-no-unsaved' + (pre ? ' checked' : '') + '><span><b>Remember this ' + esc(DEVICE) + ' for ' + esc(st.days) + ' days</b>'
       + (sh ? 'This looks like the shop\'s shared computer, so leave this off.' : 'Only on your own phone or computer.') + '</span></label>';
   }
   // the code box: sends by itself once 6 numbers are in
@@ -134,9 +134,9 @@
     const who = list(st.helpers.length ? st.helpers : ['another owner']);
     const help = 'Ask ' + esc(who) + ' to open <b>More</b>, then <b>Sign-in code</b>, then <b>Help someone sign in</b>, and read you the 6 numbers it shows. Type them in this box.';
     show('<h2>Type your 6 numbers</h2>'
-      + (why === 'run_out' ? '<p class="note">It\'s been ' + esc(st.days) + ' days on this ' + esc(DEVICE) + ', so it\'s asking once more.</p>' : '')
+      + (why === 'run_out' ? '<p class="bts-note">It\'s been ' + esc(st.days) + ' days on this ' + esc(DEVICE) + ', so it\'s asking once more.</p>' : '')
       + '<p>' + (st.setup ? where(st) : 'Your login has no phone set up for codes yet. ' + help) + '</p>'
-      + tickBox(st) + codeBox + '<div class="msg" role="alert"></div>' + btn('btsGo', 'Sign in')
+      + tickBox(st) + codeBox + '<div class="bts-msg" role="alert"></div>' + btn('btsGo', 'Sign in')
       + (st.setup ? '<details><summary>I can\'t get a code</summary><p>' + help + '</p></details>' : '')
       + btn('btsOut', 'Sign out', 1), true);
     const finish = (r) => { window.removeEventListener('storage', other); if (r) passed(r); shut(); ok(true); if (r && r.how === 'help') setTimeout(() => setup(st, true), 600); };
@@ -148,7 +148,7 @@
   }
   // a code typed again, for something that needs one typed in the last few minutes
   function codeFirst(st, then, keep) {
-    show('<h2>' + (keep ? 'Remember this ' + esc(DEVICE) : 'Type your 6 numbers first') + '</h2><p>' + where(st) + '</p>' + codeBox + '<div class="msg" role="alert"></div>' + btn('btsGo', keep ? 'Remember it' : 'Next') + btn('btsBack', 'Back', 1));
+    show('<h2>' + (keep ? 'Remember this ' + esc(DEVICE) : 'Type your 6 numbers first') + '</h2><p>' + where(st) + '</p>' + codeBox + '<div class="bts-msg" role="alert"></div>' + btn('btsGo', keep ? 'Remember it' : 'Next') + btn('btsBack', 'Back', 1));
     wire((v) => rpc('two_step_enter', { p_code: v, p_remember: !!keep, p_label: LABEL }), (r) => { passed(r); then(r); });
     on('#btsBack', () => open());
   }
@@ -175,7 +175,7 @@
     show('<h2>' + (afterHelp ? 'You\'re in. Now set up your phone' : st.setup ? 'Add another phone' : 'Set up your codes') + '</h2>'
       + '<p>' + (afterHelp ? 'Do this now, so that you can make your own numbers next time.' : 'Your phone will make 6 numbers that only you have. It takes about a minute.') + '</p>'
       + (HAND ? '<p>Are the codes going on this ' + esc(DEVICE) + '?</p>' : '<p>Have your phone with you.</p>')
-      + '<div class="msg" role="alert"></div>'
+      + '<div class="bts-msg" role="alert"></div>'
       + (HAND ? btn('btsHere', 'Yes, this ' + esc(DEVICE)) + btn('btsElse', 'No, a different phone', 1) : btn('btsElse', 'Next'))
       + btn('btsBack', afterHelp ? 'Not now' : 'Back', 1));
     const start = (here) => async () => {
@@ -190,31 +190,31 @@
     on('#btsHere', start(true)); on('#btsElse', start(false)); on('#btsBack', () => (afterHelp ? shut() : open()));
   }
   function addIt(st, r, here) {
-    const key = '<p>Or choose to type a setup key in the app, and use this:</p><div class="key">' + esc(r.key.replace(/(.{4})/g, '$1 ').trim()) + '</div>';
-    const square = '<canvas class="qr" id="btsQr" width="460" height="460" role="img" aria-label="Square to scan"></canvas>';
+    const key = '<p>Or choose to type a setup key in the app, and use this:</p><div class="bts-key">' + esc(r.key.replace(/(.{4})/g, '$1 ').trim()) + '</div>';
+    const square = '<canvas class="bts-qr" id="btsQr" width="460" height="460" role="img" aria-label="Square to scan"></canvas>';
     let first;
     if (here && APPLE) {
-      first = '<div class="st">1. Tap this button</div><p>Your ' + esc(DEVICE) + ' asks which password it belongs to. Pick the one for <b>btbescaperooms.co.nz</b>, then come back here.</p>'
-        + '<a class="b" id="btsLink" href="' + esc(r.apple) + '">Add it to Passwords</a>'
+      first = '<div class="bts-st">1. Tap this button</div><p>Your ' + esc(DEVICE) + ' asks which password it belongs to. Pick the one for <b>btbescaperooms.co.nz</b>, then come back here.</p>'
+        + '<a class="bts-b" id="btsLink" href="' + esc(r.apple) + '">Add it to Passwords</a>'
         + '<details id="btsMore"><summary>Use a different app</summary><p><a href="' + esc(r.uri) + '">Open it in your codes app</a>.</p>' + key + '</details>';
     } else if (here) {
-      first = '<div class="st">1. Add it to your codes app</div><p>You need an app that makes codes, such as Microsoft Authenticator. Use the one you already have for other 2-step logins.</p>'
-        + '<a class="b" id="btsLink" href="' + esc(r.uri) + '">Open my codes app</a><details id="btsMore"><summary>Nothing opened?</summary>' + key + '</details>';
+      first = '<div class="bts-st">1. Add it to your codes app</div><p>You need an app that makes codes, such as Microsoft Authenticator. Use the one you already have for other 2-step logins.</p>'
+        + '<a class="bts-b" id="btsLink" href="' + esc(r.uri) + '">Open my codes app</a><details id="btsMore"><summary>Nothing opened?</summary>' + key + '</details>';
     } else {
-      first = '<div class="st">1. Scan this square with the phone</div><p>iPhone: point the Camera at it and tap what comes up. Android: open your codes app, such as Microsoft Authenticator, and press +.</p>' + square
+      first = '<div class="bts-st">1. Scan this square with the phone</div><p>iPhone: point the Camera at it and tap what comes up. Android: open your codes app, such as Microsoft Authenticator, and press +.</p>' + square
         + '<details id="btsMore"><summary>Can\'t scan it?</summary>' + key + '</details><p style="margin-top:10px">Don\'t share this square or take a photo of it.</p>';
     }
     last(st, r.id, first, here); if (!here) draw(r.uri);
   }
   function last(st, id, first, here) {
-    show('<h2>Set up your codes</h2>' + first + '<div class="st">' + (first ? '2. ' : '') + 'Type the 6 numbers it shows</div>'
-      + tickBox({ days: st.days || 90 }) + codeBox + '<div class="msg" role="alert"></div>' + btn('btsGo', 'Finish') + btn('btsBack', first ? 'Cancel' : 'Start again', 1));
+    show('<h2>Set up your codes</h2>' + first + '<div class="bts-st">' + (first ? '2. ' : '') + 'Type the 6 numbers it shows</div>'
+      + tickBox({ days: st.days || 90 }) + codeBox + '<div class="bts-msg" role="alert"></div>' + btn('btsGo', 'Finish') + btn('btsBack', first ? 'Cancel' : 'Start again', 1));
     wire((v, keep) => rpc('two_step_confirm_device', { p_id: id, p_code: v, p_remember: keep, p_label: LABEL }), (r) => { put(sessionStorage, PENDING, null); passed(r); finished(r); });
     if (here && first) { const c = $('#btsCode'); setTimeout(() => { if (c.isConnected) { c.blur(); dlg.scrollTop = 0; } }, 80); } // step 1 comes first: no keyboard over it yet
     on('#btsBack', () => { put(sessionStorage, PENDING, null); if (first) open(); else setup(st); });
   }
   function finished(r) {
-    show('<h2>All done</h2><p class="note">' + (r.token ? 'This ' + esc(DEVICE) + ' is remembered until ' + esc(day(r.until)) + '.' : 'Your codes work.') + '</p>'
+    show('<h2>All done</h2><p class="bts-note">' + (r.token ? 'This ' + esc(DEVICE) + ' is remembered until ' + esc(day(r.until)) + '.' : 'Your codes work.') + '</p>'
       + '<p>On your other phones and computers: sign in, open <b>More</b>, then <b>Sign-in code</b>, and tap <b>Remember this device</b>. Then they won\'t stop you later.</p>' + btn('btsOk', 'OK'));
     on('#btsOk', shut);
   }
@@ -227,15 +227,16 @@
     if (!dlg) show('<h2>Sign-in code</h2><p>One moment…</p>');
     let st = null, bad = ''; try { st = await rpc('two_step_status'); } catch (e) { bad = trouble(e); }
     if (!dlg) return;
-    if (!st || !st.ok || !st.devices) { show('<h2>Sign-in code</h2><p>' + esc(bad || 'This login doesn\'t use a sign-in code.') + '</p>' + btn('btsOk', 'Close')); on('#btsOk', shut); return; }
+    if (st && !st.ok) { await ask(token()); return open(); } // this sign-in's own code first
+    if (!st || !st.devices) { show('<h2>Sign-in code</h2><p>' + esc(bad || 'This login doesn\'t use a sign-in code.') + '</p>' + btn('btsOk', 'Close')); on('#btsOk', shut); return; }
     // came back from the phone's Passwords app and the page had to load again: carry on at the numbers
     if (p && p.u === u && Date.now() - p.at < 55 * 60000) { last(st, p.id, '', p.here); return; }
-    const here = st.known.find((k) => k.this), row = (a, b, c) => '<div class="row"><span>' + a + (b ? '<small>' + b + '</small>' : '') + '</span>' + c + '</div>';
-    const small = (what, id, t) => '<button type="button" class="b lite sm" data-' + what + '="' + esc(id) + '">' + t + '</button>';
+    const here = st.known.find((k) => k.this), row = (a, b, c) => '<div class="bts-row"><span>' + a + (b ? '<small>' + b + '</small>' : '') + '</span>' + c + '</div>';
+    const small = (what, id, t) => '<button type="button" class="bts-b bts-lite bts-sm" data-' + what + '="' + esc(id) + '">' + t + '</button>';
     show('<h2>Sign-in code</h2>'
-      + (st.on && !st.guard ? '<p class="note warn">The check in the database is missing, so codes aren\'t protecting your login. Please tell Claude.</p>' : '')
-      + '<p class="note">' + (st.on ? 'It\'s on. A phone or computer that isn\'t remembered asks for 6 numbers when you sign in.' : 'It isn\'t switched on for you yet, so nothing asks for a code. You can get ready now.') + '</p>'
-      + '<div class="msg" role="alert"></div>'
+      + (st.on && !st.guard ? '<p class="bts-note bts-warn">The check in the database is missing, so codes aren\'t protecting your login. Please tell Claude.</p>' : '')
+      + '<p class="bts-note">' + (st.on ? 'It\'s on. A phone or computer that isn\'t remembered asks for 6 numbers when you sign in.' : 'It isn\'t switched on for you yet, so nothing asks for a code. You can get ready now.') + '</p>'
+      + '<div class="bts-msg" role="alert"></div>'
       + (!st.setup ? '<h3>Your codes</h3><p>No phone is set up yet.</p>' + btn('btsSet', 'Set up my codes')
         : '<h3>This ' + esc(DEVICE) + '</h3>' + (here ? '<p>Remembered until ' + esc(day(here.until)) + '. It won\'t ask until then.</p>' : '<p>Not remembered.' + (shared() ? ' It looks like the shop\'s shared computer, so it\'s best left that way.' : '') + '</p>' + btn('btsRem', 'Remember this device', shared()))
           + '<h3>Phones that make your codes</h3>' + st.devices.map((d) => row('<b>' + esc(d.label) + '</b>', 'Added ' + esc(day(d.added)) + '. Called "' + esc(d.entry) + '" in the app.', st.devices.length > 1 ? small('drop', d.id, 'Remove') : '')).join('')
@@ -256,7 +257,7 @@
     each('stop', (id) => act(st, () => rpc('two_step_widgets', { p_session: id, p_allow: false }), () => open()));
     each('all', (id) => { const x = st.people.find((y) => y.id === id); if (confirm('Every phone and computer of ' + x.name + '\'s will ask for a code again. OK?')) act(st, () => rpc('two_step_forget', { p_for: id }), () => open()); });
     each('help', (id) => act(st, () => rpc('two_step_help_code', { p_for: id }), (r) => {
-      show('<h2>Numbers for ' + esc(r.name) + '</h2><p>Make sure it\'s really ' + esc(r.name) + ' asking, then read these out. They work once, for ' + esc(r.minutes) + ' minutes.</p><div class="big">' + esc(r.code.slice(0, 3) + ' ' + r.code.slice(3)) + '</div><p>' + esc(r.name) + ' types them where it says "Type your 6 numbers".</p>' + btn('btsOk', 'Done'));
+      show('<h2>Numbers for ' + esc(r.name) + '</h2><p>Make sure it\'s really ' + esc(r.name) + ' asking, then read these out. They work once, for ' + esc(r.minutes) + ' minutes.</p><div class="bts-big">' + esc(r.code.slice(0, 3) + ' ' + r.code.slice(3)) + '</div><p>' + esc(r.name) + ' types them where it says "Type your 6 numbers".</p>' + btn('btsOk', 'Done'));
       on('#btsOk', () => open());
     }));
   }
