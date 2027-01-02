@@ -54,6 +54,19 @@ Plain-words guide to every part of the BtB App. Who can see each part depends on
 - The next game shows its start time. There is no countdown, because a phone can stop redrawing the widget and leave an old one showing.
 - If it keeps falling behind: press and hold the BtB icon, tap Widget sign-in, and look at Phone check. Tap Battery setting, then Battery, and choose Unrestricted. If the arrow does nothing at all, open the BtB icon once, then try the arrow again.
 
+### Add a job icon for your phone (3 Jan 2027)
+The quickest way to put a to-do into Task Hub when you think of one away from work. It's its own icon on your home screen: tap it, tap the box, type, and press Add or the tick on the keyboard. The microphone on the phone's keyboard works too, so you can say it.
+- On an Android phone: open www.btbescaperooms.co.nz/add/add_job.html in Chrome and press Put this on my home screen. If that button isn't there, tap ⋮, then Add to home screen. If you're signed in to the BtB app on that phone in Chrome, you won't need to sign in again.
+- On an iPhone: open the same address in Safari. Tap Share (tap ••• first if you can't see it), then Add to Home Screen, then Add. Open the new icon and sign in there. An iPhone keeps a separate sign-in for each icon, so do this once.
+- Owners: it always starts on Me, any time, which only the owners can see. To change it, tap Joolz (or Keren), Both of us, or Staff, and then a name if it's for one person. The line above the Add button says who will see the job: purple for owners only, yellow when staff can see it. It goes back to Me after every job, so a job can't go to staff by mistake.
+- Staff: a job you add is for all staff, the same as Add in Task Hub.
+- When: Any time, Today, Tomorrow or Pick a day.
+- Who gets told: only a person you pick by name, if their Jobs & problems alerts are on. A job for Both of us, or for all staff, sends no alert. It just shows in Task Hub.
+- The top of the screen turns green with a ✓ once the job is in Task Hub. Undo is in the list underneath.
+- With no signal the top turns amber and says Not in Task Hub yet. The job is kept on your phone and goes in when there's signal and the icon is open, or when you press Try now. It can't go in twice.
+- For notes, photos, repeats or a room, use Task Hub.
+- To try it without adding anything real, put ?practice on the end of the address.
+
 ### Picking a time
 - Every box that asks for a time shows it as a button with a clock, e.g. "🕑 2:30 PM". Tap it to open the time picker.
 - Tap the hour on the round clock, choose AM or PM, then tap 00, 15, 30 or 45 for the minutes. For any other minute, tap the minutes box and type it.

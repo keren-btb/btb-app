@@ -27,6 +27,15 @@ task_hub 2.34.0, btb_app 16.28.0, front_desk 1.20.0, control_room 47, help.html,
 - Front desk: Not set up shows before Task Hub has been opened, and never beside Room ready
 - Nothing removed
 
+## Add a job: an icon for the phone's home screen (3 Jan 2027): NOT LIVE, waiting for Keren
+Keren: "thinking of a very quick way to add a todo to task hub when I'm not at work but think of something. Needs to work on android and iphone - widget? Click to type in todo and very basic settings?", then "Try the icon first"
+add_job.html 1.0.0, add_job_sw.js 1.0.0, btb_add_job.js 1.0.0, manifest_add_job.json, add_icon_*.png (all new), deploy.sh, task_hub 2.34.0, help.html, both manuals. No database change
+- Tap the icon, type, press Add. Starts on Me, any time. Joolz, both owners, staff, or one person, and a day, are one tap each
+- Who will see the job is written above the Add button every time, and it goes back to Me after each job
+- No signal: the job is kept on the phone, says it isn't in Task Hub yet, and goes in later without doubles
+- Task Hub's own Add a job box works exactly as before. Its rules moved to btb_add_job.js so both places follow the same ones
+- Nothing removed
+
 ## Quicker to open, second round (2 Jan 2027): live on Keren's "Happy for both to go live"
 Keren: "see if you can make app faster again overnight". Her rules for it: "Do not remove any features", "Make sure I am still cyber safe"
 btb_role.js 1.1.0, deploy.sh, app.htaccess, book.htaccess, help.html, technical guide. No database change

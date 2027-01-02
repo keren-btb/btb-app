@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>BtB Add a job</title>
+<link rel="manifest" href="manifest_add_job.json">
+<link rel="apple-touch-icon" href="add_icon_180.png">
+<link rel="icon" href="add_icon_192.png">
+<meta name="apple-mobile-web-app-title" content="Add a job">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#07b4c5">
+<meta name="robots" content="noindex">
+<script src="btb_role.js?v=1.1.0"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:root{--navy:#1a1035;--teal:#07b4c5;--ink:#111827;--line:#6b7280}
+body{background:#fff;color:var(--ink);font:600 16px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+.top{background:var(--teal);color:var(--navy);padding:calc(6px + env(safe-area-inset-top)) 12px 6px;min-height:calc(60px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
+.top div{flex:1;min-width:0}.top b{display:block;font-size:19px;font-weight:800;line-height:1.2}.top span{display:block;font-size:14px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top button{flex:none;min-height:44px;padding:0 14px;border-radius:99px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-size:15px;font-weight:800}
+.top.ok{background:#15803d;color:#fff}.top.wait{background:#fbbf24;color:#111827}.top.bad{background:#b91c1c;color:#fff}.top.bad span,.top.wait span{white-space:normal}
+main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:10px 12px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+#job{display:block;width:100%;min-height:76px;max-height:40vh;resize:none;border:3px solid var(--navy);border-radius:14px;padding:10px 12px;font-size:20px;font-weight:700;line-height:1.3;background:#fff}
+#job::placeholder{color:#4b5563;font-weight:600}#job:focus{outline:3px solid var(--teal);outline-offset:0}
+.l{font-size:14px;font-weight:800;margin:8px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.c{flex:1 1 auto;min-width:56px;min-height:44px;padding:4px 5px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);font-size:14.5px;font-weight:700;line-height:1.15}
+.c.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.names{margin-top:6px;padding:6px;border-radius:14px;background:#fde68a}
+#day{width:100%;min-height:46px;margin-top:6px;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:16px;font-weight:700}
+.see{margin-top:10px;padding:7px 12px;border-radius:12px 12px 0 0;background:#ede9fe;color:#3b0764;font-size:15px;font-weight:800}
+.see.staff{background:#fde68a;color:#451a03}
+#add{width:100%;min-height:56px;border:0;border-radius:0 0 14px 14px;background:#15803d;color:#fff;font-size:20px;font-weight:800}#add:active{background:#14532d}
+.list{margin-top:18px}.list h2{font-size:16px;font-weight:800;margin-bottom:2px}
+.r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:2px solid #d1d5db}.r div{flex:1;min-width:0;overflow-wrap:anywhere}.r small{display:block;font-size:14px;font-weight:700;margin-top:1px;color:#374151}
+.r small.ok{color:#166534}.r small.wait{color:#92400e}.r small.bad{color:#b91c1c}
+.b{flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-size:15px;font-weight:800}
+.card{border:2px solid var(--navy);border-radius:16px;padding:16px;margin-top:6px}.card h2{font-size:20px;font-weight:800;margin-bottom:8px}.card p{margin-bottom:10px}
+.card ol{padding-left:24px;margin-bottom:12px}.card li{margin-bottom:8px;font-size:17px}
+.card label{display:block;font-size:15px;font-weight:800;margin-bottom:4px}
+.in{display:block;width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font-size:17px;font-weight:600;background:#fff;margin-bottom:12px}
+.go{width:100%;min-height:52px;border:0;border-radius:14px;background:#15803d;color:#fff;font-size:18px;font-weight:800}
+.link{display:block;width:100%;min-height:44px;margin-top:8px;border:0;background:none;color:var(--navy);font-size:15px;font-weight:800;text-decoration:underline}
+#loginError{color:#b91c1c;font-size:15px;font-weight:800;min-height:20px;margin-top:8px}
+.foot{margin-top:auto;padding-top:18px}
+.prac{background:#fbbf24;color:#111827;text-align:center;padding:6px 10px;font-size:15px;font-weight:800}
+.prac label{display:inline-flex;align-items:center;gap:8px;min-height:34px;font-weight:700}.prac input{width:20px;height:20px}
+:focus-visible{outline:3px solid #0e7490;outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="top" id="top"><div role="status" aria-live="polite"><b id="t1">Add a job</b><span id="t2">It goes into Task Hub</span></div><button type="button" id="top1" hidden></button></header>
+<div class="prac" id="prac" hidden>PRACTICE: nothing is saved and nobody is told<br><label><input type="checkbox" id="pracOff"> Pretend there's no signal</label></div>
+<main>
+  <!-- iPhone, opened in the browser: the icon keeps its own sign-in, so put it on the home screen before signing in -->
+  <section id="install" class="card" hidden>
+    <h2>Put this on your iPhone</h2>
+    <ol><li>Tap <b>Share</b>. If you can't see it, tap <b>•••</b> first.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open the new <b>Add a job</b> icon and sign in there, once.</li></ol>
+    <button type="button" class="link" id="here">Use it here in the browser instead</button>
+  </section>
+  <form id="login" class="card" hidden>
+    <h2>Sign in</h2><p id="loginWhy">The same as the BtB app. You only do this once on this phone.</p>
+    <label for="loginEmail">First name</label><input class="in" id="loginEmail" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <label for="loginPass">Password</label><input class="in" id="loginPass" type="password" autocomplete="current-password">
+    <button class="go" id="loginGo">Sign in</button><div id="loginError" role="alert"></div>
+  </form>
+  <section id="box" hidden>
+    <textarea id="job" rows="2" placeholder="What needs doing?" aria-label="What needs doing?" enterkeyhint="done" autocomplete="off"></textarea>
+    <div id="forBox"><div class="l" id="lFor">For</div><div class="chips" id="for" role="group" aria-labelledby="lFor"></div><div class="chips names" id="names" role="group" aria-label="Which staff member" hidden></div></div>
+    <div class="l" id="lWhen">When</div><div class="chips" id="when" role="group" aria-labelledby="lWhen"></div>
+    <input type="date" id="day" aria-label="Day" hidden>
+    <div class="see" id="see"></div><button type="button" id="add">Add</button>
+  </section>
+  <section class="list" id="list" hidden></section>
+  <div class="foot"><button type="button" class="go" id="put" hidden>Put this on my home screen</button><p id="putHow" hidden>To put this on your home screen: tap <b>⋮</b> at the top of Chrome, then <b>Add to home screen</b>.</p></div>
+</main>
+<script src="btb_password.js?v=1.1.0"></script>
+<script src="btb_add_job.js?v=1.0.0"></script>
+<script>
+const BUILD_VERSION = '1.0.0'; // 3 Jan 2027. What changed in each build: VERSIONS.md
+// The quickest way to put a job into Task Hub from a phone: open the icon, type, press Add.
+// - On the website it lives in /add/ (deploy.sh puts it there), not /app/: a phone won't offer a second icon for a page inside an app it already has.
+// - The rules for a job (what's saved, who gets an alert) are in btb_add_job.js, shared with Task Hub's own Add a job box.
+// - It always starts on "Me, any time" for an owner. The last choice isn't remembered, so a job can't go to staff by mistake.
+// - A job is kept on the phone first, then sent. It has its own id from the start, so sending it again can't make a double.
+// - ?practice on the end of the address: made-up staff, nothing saved, nobody told.
+const SB='https://dcksohetvlonijtcbjwe.supabase.co',ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRja3NvaGV0dmxvbmlqdGNiandlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NTQ1NzgsImV4cCI6MjA5NjQzMDU3OH0.M_oDB2e0upZUYZijNmigsmXtcKaAFx8iF-nn5FZUkzk';
+const PRACTICE=!!window.BTB_PRACTICE||/[?&]practice\b/.test(location.search);
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),first=n=>String(n||'').trim().split(/\s+/)[0];
+const uid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
+
+// ───────────── what's kept on this phone (practice keeps nothing) ─────────────
+const mem={},SES='btb_staff_session',JOB='btb_add_job_',DRAFT='btb_add_draft',PEOPLE='btb_add_people';
+const keep={
+  get(k){if(PRACTICE)return mem[k]??null;try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){if(PRACTICE){mem[k]=v;return true}try{localStorage.setItem(k,v);return true}catch(e){return false}},
+  del(k){if(PRACTICE){delete mem[k];return}try{localStorage.removeItem(k)}catch(e){}},
+  keys(){if(PRACTICE)return Object.keys(mem);try{return Object.keys(localStorage)}catch(e){return[]}},
+  json(k){try{return JSON.parse(this.get(k)||'null')}catch(e){return null}},
+};
+const lock=(name,fn)=>navigator.locks&&!PRACTICE?navigator.locks.request(name,fn):fn();
+
+// ───────────── sign-in: the same login, saved in the same place, as the other staff pages ─────────────
+const session=()=>{const s=keep.json(SES);return s&&s.refreshToken?s:null};
+const net=(path,o={},token)=>{const c=new AbortController(),t=setTimeout(()=>{if(!$('btbCode'))c.abort()},15000); // not while the sign-in code box is open (btb_role.js, btb_two_step.js)
+  return(PRACTICE?practiceNet:fetch)(SB+path,{...o,signal:c.signal,headers:{'Content-Type':'application/json',apikey:ANON,Authorization:'Bearer '+(token||ANON),...(o.headers||{})}}).finally(()=>clearTimeout(t))};
+class SignIn extends Error{}
+// A login that's good for now. Throws SignIn when the person has to sign in again; any other error means no connection.
+function token(force){return lock('btb-add-login',async()=>{
+  const s=session();if(!s)throw new SignIn();
+  if((!force||s.token!==force)&&(s.expiresAt||0)-Date.now()>60000)return s.token;
+  const r=await net('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:s.refreshToken})}),d=await r.json().catch(()=>({}));
+  if(r.ok&&d.access_token){const n={...(session()||s),token:d.access_token,refreshToken:d.refresh_token||s.refreshToken,expiresAt:Date.now()+(d.expires_in||3600)*1000};keep.set(SES,JSON.stringify(n));return n.token}
+  if(r.status===400||r.status===401){const n=session();if(n&&n.refreshToken!==s.refreshToken)return n.token; // another BtB page renewed it at the same moment
+    keep.del(SES);throw new SignIn()}
+  throw new Error('login '+r.status);
+})}
+async function api(path,o={}){
+  let t=await token(),r=await net('/rest/v1/'+path,o,t);
+  if(r.status===401){t=await token(t);r=await net('/rest/v1/'+path,o,t)}
+  const x=await r.text();let d=null;try{d=x?JSON.parse(x):null}catch(e){}
+  if(!r.ok)throw Object.assign(new Error((d&&d.message)||('Error '+r.status)),{status:r.status,code:d&&d.code});
+  return d;
+}
+async function doLogin(){
+  let email=$('loginEmail').value.trim().toLowerCase();if(email&&!email.includes('@'))email+='@btbescaperooms.co.nz';
+  const password=$('loginPass').value,err=$('loginError'),go=$('loginGo');err.textContent='';
+  if(!email||!password){err.textContent='Please enter your first name and password.';return}
+  go.disabled=true;go.textContent='Signing in…';
+  try{
+    const r=await net('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})}),d=await r.json().catch(()=>({}));
+    if(!r.ok){err.textContent=d.error_description||d.msg||'That name or password didn\'t work.';return}
+    const get=p=>net('/rest/v1/'+p,p.startsWith('rpc/')?{method:'POST',body:'{}'}:{},d.access_token).then(x=>x.ok?x.json():null).catch(()=>null);
+    let[me,st]=await Promise.all([get('rpc/my_login'),get(`staff?user_role_id=eq.${d.user.id}&active=eq.true&select=id`)]);
+    if(me&&!me.role)me=await get('rpc/my_login'); // it was waiting for an admin's sign-in code, which is in now
+    keep.set(SES,JSON.stringify({id:d.user.id,staffId:st&&st[0]?st[0].id:d.user.id,email,token:d.access_token,refreshToken:d.refresh_token,expiresAt:Date.now()+(d.expires_in||3600)*1000,name:me&&me.name||email.split('@')[0],role:me&&me.role||'gamemaster_own'}));
+    $('loginPass').value='';start();
+  }catch(e){err.textContent='No connection. Check the internet and try again.'}
+  finally{go.disabled=false;go.textContent='Sign in'}
+}
+// Also ends the login on the server, as the other pages do (btb_nav.js), so it can't be used again
+function signOut(){const s=session();keep.del(SES);keep.del(PEOPLE);people=null;if(s&&s.token)net('/auth/v1/logout?scope=local',{method:'POST',keepalive:true},s.token).catch(()=>{});start()}
+
+// ───────────── who's who ─────────────
+let people=null,loading=null; // {login, me, name, isOwner, ok, staff:[{id,name,is_owner}]}
+function loadPeople(){return loading||(loading=(async()=>{
+  const s=session();if(!s)throw new SignIn();
+  let[staff,login,mine]=await Promise.all([api('staff?active=eq.true&select=id,name,is_owner&order=name'),api('rpc/my_login',{method:'POST',body:'{}'}).catch(e=>{if(e instanceof SignIn)throw e;return null}),
+    s.staffId&&s.staffId!==s.id?null:api(`staff?user_role_id=eq.${s.id}&active=eq.true&select=id`)]);
+  if(login&&!login.role)login=await api('rpc/my_login',{method:'POST',body:'{}'}); // as in doLogin
+  const me=mine&&mine[0]?mine[0].id:s.staffId||s.id,rec=(staff||[]).find(x=>x.id===me);
+  let tabs=login&&login.allowed_tabs;try{tabs=Array.isArray(tabs)?tabs:JSON.parse(tabs||'[]')}catch(e){tabs=[]}
+  const was=people&&people.login===s.id?people:null;
+  people={login:s.id,me,name:rec?rec.name:s.name,isOwner:!!(rec&&rec.is_owner),ok:login?login.role==='admin'||tabs.includes('task_hub'):was?was.ok:true,staff:staff||[]};
+  keep.set(PEOPLE,JSON.stringify(people));draw();return people;
+})().finally(()=>{loading=null}))}
+
+// ───────────── the choices ─────────────
+const START={who:'me',staff:'',when:'any',date:''};let pick={...START};
+// what "For" means right now: {who (a staff member or null), ownersOnly, see (who can see it), btn}
+function forWhom(){
+  const p=people;if(!p||!p.isOwner)return{who:null,ownersOnly:false,staff:true,see:'👥 All staff will see this',btn:'Add for all staff',done:'for all staff'};
+  const me=p.staff.find(x=>x.id===p.me)||{id:p.me,name:p.name,is_owner:true},others=p.staff.filter(x=>x.is_owner&&x.id!==p.me);
+  const only=others.length?`👑 Only you and ${others.map(x=>first(x.name)).join(' and ')} see this, not staff`:'👑 Only you see this, not staff';
+  if(pick.who==='me')return{who:me,ownersOnly:true,see:only,btn:'Add for me',done:'for you'};
+  if(pick.who==='owners')return{who:null,ownersOnly:true,see:only,btn:others.length>1?'Add for all owners':'Add for both owners',done:others.length>1?'for all owners':'for both owners'};
+  if(pick.who==='staff'){const w=p.staff.find(x=>x.id===pick.staff)||null;return w?{who:w,ownersOnly:false,staff:true,see:`👥 For ${first(w.name)}. Other staff can see it too`,btn:'Add for '+first(w.name),done:'for '+first(w.name)}:{who:null,ownersOnly:false,staff:true,see:'👥 All staff will see this',btn:'Add for all staff',done:'for all staff'}}
+  const o=others.find(x=>x.id===pick.who);return o?{who:o,ownersOnly:true,see:only,btn:'Add for '+first(o.name),done:'for '+first(o.name)}:(pick.who='me',forWhom());
+}
+const chip=(k,v,l,on)=>`<button type="button" class="c ${on?'on':''}" aria-pressed="${on}" data-k="${k}" data-v="${esc(v)}">${esc(l)}</button>`;
+function draw(){
+  const p=people,own=!!(p&&p.isOwner),f=forWhom();
+  $('forBox').hidden=!own;
+  if(own){const o=p.staff.filter(x=>x.is_owner&&x.id!==p.me),rest=p.staff.filter(x=>!x.is_owner),twice=n=>rest.filter(x=>first(x.name)===first(n)).length>1;
+    $('for').innerHTML=chip('who','me','Me',pick.who==='me')+o.map(x=>chip('who',x.id,first(x.name),pick.who===x.id)).join('')+(o.length?chip('who','owners',o.length>1?'All owners':'Both of us',pick.who==='owners'):'')+chip('who','staff','Staff',pick.who==='staff');
+    $('names').hidden=pick.who!=='staff';$('names').innerHTML=chip('staff','','Anyone',!pick.staff)+rest.map(x=>chip('staff',x.id,twice(x.name)?x.name:first(x.name),pick.staff===x.id)).join('')}
+  $('when').innerHTML=[['any','Any time'],['today','Today'],['tomorrow','Tomorrow'],['date','Pick a day']].map(([k,l])=>chip('when',k,l,pick.when===k)).join('');
+  $('day').hidden=pick.when!=='date';$('day').value=pick.date;
+  $('see').hidden=!p;$('see').className='see'+(f.staff?' staff':'');$('see').textContent=f.see;$('add').textContent=p?f.btn:'Add';
+  const w=$('top1');if(!bar.busy){w.hidden=!session();w.textContent=first(p?p.name:(session()||{}).name)||'Me'}
+}
+// ───────────── the top bar says what just happened ─────────────
+const bar={busy:false};
+function say(cls,a,b,btn){const t=$('top');t.className='top '+(cls||'');$('t1').textContent=a;$('t2').textContent=b||'';bar.busy=!!btn;const w=$('top1');if(btn){w.hidden=false;w.textContent=btn}else draw()}
+const calm=()=>{if($('top').className!=='top '){const n=mine().length;n?waitingBar(n):say('','Add a job','It goes into Task Hub')}};
+const waitingBar=n=>say('wait','Not in Task Hub yet',(n===1?'1 job':n+' jobs')+' kept on this phone','Try now');
+
+// ───────────── adding ─────────────
+let lastAdd=0;const shown=[];// this opening's jobs, newest first: {id,title,done,due,by,state:'send'|'ok'|'wait'|'bad'|'undone',msg}
+const waiting=()=>keep.keys().filter(k=>k.startsWith(JOB)).map(k=>keep.json(k)).filter(Boolean).sort((a,b)=>a.at-b.at);
+const mine=()=>{const s=session();return s?waiting().filter(j=>j.login===s.id&&!j.cancel):[]};
+async function add(){
+  const title=$('job').value.replace(/\s+/g,' ').trim();
+  if(!title&&Date.now()-lastAdd<1200)return; // a double tap
+  if(!people){ // the very first time, before the staff list has arrived
+    if(title)say('','One moment…','Getting the staff list');
+    try{await loadPeople()}catch(e){if(e instanceof SignIn)return start();say('wait','No connection yet','What you typed is kept here. Press Add again in a moment');return}
+    if(title)say('','Add a job','Check who it\'s for, then press Add');return}
+  const f=forWhom(),job={title,when:pick.when,date:pick.date,who:f.who,ownersOnly:f.ownersOnly,isOwner:people.isOwner,by:people.me},bad=btbAddJob.problem(job);
+  if(bad){say('bad',bad,'');$(title?'day':'job').focus();return}
+  const row={id:uid(),...btbAddJob.row(job)},j={id:row.id,login:people.login,at:Date.now(),row,done:f.done};
+  const kept=keep.set(JOB+j.id,JSON.stringify(j));lastAdd=Date.now();
+  shown.unshift({id:j.id,title,done:j.done,due:row.due_date,state:'send'});
+  $('job').value='';keep.del(DRAFT);size();pick={...START};
+  say('','Saving…',title);drawList();
+  if(!kept&&!PRACTICE)extra.push(j); // the phone wouldn't keep it (full, or private browsing): hold it on the page
+  await flush();
+}
+// Jobs the phone couldn't store. Only as safe as this open page.
+const extra=[];
+let sending=null,again=false;
+function flush(){if(sending){again=true;return sending}
+  return sending=(async()=>{do{again=false;await lock('btb-add-send',sendAll)}while(again)})().finally(()=>{sending=null})}
+const later=e=>e.status>=500||[401,408,429].includes(e.status); // the server is having trouble: worth another try
+async function sendAll(){
+  const s=session();if(!s)return;
+  for(const j of [...waiting().filter(j=>j.login===s.id),...extra]){
+    const forget=()=>{keep.del(JOB+j.id);const i=extra.indexOf(j);if(i>=0)extra.splice(i,1)};
+    const now=keep.json(JOB+j.id)||j;
+    if(now.cancel){ // undone: mark it cancelled in Task Hub. Nothing there to mark = it never arrived, which is fine too
+      try{await api(`cl_todos?id=eq.${j.id}&status=eq.open`,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({status:'cancelled',done_note:'Undone',updated_at:new Date().toISOString()})});forget()}
+      catch(e){if(e instanceof SignIn)return start('Please sign in again.');if(e.status&&!later(e)){forget();say('bad','Not undone: '+e.message,now.row.title)}else if(!e.status)break}
+      continue}
+    const v=shown.find(x=>x.id===j.id)||(shown.push({id:j.id,title:j.row.title,done:j.done,due:j.row.due_date,state:'send'}),shown[shown.length-1]);
+    try{
+      v.state='send';drawList();
+      let got;
+      try{got=await api('cl_todos',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(j.row)})}
+      catch(e){if(e.code!=='23505')throw e;got=await api(`cl_todos?id=eq.${j.id}&select=id`)} // it did arrive last time; only the answer was lost
+      if(!got||!got.length)throw Object.assign(new Error('Task Hub didn\'t confirm it'),{status:400});
+      const undoneMeanwhile=(keep.json(JOB+j.id)||{}).cancel;
+      if(undoneMeanwhile){again=true;continue}
+      forget();v.state='ok';
+      const al=btbAddJob.alertFor(j.row);if(al)token().then(t=>net('/functions/v1/btb-notify',{method:'POST',keepalive:true,body:JSON.stringify(al)},t)).catch(()=>{});
+      if(shown[0]===v||!shown.some(x=>x.state==='send')){if($('job').value.trim())say('','Add a job','It goes into Task Hub');else say('ok','✓ Added '+j.done+', '+btbAddJob.dayWords(j.row.due_date),j.row.title)}
+    }catch(e){
+      if(e instanceof SignIn){v.state='wait';start('Please sign in again. What you added is kept on this phone and goes in when you do.');return}
+      if(!e.status||later(e)){v.state='wait';if(!e.status)break;continue} // no signal: the rest would fail too
+      v.state='bad';v.msg=e.message;forget();say('bad','Not saved: '+e.message,'It\'s in the list below. Press Put back to try again');
+    }finally{drawList()}
+  }
+  shown.forEach(x=>{if(x.state==='send')x.state='wait'});drawList();
+  const n=mine().length+extra.length;if(n)waitingBar(n);
+}
+// Undo, or put a job that wasn't saved back in the box
+function undo(id){
+  const v=shown.find(x=>x.id===id);if(!v)return;const s=session(),had=keep.json(JOB+id);
+  if(v.state!=='bad'&&s){ // it's in Task Hub, or might be: mark it cancelled there (never deleted, same as Task Hub's own Undo)
+    keep.set(JOB+id,JSON.stringify({...(had||{id,login:s.id,at:Date.now(),row:{title:v.title},done:v.done}),cancel:true}))}
+  const i=extra.findIndex(x=>x.id===id);if(i>=0)extra.splice(i,1);
+  const box=$('job');shown.splice(shown.indexOf(v),1);
+  const back=!box.value.trim();if(back){box.value=v.title;keep.set(DRAFT,v.title);size()}
+  say('',v.state==='bad'?'Back in the box':'Undone',back?'The words are back in the box':v.title);drawList();box.focus();
+  if(v.state!=='bad')flush().then(()=>{if(keep.json(JOB+id))say('wait','Not undone in Task Hub yet','It will be when there\'s signal','Try now')});
+}
+function drawList(){
+  const s=session(),others=s?waiting().filter(j=>j.login!==s.id).length:0,l=$('list');
+  l.hidden=!s||(!shown.length&&!others);if(l.hidden){l.innerHTML='';return}
+  const W={send:['','Saving…'],ok:['ok','✓ In Task Hub'],wait:['wait','Not in Task Hub yet. Goes when there\'s signal and this is open'],bad:['bad','Not saved']};
+  l.innerHTML=(shown.length?'<h2>Just added</h2>':'')+shown.map(v=>`<div class="r"><div>${esc(v.title)}<small class="${W[v.state][0]}">${esc(v.state==='bad'?'Not saved: '+v.msg:W[v.state][1])}</small><small>${esc(v.done[0].toUpperCase()+v.done.slice(1)+', '+btbAddJob.dayWords(v.due))}</small></div>${v.state==='send'?'':`<button type="button" class="b" data-undo="${esc(v.id)}">${v.state==='bad'?'Put back':'Undo'}</button>`}</div>`).join('')
+    +(others?`<div class="r"><div>${others===1?'1 job':others+' jobs'} added with another login ${others===1?'is':'are'} waiting on this phone<small>${others===1?'It goes':'They go'} in when that person signs in here</small></div></div>`:'');
+}
+
+// ───────────── opening ─────────────
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),ICON=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+let inBrowser=false,installer=null;
+function start(why){ // shows the right thing: the iPhone steps, the sign-in, or the box
+  const s=session(),ask=IOS&&!ICON&&!inBrowser&&!PRACTICE;
+  $('install').hidden=!ask;$('login').hidden=!!s||ask;$('box').hidden=!s||ask;
+  if(why)$('loginWhy').textContent=why;
+  $('put').hidden=!(installer&&!ICON);$('putHow').hidden=!(/Android/.test(navigator.userAgent)&&!ICON&&!installer&&!PRACTICE);
+  if(ask){say('','Add a job','First, get the icon');$('top1').hidden=true;return}
+  if(!s){say('','Add a job','Sign in first');drawList();return}
+  const c=keep.json(PEOPLE);people=c&&c.login===s.id?c:null;
+  if(!$('job').value)$('job').value=keep.get(DRAFT)||'';size();
+  say('','Add a job','It goes into Task Hub');drawList();$('job').focus();
+  loadPeople().then(p=>{if(!p.ok){$('box').hidden=true;say('bad','This login can\'t use Task Hub','Ask Keren or Joolz if you need it')}else flush()})
+    .catch(e=>{if(e instanceof SignIn)start('Please sign in again.');else if(mine().length)waitingBar(mine().length)});
+}
+function size(){const b=$('job');b.style.height='auto';if(b.scrollHeight)b.style.height=Math.max(76,b.scrollHeight+6)+'px'}
+$('job').addEventListener('input',()=>{keep.set(DRAFT,$('job').value);size();if($('job').value.trim())calm()});
+$('job').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();add()}});
+$('job').addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'||e.inputType==='insertParagraph'){e.preventDefault();add()}}); // keyboards that don't send Enter as a key
+// A tap on a choice or Add keeps the phone's keyboard where it is
+document.addEventListener('mousedown',e=>{if(e.target.closest('#box button'))e.preventDefault()});
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.c'),u=e.target.closest('[data-undo]');
+  if(c){const k=c.dataset.k,v=c.dataset.v;pick[k]=v;if(k==='who')pick.staff='';if(k==='when'&&v!=='date')pick.date='';const had=document.activeElement===c;draw();
+    if(had){const n=document.querySelector(`.c[data-k="${k}"][data-v="${CSS.escape(v)}"]`);if(n)n.focus()}
+    if(k==='when'&&v==='date'){const d=$('day');d.min=btbAddJob.today();try{d.showPicker()}catch(x){d.focus()}}return}
+  if(u)return undo(u.dataset.undo);
+  if(e.target===document.body||e.target.tagName==='MAIN'){if(!$('box').hidden)$('job').focus()} // a tap on the empty part of the screen starts typing
+});
+$('day').addEventListener('change',()=>{pick.date=$('day').value});
+$('add').addEventListener('click',add);
+$('here').addEventListener('click',()=>{inBrowser=true;start()});
+$('login').addEventListener('submit',e=>{e.preventDefault();doLogin()});
+$('top1').addEventListener('click',()=>{
+  if(bar.busy){say('','Trying…','');flush().then(()=>{if($('t1').textContent!=='Trying…')return;const n=waiting().length;n?waitingBar(n):say('ok','✓ All done','Everything is in Task Hub')});return}
+  const n=mine().length;if(confirm('Signed in as '+(people?people.name:(session()||{}).name)+'.\n\nSign out on this phone?'+(n?'\n\n'+n+' waiting '+(n===1?'job stays':'jobs stay')+' on this phone until you sign in again.':'')))signOut();
+});
+$('put').addEventListener('click',async()=>{if(!installer)return;installer.prompt();const r=await installer.userChoice;if(r.outcome==='accepted'){installer=null;$('put').hidden=true}});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e;if(!PRACTICE&&!$('box').hidden){$('put').hidden=false;$('putHow').hidden=true}});
+window.addEventListener('appinstalled',()=>{installer=null;$('put').hidden=true;$('putHow').hidden=true});
+window.addEventListener('online',()=>flush());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session()&&mine().length)flush()});
+setInterval(()=>{if(!document.hidden&&session()&&(mine().length||extra.length))flush()},30000);
+window.addEventListener('beforeunload',e=>{if(extra.length){e.preventDefault();e.returnValue=''}});
+
+// ───────────── practice ─────────────
+async function practiceNet(url,o){
+  await new Promise(r=>setTimeout(r,350));if($('pracOff').checked)throw new TypeError('practice: no signal');
+  const J=(d,s=200)=>new Response(JSON.stringify(d),{status:s}),p=url.slice(SB.length);
+  if(p.includes('my_login'))return J({role:'admin',name:'Keren'});
+  if(p.includes('/staff?'))return J([['k','Keren',1],['j','Joolz',1],['a','Alex',0],['r','Riley',0],['s','Sam',0]].map(([id,name,w])=>({id,name,is_owner:!!w})));
+  return J([{id:'x'}],201);
+}
+if(PRACTICE){$('prac').hidden=false;$('pracOff').addEventListener('change',e=>{if(!e.target.checked)flush()});
+  mem[SES]=JSON.stringify({id:'kk',staffId:'k',name:'Keren',token:'x',refreshToken:'x',expiresAt:Date.now()+864e5})}
+else if('serviceWorker'in navigator)navigator.serviceWorker.register('add_job_sw.js',{scope:'./add_job'}).catch(()=>{}); // so the icon opens with no signal
+start();
+</script>
+</body>
+</html>

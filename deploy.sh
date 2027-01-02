@@ -11,6 +11,7 @@ cd "$(dirname "$0")" || exit 1
 WEB="$(cd .. && pwd)"            # public_html (this repo lives in public_html/test)
 APP="$WEB/app"
 BOOK="$WEB/book"
+ADD="$WEB/add"                   # the Add a job icon for phones (3 Jan 2027). Its own folder, because a phone that has the app won't offer another icon for a page inside /app/
 
 # Customer pages (no login). Everything else that is a page is a staff page.
 CUSTOMER_PAGES="booking_widget.html booking_widget_demo.html booking_widget_classic.html waiver.html invoice_view.html invoice_request.html game_wishlist_form.html"
@@ -19,7 +20,7 @@ CUSTOMER_PAGES="booking_widget.html booking_widget_demo.html booking_widget_clas
 # on  = old /test/ links forward to /app/ or /book/ (written into public_html/test/.htaccess below).
 TEST_REDIRECTS=on
 
-mkdir -p "$APP" "$BOOK"
+mkdir -p "$APP" "$BOOK" "$ADD"
 
 # put: copies only the files that are new or different (added 1 Jan 2027). A plain cp gives every file today's date, so
 # after each pull every phone and computer downloaded the whole app again, changed or not. Files that haven't changed
@@ -84,12 +85,20 @@ rm -f "$BOOK/.btb_names"         # its own notes, not needed any more
 put *.css *.js *.json *.png *.svg *.otf *.woff2 "$APP/"
 keep "$APP/" *.css *.js
 for f in *.html; do
-  case " $CUSTOMER_PAGES gift_voucher_request.html " in
-    *" $f "*) ;;                 # customer page (or the old voucher forwarder): not in /app/
+  case " $CUSTOMER_PAGES gift_voucher_request.html add_job.html " in
+    *" $f "*) ;;                 # customer page (or the old voucher forwarder), or Add a job (in /add/): not in /app/
     *) put_pages "$f" "$APP/" ;;
   esac
 done
 rm -f "$APP/.btb_names"
+
+# ---- /add/: the Add a job page (staff login), with its own icon ----
+put add_job_sw.js manifest_add_job.json add_icon_*.png btb_add_job.js btb_password.js "$ADD/"
+put btb_role.js "$ADD/"
+if [ -f btb_two_step.js ]; then put btb_two_step.js btb_qr.js "$ADD/"; fi   # the sign-in code box for admins, once that is live
+keep "$ADD/" btb_add_job.js btb_password.js btb_role.js
+put_pages add_job.html "$ADD/"
+rm -f "$ADD/.btb_names"
 
 # ---- /app/.htaccess: compression and caching, so the app opens faster (added 19 Dec 2026) ----
 # Comes from app.htaccess in GitHub. Only written when /app/ has no .htaccess yet, or when the one there is
@@ -106,6 +115,11 @@ if [ ! -f "$BOOK/.htaccess" ] || head -n 1 "$BOOK/.htaccess" | grep -q '^# BtB a
   if [ -f book.htaccess ]; then cp book.htaccess "$BOOK/.htaccess"; else cp app.htaccess "$BOOK/.htaccess"; fi
 fi
 
+# ---- /add/.htaccess: the same as /app/ (3 Jan 2027). Same rule about one that's already there. ----
+if [ ! -f "$ADD/.htaccess" ] || head -n 1 "$ADD/.htaccess" | grep -q '^# BtB app speed'; then
+  cp app.htaccess "$ADD/.htaccess"
+fi
+
 # ---- old /test/ links ----
 if [ "$TEST_REDIRECTS" = "on" ]; then
   cat > .htaccess <<'HT'
@@ -113,6 +127,7 @@ if [ "$TEST_REDIRECTS" = "on" ]; then
 # Old links forward to the new home, with anything after the ? kept. Not in GitHub on purpose.
 RedirectMatch 302 ^/test/?$ /app/btb_app.html
 RedirectMatch 302 ^/test/(booking_widget|booking_widget_demo|booking_widget_classic|waiver|invoice_view|invoice_request|game_wishlist_form|gift_voucher_request)\.html$ /book/$1.html
+RedirectMatch 302 ^/test/add_job\.html$ /add/add_job.html
 RedirectMatch 302 ^/test/([A-Za-z0-9_]+\.html)$ /app/$1
 # Code and notes in /test/ are not for the public (added 20 Dec 2026, full app test #43). Pages above still forward.
 <FilesMatch "\.(ts|md|sh|yml|yaml|zip|kt|kts|py|gradle|properties|jar|bat|sql|txt)$">

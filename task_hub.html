@@ -2017,20 +2017,18 @@ function qaSay(t,err){qa.msg=t;qa.err=!!err;const m=document.getElementById('tdM
 function qaWhen(k){qa.when=k;qa.msg='';qaDraw()}
 // More options: the full form, with what's typed so far carried over
 async function qaMore(){const q={...qa};await openTodo(null);const g=x=>document.getElementById(x);if(!g('tdTitle'))return;g('tdTitle').value=q.title;g('tdDue').value=qaDay(q)||'';if(q.who){g('tdWho').value=q.who;todoWhoPicked()}}
-function qaDay(q){return q.when==='today'?todayStr():q.when==='tomorrow'?addToDate(todayStr(),1,'day'):q.when==='date'?q.date||null:null}
+function qaDay(q){return btbAddJob.due(q.when,q.date)} // the rules for a quick job are in btb_add_job.js, shared with the Add a job page for phones
 function quickAddKey(){if(!isOwner)return quickAddTodo(false);if(!qa.title.trim())return;document.getElementById('tdQuick').blur();qaSay('Now press Add for staff, or Add for owners only.')}
 let qaBusy=false;
 async function quickAddTodo(ownersOnly){
   const title=qa.title.trim();if(qaBusy)return;
-  if(!title){qaSay('Type what needs doing first.',true);document.getElementById('tdQuick')?.focus();return}
-  if(qa.when==='date'&&!qa.date){qaSay('Pick the day, or tap Any time.',true);return}
-  const who=staffList.find(x=>x.id===qa.who);
-  if(ownersOnly&&who&&!who.is_owner){qaSay(`${who.name} can't see owners-only jobs. Press Add for staff, or choose Anyone.`,true);return}
-  const due=qaDay(qa),day=!due?'any time':due===todayStr()?'today':due===addToDate(todayStr(),1,'day')?'tomorrow':fmtDate(due);
+  const who=staffList.find(x=>x.id===qa.who)||null,job={...qa,who,ownersOnly,isOwner,by:me()},bad=btbAddJob.problem(job);
+  if(bad){qaSay(bad,true);if(!title)document.getElementById('tdQuick')?.focus();return}
+  const row=btbAddJob.row(job),day=btbAddJob.dayWords(row.due_date);
   qaBusy=true;
   try{
-    await post('cl_todos',{title,due_date:due,assigned_staff_id:who?who.id:null,owners_only:isOwner?!!ownersOnly:false,created_by:me()});
-    if(who&&who.id!==me())notify({staffIds:[who.id]},'To-do for you',title,'task_hub.html?tab=todos');
+    await post('cl_todos',row);
+    const al=btbAddJob.alertFor(row);if(al)notify({staffIds:al.staffIds},al.title,al.body,al.url);
     qa={title:'',when:qa.when,date:qa.date,who:'',msg:`✓ Added${isOwner?(ownersOnly?' for owners only':who?' for '+who.name:' for staff'):''}, ${day}: ${title}`,err:false,open:true};
     await loadTodos();if(activeTab==='home')renderHome();else{todoView='open';await renderTodos()}
   }catch(e){qaSay('Not saved: '+e.message,true)}
@@ -2695,7 +2693,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
 });
 setInterval(()=>{if(currentUser&&isLiveTab()&&document.visibilityState==='visible'&&!document.getElementById('overlay').classList.contains('show'))refreshToday()},120000);
 </script>
-<script>window.BTB_ACCESS={tab:'task_hub'};</script><script src="btb_access.js?v=1.0.1"></script><script src="btb_stepper.js?v=1.0.0"></script><script src="btb_timepicker.js?v=1.0.0"></script>
+<script>window.BTB_ACCESS={tab:'task_hub'};</script><script src="btb_access.js?v=1.0.1"></script><script src="btb_add_job.js?v=1.0.0"></script><script src="btb_stepper.js?v=1.0.0"></script><script src="btb_timepicker.js?v=1.0.0"></script>
 <script src="btb_guide_edits.js?v=1.1.0"></script>
 <script src="btb_checklist_file.js?v=1.1.0"></script>
 <script src="btb_password.js?v=1.1.0"></script>
