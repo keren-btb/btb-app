@@ -6,6 +6,18 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Set up, reset and shut down: several games in a row (3 Jan 2027): on a branch, waiting for Keren's yes
+task_hub 2.34.0, btb_app 16.28.0, front_desk 1.20.0, control_room 47, help.html, both manuals. No database change
+- Keren: "think really hard about the setup/reset/shut down flow. I'm not sure if I have 3 sherlock's in a row, whether they still thing room hasn't been shut down or set up"
+- Task Hub's room circle picked the set-up that was made first, so with a 6 PM game booked before a 1:30 and a 3:00, it offered 6 PM's set-up and the tick went to 6 PM. It now offers the next game's only
+- While a game is on, Task Hub, the calendar and front desk no longer say that room needs a reset or a set-up
+- A game that finished early: a reset or shut down started by hand now belongs to that game, so it isn't asked for again at the booked end
+- A game moved, cancelled, or added in between: set-ups, resets and shut downs follow the change
+- Who did it: a name chosen or written in was lost when the maintenance question was answered after it, and the login's name was saved. It's kept now
+- Who did these? says the jobs are done and only need a name, and no longer looks overdue
+- Front desk: Not set up shows before Task Hub has been opened, and never beside Room ready
+- Nothing removed
+
 ## Quicker to open, second round (2 Jan 2027): live on Keren's "Happy for both to go live"
 Keren: "see if you can make app faster again overnight". Her rules for it: "Do not remove any features", "Make sure I am still cyber safe"
 btb_role.js 1.1.0, deploy.sh, app.htaccess, book.htaccess, help.html, technical guide. No database change

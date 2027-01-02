@@ -221,6 +221,17 @@ Nothing on any page was taken away, no database change, and who may see what is 
   - Task Hub: startManualRun() gives a set-up started by hand the booking that's on now, or the next one. ensureRuns() also makes a set-up, already taken as done, for a game that started without one, and once a day makes the reset and shut down missing for each room's latest game in the last 3 days. loadBookingsToday() fills in other people's games from staff_booking_slots for gamemaster_own logins, so a shut down isn't made before someone else's back-to-back game. openRun() on a run taken as done opens 'Who did it?'.
   - Front desk: a finished game no longer shows Not set up, and 'Room ready' needs the game before to have been reset (before, it also showed when the reset job hadn't been made yet).
 
+- 3 Jan 2027 (task_hub 2.34.0, btb_app 16.28.0, front_desk 1.20.0, control_room 47). Several games in a row in one room:
+  - Where it's kept: cl_areas (rooms, by game_id), cl_templates (lists), cl_items (steps), cl_runs (one job: a list for one booking), cl_answers (ticks), cl_issues. Nothing in the database makes or closes a cl_runs row: ensureRuns() in Task Hub does, and only while someone has Task Hub open. The calendar, front desk and Control Room each work out the room's state themselves, so a rule changed in one has to change in all four.
+  - setupDue(r) in Task Hub, used by roomList() and todayLists(): a set-up shows only when its game is the room's next one and no game is on (gameOn()). A set-up for a cancelled or moved game is hidden and closed the next day. jobsNow() in front_desk.html is the same rule.
+  - ensureRuns(): a reset for a game that's already been followed by another is made already taken as done, and the note names the first game that started after it. redo() handles a job that no longer fits its game (moved, or a set-up ticked before the room's last game was played): an unfinished one is opened again, a finished one has booking_id cleared and auto set to false so it stays in History, and a new one is made (cl_runs_one_per_booking allows one per list and booking). A shut down closed as Not needed opens again if it's needed after all.
+  - bookingsOk: false when today's games (or, for gamemaster_own, staff_booking_slots) couldn't be read. Then no room job is made, closed or hidden.
+  - startManualRun(): a reset or shut down started by hand belongs to the room's last finished game, or to the game on now if the person says it finished early.
+  - renderRun() keeps the name chosen or written under Who did it when a question redraws the list (it used to be lost, so the login's name was saved).
+  - Calendar: resetAfterChipHtml() shows a finished game as reset once the room's next game has started. setupDoneFor() leaves out a tick from before the room's last game started, or from another day. A shut down closed by a later one shows Shut down, not the button.
+  - Front desk: cl_templates and finished cl_runs are now read for set-ups as well as resets, so Not set up shows before Task Hub has made the job, on the room's next game only, and Room ready doesn't show beside it.
+  - Control Room: NOT RESET goes once the game has started. A room someone sent back still warns.
+
 - front_desk 1.18.1 (31 Dec 2026): one `@media (max-width:700px)` block makes it fit a phone, for testing. Wider screens are not touched.
 
 ### Front desk with no internet (29 Dec 2026, front_desk 1.18.0, btb_fd_offline.js 1.0.0, front_desk_sw.js 1.0.0, btb_nav.js 1.2.1)

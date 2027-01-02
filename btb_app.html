@@ -3267,6 +3267,9 @@ function needsShutdownBk(b){
 // reset ticked during the game (for the game before) left '✓ Reset' on a room that had since been played in.
 function resetAfterChipHtml(b){
   const own=resetInfo.runsByBooking[b.id];
+  // v16.28.0: the room's next game has started, so this reset is taken as done here too, even if Task Hub hasn't been opened to say so
+  const after=(!own||own.status!=='done'||ckPresumed(own)&&!own.completed_by)&&roomGamesOn(b).filter(x=>bkKey(x)>bkKey(b)&&gameStartedBk(x)).sort((x,y)=>bkKey(x).localeCompare(bkKey(y)))[0];
+  if(after)return`<span title="Taken as done: the ${fmt12(after.time||'00:00')} game started before it was ticked" style="font-size:11px;font-weight:700;color:#15803d;background:#dcfce7;padding:3px 9px;border-radius:99px">✓ Reset</span>`;
   let done=own&&own.status==='done'?own:null;
   if(!done){
     // any reset of the room finished after this game ended (e.g. from Task Hub's room board) also counts
@@ -3323,8 +3326,9 @@ function resetChipHtml(b){
 // after its booked end, or Task Hub taking it as done then, marked the next game as set up too.
 function setupDoneFor(b){
   const own=(setupInfo.runsByBooking||{})[b.id];
-  if(own&&own.status==='done'&&!ckPresumed(own))return own;
   const k=bkKey(b),prev=roomGamesOn(b).filter(x=>x.id!==b.id&&bkKey(x)<k).sort((x,y)=>bkKey(y).localeCompare(bkKey(x)))[0];
+  // v16.28.0: ticked on another day (the game was moved), or before the room's last game was played (one was added since), doesn't count
+  if(own&&own.status==='done'&&!ckPresumed(own)&&nzKeyOf(own.completed_at)>=(prev?bkKey(prev):ymd(TODAY_Y,TODAY_M,TODAY)+' 00:00'))return own;
   const fromKey=prev?addMinsKey(bkKey(prev),bkLen(prev)):ymd(TODAY_Y,TODAY_M,TODAY)+' 00:00';
   return((setupInfo.doneByGame||{})[b.game_id]||[]).find(r=>!r.booking_id&&nzKeyOf(r.completed_at)>=fromKey)||null;
 }
@@ -3343,6 +3347,7 @@ async function openSetupFor(bid){
   const b=bookings.find(x=>x.id===bid);const t=b&&(setupInfo.templateByGame||{})[b.game_id];if(!t)return;
   try{
     let run=(setupInfo.runsByBooking||{})[bid];
+    if(run&&run.status==='done'&&!setupDoneFor(b)){window.open('task_hub.html','_blank');return} // v16.28.0: an older tick; Task Hub makes a new one as it opens
     if(!run){
       const r=await fetch(`${SB_URL}/rest/v1/cl_runs`,{method:'POST',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify({template_id:t.id,template_name:t.name,kind:'setup',owners_only:false,area_id:t.area_id,game_id:b.game_id,booking_id:b.id,run_date:ymd(b.year,b.month,b.date),auto:true,created_by:currentUser?.staffId||null})});
       if(r.ok)run=(await r.json())[0];
@@ -3387,6 +3392,8 @@ function shutdownBtnHtml(b){
   if(!isTodayBk(b)||b.playLocation==='hire'||b.isEnquiry||b.isWaitlist||b.isRequest||b.isTimeReq||b.status==='cancelled')return'';
   if(!(shutdownInfo.templateByGame||{})[b.game_id])return'';
   const run=(shutdownInfo.runsByBooking||{})[b.id];
+  // v16.28.0: closed because the room was shut down after a later game: nothing left to press (was: the button came back)
+  if(run&&run.status==='skipped'&&/Copy closed/.test(run.note||''))return`<span title="The room has been shut down since" style="font-size:11px;font-weight:700;color:#15803d;background:#dcfce7;padding:3px 9px;border-radius:99px;width:fit-content">✓ Shut down</span>`;
   if(run&&run.status==='done'){
     const who=ckWho(run);
     const at=run.completed_at?new Date(run.completed_at).toLocaleTimeString('en-NZ',{timeZone:'Pacific/Auckland',hour:'numeric',minute:'2-digit'}):'';
@@ -6126,7 +6133,7 @@ async function saveShiftTimes() {
   } catch(e) { console.error('Error saving shift times:', e); alert('Shift times not saved: ' + e.message); return false; } // v16.6.22: say so if it didn't save
 }
 
-const BUILD_VERSION = '16.27.0'; // What changed in each build: VERSIONS.md (older notes: manuals/page-history.md). Keep notes out of here: every phone downloads them.
+const BUILD_VERSION = '16.28.0'; // What changed in each build: VERSIONS.md (older notes: manuals/page-history.md). Keep notes out of here: every phone downloads them.
 console.log(`%cBtB App — build v${BUILD_VERSION}`, 'color:#07b4c5;font-weight:bold;font-size:13px');
 
   window.addEventListener('DOMContentLoaded',async()=>{
