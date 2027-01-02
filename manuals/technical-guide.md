@@ -11,7 +11,8 @@ For owners and whoever looks after the code. No passwords or keys are kept in th
 - Hosting: Crazy Domains cPanel. The repo's copy on the server is public_html/test.
 - Backup copy: Cloudflare Pages project btb-app (btb-app.pages.dev), built from main on every push (the "Cloudflare Pages" check on each commit in GitHub). Pages are under /test/, e.g. btb-app.pages.dev/test/btb_app.html. It uses the same Supabase project, so it helps when the Crazy Domains server is down, not when Supabase or the shop's internet is down. It also runs functions/api/booking-fallback.js (checked 29 Dec 2026: the check passed on 4a9d2b1 and the 29 Dec btb_todo_jobs.js was being served).
 - Public website: live-site/ (built copy) and new-site/ (test copy); source is in a separate website repo.
-- Nightly database backup: the private keren-btb/btb-backups repo. It does not include edge function code; that code is saved in edge-functions/ here.
+- Nightly backups: two GitHub Actions jobs in the private keren-btb/btb-backups repo. "Nightly Supabase backup" saves the whole database. "Nightly receipts backup" saves the receipt photos and a list of the receipts. Neither includes edge function code; that code is saved in edge-functions/ here.
+- The two backups take turns (from 2 Jan 2027): both save into the same repo, so only one runs at a time and the other waits, even if GitHub starts them late. A waiting one starts from the newest saved copy. If you change this, keep the concurrency group name (btb-backups), queue: max and ref: main the same in backup.yml and receipts.yml.
 
 ### How a change goes live
 - Changes are pushed to GitHub; Keren pulls in GitHub Desktop; the server pulls, and its post-merge hook runs deploy.sh.
