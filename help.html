@@ -792,7 +792,8 @@ mark{background:#fde68a;color:var(--text);padding:0 1px;border-radius:2px}
 <li>Hosting: Crazy Domains cPanel. The repo's copy on the server is public_html/test.</li>
 <li>Backup copy: Cloudflare Pages project btb-app (btb-app.pages.dev), built from main on every push (the "Cloudflare Pages" check on each commit in GitHub). Pages are under /test/, e.g. btb-app.pages.dev/test/btb_app.html. It uses the same Supabase project, so it helps when the Crazy Domains server is down, not when Supabase or the shop's internet is down. It also runs functions/api/booking-fallback.js (checked 29 Dec 2026: the check passed on 4a9d2b1 and the 29 Dec btb_todo_jobs.js was being served).</li>
 <li>Public website: live-site/ (built copy) and new-site/ (test copy); source is in a separate website repo.</li>
-<li>Nightly database backup: the private keren-btb/btb-backups repo. It does not include edge function code; that code is saved in edge-functions/ here.</li>
+<li>Nightly backups: two GitHub Actions jobs in the private keren-btb/btb-backups repo. "Nightly Supabase backup" saves the whole database. "Nightly receipts backup" saves the receipt photos and a list of the receipts. Neither includes edge function code; that code is saved in edge-functions/ here.</li>
+<li>The two backups take turns (from 2 Jan 2027): both save into the same repo, so only one runs at a time and the other waits, even if GitHub starts them late. A waiting one starts from the newest saved copy. If you change this, keep the concurrency group name (btb-backups), queue: max and ref: main the same in backup.yml and receipts.yml.</li>
 </ul>
 </div>
 <div class="sub"><h3>How a change goes live</h3>

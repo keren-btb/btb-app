@@ -6,6 +6,10 @@ Newest entry per file goes at the top of that file's list.
 
 ---
 
+## Technical guide: the two nightly backups take turns (2 Jan 2027): ready, not live yet
+help.html, technical guide. No page, script or database change
+- The technical guide now names both nightly backups (database and receipts) and says that one waits for the other. The change itself is in the private btb-backups repo and was live from 2 Jan 2027
+
 ## Quicker to open, second round (2 Jan 2027): live on Keren's "Happy for both to go live"
 Keren: "see if you can make app faster again overnight". Her rules for it: "Do not remove any features", "Make sure I am still cyber safe"
 btb_role.js 1.1.0, deploy.sh, app.htaccess, book.htaccess, help.html, technical guide. No database change
