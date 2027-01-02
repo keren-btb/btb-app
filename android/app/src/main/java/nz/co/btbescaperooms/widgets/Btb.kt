@@ -52,6 +52,15 @@ object Btb {
     fun pageIntent(page: String): Intent =
         Intent(Intent.ACTION_VIEW, Uri.parse(APP_BASE + page)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
+    /**
+     * The quick "Add a job" page (add_job.html). It has its own address outside /app/, so the phone opens its own home
+     * screen icon's window if it's installed, or the browser if it isn't, with the same BtB Staff sign-in.
+     */
+    const val ADD_JOB = "https://www.btbescaperooms.co.nz/add/add_job.html"
+
+    fun addJobIntent(): Intent =
+        Intent(Intent.ACTION_VIEW, Uri.parse(ADD_JOB)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
     fun settingsIntent(context: Context): Intent =
         Intent(context, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 

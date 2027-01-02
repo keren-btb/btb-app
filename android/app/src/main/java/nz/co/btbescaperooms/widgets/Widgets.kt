@@ -131,6 +131,18 @@ private fun Header(context: Context, title: String, open: Intent, snap: Snapshot
             ) {
                 Text("↻", style = style(24.sp, Btb.NAVY, FontWeight.Bold))
             }
+            // Add a job to Task Hub: opens straight on the typing box.
+            Box(
+                GlanceModifier.padding(start = 10.dp).clickable(actionStartActivity(Btb.addJobIntent())),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    GlanceModifier.size(34.dp).background(Btb.NAVY).cornerRadius(17.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("+", style = style(24.sp, Btb.WHITE, FontWeight.Bold), maxLines = 1)
+                }
+            }
         }
     }
 }
