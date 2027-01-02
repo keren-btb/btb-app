@@ -11,6 +11,7 @@ cd "$(dirname "$0")" || exit 1
 WEB="$(cd .. && pwd)"            # public_html (this repo lives in public_html/test)
 APP="$WEB/app"
 BOOK="$WEB/book"
+ADD="$WEB/add"                   # the Add a job icon for phones (3 Jan 2027). Its own folder, because a phone that has the app won't offer another icon for a page inside /app/
 
 # Customer pages (no login). Everything else that is a page is a staff page.
 CUSTOMER_PAGES="booking_widget.html booking_widget_demo.html booking_widget_classic.html waiver.html invoice_view.html invoice_request.html game_wishlist_form.html"
@@ -19,7 +20,7 @@ CUSTOMER_PAGES="booking_widget.html booking_widget_demo.html booking_widget_clas
 # on  = old /test/ links forward to /app/ or /book/ (written into public_html/test/.htaccess below).
 TEST_REDIRECTS=on
 
-mkdir -p "$APP" "$BOOK"
+mkdir -p "$APP" "$BOOK" "$ADD"
 
 # put: copies only the files that are new or different (added 1 Jan 2027). A plain cp gives every file today's date, so
 # after each pull every phone and computer downloaded the whole app again, changed or not. Files that haven't changed
@@ -91,6 +92,12 @@ for f in *.html; do
 done
 rm -f "$APP/.btb_names"
 
+# ---- /add/: the Add a job page (staff login), with its own icon ----
+put add/*.js add/*.json add/*.png btb_add_job.js btb_password.js "$ADD/"
+keep "$ADD/" btb_add_job.js btb_password.js
+put_pages add/add_job.html "$ADD/"
+rm -f "$ADD/.btb_names"
+
 # ---- /app/.htaccess: compression and caching, so the app opens faster (added 19 Dec 2026) ----
 # Comes from app.htaccess in GitHub. Only written when /app/ has no .htaccess yet, or when the one there is
 # the one this file wrote before (its first line starts '# BtB app speed'). Any other .htaccess is left alone.
@@ -104,6 +111,11 @@ fi
 # being shown inside other sites, so the booking page still works inside the website. Falls back to app.htaccess.
 if [ ! -f "$BOOK/.htaccess" ] || head -n 1 "$BOOK/.htaccess" | grep -q '^# BtB app speed'; then
   if [ -f book.htaccess ]; then cp book.htaccess "$BOOK/.htaccess"; else cp app.htaccess "$BOOK/.htaccess"; fi
+fi
+
+# ---- /add/.htaccess: the same as /app/ (3 Jan 2027). Same rule about one that's already there. ----
+if [ ! -f "$ADD/.htaccess" ] || head -n 1 "$ADD/.htaccess" | grep -q '^# BtB app speed'; then
+  cp app.htaccess "$ADD/.htaccess"
 fi
 
 # ---- old /test/ links ----
