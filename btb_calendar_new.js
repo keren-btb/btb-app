@@ -196,10 +196,12 @@ const count=k=>dayList(k).filter(isReal).length;
 /* ---- months load as you get to them ---- */
 const loaded=new Set(),busyM={};
 const have=k=>loaded.has(k.slice(0,7));
-function ensure(k){
+function ensure(k,wait){ // wait: the games, when they're still on their way
   const m=k.slice(0,7);if(loaded.has(m))return Promise.resolve();if(busyM[m])return busyM[m];const[y,mo]=m.split('-').map(Number);
-  return busyM[m]=loadBookings(mo,y).then(()=>{loaded.add(m)}).catch(e=>console.error('New look, month load:',e)).finally(()=>{delete busyM[m];redraw()});
+  return busyM[m]=loadBookings(mo,y,wait).then(()=>{loaded.add(m)}).catch(e=>console.error('New look, month load:',e)).finally(()=>{delete busyM[m];redraw()});
 }
+// v1.2.4: when the week on screen runs into another month, that month is asked for with the first one, not after it
+function early(wait){if(look()!=='new'||isFrontDeskLogin())return;const k=ymd(viewYear,viewMonth,selectedDate);[mon(k),add(mon(k),6)].forEach(x=>{if(x.slice(0,7)!==k.slice(0,7))ensure(x,wait)})}
 /* closed days: Settings > Closed days, and weekdays with no opening hours unless an owner has free time that day (same rule as the booking page) */
 let FREE=null;
 async function loadFree(){
@@ -882,5 +884,5 @@ window.showTab=function(id,btn){O.showTab(id,btn);if(id==='calendar'&&look()==='
 /* keep it fresh: the clock and games ending every half minute, new bookings every minute and when you come back to the page */
 let n30=0;setInterval(()=>{if(!live||document.hidden)return;refreshTodayIfChanged();redraw();if(++n30%2===0)poll()},30000);
 document.addEventListener('visibilitychange',()=>{if(live&&!document.hidden){poll();redraw()}});
-window.btbNewLook={on:newLook,off:oldLook,version:VERSION};
+window.btbNewLook={on:newLook,off:oldLook,early,version:VERSION};
 })();

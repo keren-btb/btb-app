@@ -834,9 +834,11 @@ let pkOpen=false,pkGMs=[],pkClientId=null,pkClientOrig=null,pkExtras=[];
 let groupRequests=[],pkFromGroupReq=null; // v16.6.6
 // v16.6.7: red number on the Clients tab (and on the installed app's icon) = customer messages still waiting
 // (open to-dos that came in from customers: website forms, email replies, invoice requests…). Checked every 2 minutes.
+let badgeAt=0;
 async function refreshClientsBadge(){
   try{
     if(!currentUser||currentUser.role==='gamemaster_own')return;
+    badgeAt=Date.now();
     const r=await fetch(`${SB_URL}/rest/v1/client_interactions?direction=eq.inbound&to_do=eq.true&to_do_done=eq.false&select=id`,{headers:{...H(),'Prefer':'count=exact','Range':'0-0'}});
     if(!r.ok)return;
     const n=parseInt((r.headers.get('content-range')||'').split('/')[1],10)||0;
@@ -1143,7 +1145,7 @@ async function loadBookings(month,year,gamesReady){
     console.log(`✓ ${rows.length} bookings for ${month}/${year}`);
     await Promise.all([...sameTime,loadBookingInvoices(month,year,first,last,invFetch)]); // v16.4.69, v16.6.6
     loadCalendarExtras(rows); // v16.17.0: not waited for
-    refreshClientsBadge(); // v16.6.7
+    if(Date.now()-badgeAt>20000)refreshClientsBadge(); // v16.6.7, v16.28.0: once, not once for each month that loads
   }catch(e){console.error('Bookings load:',e)}
 }
 // v16.17.0: the room tags (reset, set up, shut down) and 'Played before' fill in just after the calendar shows, instead of
@@ -5370,6 +5372,7 @@ async function loadSignedInData(){
   const gamesFetch=fetch(`${SB_URL}/rest/v1/games?select=*&order=sort_order`,{headers:H()}).catch(()=>null); // null = loadGames tries again itself
   const settingsThenGames=(async()=>{await loadSettings();await loadGames(gamesFetch)})();
   const names=loadStaff(true);
+  try{window.btbNewLook?.early?.(settingsThenGames)}catch(e){console.error('Second month:',e)} // v16.28.0: not waited for
   await Promise.all([loadShiftTimes(),settingsThenGames,names,loadBookings(viewMonth,viewYear,settingsThenGames)]);
   lateIn=false;
   lateLoaded=Promise.all([loadTraining(),loadProducts()]).then(()=>{lateIn=true;renderPersonList();if(pkOpen)renderPkgProducts()});
@@ -5456,13 +5459,16 @@ function showApp(){
   document.getElementById('settingsGroupSetup').style.display=isAdmin?'':'none';
   const canErr=isAdmin||currentUser.role==='manager';
   const gErr=document.getElementById('sqErrors');if(gErr)gErr.style.display=canErr?'':'none';
-  if(canErr)countOpenErrors();
+  // v16.28.0: SPEED: this runs twice as the app opens (at once, then when the login's permissions are checked). The look-ups
+  // for the Settings cards are only asked the second time if the login or its role changed.
+  const cardsFor=currentUser.id+'|'+currentUser.role,askCards=cardsFor!==showApp.cardsFor;showApp.cardsFor=cardsFor;
+  if(canErr&&askCards)countOpenErrors();
   // v16.6.21: Activity log card — owners only (the database only lets owners read the log)
-  (function(){const g=document.getElementById('sqActivity');if(!g)return;g.style.display='none';
+  (function(){const g=document.getElementById('sqActivity');if(!g||!askCards)return;g.style.display='none';
     fetch(`${SB_URL}/rest/v1/staff?user_role_id=eq.${currentUser.id}&select=is_owner`,{headers:{apikey:SB_ANON,Authorization:'Bearer '+currentUser.token}})
-      .then(r=>r.ok?r.json():[]).then(a=>{if(a&&a[0]&&a[0].is_owner)g.style.display=''}).catch(()=>{})})();
+      .then(r=>r.ok?r.json():[]).then(a=>{if(a&&a[0]&&a[0].is_owner)g.style.display=''}).catch(()=>{showApp.cardsFor=null})})(); // didn't load: asked again next time
   const gInv=document.getElementById('sqInvoices');if(gInv)gInv.style.display=canErr?'':'none';
-  if(canErr)countInvoiceTodos();
+  if(canErr&&askCards)countInvoiceTodos();
   const gRec=document.getElementById('sqReceipts');if(gRec)gRec.style.display=canErr?'':'none';
   const gSlc=document.getElementById('sqSlotCheck');if(gSlc)gSlc.style.display=canErr?'':'none'; // v16.4.89
   const gRev=document.getElementById('sqReviews');if(gRev)gRev.style.display=canErr?'':'none'; // v16.4.90
