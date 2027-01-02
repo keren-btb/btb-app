@@ -1,4 +1,5 @@
-// btb_calendar_new.js v1.2.3 (1 Jan 2027, Keren): 'Mark as not set up' reopens the set-up that made the game show as set up.
+// btb_calendar_new.js v1.2.4 (3 Jan 2027): opens quicker: its styles come from the address btb_app.html asked for early (btbLookCss).
+// v1.2.3 (1 Jan 2027, Keren): 'Mark as not set up' reopens the set-up that made the game show as set up.
 // v1.2.2 (29 Dec 2026): Cancel booking starts its deposit choice afresh each time (btb_deposits.js).
 // v1.2.1 (29 Dec 2026): search finds a client by their second email address too.
 // btb_calendar_new.js v1.1.5 (29 Dec 2026, Keren): Rooms today says when a room is really free for another game. A room that
@@ -26,7 +27,7 @@
 // - My view, the chosen buttons and which new bookings you've seen are kept per login on the device.
 (function(){
 if(window.__btbNew)return;window.__btbNew=true;
-const VERSION='1.2.2',LOOK='btb_look';
+const VERSION='1.2.4',LOOK='btb_look';
 let root=null,host=null,live=false;
 const $=i=>root.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -715,7 +716,7 @@ function hdr(up){$('top').classList.toggle('up',up);$('scroll').style.setPropert
 function stick(){if(S.mode!=='sched')return;const y=$('scroll').getBoundingClientRect().top+($('top').classList.contains('up')?0:$('top').offsetHeight)+2;let c=null;const H=qa('.dh');for(const h of H)if(h.parentElement.getBoundingClientRect().top<=y)c=h;H.forEach(h=>h.classList.toggle('stuck',h===c))}
 function build(){
   host=document.createElement('div');host.id='ncHost';host.innerHTML='<div slot="past" id="ncPast"></div><div slot="form" id="ncForms"><div id="ncBox"></div></div>';root=host.attachShadow({mode:'open'});
-  root.innerHTML=`<link rel="stylesheet" href="btb_calendar_new.css?v=${VERSION}"><div class="app" id="app"><div class="col" id="col"><div class="scroll" id="scroll">
+  root.innerHTML=`<link rel="stylesheet" href="${window.btbLookCss||'btb_calendar_new.css?v='+VERSION}"><div class="app" id="app"><div class="col" id="col"><div class="scroll" id="scroll">
     <header class="top" id="top"><div class="logo" aria-hidden="true">BtB</div><div class="hi"><b id="hiName"></b><span class="dl" id="hiL"></span><span class="ds" id="hiS"></span></div>
     <button class="srch" id="srchBtn" type="button" data-a="find" aria-label="Search pages, bookings and customers" aria-haspopup="dialog">${ic('find',22)}<span>Search pages, bookings, customers</span></button>
     <button class="round help" type="button" data-a="help" aria-label="Ask for help">${ic('help',28)}</button><button class="round" id="meBtn" type="button" data-a="me" aria-label="Your profile menu"></button></header>
