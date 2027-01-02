@@ -1,4 +1,5 @@
-// btb_past_lock.js v1.0.0 (26 Dec 2026): the code lock on past customers (Keren picked it on 26 Dec 2026).
+// btb_past_lock.js v1.0.1 (2 Jan 2027: says what the code is called in your app, as new set-ups are called 'BtB app' and do for signing in too)
+// v1.0.0 (26 Dec 2026): the code lock on past customers (Keren picked it on 26 Dec 2026).
 // Past customers' details open for an hour when Keren or Joolz types the 6-number code from their authenticator app.
 // The database does the locking (sql/2026-12-26_past_customer_lock.sql). This file is only the button, the code box,
 // the set-up screen and a few helpers the staff pages share:
@@ -175,7 +176,7 @@
     if (!(st.devices || []).length) { setup(); return; }
     if (st.unlocked && !after) { devices(); return; }
     if (st.unlocked) { done(); return; }
-    box('<h2>🔒 Past customers</h2><p>Open your authenticator app, find <b>BtB past customers</b> and type its 6 numbers.</p>' + codeBox
+    box('<h2>🔒 Past customers</h2><p>Open your authenticator app, find ' + [...new Set(st.devices.map((d) => d.entry || 'BtB past customers'))].map((n) => '<b>' + esc(n) + '</b>').join(' or ') + ' and type its 6 numbers.</p>' + codeBox
       + '<div class="bpl-msg" role="alert"></div><div class="bpl-row"><button type="button" class="bpl-btn lite" data-bpl="close">Cancel</button><button type="button" class="bpl-btn" data-bpl="go">Unlock</button></div>'
       + '<p style="margin:12px 0 0">They stay open on this device for an hour, then lock again.</p>');
     wireCode((v) => rpc('past_lock_unlock', { p_code: v }));

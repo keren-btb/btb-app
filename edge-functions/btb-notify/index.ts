@@ -1,4 +1,5 @@
-// btb-notify v1.0.0 — 2026-11-22
+// btb-notify v1.0.1 — 2027-01-02 (an admin login that needs its sign-in code is refused until it has given it)
+// v1.0.0 — 2026-11-22
 // Phone (web push) notifications for Task Hub jobs, problems, incidents, owners' reminders and meetings.
 // Called by logged-in staff pages. Sends only to devices whose owner has "Jobs & problems" switched on
 // (push_subscriptions.notify_tasks). Body: { staffIds?: string[], owners?: true, title, body, url? }
@@ -18,8 +19,13 @@ Deno.serve(async (req) => {
     if (!authHeader) return json({ error: 'Unauthorized' }, 401)
     // Must be a logged-in staff member (the public key alone is not enough)
     const userClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: authHeader } } })
+    const codeCheck = userClient.rpc('two_step_ok').then((r) => r)
     const { data: { user }, error: authErr } = await userClient.auth.getUser()
     if (authErr || !user) return json({ error: 'Invalid token' }, 401)
+    // an admin login that hasn't given its sign-in code is refused (sql/2027-01-02_sign_in_code.sql)
+    const code = await codeCheck
+    if (code.error) return json({ error: 'Could not check this login. Please try again.' }, 503)
+    if (code.data !== true) return json({ error: 'This login needs its 6-number sign-in code. Reload the page and type it.', code: 'btb_sign_in_code' }, 403)
 
     const admin = createClient(supabaseUrl, serviceKey)
     const { data: me } = await admin.from('staff').select('id').eq('user_role_id', user.id).maybeSingle()

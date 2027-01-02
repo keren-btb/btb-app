@@ -86,6 +86,10 @@ object Sync {
                     outcome = Outcome.SIGNED_OUT
                     break
                 }
+                if (e.wantsCode) { // let in from the BtB app: More, Sign-in code, BtB widgets, Let in
+                    problem = "needs letting in (BtB app: More, Sign-in code)"
+                    break
+                }
                 problem = "BtB answered with error ${e.status}"
             } catch (e: java.io.IOException) {
                 problem = "couldn't reach BtB"

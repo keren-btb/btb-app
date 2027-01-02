@@ -1,5 +1,5 @@
 // staff-accounts
-// BUILD VERSION: v1.0.0 — 2026-12-14
+// BUILD VERSION: v1.0.1 — 2027-01-02
 // Staff Portal > Staff > Logins & access: force a new password at next login, archive / bring back,
 // and delete. Admins only, except set_my_password, which a signed-in staff member uses for their own.
 // verify_jwt on; the login and role are also checked here.
@@ -16,8 +16,13 @@ Deno.serve(async (req) => {
     const url = Deno.env.get('SUPABASE_URL')!
     const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
     const userClient = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: req.headers.get('Authorization') || '' } } })
+    const codeCheck = userClient.rpc('two_step_ok').then((r) => r)
     const { data: { user } } = await userClient.auth.getUser()
     if (!user) return json({ error: 'Please log in again.' }, 401)
+    // an admin login that hasn't given its sign-in code is refused (sql/2027-01-02_sign_in_code.sql)
+    const code = await codeCheck
+    if (code.error) return json({ error: 'Could not check this login. Please try again.' }, 503)
+    if (code.data !== true) return json({ error: 'This login needs its 6-number sign-in code. Reload the page and type it.', code: 'btb_sign_in_code' }, 403)
     const { data: roleRow } = await admin.from('user_roles').select('role').eq('id', user.id).maybeSingle()
     if (!roleRow?.role) return json({ error: 'Staff login required' }, 403)
     const b = await req.json().catch(() => ({}))
@@ -27,6 +32,9 @@ Deno.serve(async (req) => {
       const pw = String(b.password || '')
       if (pw.length < 8) return json({ error: 'Use at least 8 characters.' }, 400)
       if (/welcome|password|12345/i.test(pw)) return json({ error: 'That one is too easy to guess. Choose another.' }, 400)
+      // an admin login's password can only change straight after this (two_step_my_password in the sign-in code file)
+      const may = await userClient.rpc('two_step_my_password')
+      if (may.error || may.data !== true) return json({ error: 'Could not check this login. Please try again.' }, 503)
       const { error } = await admin.auth.admin.updateUserById(user.id, { password: pw, app_metadata: { must_change_password: false } })
       return error ? json({ error: error.message }, 400) : json({ ok: true })
     }
